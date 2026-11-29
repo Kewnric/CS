@@ -24,7 +24,7 @@ const src = fs.readFileSync(path.join(root, 'js/boss-break-fx.js'), 'utf8');
 let fails = 0;
 const ok = (cond, msg) => { if (!cond) { fails++; console.log('FAIL ' + msg); } };
 
-let dimFills = 0, cuts = 0;
+let dimFills = 0;
 function stubCtx(canvas) {
   const store = { canvas };
   const fn = () => {};
@@ -41,8 +41,6 @@ function stubCtx(canvas) {
           for (let xx = Math.round(w * 0.2); xx < Math.round(w * 0.8); xx++) d[(yy * w + xx) * 4 + 3] = 255;
         return { width: w, height: h, data: d };
       };
-      // A 9-argument drawImage is a shard drawing its cut of the word.
-      if (k === 'drawImage') return (...a) => { if (a.length === 9) cuts++; };
       // The darkening is the only fill in the set's dark blue.
       if (k === 'fillRect') return () => { if (String(t.fillStyle).startsWith('rgba(4,9,18')) dimFills++; };
       return fn;
@@ -80,7 +78,8 @@ const FX = sandbox.BossBreakFx;
 ok(FX.variants.length === 3, 'three variants');
 ok(FX.variants.map((v) => v.name).join('|') === 'Polygon shatter|Glass burst|Data dissolve', "V1-V3 are the Shards set's first three");
 ok(!/function (figure|crystal|crystalImg)\b/.test(src) && /const WORD='BREAK'/.test(src), 'the word BREAK is what breaks; no avatar or crystal is drawn');
-ok(src.includes('const c=Math.max(7,S/34|0)'), "v1 shards are the source's size (S/34), not cut finer for the letters");
+ok(src.includes('const V1_SHARD=14;') && src.includes('const c=V1_SHARD,'), "v1 shards are the demo's size on a laptop screen (14px cells)");
+ok(!src.includes('p.img'), 'v1 shards are plain glass, as in the demo (no picture on them)');
 
 let now = 0;
 function frames(n) { for (let i = 0; i < n; i++) { const q = rafQ; rafQ = []; now += 1000 / 60; q.forEach((cb) => cb(now)); } }
@@ -89,7 +88,7 @@ for (const v of FX.variants) {
   for (const shake of [true, false]) {
     const dim = shake;              // darkening on with one pass, off with the other
     let maxShift = 0, peak = 0, run;
-    dimFills = 0; cuts = 0;
+    dimFills = 0;
     try {
       run = FX.play(v.id, { shake, dim });
       ok(run && run.len > 0 && run.len <= 3, v.id + ' runs 3 s at most (got ' + (run && run.len) + ')');
@@ -101,8 +100,6 @@ for (const v of FX.variants) {
       continue;
     }
     ok(peak > 20, v.id + ' made particles (peak ' + peak + ')');
-    // V1 breaks the word as one pane: its shards carry pieces of the word.
-    if (v.id === 'v1') ok(cuts > 0, 'v1 shards carry their piece of the word (' + cuts + ' cuts drawn)');
     ok(!FX.playing() && body.children.length === 0, v.id + ' removes itself when done');
     ok(dim ? dimFills > 0 : dimFills === 0, v.id + ' darkens the screen only when asked (dim ' + dim + ', fills ' + dimFills + ')');
     if (!shake) ok(maxShift === 0, v.id + ' holds still with No shake (moved ' + maxShift.toFixed(2) + 'px)');

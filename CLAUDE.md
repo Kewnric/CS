@@ -167,7 +167,7 @@ bar. Tests: `tests/boss-hp-starter.spec.js`.
 V2 Glass burst / V3 Data dissolve, copied from the user's "Anime Particle FX" page into
 `js/boss-break-fx.js` (one IIFE; `BossBreakFx.play(id, { shake, dim, guard })`). What breaks is always
 the word BREAK (`wordMask` / `wordImg`: mono 900, ~6% of the width, 0.06em apart -- the user asked for it
-small and tight; V1 cuts the whole word into S/34 shards that each carry their piece of it), never the source's avatar or
+small and tight; V1 cuts the whole word into the demo's plain 14px glass triangles, ~300, as the demo's 332 for its avatar), never the source's avatar or
 crystal, and each runs about 2.7 s (the user found the source's 4.4-6 s too long). It plays once on a
 full-screen canvas `#boss-shatter-overlay` (pointer-events none) and removes itself; it stops early if
 `guard` (the boss bar) leaves the page or the hash changes. The choice is `ssp.bossBreakFx` (synced),
