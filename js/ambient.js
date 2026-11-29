@@ -27,7 +27,33 @@ const AMB_THEME_KEY = 'ssp.ambientTheme';
 const AMB_THEMES = [
   { id: 'default', name: 'Crystals',     hint: 'drifting shards, indigo and cyan', icon: 'gem' },
   { id: 'fire',    name: 'Fireflies',    hint: 'campfire warmth, leaves and embers', icon: 'flame' },
-  { id: 'night',   name: 'Starry night', hint: 'fairy lights over a quiet room', icon: 'moon' }
+  { id: 'night',   name: 'Starry night', hint: 'fairy lights over a quiet room', icon: 'moon' },
+
+  /* The canvas scenes (js/ambient-scenes.js), in its three groups. `scene`
+     marks them: they draw on a canvas in the pin instead of the CSS layers.
+     The id is the scene's own id there. */
+  { id: 'skyward-isles',   scene: true, group: 'realm',   name: 'Skyward Isles',   hint: 'floating islands at dawn',      icon: 'cloud-sun' },
+  { id: 'data-dive',       scene: true, group: 'realm',   name: 'Data Dive',       hint: 'a tunnel of light rings',       icon: 'hexagon' },
+  { id: 'blade-arts',      scene: true, group: 'realm',   name: 'Blade Arts',      hint: 'sword arcs and sparks',         icon: 'swords' },
+  { id: 'shard-fall',      scene: true, group: 'realm',   name: 'Shard Fall',      hint: 'glass shards in blue light',    icon: 'triangle' },
+  { id: 'aurora-wings',    scene: true, group: 'realm',   name: 'Aurora Wings',    hint: 'fairy lights under an aurora',  icon: 'bird' },
+  { id: 'system-alert',    scene: true, group: 'hunter',  name: 'System Alert',    hint: 'holographic system windows',    icon: 'bell-ring' },
+  { id: 'blue-gate',       scene: true, group: 'hunter',  name: 'Blue Gate',       hint: 'a portal over a rainy city',    icon: 'aperture' },
+  { id: 'shadow-legion',   scene: true, group: 'hunter',  name: 'Shadow Legion',   hint: 'shadow soldiers rising',        icon: 'ghost' },
+  { id: 'crimson-rift',    scene: true, group: 'hunter',  name: 'Crimson Rift',    hint: 'a red rift, drifting ash',      icon: 'heart-pulse' },
+  { id: 'abyssal-aura',    scene: true, group: 'hunter',  name: 'Abyssal Aura',    hint: 'violet flames, eyes in the dark', icon: 'eye' },
+  { id: 'crystal-sanctum', scene: true, group: 'crystal', name: 'Crystal Sanctum', hint: 'a crystal over a rune circle',  icon: 'gem' },
+  { id: 'spirit-stream',   scene: true, group: 'crystal', name: 'Spirit Stream',   hint: 'green spirit rivers',           icon: 'waves' },
+  { id: 'summoning-rite',  scene: true, group: 'crystal', name: 'Summoning Rite',  hint: 'a golden circle, a pillar of light', icon: 'sparkles' },
+  { id: 'sky-voyage',      scene: true, group: 'crystal', name: 'Sky Voyage',      hint: 'an airship over sunset clouds', icon: 'ship' },
+  { id: 'starfall',        scene: true, group: 'crystal', name: 'Starfall',        hint: 'meteors over a ruined castle',  icon: 'star' }
+];
+
+/* The scene groups, in the order the picker shows them. */
+const AMB_SCENE_GROUPS = [
+  { id: 'realm',   name: 'Virtual Realm', accent: '#5cc8ff' },
+  { id: 'hunter',  name: 'Shadow Hunter', accent: '#8f7bff' },
+  { id: 'crystal', name: 'Crystal Saga',  accent: '#f2c46d' }
 ];
 
 /** The chosen theme id, always one that exists. */
@@ -37,12 +63,49 @@ function ambTheme() {
   return AMB_THEMES.some(x => x.id === t) ? t : 'default';
 }
 
+/** Is a canvas scene chosen, and can it be drawn? If js/ambient-scenes.js did
+    not load, the panes fall back to the CSS layers rather than go blank. */
+function _ambSceneOn() {
+  return !!_ambThemeDef().scene && typeof AmbScenes !== 'undefined' && AmbScenes.has(ambTheme());
+}
+
+/** The chosen theme's record. */
+function _ambThemeDef() {
+  const t = ambTheme();
+  return AMB_THEMES.find(x => x.id === t) || AMB_THEMES[0];
+}
+
+/* How strongly a canvas scene shows through the pane, 0.2 to 1. The scenes
+   are full pictures, not a quiet field, and the problem text sits on top of
+   them; this is the reader's say in how much. The CSS themes ignore it. */
+const AMB_STRENGTH_KEY = 'ssp.ambientStrength';
+const AMB_STRENGTH_DEFAULT = 0.7;
+
+function ambStrength() {
+  let v = NaN;
+  try { v = parseFloat(localStorage.getItem(AMB_STRENGTH_KEY)); } catch (e) { /* private mode */ }
+  return isFinite(v) ? Math.min(1, Math.max(0.2, v)) : AMB_STRENGTH_DEFAULT;
+}
+
+/** Set it, from the slider. Nothing is rebuilt: it is one CSS variable. */
+function ambSetStrength(v) {
+  const s = Math.min(1, Math.max(0.2, Number(v) || AMB_STRENGTH_DEFAULT));
+  try { localStorage.setItem(AMB_STRENGTH_KEY, String(s)); } catch (e) { /* private mode */ }
+  document.body.style.setProperty('--amb-strength', String(s));
+  const label = document.getElementById('amb-strength-label');
+  if (label) label.textContent = Math.round(s * 100) + '%';
+}
+
 /* On the body, not on each pane: the tile, the glow and the shards are all
    themed, and two of the three are pseudo-elements that no per-pane class
-   could reach without repeating this selector in every rule. */
+   could reach without repeating this selector in every rule.
+
+   amb-canvas-on says a canvas scene is chosen, which hides those three. */
 function _ambApplyThemeClass() {
   const t = ambTheme();
   AMB_THEMES.forEach(x => document.body.classList.toggle('amb-theme-' + x.id, x.id === t));
+  document.body.classList.toggle('amb-canvas-on', _ambSceneOn());
+  document.body.style.setProperty('--amb-strength', String(ambStrength()));
 }
 
 /* Each shard is only lit for about a tenth of its cycle, so the number here is
@@ -190,6 +253,17 @@ function _ambStage(host) {
 function _ambFill(host) {
   if (!host) return;
   const pin = _ambStage(host);
+
+  /* A canvas scene replaces the shards and the four-layer scene (the field
+     and glow are pseudo-elements, hidden by body.amb-canvas-on). mount keeps a
+     canvas already showing this scene, so a re-render does not restart it. */
+  if (_ambSceneOn()) {
+    pin.querySelectorAll(':scope > .amb-shards, :scope > .amb-scene').forEach(el => el.remove());
+    AmbScenes.mount(pin, ambTheme());
+    return;
+  }
+  if (typeof AmbScenes !== 'undefined') AmbScenes.unmount(pin);
+
   // Before the early return: a pane filled by an older build has shards but no
   // scene, and bailing out above would leave it without one for the session.
   _ambScene(host);
@@ -378,9 +452,12 @@ function ambMount() {
   if (!on) {
     document.querySelectorAll('.amb-pin').forEach(el => el.remove());
     document.querySelectorAll('.amb-host').forEach(el => el.classList.remove('amb-host'));
+    if (typeof AmbScenes !== 'undefined') AmbScenes.releaseExcept(null);
     return;
   }
   _ambHosts().forEach(_ambFill);
+  // The scene just chosen keeps its pictures; any other one's are let go.
+  if (typeof AmbScenes !== 'undefined') AmbScenes.releaseExcept(_ambSceneOn() ? ambTheme() : null);
 }
 
 /** The topbar switch. Still the on/off; the themes live in the panel. */

@@ -99,15 +99,37 @@ function _feelLettersRows() {
                     onclick: 'if (edfxEnabled()) toggleEditorFx();' });
 }
 
-/** Background motion: the themes, and Off. */
+/** Background motion: the CSS themes, the canvas scenes by group, and Off.
+
+    The fifteen scenes go two to a row under their group's name, with the
+    hint in the tooltip: with hints, eighteen rows ran well past the panel. */
 function _feelAmbRows() {
   if (typeof AMB_THEMES === 'undefined') return '';
   const on = typeof ambEnabled === 'function' && ambEnabled();
   const current = typeof ambTheme === 'function' ? ambTheme() : '';
-  return AMB_THEMES.map(t => _feelOpt({
-      name: t.name, hint: t.hint, on: on && t.id === current,
-      onclick: "setAmbTheme('" + t.id + "')"
-    })).join('')
+  const opt = t => _feelOpt({
+    name: t.name, hint: t.scene ? '' : t.hint, on: on && t.id === current,
+    title: t.scene ? t.name + ' — ' + t.hint : t.name,
+    onclick: "setAmbTheme('" + t.id + "')"
+  });
+  const plain = AMB_THEMES.filter(t => !t.scene).map(opt).join('');
+  let scenes = '';
+  if (typeof AMB_SCENE_GROUPS !== 'undefined' && typeof AmbScenes !== 'undefined') {
+    const pct = Math.round((typeof ambStrength === 'function' ? ambStrength() : 0.7) * 100);
+    /* Left out of the re-render on input, like the volume slider: see feelSync. */
+    scenes = '<div class="feel-sub">Scenes</div>'
+      + '<div class="feel-vol-row" title="How strongly a scene shows behind the text">'
+      + '<input type="range" id="amb-strength" class="sfx-vol-range" min="20" max="100" step="5"'
+      + ' value="' + pct + '" aria-label="Scene strength"'
+      + ' oninput="ambSetStrength(this.value / 100)">'
+      + '<span class="sfx-vol-label" id="amb-strength-label">' + pct + '%</span></div>'
+      + AMB_SCENE_GROUPS.map(g =>
+          '<div class="feel-group" style="--g:' + g.accent + '">' + escapeHTML(g.name) + '</div>'
+          + '<div class="feel-voice-grid feel-scene-grid">'
+          + AMB_THEMES.filter(t => t.group === g.id).map(opt).join('')
+          + '</div>').join('');
+  }
+  return plain + scenes
     + _feelOpt({ name: 'Off', hint: 'no motion behind the panes', on: !on,
                  title: 'Stop the background motion entirely',
                  onclick: 'if (ambEnabled()) toggleAmbient();' });
@@ -237,7 +259,8 @@ function feelSync() {
   if (!pop) return;
   /* Not while the volume slider is being dragged: replacing the input under a
      held thumb ends the drag and the value stops following the pointer. */
-  if (document.activeElement && document.activeElement.id === 'sfx-vol') return;
+  const held = document.activeElement && document.activeElement.id;
+  if (held === 'sfx-vol' || held === 'amb-strength') return;
   const scroller = pop.querySelector('.feel-scroll') || pop;
   scroller.innerHTML = feelPanelBodyHTML();
   _feelFades();

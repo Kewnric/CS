@@ -517,7 +517,7 @@ used to move by `background-position` / `background-size` / `mask-size`, which
 repainted the whole pane every frame: 290% of a core without the GPU, 30% of the
 GPU with it, on an idle attempt. Never animate a background or a mask here.
 
-Four looks, chosen from the topbar gem: Crystals (id `default`), Fireflies,
+Four CSS looks, chosen from the Feel panel's Background page: Crystals (id `default`), Fireflies,
 Starry night, Off. The theme class goes on the **body**, because two of the
 three layers are pseudo-elements. Off is a separate switch, not a theme, so it
 survives picking a look — and no theme rule sets `content`, which is what keeps
@@ -525,8 +525,21 @@ survives picking a look — and no theme rule sets `content`, which is what keep
 
 A theme recolours those layers and reshapes the shards — Fireflies swaps the
 slivers for soft round glows that wander and blink, Starry night for points
-that twinkle where they hang. All of it is CSS keyframes; there is no canvas
-and no `rAF` loop behind the panes.
+that twinkle where they hang. All of it is CSS keyframes.
+
+**Canvas scenes** are the exception: fifteen more looks (`scene: true` in
+`AMB_THEMES`, three groups in `AMB_SCENE_GROUPS`), copied from the user's
+"Animated Theme Backgrounds" page into `js/ambient-scenes.js`. That file is one
+IIFE (its short names never reach the shared scope) exposing `AmbScenes`
+(`mount(pin, id)` / `unmount(pin)` / `releaseExcept(id)`). Each pane gets one
+`canvas.amb-canvas` in its pin, the pane's size, with the 380x871 scene scaled
+to cover it (`S.ox/S.oy` offset; scene code that copies the canvas onto itself
+must add them) and at most `AMB_SCENE_BUDGET` device pixels. `body.amb-canvas-on`
+hides the field, glow, shards and scene layers. One rAF loop for all panes; it
+stops when no canvas is in the document, holds still under `perfFreezeActive()`,
+and draws one settled frame under reduced motion. `--amb-strength` (the Feel
+panel's slider, `ssp.ambientStrength`, synced) is the canvas's opacity. After
+any change: `node tools/test-ambient-scenes.js` (runs all 15 on a stub canvas).
 
 **Every loop must close.** A non-alternating animation restarts on its first
 frame, so its last frame has to be the same picture: the field drifts exactly

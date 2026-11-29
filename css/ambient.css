@@ -549,6 +549,30 @@ body.amb-theme-night .amb-shard-i {
    in this theme is a short strand that stays where it was hung. */
 body.amb-theme-night .amb-gust { animation: none; }
 
+/* ── Canvas scenes (js/ambient-scenes.js) ─────────────────────
+   One canvas the size of the pin, drawn by script: the scene is scaled to
+   cover it there, so the canvas itself is never bigger than the pane and is
+   never transformed. It replaces the field, the glow and the shards, which
+   are hidden rather than given `content: none` (see the note above Off).
+   --amb-strength is the reader's slider: the pane's own colour shows through
+   the rest, which is what keeps the problem text readable over a bright sky. */
+.amb-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  pointer-events: none;
+  border-radius: inherit;
+  opacity: var(--amb-strength, 0.7);
+}
+body.amb-canvas-on .amb-pin::before,
+body.amb-canvas-on .amb-pin::after,
+body.amb-canvas-on .amb-shards,
+body.amb-canvas-on .amb-scene { display: none; }
+body:not(.amb-canvas-on) .amb-canvas,
+.amb-off .amb-canvas { display: none; }
+
 /* ── Off ────────────────────────────────────────────────────── */
 .amb-off .amb-pin::before,
 .amb-off .amb-pin::after { content: none; }

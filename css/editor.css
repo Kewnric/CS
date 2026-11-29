@@ -4858,6 +4858,38 @@ body.is-resizing .practice-panel { transition: none; }
   gap: 0.15rem;
 }
 .feel-voice-grid .feel-opt { min-width: 0; }
+
+/* The Background page's canvas scenes (js/ambient-scenes.js): a divider, the
+   strength slider, then each group's name in its own colour over its five. */
+.feel-sub {
+  margin: 0.35rem 0.1rem 0;
+  padding: 0.4rem 0.4rem 0.1rem;
+  border-top: 1px solid var(--border-color);
+  font-size: 0.62rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-tertiary);
+}
+.feel-group {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.3rem 0.5rem 0.1rem;
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  color: var(--g, var(--text-secondary));
+}
+.feel-group::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--g, var(--color-primary));
+  box-shadow: 0 0 6px var(--g, var(--color-primary));
+}
+.feel-scene-grid .feel-opt { padding: 0.28rem 0.5rem; }
 .feel-voice-grid .feel-opt-name,
 .feel-voice-grid .feel-opt-hint { overflow-wrap: anywhere; }
 .feel-vol-row .sfx-vol-range { flex: 1; min-width: 0; }

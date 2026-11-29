@@ -1473,7 +1473,7 @@ const SYNC_PREF_KEYS = [
   'ssp.termEngine', 'ssp.bossBreak', 'ssp.bossShake',
   // Typing, sound, voice
   'ssp.typeConfig', 'ssp.typingSfx', 'ssp.typingSfxVoice', 'ssp.typingSfxVol', 'ssp.speech', 'ssp.dictation',
-  'ssp.ost.autoplay', 'ssp.ambient', 'ssp.ambientTheme',
+  'ssp.ost.autoplay', 'ssp.ambient', 'ssp.ambientTheme', 'ssp.ambientStrength',
   // Look and motion
   'ssp.motion', 'ssp.glass', 'ssp.themes', 'ssp.libHolo', 'ssp.libHoloPics', 'ssp.hud', 'ssp.sidebarAuto', 'ssp.windowMemoryOff',
   // Language, notebooks, demos, drills, Codex
