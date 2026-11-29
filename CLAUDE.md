@@ -502,6 +502,9 @@ marks correct work wrong, silently.
   Storage is media-store.js's: IndexedDB on the device, and each picture under 1 MB copied to the cloud as its
   own doc (`_mdLiveIds` scans `brain.versions`); a bigger one stays on that device (the strip tags it "This
   device"). `_mdUsedIds` and `_mdSlots` (import) walk notes and directory canvases (`v.dirs`).
+  `.brain-imgs` is `position: relative; z-index: 1`, above the animated borders' layers that lie over the
+  text (Aurora's veil, Holo's foil, Galaxy's stars, Electric's sheens); a new border layer meant to sit over
+  pictures needs z-index 2+, and badges stay at 5+.
 - Run the full Playwright suite with `--workers=2`: at higher parallelism the single http-server makes
   random `page.goto` calls time out.
 

@@ -5616,8 +5616,16 @@ body.viz-no-anim .app-sidebar {
    text, the note's full width, shaped by their saved aspect ratio before they
    load. They take no pointer events, so a press on one drags, double-clicks
    and right-clicks the note as anywhere else on it. A picture this device does
-   not have (over 1 MB, kept on the device that pasted it) is the empty tint. */
+   not have (over 1 MB, kept on the device that pasted it) is the empty tint.
+   Lifted over the border's own layers: several lie across the whole card as
+   decoration for the text (Aurora's light curtains, Holo's foil and screen-blend
+   sheen, Galaxy's drifting stars, Electric's overlay-blend sheens), and on a
+   picture they read as stripes, glare and haze. Nothing between here and the
+   note is a stacking context (a border card is pinned to transform: none), so
+   z-index 1 puts them above every one of those, all of which are z-index auto. */
 .viz-node[data-type="comment"] .viz-comment-content .brain-imgs {
+  position: relative;
+  z-index: 1;
   display: flex;
   flex-direction: column;
   gap: 6px;
