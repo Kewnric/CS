@@ -3157,96 +3157,69 @@ function setBossShake(on) {
 
 /** Take down anything the effect left on screen. */
 function _bossBreakClear() {
+  if (typeof BossBreakFx !== 'undefined') BossBreakFx.stop();
   const ov = document.getElementById('boss-shatter-overlay');
   if (ov) ov.remove();
+  clearTimeout(_bossShakeTimer);
   const layout = document.querySelector('.practice-layout');
   if (layout) layout.classList.remove('boss-shake');
 }
 
+/* ── Which break plays ─────────────────────────────────────────
+   The Shards set's V1 to V3 (js/boss-break-fx.js), chosen on the Feel panel's
+   Boss break page. Picking one there turns the break back on and plays it, so
+   you see what you chose without beating a boss first. */
+const BOSS_FX_KEY = 'ssp.bossBreakFx';
+
+/** 'v1' | 'v2' | 'v3'; V1 Polygon shatter unless another was picked. */
+function bossBreakFx() {
+  let v = 'v1';
+  try { v = localStorage.getItem(BOSS_FX_KEY) || 'v1'; } catch (e) { /* private mode */ }
+  return /^v[123]$/.test(v) ? v : 'v1';
+}
+
+function setBossBreakFx(id) {
+  if (!/^v[123]$/.test(id)) return;
+  try { localStorage.setItem(BOSS_FX_KEY, id); } catch (e) { /* private mode */ }
+  try { localStorage.setItem(BOSS_BREAK_KEY, '1'); } catch (e) { /* private mode */ }
+  if (typeof feelSync === 'function') feelSync();
+  _bossDefeatShatter();
+}
+
 /**
- * Full-page "boss defeated" shatter: the screen flashes, then dozens of glassy
- * cyan polygon shards burst outward and rain down — Sword Art Online style.
- * Pure DOM/CSS, removes itself when finished. Honors prefers-reduced-motion.
+ * Full-page "boss defeated" break: the chosen Shards effect (V1 Polygon
+ * shatter, V2 Glass burst, V3 Data dissolve) from js/boss-break-fx.js, played
+ * once on a canvas over the page. Honors prefers-reduced-motion.
+ *
+ * It used to be ninety-six DOM shards and a BREAK banner; the effects are the
+ * user's "Anime Particle FX" Shards set, copied as they are.
  */
 function _bossDefeatShatter() {
   if (!bossBreakOn()) return;
   if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  let overlay = document.getElementById('boss-shatter-overlay');
-  if (overlay) overlay.remove();
+  _bossBreakClear();
+  if (typeof BossBreakFx === 'undefined') return;
+  // Stops with the bar it belongs to: leaving the problem must not leave the
+  // break playing over the next one (see the crit path above).
+  const wrap = document.getElementById('boss-health-wrapper');
+  const run = BossBreakFx.play(bossBreakFx(), { shake: bossShakeOn(), guard: wrap });
+  if (!run) return;
 
-  overlay = document.createElement('div');
-  overlay.id = 'boss-shatter-overlay';
-  overlay.className = 'boss-shatter-overlay';
-
-  // Flash, shockwave rings, and the crack lines that precede the burst
-  overlay.innerHTML =
-    '<div class="boss-shatter-flash"></div>' +
-    '<div class="boss-shatter-ring"></div>' +
-    '<div class="boss-shatter-ring boss-shatter-ring-2"></div>' +
-    '<div class="boss-shatter-text" data-text="BREAK">BREAK</div>';
-
-  // Hairline cracks radiating from the impact point just before the glass goes
-  let cracksHtml = '';
-  const CRACKS = 14;
-  for (let i = 0; i < CRACKS; i++) {
-    const a = (360 / CRACKS) * i + (Math.random() - 0.5) * 14;
-    cracksHtml += `<div class="boss-crack" style="
-      --crack-rot:${a.toFixed(1)}deg;
-      --crack-len:${(30 + Math.random() * 45).toFixed(0)}vmax;
-      --crack-delay:${(Math.random() * 0.1).toFixed(2)}s;"></div>`;
-  }
-  overlay.insertAdjacentHTML('beforeend', cracksHtml);
-
-  // Shards: glassy polygons bursting from the centre of the viewport. Sizes are
-  // weighted so a few large plates carry the silhouette and a spray of small
-  // splinters fills between them, instead of one uniform confetti cloud.
-  const SHARDS = 96;
-  const vw = window.innerWidth, vh = window.innerHeight;
-  let shardsHtml = '';
-  for (let i = 0; i < SHARDS; i++) {
-    const angle = (Math.PI * 2 * i) / SHARDS + (Math.random() - 0.5) * 0.7;
-    const big = i % 6 === 0;
-    const dist = (big ? 180 : 260) + Math.random() * Math.max(vw, vh) * (big ? 0.4 : 0.7);
-    const dx = Math.cos(angle) * dist;
-    const dy = Math.sin(angle) * dist + 140 + Math.random() * 260; // gravity pull
-    const size = big ? 46 + Math.random() * 52 : 8 + Math.random() * 26;
-    const rot = (Math.random() - 0.5) * 900;
-    const delay = Math.random() * 0.07;   // near-simultaneous; long stagger reads as a trickle
-    const dur = 1.2 + Math.random() * 0.9;
-    const p1 = Math.round(Math.random() * 40), p2 = Math.round(60 + Math.random() * 40);
-    const clip = Math.random() < 0.5
-      ? `polygon(${p1}% 0%, 100% ${p2}%, 0% 100%)`
-      : `polygon(50% 0%, 100% ${p1}%, ${p2}% 100%, 0% ${100 - p1}%)`;
-    const hue = 185 + Math.random() * 35; // icy cyan→blue
-    // Scatter the origins over a real area — spawning them all on one point is
-    // what made the first moments look like a solid clump.
-    shardsHtml += `<div class="boss-shard" style="
-      left:${(48 + (Math.random() - 0.5) * (big ? 30 : 44)).toFixed(1)}%;
-      top:${(44 + (Math.random() - 0.5) * (big ? 26 : 38)).toFixed(1)}%;
-      width:${size.toFixed(0)}px; height:${(size * (0.55 + Math.random() * 0.9)).toFixed(0)}px;
-      --shard-dx:${dx.toFixed(0)}px; --shard-dy:${dy.toFixed(0)}px; --shard-rot:${rot.toFixed(0)}deg;
-      --shard-delay:${delay.toFixed(2)}s; --shard-dur:${dur.toFixed(2)}s;
-      clip-path:${clip};
-      background:linear-gradient(135deg, hsl(${hue} 100% 92% / 0.98), hsl(${hue} 95% 72% / 0.85) 45%, hsl(${hue + 16} 90% 48% / 0.5));
-      box-shadow:0 0 14px hsl(${hue} 95% 70% / 0.85), inset 0 0 8px hsl(${hue} 100% 95% / 0.6);"></div>`;
-  }
-  overlay.insertAdjacentHTML('beforeend', shardsHtml);
-  document.body.appendChild(overlay);
-
-  // Screen shake on the practice layout for impact — its own switch, because
-  // moving the whole page is what people object to when they object.
+  // Screen shake on the practice layout, at the moment the break lands -- its
+  // own switch, because moving the whole page is what people object to.
   const layout = bossShakeOn() ? document.querySelector('.practice-layout') : null;
-  if (layout) {
-    layout.classList.remove('boss-shake');
-    void layout.offsetWidth;
-    layout.classList.add('boss-shake');
+  if (layout && run.hit != null) {
+    clearTimeout(_bossShakeTimer);
+    _bossShakeTimer = setTimeout(() => {
+      if (!BossBreakFx.playing()) return;
+      layout.classList.remove('boss-shake');
+      void layout.offsetWidth;
+      layout.classList.add('boss-shake');
+      _bossShakeTimer = setTimeout(() => layout.classList.remove('boss-shake'), 600);
+    }, run.hit * 1000);
   }
-
-  setTimeout(() => {
-    overlay.remove();
-    if (layout) layout.classList.remove('boss-shake');
-  }, 2600);
 }
+let _bossShakeTimer = 0;
 
 /* ── Browser full screen ───────────────────────────────────────
    Kept vendor-prefixed: Safari still only ships the webkit- names. */

@@ -1470,7 +1470,7 @@ const SYNC_PREF_KEYS = [
   // Editor, terminal, practice
   'editorFontSize', 'editorWordWrap', 'lineNumbersHidden', 'ssp.editorFx', 'ssp.editorFxBlur',
   'ssp.editorFxOverlay', 'ssp.editorFxSparks', 'ssp.editorFxTilt', 'ssp.peek', 'terminalCompilerOpts',
-  'ssp.termEngine', 'ssp.bossBreak', 'ssp.bossShake',
+  'ssp.termEngine', 'ssp.bossBreak', 'ssp.bossShake', 'ssp.bossBreakFx',
   // Typing, sound, voice
   'ssp.typeConfig', 'ssp.typingSfx', 'ssp.typingSfxVoice', 'ssp.typingSfxVol', 'ssp.speech', 'ssp.dictation',
   'ssp.ost.autoplay', 'ssp.ambient', 'ssp.ambientTheme', 'ssp.ambientStrength',

@@ -3006,75 +3006,12 @@ mark.diff-hit.current {
 .practice-kbd-row em { font-style: normal; font-size: 0.68rem; color: #6e7681; white-space: nowrap; }
 
 /* ============================================================
-   BOSS DEFEATED - SAO-style full-page glass shatter
+   BOSS DEFEATED - the Shards break (js/boss-break-fx.js)
+   One canvas over the whole page, drawn by script; it lets every click
+   through, so the attempt stays usable while it plays.
    ============================================================ */
 .boss-shatter-overlay { position: fixed; inset: 0; z-index: 99998; pointer-events: none; overflow: hidden; }
-.boss-shatter-flash { position: absolute; inset: 0; background: radial-gradient(circle at 50% 45%, rgba(190, 242, 255, 0.95), rgba(125, 211, 252, 0.35) 45%, transparent 75%); animation: bossFlash 0.55s ease-out forwards; }
-@keyframes bossFlash { 0% { opacity: 0; } 12% { opacity: 1; } 100% { opacity: 0; } }
-.boss-shatter-ring { position: absolute; left: 50%; top: 45%; width: 60px; height: 60px; margin: -30px 0 0 -30px; border-radius: 50%; border: 3px solid rgba(165, 243, 252, 0.9); box-shadow: 0 0 40px rgba(34, 211, 238, 0.8), inset 0 0 30px rgba(34, 211, 238, 0.5); animation: bossRing 0.9s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
-/* A second, slower ring gives the shockwave depth instead of one flat pop. */
-.boss-shatter-ring-2 { border-width: 2px; border-color: rgba(255, 255, 255, 0.75); animation: bossRing 1.25s cubic-bezier(0.16, 1, 0.3, 1) 0.12s forwards; }
-@keyframes bossRing { 0% { transform: scale(0.2); opacity: 1; } 100% { transform: scale(18); opacity: 0; } }
-
-/* Hairline cracks that shoot out from the impact point before the glass goes */
-.boss-crack {
-  position: absolute;
-  left: 50%;
-  top: 45%;
-  height: 2px;
-  width: var(--crack-len, 40vmax);
-  transform-origin: 0 50%;
-  transform: rotate(var(--crack-rot, 0deg)) scaleX(0);
-  background: linear-gradient(90deg, rgba(224, 250, 255, 0.95), rgba(34, 211, 238, 0.5) 45%, transparent);
-  box-shadow: 0 0 10px rgba(34, 211, 238, 0.8);
-  animation: bossCrack 0.7s cubic-bezier(0.12, 0.9, 0.2, 1) var(--crack-delay, 0s) forwards;
-  opacity: 0;
-}
-@keyframes bossCrack {
-  0%   { opacity: 0; transform: rotate(var(--crack-rot, 0deg)) scaleX(0); }
-  12%  { opacity: 1; }
-  55%  { opacity: 0.9; transform: rotate(var(--crack-rot, 0deg)) scaleX(1); }
-  100% { opacity: 0; transform: rotate(var(--crack-rot, 0deg)) scaleX(1); }
-}
-
-.boss-shatter-text { position: absolute; left: 50%; top: 42%; transform: translate(-50%, -50%) scale(0.6); font-family: var(--font-mono, monospace); font-weight: 900; font-size: 3.2rem; letter-spacing: 0.35em; color: #e0faff; text-shadow: 0 0 18px rgba(34, 211, 238, 0.9), 0 0 60px rgba(34, 211, 238, 0.6); animation: bossText 1.9s cubic-bezier(0.2, 1.4, 0.35, 1) forwards; opacity: 0; }
-/* Chromatic split under the word — reads as the glass refracting it. */
-.boss-shatter-text::before,
-.boss-shatter-text::after {
-  content: attr(data-text);
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-}
-.boss-shatter-text::before { color: rgba(255, 60, 120, 0.65); animation: bossTextSplitA 1.9s ease-out forwards; }
-.boss-shatter-text::after  { color: rgba(80, 240, 255, 0.65); animation: bossTextSplitB 1.9s ease-out forwards; }
-@keyframes bossText {
-  0%   { opacity: 0; transform: translate(-50%, -50%) scale(0.5) skewX(-14deg); letter-spacing: 0.9em; }
-  16%  { opacity: 1; transform: translate(-50%, -50%) scale(1.12) skewX(0deg); letter-spacing: 0.3em; }
-  32%  { transform: translate(-50%, -50%) scale(1) ; letter-spacing: 0.35em; }
-  78%  { opacity: 1; }
-  100% { opacity: 0; transform: translate(-50%, -54%) scale(1.06); letter-spacing: 0.42em; }
-}
-@keyframes bossTextSplitA {
-  0%, 100% { transform: translate(0, 0); opacity: 0; }
-  18%      { transform: translate(-5px, 2px); opacity: 0.8; }
-  50%      { transform: translate(-2px, 0); opacity: 0.35; }
-}
-@keyframes bossTextSplitB {
-  0%, 100% { transform: translate(0, 0); opacity: 0; }
-  18%      { transform: translate(5px, -2px); opacity: 0.8; }
-  50%      { transform: translate(2px, 0); opacity: 0.35; }
-}
-.boss-shard { position: absolute; animation: bossShard var(--shard-dur, 1.4s) cubic-bezier(0.17, 0.85, 0.3, 1) var(--shard-delay, 0s) forwards; opacity: 0; will-change: transform, opacity; }
-@keyframes bossShard {
-  /* Barely a beat at the impact point before they scatter — a longer hold piled
-     every shard on the centre for the first third of a second. */
-  0%   { opacity: 0; transform: translate(0, 0) rotate(0deg) scale(0.3); }
-  4%   { opacity: 1; transform: translate(calc(var(--shard-dx, 200px) * 0.03), calc(var(--shard-dy, 300px) * 0.02)) rotate(0deg) scale(1.05); }
-  32%  { transform: translate(calc(var(--shard-dx, 200px) * 0.46), calc(var(--shard-dy, 300px) * 0.32)) rotate(calc(var(--shard-rot, 180deg) * 0.34)) scale(0.95); }
-  72%  { opacity: 0.9; }
-  100% { opacity: 0; transform: translate(var(--shard-dx, 200px), var(--shard-dy, 300px)) rotate(var(--shard-rot, 180deg)) scale(0.42); }
-}
+canvas.boss-shatter-overlay { display: block; width: 100%; height: 100%; }
 .boss-shake { animation: bossShake 0.5s ease-in-out; }
 @keyframes bossShake {
   0%, 100% { transform: translate(0, 0); }

@@ -135,12 +135,24 @@ function _feelAmbRows() {
                  onclick: 'if (ambEnabled()) toggleAmbient();' });
 }
 
-/** The boss break: the shake as its own switch, and Off. */
+/** The boss break: which Shards effect plays (V1 to V3, js/boss-break-fx.js),
+    then the shake as its own switch, and Off. Picking an effect plays it. */
 function _feelBreakRows() {
   if (typeof bossBreakOn !== 'function') return '';
   const on = bossBreakOn();
   const shake = typeof bossShakeOn === 'function' ? bossShakeOn() : true;
-  return _feelOpt({ name: 'Full break', hint: 'critical hit, then the glass shatters',
+  let fx = '';
+  if (typeof BossBreakFx !== 'undefined' && typeof setBossBreakFx === 'function') {
+    const cur = typeof bossBreakFx === 'function' ? bossBreakFx() : 'v1';
+    fx = '<div class="feel-group" style="--g:#5fe3ff">Shards</div>'
+       + BossBreakFx.variants.map(v => _feelOpt({
+           name: v.v + ' ' + v.name, hint: v.hint, on: on && v.id === cur,
+           title: v.desc + ' (plays it now)',
+           onclick: "setBossBreakFx('" + v.id + "')"
+         })).join('')
+       + '<div class="feel-sub">Impact</div>';
+  }
+  return fx + _feelOpt({ name: 'Full break', hint: 'critical hit, then the glass shatters',
                     on: on && shake, onclick: 'setBossBreak(true); setBossShake(true);',
                     title: 'Break the screen and shake the layout when the boss reaches 0' })
        + _feelOpt({ name: 'No shake', hint: 'the glass breaks, the page holds still',

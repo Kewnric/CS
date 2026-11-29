@@ -163,6 +163,15 @@ opens at full HP; current HP is the edits between your code and the reference
 (|a| + |b| - 2·LCS, summed over files), capped at full. No reference means no
 bar. Tests: `tests/boss-hp-starter.spec.js`.
 
+**Boss break** (`_bossDefeatShatter`, when HP reaches 0): one of the Shards set's V1 Polygon shatter /
+V2 Glass burst / V3 Data dissolve, copied from the user's "Anime Particle FX" page into
+`js/boss-break-fx.js` (one IIFE; `BossBreakFx.play(id, { shake, guard })`). It plays once on a
+full-screen canvas `#boss-shatter-overlay` (pointer-events none) and removes itself; it stops early if
+`guard` (the boss bar) leaves the page or the hash changes. The choice is `ssp.bossBreakFx` (synced),
+picked on the Feel panel's Boss break page, which plays it as a preview; "No shake" also stills the
+effect's own shake, and the layout shake lands at the variant's `hit` second. After any change:
+`node tools/test-boss-break-fx.js`.
+
 **Run Code** (`preprocessMultiFile` → `mergeTranslationUnit`) builds one
 translation unit: it inlines `#include "local.h"` from the file you are on,
 links a companion `.c` whose header is in the unit (`utils.c` ↔ `utils.h`),
