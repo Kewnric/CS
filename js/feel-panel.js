@@ -144,7 +144,12 @@ function _feelBreakRows() {
   let fx = '';
   if (typeof BossBreakFx !== 'undefined' && typeof setBossBreakFx === 'function') {
     const cur = typeof bossBreakFx === 'function' ? bossBreakFx() : 'v1';
-    fx = '<div class="feel-group" style="--g:#5fe3ff">Shards</div>'
+    /* The first break, from before the Shards set: kept for anyone who
+       preferred it. */
+    fx = _feelOpt({ name: 'Original', hint: 'cracks, the BREAK banner, glass shards',
+                    on: on && cur === 'orig', title: 'The first glass shatter (plays it now)',
+                    onclick: "setBossBreakFx('orig')" })
+       + '<div class="feel-group" style="--g:#5fe3ff">Shards</div>'
        + BossBreakFx.variants.map(v => _feelOpt({
            name: v.v + ' ' + v.name, hint: v.hint, on: on && v.id === cur,
            title: v.desc + ' (plays it now)',
@@ -155,7 +160,7 @@ function _feelBreakRows() {
   /* Its own switch, not a fourth impact row: it goes with any of them. */
   const dim = typeof bossBreakDimOn === 'function'
     ? '<div class="feel-sub">Screen</div>' + _feelOpt({
-        name: 'Darken screen', hint: bossBreakDimOn() ? 'on: the page dims behind the break' : 'off: the page stays as bright as it is',
+        name: 'Darken screen', hint: bossBreakDimOn() ? 'on: the page dims behind V1 to V3' : 'off: the page stays as bright as it is',
         on: bossBreakDimOn(), title: 'Dim the page behind the break (click to switch)',
         onclick: 'toggleBossBreakDim();' })
     : '';

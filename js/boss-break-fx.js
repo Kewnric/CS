@@ -65,17 +65,19 @@ function wob(p,dt){p.vx+=Math.sin(p.t*7+p.y*.05)*30*dt}
 
 /* ---------- the word that breaks ----------
    In place of the source's avatar (V1), crystal pane (V2) and crystal (V3):
-   BREAK, in the old banner's look (the app's mono face, 900, wide spacing,
-   cyan with a pink/cyan split), large enough to shatter. */
+   BREAK, in the old banner's colours (the app's mono face, 900, cyan with a
+   pink/cyan split), set tight and only a little larger than the banner was:
+   about 6% of the width, letters 0.06em apart (the user found 13% and 0.3em
+   too big and too spread out). */
 const WORD='BREAK';
 function wordFont(){let f='';try{f=getComputedStyle(document.documentElement).getPropertyValue('--font-mono').trim()}catch(e){}return f||"'JetBrains Mono',Consolas,monospace"}
 function wordDraw(g,m,how){g.font=`900 ${m.fs}px ${m.fam}`;g.textAlign='center';g.textBaseline='middle';let x=W/2;if('letterSpacing'in g){g.letterSpacing=m.sp+'px';x+=m.sp/2}g[how](WORD,x,H/2)}
 /* Its mask and its box, read from the ink (not measureText, which not every
    browser widens for letter spacing). */
-function wordMask(){const fs=Math.round(Math.min(W*.13,H*.22)),w0={fs,sp:fs*.3,fam:wordFont()};
+function wordMask(){const fs=Math.round(Math.max(48,Math.min(W*.06,H*.11))),w0={fs,sp:fs*.06,fam:wordFont()};
  const m=Object.assign(mask(g=>{wordDraw(g,w0,'fillText')}),w0);let x0=W,x1=0,y0=H,y1=0;
  for(const[x,y]of m.pts(3)){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}
- if(x1<=x0){x0=W/2-fs*2;x1=W/2+fs*2;y0=H/2-fs*.36;y1=H/2+fs*.36}
+ if(x1<=x0){x0=W/2-fs*1.6;x1=W/2+fs*1.6;y0=H/2-fs*.36;y1=H/2+fs*.36}
  return Object.assign(m,{x0,x1,y0,y1,cx:(x0+x1)/2,cy:(y0+y1)/2,w:x1-x0,h:y1-y0})}
 /* The word in light, drawn once at full resolution: the crystal's colours top
    to bottom, a cyan glow, a pale rim. */
@@ -97,13 +99,13 @@ const SA=[
 {name:'Polygon shatter',desc:'BREAK flickers, flashes white and bursts into drifting blue polygons, the classic defeat shatter.',len:2.8,trail:.5,
 init(E){const m=E.m=wordMask();E.cx=m.cx;E.cy=m.cy;wordPics(E,m);E.glo=tint(m.cv,'#3fc8ff',S*.05);E.wht=tint(m.cv,'#e8fbff',S*.03)},
 tick(E,t,dt){const m=E.m;if(t<V1B-.1)emit(40,dt,()=>add({k:'sq',c:'#9feaff',s:R(1.5,3),x:R(m.x0,m.x1),y:R(m.y0,m.y1),vy:-R(30,80),life:R(.4,.8),a:.7}));
- if(at(E,'s',t>V1B)){const c=Math.max(7,m.fs/14|0),cx=E.cx,my=E.cy;for(let y=m.y0-c;y<m.y1+c;y+=c)for(let x=m.x0-c;x<m.x1+c;x+=c){for(const[tri,ox,oy]of[[[0,0,c,0,0,c],c/3,c/3],[[c,0,c,c,0,c],2*c/3,2*c/3]]){const px=x+ox,py=y+oy;if(!m.hit(px,py))continue;const v=tri.map((q,j)=>q-(j%2?oy:ox)),dx=px-cx,dy=py-my,L=Math.hypot(dx,dy)||1,sp=R(60,240);add({k:'sh',v,s:1,s1:.4,x:px,y:py,vx:dx/L*sp+R(-30,30),vy:dy/L*sp*.6-R(60,180),ay:-25,dr:1.1,vr:R(-4.5,4.5),vf:R(-6,6),fl:R(0,3),life:R(1,1.9),fi:.01,fo:.55,c:'#e8fbff',c2:'rgba(110,215,255,.55)',dl:R(0,.05)})}}
+ if(at(E,'s',t>V1B)){const c=Math.max(5,m.fs/15|0),cx=E.cx,my=E.cy;for(let y=m.y0-c;y<m.y1+c;y+=c)for(let x=m.x0-c;x<m.x1+c;x+=c){for(const[tri,ox,oy]of[[[0,0,c,0,0,c],c/3,c/3],[[c,0,c,c,0,c],2*c/3,2*c/3]]){const px=x+ox,py=y+oy;if(!m.hit(px,py))continue;const v=tri.map((q,j)=>q-(j%2?oy:ox)),dx=px-cx,dy=py-my,L=Math.hypot(dx,dy)||1,sp=R(60,240);add({k:'sh',v,s:1,s1:.4,x:px,y:py,vx:dx/L*sp+R(-30,30),vy:dy/L*sp*.6-R(60,180),ay:-25,dr:1.1,vr:R(-4.5,4.5),vf:R(-6,6),fl:R(0,3),life:R(1,1.9),fi:.01,fo:.55,c:'#e8fbff',c2:'rgba(110,215,255,.55)',dl:R(0,.05)})}}
   for(let i=0;i<70;i++)add({k:'tw',c:'#bff6ff',s:R(1.5,3.5),x:R(m.x0,m.x1),y:R(m.y0,m.y1),vx:R(-80,80),vy:-R(30,160),dr:1.5,life:R(.4,.9),rot:R(0,9)})}},
 under(E,t){if(t>=V1B)return;const fl=t>.15&&t<.45&&Math.random()<.16,a=cl(t/.15)*(fl?.35:.9),dx=fl?R(-8,8):0;wordSplit(E,a*.55,dx);ctx.globalCompositeOperation='lighter';ctx.globalAlpha=a;ctx.drawImage(E.glo,dx,0,W,H);ctx.globalCompositeOperation='source-over';ctx.drawImage(E.img,dx,0,W,H);const w=cl((t-.45)/.25);if(w>0){ctx.globalCompositeOperation='lighter';ctx.globalAlpha=w;ctx.drawImage(E.wht,0,0,W,H)}},
 top(E,t){const k=cl((t-V1B)/.4),r=E.m.w*.5;if(k>0&&k<1){glow(E.cx,E.cy,r*(.5+k*.6),'#bff6ff',(1-k)*.9,true);ring(E.cx,E.cy,r*(.2+eo(k)*.8),3*(1-k)+.5,'#bff6ff',1-k)}}},
 
 {name:'Glass burst',desc:'BREAK cracks and explodes; shards tumble, catch the light and pop into sparkles.',len:2.6,trail:.5,
-init(E){const m=E.m=wordMask();E.cx=m.cx;E.cy=m.cy;wordPics(E,m);E.glo=tint(m.cv,'#5fd8ff',S*.04);E.pts=m.pts(Math.max(3,m.fs/30|0));
+init(E){const m=E.m=wordMask();E.cx=m.cx;E.cy=m.cy;wordPics(E,m);E.glo=tint(m.cv,'#5fd8ff',S*.04);E.pts=m.pts(Math.max(2,m.fs/30|0));
  E.cr=[];for(let i=0;i<9;i++){const a=i/9*TAU+R(-.2,.2);E.cr.push([a,R(.45,.7),a+R(.12,.3),R(.85,1.1)])}},
 tick(E,t){if(at(E,'b',t>GB)){shake(E,.25,7);const n=Math.max(140,Math.min(320,E.pts.length/3|0));for(let i=0;i<n;i++){const q=PK(E.pts)||[E.cx,E.cy],a=Math.atan2(q[1]-E.cy,q[0]-E.cx)+R(-.6,.6),v=R(.25,1.3)*S*1.3;add({k:'sh',v:shardV(S*R(.012,.045),RI(3,4)),s:1,x:q[0],y:q[1],vx:Math.cos(a)*v,vy:Math.sin(a)*v-R(0,S*.5),ay:S*1.1,dr:2,vr:R(-9,9),vf:R(-12,12),fl:R(0,3),life:R(.6,1.3),fi:.01,fo:.2,c:'#effcff',c2:'rgba(140,225,255,.5)',end:popFn})}for(let i=0;i<70;i++){const a=R(0,TAU),v=R(.5,1.6)*S;add({k:'st',c:PK(['#ffffff','#9feaff']),s:R(1,2),x:E.cx,y:E.cy,vx:Math.cos(a)*v,vy:Math.sin(a)*v,dr:3.5,life:R(.3,.6),len:.05})}}},
 under(E,t){if(t>GB)return;const k=t/GB,{cx,cy}=E,m=E.m,rx=m.w*.55,ry=m.h*.75,q=Math.sin(t*40)*k*2.5;glow(cx,cy,rx*(.9+k*.3),'#5fd8ff',.3+.5*k,false);
@@ -112,7 +114,7 @@ under(E,t){if(t>GB)return;const k=t/GB,{cx,cy}=E,m=E.m,rx=m.w*.55,ry=m.h*.75,q=M
 top(E,t){const k=cl((t-GB)/.45);if(k>0&&k<1){glow(E.cx,E.cy,S*(.2+.3*k),'#ffffff',1-k,true);ring(E.cx,E.cy,eo(k)*S*.7,5*(1-k)+.5,'#bff6ff',1-k)}}},
 
 {name:'Data dissolve',desc:'BREAK materialises under a scan beam, then the beam sweeps back down and breaks it into data.',len:2.7,trail:.4,
-init(E){const m=wordMask(),pad=m.fs*.15;E.b={cx:m.cx,cy:m.cy,h:m.h,w:m.w,top:m.y0-pad,bot:m.y1+pad};E.img=wordImg(m);E.st=Math.max(4,S/95|0);E.pts=m.pts(E.st).sort((a,b)=>a[1]-b[1]);E.pi=0},
+init(E){const m=wordMask(),pad=m.fs*.15;E.b={cx:m.cx,cy:m.cy,h:m.h,w:m.w,top:m.y0-pad,bot:m.y1+pad};E.img=wordImg(m);E.st=Math.max(3,m.fs/20|0);E.pts=m.pts(E.st).sort((a,b)=>a[1]-b[1]);E.pi=0},
 tick(E,t){if(t<DU+DH)return;const y=scanY(E,t);while(E.pi<E.pts.length&&E.pts[E.pi][1]<y){const q=E.pts[E.pi++];add({k:Math.random()<.7?'sq':'g',c:PK(['#7fe6ff','#ffffff','#3aa8ff','#bff6ff']),s:R(1.5,E.st*.9),x:q[0],y:q[1],vx:R(10,80),vy:-R(25,120),ay:-25,vr:R(-4,4),life:R(.6,1.1),fi:.01,fo:.7,a:.9,fn:wob})}},
 under(E,t){const b=E.b,y=scanY(E,t);if(y<b.bot){ctx.save();ctx.beginPath();ctx.rect(0,y,W,b.bot-y);ctx.clip();ctx.globalCompositeOperation='source-over';ctx.globalAlpha=1;ctx.drawImage(E.img,0,0,W,H);ctx.globalAlpha=.12;ctx.fillStyle='#000';for(let yy=b.top+((t*40)%4);yy<b.bot;yy+=4)ctx.fillRect(b.cx-b.w*.6,yy,b.w*1.2,1.5);ctx.restore()}
  if(t<DU||(t>DU+DH&&t<DU+DH+DD+.05)){ctx.globalCompositeOperation='lighter';ctx.globalAlpha=.9;ctx.drawImage(spr('#5fe3ff',0),b.cx-b.w*.65,y-S*.03,b.w*1.3,S*.06);ctx.fillStyle='#e8fbff';ctx.fillRect(b.cx-b.w*.56,y-1,b.w*1.12,2)}}},
