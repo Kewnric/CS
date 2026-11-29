@@ -2,13 +2,15 @@
 /* Plays V1 to V3 of js/boss-break-fx.js under Node, on a stub 2D context, and
    checks that:
    - the file adds exactly one global, BossBreakFx, with three variants;
-   - each plays through its whole length without throwing, makes particles,
-     and takes its canvas off the page at the end;
+   - what breaks is the word BREAK (no avatar or crystal is drawn any more);
+   - each plays through its whole length (3 s at most) without throwing,
+     makes particles, and takes its canvas off the page at the end;
+   - "Darken screen" off lays no dark blue over the page, on does;
    - stop() and a guard element leaving the page end it early;
    - "No shake" keeps the effect's own shake at zero.
-   getImageData answers "solid" everywhere, so the masks (the avatar, the
-   crystal) are full and every shard path runs. It does not judge how anything
-   looks: that needs a browser.
+   getImageData answers "solid" in a band across the middle, the size of the
+   word, so every shard path runs on a word-shaped mask. It does not judge how
+   anything looks: that needs a browser.
 
    Usage: node tools/test-boss-break-fx.js [repo root] */
 'use strict';
@@ -22,7 +24,7 @@ const src = fs.readFileSync(path.join(root, 'js/boss-break-fx.js'), 'utf8');
 let fails = 0;
 const ok = (cond, msg) => { if (!cond) { fails++; console.log('FAIL ' + msg); } };
 
-let maxShift = 0;
+let dimFills = 0;
 function stubCtx(canvas) {
   const store = { canvas };
   const fn = () => {};
@@ -32,7 +34,15 @@ function stubCtx(canvas) {
       if (k in t) return t[k];
       if (k === 'createLinearGradient' || k === 'createRadialGradient' || k === 'createPattern') return () => gradient;
       if (k === 'measureText') return (s) => ({ width: String(s).length * 7 });
-      if (k === 'getImageData') return (x, y, w, h) => ({ width: w, height: h, data: new Uint8ClampedArray((w | 0) * (h | 0) * 4).fill(255) });
+      if (k === 'getImageData') return (x, y, w, h) => {
+        // Solid where the word would be: a band 60% wide, 18% tall, centred.
+        const d = new Uint8ClampedArray((w | 0) * (h | 0) * 4);
+        for (let yy = Math.round(h * 0.41); yy < Math.round(h * 0.59); yy++)
+          for (let xx = Math.round(w * 0.2); xx < Math.round(w * 0.8); xx++) d[(yy * w + xx) * 4 + 3] = 255;
+        return { width: w, height: h, data: d };
+      };
+      // The darkening is the only fill in the set's dark blue.
+      if (k === 'fillRect') return () => { if (String(t.fillStyle).startsWith('rgba(4,9,18')) dimFills++; };
       return fn;
     },
     set(t, k, v) { t[k] = v; return true; },
@@ -66,18 +76,20 @@ ok(added.length === 1 && added[0] === 'BossBreakFx', 'one global, BossBreakFx (g
 
 const FX = sandbox.BossBreakFx;
 ok(FX.variants.length === 3, 'three variants');
-ok(FX.variants.map((v) => v.name).join('|') === 'Polygon shatter|Glass burst|Data dissolve', 'V1-V3 are the Shards set\'s first three');
+ok(FX.variants.map((v) => v.name).join('|') === 'Polygon shatter|Glass burst|Data dissolve', "V1-V3 are the Shards set's first three");
+ok(!/function (figure|crystal|crystalImg)\b/.test(src) && /const WORD='BREAK'/.test(src), 'the word BREAK is what breaks; no avatar or crystal is drawn');
 
 let now = 0;
 function frames(n) { for (let i = 0; i < n; i++) { const q = rafQ; rafQ = []; now += 1000 / 60; q.forEach((cb) => cb(now)); } }
 
 for (const v of FX.variants) {
   for (const shake of [true, false]) {
-    maxShift = 0;
-    let peak = 0, run;
+    const dim = shake;              // darkening on with one pass, off with the other
+    let maxShift = 0, peak = 0, run;
+    dimFills = 0;
     try {
-      run = FX.play(v.id, { shake });
-      ok(run && run.len > 0, v.id + ' returns its length');
+      run = FX.play(v.id, { shake, dim });
+      ok(run && run.len > 0 && run.len <= 3, v.id + ' runs 3 s at most (got ' + (run && run.len) + ')');
       ok(body.children.length === 1 && body.children[0].id === 'boss-shatter-overlay', v.id + ' puts one overlay canvas on the page');
       for (let i = 0; i < Math.ceil(run.len * 60) + 30 && FX.playing(); i++) { frames(1); peak = Math.max(peak, FX._count()); maxShift = Math.max(maxShift, FX._shift()); }
     } catch (e) {
@@ -87,6 +99,7 @@ for (const v of FX.variants) {
     }
     ok(peak > 20, v.id + ' made particles (peak ' + peak + ')');
     ok(!FX.playing() && body.children.length === 0, v.id + ' removes itself when done');
+    ok(dim ? dimFills > 0 : dimFills === 0, v.id + ' darkens the screen only when asked (dim ' + dim + ', fills ' + dimFills + ')');
     if (!shake) ok(maxShift === 0, v.id + ' holds still with No shake (moved ' + maxShift.toFixed(2) + 'px)');
     // Glass burst is the one with its own shake in the source: it must still have it.
     if (shake && v.id === 'v2') ok(maxShift > 0, 'v2 still shakes with shake on');
@@ -102,5 +115,5 @@ ok(!FX.playing() && body.children.length === 0, 'it stops when its boss bar leav
 ok(FX.play('v9') && FX.playing(), 'an unknown id plays V1');
 FX.stop();
 
-console.log(fails ? fails + ' failed' : 'V1-V3 played through (shake on and off), stop and guard ok');
+console.log(fails ? fails + ' failed' : 'V1-V3 break the word BREAK in 3 s or less; shake, darken, stop and guard ok');
 process.exit(fails ? 1 : 0);

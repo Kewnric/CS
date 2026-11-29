@@ -3178,6 +3178,22 @@ function bossBreakFx() {
   return /^v[123]$/.test(v) ? v : 'v1';
 }
 
+/* Whether the page darkens behind the break (the Shards set's dark blue at
+   60%). On by default: the effect was drawn on that colour. */
+const BOSS_DIM_KEY = 'ssp.bossBreakDim';
+
+function bossBreakDimOn() {
+  try { return localStorage.getItem(BOSS_DIM_KEY) !== '0'; } catch (e) { return true; }
+}
+
+/** Flip it, and play the break so the difference shows at once. */
+function toggleBossBreakDim() {
+  const next = !bossBreakDimOn();
+  try { localStorage.setItem(BOSS_DIM_KEY, next ? '1' : '0'); } catch (e) { /* private mode */ }
+  if (typeof feelSync === 'function') feelSync();
+  if (bossBreakOn()) _bossDefeatShatter();
+}
+
 function setBossBreakFx(id) {
   if (!/^v[123]$/.test(id)) return;
   try { localStorage.setItem(BOSS_FX_KEY, id); } catch (e) { /* private mode */ }
@@ -3202,7 +3218,7 @@ function _bossDefeatShatter() {
   // Stops with the bar it belongs to: leaving the problem must not leave the
   // break playing over the next one (see the crit path above).
   const wrap = document.getElementById('boss-health-wrapper');
-  const run = BossBreakFx.play(bossBreakFx(), { shake: bossShakeOn(), guard: wrap });
+  const run = BossBreakFx.play(bossBreakFx(), { shake: bossShakeOn(), dim: bossBreakDimOn(), guard: wrap });
   if (!run) return;
 
   // Screen shake on the practice layout, at the moment the break lands -- its

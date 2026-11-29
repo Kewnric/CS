@@ -165,10 +165,13 @@ bar. Tests: `tests/boss-hp-starter.spec.js`.
 
 **Boss break** (`_bossDefeatShatter`, when HP reaches 0): one of the Shards set's V1 Polygon shatter /
 V2 Glass burst / V3 Data dissolve, copied from the user's "Anime Particle FX" page into
-`js/boss-break-fx.js` (one IIFE; `BossBreakFx.play(id, { shake, guard })`). It plays once on a
+`js/boss-break-fx.js` (one IIFE; `BossBreakFx.play(id, { shake, dim, guard })`). What breaks is always
+the word BREAK (`wordMask` / `wordImg`, the old banner's mono look), never the source's avatar or
+crystal, and each runs about 2.7 s (the user found the source's 4.4-6 s too long). It plays once on a
 full-screen canvas `#boss-shatter-overlay` (pointer-events none) and removes itself; it stops early if
 `guard` (the boss bar) leaves the page or the hash changes. The choice is `ssp.bossBreakFx` (synced),
-picked on the Feel panel's Boss break page, which plays it as a preview; "No shake" also stills the
+picked on the Feel panel's Boss break page, which plays it as a preview; "Darken screen" there
+(`ssp.bossBreakDim`, synced, default on) lays the set's dark blue over the page; "No shake" also stills the
 effect's own shake, and the layout shake lands at the variant's `hit` second. After any change:
 `node tools/test-boss-break-fx.js`.
 

@@ -152,6 +152,13 @@ function _feelBreakRows() {
          })).join('')
        + '<div class="feel-sub">Impact</div>';
   }
+  /* Its own switch, not a fourth impact row: it goes with any of them. */
+  const dim = typeof bossBreakDimOn === 'function'
+    ? '<div class="feel-sub">Screen</div>' + _feelOpt({
+        name: 'Darken screen', hint: bossBreakDimOn() ? 'on: the page dims behind the break' : 'off: the page stays as bright as it is',
+        on: bossBreakDimOn(), title: 'Dim the page behind the break (click to switch)',
+        onclick: 'toggleBossBreakDim();' })
+    : '';
   return fx + _feelOpt({ name: 'Full break', hint: 'critical hit, then the glass shatters',
                     on: on && shake, onclick: 'setBossBreak(true); setBossShake(true);',
                     title: 'Break the screen and shake the layout when the boss reaches 0' })
@@ -160,7 +167,8 @@ function _feelBreakRows() {
                     title: 'Keep the shatter but stop the screen shake' })
        + _feelOpt({ name: 'Off', hint: 'no critical hit, no glass', on: !on,
                     title: 'No effect at all when the boss reaches 0',
-                    onclick: 'setBossBreak(false);' });
+                    onclick: 'setBossBreak(false);' })
+       + dim;
 }
 
 /* Order is the order you meet them: the sound you hear as you type, then what
