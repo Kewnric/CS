@@ -5612,6 +5612,109 @@ body.viz-no-anim .app-sidebar {
 }
 .viz-node[data-type="comment"] .brain-code code { font: inherit; color: inherit; background: none; padding: 0; border: 0; }
 
+/* Pictures pasted into a note (viz-brain.js brainNoteImagesHTML): above the
+   text, the note's full width, shaped by their saved aspect ratio before they
+   load. They take no pointer events, so a press on one drags, double-clicks
+   and right-clicks the note as anywhere else on it. A picture this device does
+   not have (over 1 MB, kept on the device that pasted it) is the empty tint. */
+.viz-node[data-type="comment"] .viz-comment-content .brain-imgs {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 8px;
+  white-space: normal;
+}
+.viz-node[data-type="comment"] .viz-comment-content .brain-imgs:last-child { margin-bottom: 0; }
+.viz-node[data-type="comment"] .viz-comment-content .brain-img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 6px;
+  background: rgba(240, 246, 252, 0.06);
+  border: 1px solid rgba(240, 246, 252, 0.08);
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+/* The note window's pictures: a strip of thumbnails over the text box. */
+.viz-ce-imgs {
+  display: flex;
+  gap: 8px;
+  flex-shrink: 0;
+  padding: 10px 1.25rem;
+  background: #0d1117;
+  border-bottom: 1px solid #30363d;
+  overflow-x: auto;
+}
+.viz-ce-imgs[hidden] { display: none; }
+.viz-ce-img {
+  position: relative;
+  flex: 0 0 auto;
+  height: 72px;
+  margin: 0;
+  border-radius: 8px;
+  overflow: hidden;
+  border: 1px solid #30363d;
+  background: #000;
+}
+.viz-ce-img img {
+  display: block;
+  height: 100%;
+  width: auto;
+  max-width: 180px;
+  object-fit: cover;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+.viz-ce-img-x {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  width: 22px;
+  height: 22px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: rgba(1, 4, 9, 0.78);
+  color: #e6edf3;
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity 0.15s ease, background-color 0.15s ease;
+}
+.viz-ce-img-x svg { width: 14px; height: 14px; }
+.viz-ce-img:hover .viz-ce-img-x,
+.viz-ce-img-x:focus-visible { opacity: 1; }
+.viz-ce-img-x:hover { background: #f85149; color: #fff; }
+@media (hover: none) { .viz-ce-img-x { opacity: 1; } }
+.viz-ce-img-tag {
+  position: absolute;
+  left: 4px;
+  bottom: 4px;
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: rgba(1, 4, 9, 0.78);
+  color: #fbbf24;
+  font-size: 10px;
+  line-height: 1.4;
+}
+.viz-ce-img.is-pending {
+  width: 96px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  color: #8b949e;
+  font-size: 0.75rem;
+}
+.viz-ce-img.is-pending svg { width: 18px; height: 18px; animation: spin 1s linear infinite; }
+@media (prefers-reduced-motion: reduce) { .viz-ce-img.is-pending svg { animation: none; } }
+/* A picture file dragged over the window. */
+.viz-comment-editor-window.is-drop { outline: 2px dashed #06b6d4; outline-offset: -4px; }
+
 /* ── Brain | Build Mode ────────────────────────────────────────
    The strip's two switches. Build Mode names the libraries it shows and opens
    a menu of them; the menu sits on <body> (the strip clips its overflow). */

@@ -126,6 +126,7 @@ function _mdRemember(rec) {
     thumb: rec.thumb ? URL.createObjectURL(rec.thumb) : null,
     w: rec.w || 0, h: rec.h || 0,
     type: (rec.blob && rec.blob.type) || rec.type || '',
+    size: rec.blob ? rec.blob.size : 0,
     bytes: (rec.blob ? rec.blob.size : 0) + (rec.thumb ? rec.thumb.size : 0)
   });
 }
@@ -157,6 +158,13 @@ function mediaInfo(v) {
   if (!mediaIsRef(v)) return null;
   const p = _mdPics.get(v.slice(MEDIA_PREFIX.length));
   return p ? { type: p.type || '', w: p.w || 0, h: p.h || 0 } : null;
+}
+
+/** The stored picture's own size in bytes (what the cloud copy would be), or 0 if not on this device. */
+function mediaBytes(v) {
+  if (!mediaIsRef(v)) return 0;
+  const p = _mdPics.get(v.slice(MEDIA_PREFIX.length));
+  return p ? p.size || 0 : 0;
 }
 
 /** What to put in src= (or url()) for a saved picture value. */
@@ -455,7 +463,21 @@ function _mdSlots(app, sheets, fn) {
     };
     banners(app.nodes);
     if (app.codingStash) banners(app.codingStash.nodes);
-    if (app.brain && typeof app.brain === 'object') banners(app.brain.folders);
+    if (app.brain && typeof app.brain === 'object') {
+      banners(app.brain.folders);
+      // Pictures pasted into Brain notes (viz-brain.js `images`), on each canvas
+      // and on every directory note's own canvas (brain-dir.js `dirs`).
+      const notes = list => {
+        if (Array.isArray(list)) list.forEach(n => {
+          if (n && Array.isArray(n.images)) n.images.forEach(im => { if (im && typeof im === 'object') fn(im, 'src'); });
+        });
+      };
+      (Array.isArray(app.brain.versions) ? app.brain.versions : []).forEach(v => {
+        if (!v || typeof v !== 'object') return;
+        notes(v.nodes);
+        if (v.dirs && typeof v.dirs === 'object') Object.keys(v.dirs).forEach(k => notes(v.dirs[k] && v.dirs[k].nodes));
+      });
+    }
     (app.notebooks || []).forEach(nb => ((nb && nb.sections) || []).forEach(sec =>
       ((sec && sec.answerKeysData) || []).forEach(d => { if (d && typeof d === 'object') fn(d, 'image'); })));
     const wings = app.wings && typeof app.wings === 'object' ? app.wings : {};
@@ -638,6 +660,8 @@ function _mdUsedIds() {
     typeof studyModeState !== 'undefined' ? studyModeState : null,
     typeof notebookAdminState !== 'undefined' ? notebookAdminState : null,
     typeof nbqDraft !== 'undefined' ? nbqDraft : null,
+    // Brain: every canvas, the one on screen, and a note window's unsaved pictures.
+    typeof brain !== 'undefined' && brain ? { v: brain.versions, n: brain.nodes, p: brain._livePreview } : null,
   ];
   live.forEach(o => { if (o) { try { scan(JSON.stringify(o)); } catch (e) { /* circular: skip */ } } });
   // Open forms not saved yet: a wing's picture field, and any rich-text editor.
@@ -718,7 +742,9 @@ function _mdLiveIds() {
     MEDIA_REF_RE.lastIndex = 0;
     while ((m = MEDIA_REF_RE.exec(s))) used.add(m[1]);
   };
-  [typeof state !== 'undefined' ? state : null, typeof cs !== 'undefined' && cs ? cs.sheets : null]
+  [typeof state !== 'undefined' ? state : null, typeof cs !== 'undefined' && cs ? cs.sheets : null,
+    // Brain notes' pictures: the brain is its own cloud domain, so its pictures follow it.
+    typeof brain !== 'undefined' && brain ? brain.versions : null]
     .forEach(o => { if (o) { try { scan(JSON.stringify(o)); } catch (e) { /* skip */ } } });
   // The Library cards' own pictures (Settings > Card Characters, lib-holo-pics.js): their
   // settings sync as a preference, so the files must follow too.

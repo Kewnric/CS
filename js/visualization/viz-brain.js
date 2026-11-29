@@ -1285,7 +1285,7 @@ function brainRenderCanvas() {
     // Only a size you actually dragged is honoured. The observer below used to
     // write w/h on its very first callback — the initial layout pass — so every
     // note silently froze at whatever its first render produced.
-    const styleW = (node.userSized && node.w) ? `width:${node.w}px;` : (codeLang ? 'width:360px;' : 'width:250px;');
+    const styleW = (node.userSized && node.w) ? `width:${node.w}px;` : `width:${brainNoteDefaultW(node, codeLang)}px;`;
     const styleH = (node.userSized && node.h) ? `height:${node.h}px;` : '';
     let brainCollapseBadge = '';
     if (node.collapsed) {
@@ -2065,6 +2065,7 @@ function brainOpenEditor(node) {
       <button class="viz-comment-editor-close viz-comment-editor-min" id="viz-comment-editor-min" title="Unblur the canvas behind the note" aria-label="Unblur the canvas behind the note"><i data-lucide="minus"></i></button>
       <button class="viz-comment-editor-close" id="viz-comment-editor-x" title="Close" aria-label="Close"><i data-lucide="x"></i></button>
     </div>
+    ${node.shape ? '' : '<div class="viz-ce-imgs" id="viz-ce-imgs" role="list" aria-label="Pictures in this note" hidden></div>'}
     <div class="viz-comment-editor-body">
       <pre class="viz-ce-hl" id="viz-ce-hl" aria-hidden="true"><code id="viz-ce-hl-code"></code></pre>
       <textarea id="viz-comment-editor-textarea" class="viz-comment-editor-textarea" spellcheck="false" placeholder="Enter your idea...">${escapeHTML(node.commentContent || '')}</textarea>
@@ -2103,6 +2104,9 @@ function brainOpenEditor(node) {
   // like the text until Save & Close, and Reset puts them back.
   const savedOpts = brainNoteOpts(node);
   let opts = { ...savedOpts };
+  // Its pictures, a preview like the text until Save & Close (brainShownImages).
+  const savedImages = node.shape ? [] : _brainImgList(node.images);
+  let images = savedImages.map(im => ({ ...im }));
   const langMenu = document.getElementById('viz-ce-lang-menu');
   const syncHl = () => { hl.scrollTop = textarea.scrollTop; hl.scrollLeft = textarea.scrollLeft; };
   const paintHl = () => {
@@ -2151,7 +2155,8 @@ function brainOpenEditor(node) {
   };
   const paintCode = () => {
     overlay.classList.toggle('is-code', !!codeLang);
-    textarea.placeholder = codeLang ? 'Write ' + _brainCodeLangName(codeLang) + '...' : 'Enter your idea...';
+    textarea.placeholder = codeLang ? 'Write ' + _brainCodeLangName(codeLang) + '...'
+      : (node.shape ? 'Enter your idea...' : 'Enter your idea... (Ctrl+V pastes a picture or screenshot)');
     if (modeBox) {
       modeBox.dataset.active = codeLang ? 'code' : 'text';
       modeBox.querySelectorAll('[data-mode]').forEach(b => b.setAttribute('aria-pressed', String((b.dataset.mode === 'code') === !!codeLang)));
@@ -2172,7 +2177,7 @@ function brainOpenEditor(node) {
      text again. Only the one note's text is redrawn, so the editor keeps its
      focus and nothing flickers. */
   const applyLive = () => {
-    brain._livePreview = { id: nodeId, text: textarea.value, lang: codeLang, opts: { ...opts } };
+    brain._livePreview = { id: nodeId, text: textarea.value, lang: codeLang, opts: { ...opts }, images: images.slice() };
     const el = document.querySelector(`.viz-node[data-node-id="${nodeId}"]`);
     const inner = el && el.querySelector('.viz-node-inner');
     const content = el && el.querySelector('.viz-comment-content');
@@ -2184,7 +2189,7 @@ function brainOpenEditor(node) {
     if (codeLang && !el.dataset.shape) el.dataset.code = codeLang; else delete el.dataset.code;
     if (live && !el.dataset.shape) brainNoteVars(el, live);
     // A code note starts wider, as it renders; a size you dragged stays.
-    if (inner && live && !live.userSized && !el.dataset.shape) inner.style.width = (codeLang ? 360 : 250) + 'px';
+    if (inner && live && !live.userSized && !el.dataset.shape) inner.style.width = brainNoteDefaultW(live, codeLang) + 'px';
     content.innerHTML = live ? brainNoteBodyHTML(live, textarea.value)
       : brainNoteParagraphs(textarea.value || (el.dataset.shape ? '' : 'Double-click or right-click to edit...'));
     if (inner) { vizFitNoteHeight(inner); brainSizeElectric(el, inner); if (typeof brainSizeBorderFx === 'function') brainSizeBorderFx(el, inner); brainFitBubble(el, inner); }
@@ -2218,6 +2223,99 @@ function brainOpenEditor(node) {
     else if (e.inputType === 'insertText' && e.data && e.data.length === 1) key = e.data;
     if (key && _brainCodeEntry(textarea, key, false, codeLang)) e.preventDefault();
   });
+
+  /* Pictures: Ctrl+V of a copied picture or screenshot, or a picture file
+     dropped on the window. Each is stored (scaled to BRAIN_IMG_MAX_SIDE) and
+     shown in the strip above the text and on the note; × takes it off. */
+  const imgStrip = document.getElementById('viz-ce-imgs');
+  let imgPending = 0;
+  let saveWhenStored = false;
+  const paintImgs = () => {
+    if (!imgStrip) return;
+    const cloudMax = typeof MEDIA_CLOUD_MAX === 'number' ? MEDIA_CLOUD_MAX : 1000000;
+    imgStrip.innerHTML = images.map((im, i) => {
+      const big = typeof mediaBytes === 'function' && mediaBytes(im.src) > cloudMax;
+      const src = typeof mediaSrc === 'function' ? mediaSrc(im.src, 'thumb') : im.src;
+      return `<figure class="viz-ce-img" role="listitem" data-i="${i}"><img src="${escapeHTML(src)}" alt="Picture ${i + 1}" draggable="false">`
+        + (big ? '<span class="viz-ce-img-tag" title="Over 1 MB: kept on this device only, not copied to the cloud">This device</span>' : '')
+        + `<button type="button" class="viz-ce-img-x" data-i="${i}" title="Remove this picture" aria-label="Remove picture ${i + 1}"><i data-lucide="x"></i></button></figure>`;
+    }).join('') + (imgPending ? '<figure class="viz-ce-img is-pending" role="listitem"><i data-lucide="loader-circle"></i><span>Adding…</span></figure>' : '');
+    imgStrip.hidden = !images.length && !imgPending;
+    if (typeof lucide !== 'undefined') lucide.createIcons({ root: imgStrip });
+  };
+  if (imgStrip) {
+    imgStrip.addEventListener('pointerdown', ev => ev.stopPropagation());
+    imgStrip.addEventListener('click', ev => {
+      const x = ev.target.closest && ev.target.closest('.viz-ce-img-x');
+      if (!x) return;
+      images.splice(+x.dataset.i, 1);
+      paintImgs(); applyLive();
+      textarea.focus({ preventScroll: true });
+    });
+  }
+  const addImageFiles = files => {
+    if (!imgStrip || !files.length) return;
+    if (typeof mediaUpload !== 'function') {
+      if (typeof toast === 'function') toast('Pictures cannot be stored in this browser.', { type: 'error' });
+      return;
+    }
+    files.forEach(f => {
+      imgPending++;
+      paintImgs();
+      mediaUpload(f, { maxSide: BRAIN_IMG_MAX_SIDE })
+        .then(ref => _brainImgSize(ref).then(sz => ({ src: ref, w: sz.w, h: sz.h })))
+        .then(im => {
+          if (!overlay.isConnected) return;   // the window went meanwhile: nothing to add it to
+          images.push(im);
+          applyLive();
+        })
+        .catch(() => { if (typeof toast === 'function') toast('That picture could not be read.', { type: 'error' }); })
+        .then(() => {
+          imgPending--;
+          if (!overlay.isConnected) return;
+          paintImgs();
+          if (!imgPending && saveWhenStored) finish(true);
+        });
+    });
+  };
+  const imageFilesOf = dt => {
+    if (!dt) return [];
+    const out = [];
+    Array.from(dt.items || []).forEach(it => {
+      if (it.kind === 'file' && /^image\//.test(it.type)) { const f = it.getAsFile(); if (f) out.push(f); }
+    });
+    if (!out.length) Array.from(dt.files || []).forEach(f => { if (/^image\//.test(f.type)) out.push(f); });
+    return out;
+  };
+  if (imgStrip) {
+    overlay.addEventListener('paste', e => {
+      const dt = e.clipboardData;
+      // Cells copied from Excel or Word come with a picture of themselves as
+      // well as their text: text on the clipboard means a text paste.
+      if (!dt || (dt.getData('text/plain') || '').trim()) return;
+      const files = imageFilesOf(dt);
+      if (!files.length) return;
+      e.preventDefault();
+      e.stopPropagation();
+      addImageFiles(files);
+    });
+    const hasFiles = e => e.dataTransfer && Array.from(e.dataTransfer.types || []).includes('Files');
+    const win = overlay.querySelector('.viz-comment-editor-window');
+    overlay.addEventListener('dragover', e => {
+      if (!hasFiles(e)) return;
+      e.preventDefault();
+      e.dataTransfer.dropEffect = 'copy';
+      if (win) win.classList.add('is-drop');
+    });
+    overlay.addEventListener('dragleave', e => { if (win && !win.contains(e.relatedTarget)) win.classList.remove('is-drop'); });
+    overlay.addEventListener('drop', e => {
+      if (win) win.classList.remove('is-drop');
+      if (!hasFiles(e)) return;
+      e.preventDefault();
+      addImageFiles(imageFilesOf(e.dataTransfer));
+    });
+    paintImgs();
+  }
 
   const closeLangMenu = () => {
     if (!langMenu || langMenu.classList.contains('hidden')) return;
@@ -2316,6 +2414,8 @@ function brainOpenEditor(node) {
     textarea.value = savedText;
     codeLang = savedLang;
     opts = { ...savedOpts };
+    images = savedImages.map(im => ({ ...im }));
+    paintImgs();
     if (savedLang) pickLang = savedLang;
     paintCode();
     applyLive();
@@ -2329,6 +2429,13 @@ function brainOpenEditor(node) {
     brainRenderCanvas();
   };
   const finish = (keep) => {
+    // A picture still being stored: Save waits for it rather than losing it.
+    if (keep && imgPending) {
+      saveWhenStored = true;
+      const btn = document.getElementById('viz-comment-editor-save');
+      if (btn) btn.disabled = true;
+      return;
+    }
     // The mic goes off first; words still being heard go in, so Save keeps them.
     if (typeof dictDetach === 'function') dictDetach(textarea);
     if (keep) {
@@ -2337,10 +2444,12 @@ function brainOpenEditor(node) {
       // editor opened with may be stale by then.
       const target = brain.nodes.find(n => n.id === nodeId);
       const optsChanged = target && BRAIN_OPT_KEYS.some(k => (target[k] != null ? target[k] : null) !== opts[k]);
-      if (target && ((target.commentContent || '') !== textarea.value || (target.codeLang || null) !== (codeLang || null) || optsChanged)) {
+      const imagesChanged = target && JSON.stringify(target.shape ? [] : _brainImgList(target.images)) !== JSON.stringify(images);
+      if (target && ((target.commentContent || '') !== textarea.value || (target.codeLang || null) !== (codeLang || null) || optsChanged || imagesChanged)) {
         brainPushUndo();
         target.commentContent = textarea.value;
         if (codeLang) target.codeLang = codeLang; else delete target.codeLang;
+        if (imagesChanged) { if (images.length) target.images = images.map(im => ({ ...im })); else delete target.images; }
         BRAIN_OPT_KEYS.forEach(k => { if (opts[k] == null) delete target[k]; else target[k] = opts[k]; });
         if (optsChanged) _brainRememberStyle(target);   // the next new note starts with these
         brainSaveCurrentVersion();
@@ -3289,13 +3398,69 @@ function brainCodeHTML(text, lang) {
   return typeof mtHighlightHTML === 'function' ? mtHighlightHTML(src, lang) : escapeHTML(src);
 }
 
-/** A note's body: a code block for a code note with something in it, paragraphs otherwise. */
+/* ── Pictures in a note ─────────────────────────────────────────
+   Ctrl+V (or a dropped file) in the note window adds a picture. It goes to the
+   picture store (media-store.js: IndexedDB on this device; a copy of each one
+   under 1 MB follows a signed-in library to the cloud as its own document, a
+   bigger one stays on this device only), and the note keeps only
+   `images: [{ src: 'media:…', w, h }]`, drawn above its text, full width.
+   w/h give each picture its shape before it has loaded, so the note is sized
+   right on the first pass (vizFitNoteHeight reads it at once). */
+const BRAIN_IMG_MAX_SIDE = 1920;   // a full-HD screenshot keeps every pixel
+
+/** A saved `images` value as a clean list of copies (anything malformed left out). */
+function _brainImgList(list) {
+  return Array.isArray(list)
+    ? list.filter(im => im && typeof im.src === 'string' && im.src).map(im => ({ src: im.src, w: +im.w || 0, h: +im.h || 0 }))
+    : [];
+}
+
+/** The pictures a note shows: the open window's unsaved list, or its own. Objects have none. */
+function brainShownImages(node) {
+  if (!node || node.shape) return [];
+  const p = brain._livePreview;
+  return _brainImgList(p && p.id === node.id && p.images ? p.images : node.images);
+}
+
+function brainNoteImagesHTML(node) {
+  const imgs = brainShownImages(node);
+  if (!imgs.length) return '';
+  const src = v => (typeof mediaSrc === 'function' ? mediaSrc(v) : v);
+  // One line, no spaces between tags: the note's text box keeps white space.
+  return '<div class="brain-imgs">' + imgs.map(im => {
+    const shape = im.w > 0 && im.h > 0 ? ` style="aspect-ratio:${+im.w} / ${+im.h}"` : '';
+    return `<img class="brain-img" src="${escapeHTML(src(im.src))}"${shape} alt="" draggable="false" decoding="async">`;
+  }).join('') + '</div>';
+}
+
+/** A stored picture's size: from the store, else by loading it (the data: URL a
+ *  browser without IndexedDB is given). Resolves to { w, h }, 0s if unknown. */
+function _brainImgSize(src) {
+  const info = typeof mediaInfo === 'function' ? mediaInfo(src) : null;
+  if (info && info.w && info.h) return Promise.resolve({ w: info.w, h: info.h });
+  return new Promise(resolve => {
+    const im = new Image();
+    im.onload = () => resolve({ w: im.naturalWidth || 0, h: im.naturalHeight || 0 });
+    im.onerror = () => resolve({ w: 0, h: 0 });
+    im.src = typeof mediaSrc === 'function' ? mediaSrc(src) : src;
+  });
+}
+
+/** How wide a note starts before you size it: code and pictures get more room. */
+function brainNoteDefaultW(node, lang) {
+  return lang || brainShownImages(node).length ? 360 : 250;
+}
+
+/** A note's body: its pictures, then a code block for a code note with something in it, paragraphs otherwise. */
 function brainNoteBodyHTML(node, text) {
+  const pics = brainNoteImagesHTML(node);
   const lang = brainShownLang(node);
   if (lang && text) {
-    return `<pre class="brain-code${lang === 'c' ? '' : ' tk-on'}" data-lang="${_brainCodeLangName(lang)}"><code>${brainCodeHTML(text, lang)}</code></pre>`;
+    return pics + `<pre class="brain-code${lang === 'c' ? '' : ' tk-on'}" data-lang="${_brainCodeLangName(lang)}"><code>${brainCodeHTML(text, lang)}</code></pre>`;
   }
-  return brainNoteParagraphs(text || (node.shape ? '' : 'Double-click or right-click to edit...'));
+  // A picture with no words needs no "Double-click to edit" under it.
+  if (pics && !text) return pics;
+  return pics + brainNoteParagraphs(text || (node.shape ? '' : 'Double-click or right-click to edit...'));
 }
 
 /* The code editor's keys: the Coding Library's line commands (Ctrl+/ comment,

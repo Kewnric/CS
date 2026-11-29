@@ -494,6 +494,14 @@ marks correct work wrong, silently.
   settled phrase goes in at the caret via `execCommand('insertText')` (one undo step), shaped by the pure
   `dictShape` (spacing, capitals, spoken punctuation). `dictDetach(textarea)` wherever the editor goes away.
   Prefs `ssp.dictation` (synced). After any change: `node tools/test-dictation.js`.
+- **Pictures in a note**: Ctrl+V of a copied picture or screenshot (or a dropped image file) in the note
+  window adds it via `mediaUpload` (≤ `BRAIN_IMG_MAX_SIDE` 1920px); clipboard text wins, so Excel/Word cells
+  still paste as text. The note keeps `images: [{ src: 'media:…', w, h }]` (never the bytes), drawn above the
+  text by `brainNoteBodyHTML` with `aspect-ratio` from w/h so the first fit is right; a preview like the text
+  (`_livePreview.images`) until Save & Close, which waits for a picture still being stored. Objects have none.
+  Storage is media-store.js's: IndexedDB on the device, and each picture under 1 MB copied to the cloud as its
+  own doc (`_mdLiveIds` scans `brain.versions`); a bigger one stays on that device (the strip tags it "This
+  device"). `_mdUsedIds` and `_mdSlots` (import) walk notes and directory canvases (`v.dirs`).
 - Run the full Playwright suite with `--workers=2`: at higher parallelism the single http-server makes
   random `page.goto` calls time out.
 
