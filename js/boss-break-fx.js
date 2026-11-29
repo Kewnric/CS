@@ -48,7 +48,11 @@ case'g':case's':ctx.drawImage(spr(p.c,p.k==='g'),p.x-s*2,p.y-s*2,s*4,s*4);break;
 case'tw':{const z=s*2.4*(.75+.25*Math.sin(p.t*16+p.rot));ctx.drawImage(twk(p.c),p.x-z,p.y-z,z*2,z*2);break}
 case'st':{const L=p.len||.04;ctx.strokeStyle=p.c;ctx.lineWidth=s;ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(p.x-p.vx*L,p.y-p.vy*L);ctx.stroke();break}
 case'sq':ctx.fillStyle=p.c;tf(p.x,p.y,p.rot,1,1);ctx.fillRect(-s/2,-s/2,s,s);base();break;
-case'sh':{const v=p.v,f=Math.cos(p.fl);tf(p.x,p.y,p.rot,(Math.abs(f)<.06?.06:f)*s,s);ctx.beginPath();ctx.moveTo(v[0],v[1]);for(let j=2;j<v.length;j+=2)ctx.lineTo(v[j],v[j+1]);ctx.closePath();const gl=Math.abs(Math.sin(p.fl))**8;ctx.fillStyle=p.c2||'rgba(130,225,255,.5)';ctx.globalAlpha=al*(.45+.55*gl);ctx.fill();ctx.globalAlpha=al;ctx.strokeStyle=p.c;ctx.lineWidth=1/Math.max(.3,s);ctx.stroke();base();break}
+case'sh':{const v=p.v,f=Math.cos(p.fl);tf(p.x,p.y,p.rot,(Math.abs(f)<.06?.06:f)*s,s);ctx.beginPath();ctx.moveTo(v[0],v[1]);for(let j=2;j<v.length;j+=2)ctx.lineTo(v[j],v[j+1]);ctx.closePath();const gl=Math.abs(Math.sin(p.fl))**8;ctx.fillStyle=p.c2||'rgba(130,225,255,.5)';ctx.globalAlpha=al*(.45+.55*gl);ctx.fill();ctx.globalAlpha=al;ctx.strokeStyle=p.c;ctx.lineWidth=1/Math.max(.3,s);ctx.stroke();
+ /* Added: a shard cut from a picture carries its piece of it (p.img, cut at
+    p.ix,p.iy, p.ir either way), so the word breaks as one pane of glass. */
+ if(p.img){ctx.save();ctx.clip();ctx.drawImage(p.img,(p.ix-p.ir)*D,(p.iy-p.ir)*D,p.ir*2*D,p.ir*2*D,-p.ir,-p.ir,p.ir*2,p.ir*2);ctx.restore()}
+ base();break}
 }}ctx.globalAlpha=1}
 function emit(r,dt,f){let n=r*dt;while(n>=1||Math.random()<n){f();n--}}
 const at=(E,k,c)=>{if(c&&!E['_'+k]){E['_'+k]=1;return true}return false};
@@ -99,7 +103,13 @@ const SA=[
 {name:'Polygon shatter',desc:'BREAK flickers, flashes white and bursts into drifting blue polygons, the classic defeat shatter.',len:2.8,trail:.5,
 init(E){const m=E.m=wordMask();E.cx=m.cx;E.cy=m.cy;wordPics(E,m);E.glo=tint(m.cv,'#3fc8ff',S*.05);E.wht=tint(m.cv,'#e8fbff',S*.03)},
 tick(E,t,dt){const m=E.m;if(t<V1B-.1)emit(40,dt,()=>add({k:'sq',c:'#9feaff',s:R(1.5,3),x:R(m.x0,m.x1),y:R(m.y0,m.y1),vy:-R(30,80),life:R(.4,.8),a:.7}));
- if(at(E,'s',t>V1B)){const c=Math.max(5,m.fs/15|0),cx=E.cx,my=E.cy;for(let y=m.y0-c;y<m.y1+c;y+=c)for(let x=m.x0-c;x<m.x1+c;x+=c){for(const[tri,ox,oy]of[[[0,0,c,0,0,c],c/3,c/3],[[c,0,c,c,0,c],2*c/3,2*c/3]]){const px=x+ox,py=y+oy;if(!m.hit(px,py))continue;const v=tri.map((q,j)=>q-(j%2?oy:ox)),dx=px-cx,dy=py-my,L=Math.hypot(dx,dy)||1,sp=R(60,240);add({k:'sh',v,s:1,s1:.4,x:px,y:py,vx:dx/L*sp+R(-30,30),vy:dy/L*sp*.6-R(60,180),ay:-25,dr:1.1,vr:R(-4.5,4.5),vf:R(-6,6),fl:R(0,3),life:R(1,1.9),fi:.01,fo:.55,c:'#e8fbff',c2:'rgba(110,215,255,.55)',dl:R(0,.05)})}}
+ /* By word, not by letter: the source's own shard size (S/34, ~27px) laid
+    over the whole word, a cell kept if any of it touches a letter, and each
+    shard carries its piece of the word -- so BREAK goes as one pane rather
+    than each letter crumbling into dust along its outline. */
+ if(at(E,'s',t>V1B)){const c=Math.max(7,S/34|0),cx=E.cx,my=E.cy,inCell=(x,y)=>{for(let i=0;i<4;i++)for(let j=0;j<4;j++)if(m.hit(x+c*(i+.5)/4,y+c*(j+.5)/4))return true;return false};
+  const x00=cx-Math.ceil((cx-m.x0)/c)*c,y00=my-Math.ceil((my-m.y0)/c)*c;
+  for(let y=y00;y<m.y1;y+=c)for(let x=x00;x<m.x1;x+=c){if(!inCell(x,y))continue;for(const[tri,ox,oy]of[[[0,0,c,0,0,c],c/3,c/3],[[c,0,c,c,0,c],2*c/3,2*c/3]]){const px=x+ox,py=y+oy;const v=tri.map((q,j)=>q-(j%2?oy:ox)),dx=px-cx,dy=py-my,L=Math.hypot(dx,dy)||1,sp=R(60,240);add({k:'sh',v,s:1,s1:.4,x:px,y:py,vx:dx/L*sp+R(-30,30),vy:dy/L*sp*.6-R(60,180),ay:-25,dr:1.1,vr:R(-4.5,4.5),vf:R(-6,6),fl:R(0,3),life:R(1,1.9),fi:.01,fo:.55,c:'#e8fbff',c2:'rgba(110,215,255,.55)',dl:R(0,.05),img:E.img,ix:px,iy:py,ir:c})}}
   for(let i=0;i<70;i++)add({k:'tw',c:'#bff6ff',s:R(1.5,3.5),x:R(m.x0,m.x1),y:R(m.y0,m.y1),vx:R(-80,80),vy:-R(30,160),dr:1.5,life:R(.4,.9),rot:R(0,9)})}},
 under(E,t){if(t>=V1B)return;const fl=t>.15&&t<.45&&Math.random()<.16,a=cl(t/.15)*(fl?.35:.9),dx=fl?R(-8,8):0;wordSplit(E,a*.55,dx);ctx.globalCompositeOperation='lighter';ctx.globalAlpha=a;ctx.drawImage(E.glo,dx,0,W,H);ctx.globalCompositeOperation='source-over';ctx.drawImage(E.img,dx,0,W,H);const w=cl((t-.45)/.25);if(w>0){ctx.globalCompositeOperation='lighter';ctx.globalAlpha=w;ctx.drawImage(E.wht,0,0,W,H)}},
 top(E,t){const k=cl((t-V1B)/.4),r=E.m.w*.5;if(k>0&&k<1){glow(E.cx,E.cy,r*(.5+k*.6),'#bff6ff',(1-k)*.9,true);ring(E.cx,E.cy,r*(.2+eo(k)*.8),3*(1-k)+.5,'#bff6ff',1-k)}}},
