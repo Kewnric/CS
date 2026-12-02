@@ -32,6 +32,7 @@ function renderAdminVariantForm() {
   const paint = (code) => edHighlightExt(fileExt, code || '');
   const note = (text) => fileExt === '.html' || fileExt === '.htm' ? '<!-- ' + text + ' -->'
     : fileExt === '.asm' ? '; ' + text
+    : fileExt === '.bat' ? 'REM ' + text
     : fileExt === '.css' ? '/* ' + text + ' */'
     : fileExt === '.txt' ? text
     : '// ' + text;

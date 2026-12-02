@@ -386,11 +386,18 @@ async function _ppRunAllChecksNow() {
     } else {
       // No tests → compile-check so the score still means something.
       let ok = false;
-      // Through runTestCases' cache, and through its Godbolt-to-xcc fallback,
-      // rather than a second copy of both here.
-      try { const probe = await runCompileProbe(codeNow); ok = !!(probe && probe.didExecute); }
-      catch (e) { ok = false; }
-      testResults = [{ name: 'Compiles & runs', hidden: false, passed: ok, expected: '', actual: '', error: ok ? '' : 'Does not compile' }];
+      // An Assembly program is assembled and run here instead (practice.js).
+      const asm = _ppCtx.mode === 'practice' && typeof practiceAsmCheck === 'function' ? practiceAsmCheck() : null;
+      if (asm) {
+        ok = asm.ok;
+        testResults = [{ name: asm.name, hidden: false, passed: ok, expected: '', actual: '', error: asm.error }];
+      } else {
+        // Through runTestCases' cache, and through its Godbolt-to-xcc fallback,
+        // rather than a second copy of both here.
+        try { const probe = await runCompileProbe(codeNow); ok = !!(probe && probe.didExecute); }
+        catch (e) { ok = false; }
+        testResults = [{ name: 'Compiles & runs', hidden: false, passed: ok, expected: '', actual: '', error: ok ? '' : 'Does not compile' }];
+      }
       testsPassed = ok ? 1 : 0;
       compileOk = ok;   // remembered so a later per-row ▶ can't zero this half (_ppRecount)
     }

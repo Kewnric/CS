@@ -138,10 +138,9 @@ function openAdminForm(id, prefill) {
    The language names the files' type, which is what the Starter and Target
    Code tabs show (main.c, main.js, index.html, main.asm), and the two editors
    are painted as that type (data-ext on their textareas, see edHighlight).
-   Switching renames the files that were in the old language, as Freeground's
-   language button does: the main file always, others only if they had the old
-   language's extension, so a .h, a .css or a notes .txt keeps its own. The
-   code in them is left as it is. */
+   Switching renames the files that were in the old language (those with its
+   extension), so a .h, a .css, a notes .txt or an Assembly program's
+   mount.bat keeps its own. The code in them is left as it is. */
 function _adminLangList() {
   if (typeof FG_LANGS === 'undefined') return [{ id: 'c', name: 'C Programming', short: 'C', icon: 'file-code', ext: '.c', main: 'main' }];
   const order = typeof FG_LANG_ORDER !== 'undefined' ? FG_LANG_ORDER : Object.keys(FG_LANGS);
@@ -179,10 +178,10 @@ function adminSetLang(lang) {
   if (!to || to.id === was) return;
   const from = _adminLangDef(was);
   (adminState.variants || []).forEach(v => {
-    (v.files || []).forEach((f, i) => {
-      if (i !== 0 && String(f.ext || '').toLowerCase() !== from.ext) return;
+    (v.files || []).forEach((f) => {
+      if (String(f.ext || '').toLowerCase() !== from.ext) return;
       // The main file follows the language's own name too (index.html, main.c).
-      const name = (i === 0 && f.name === from.main) ? to.main : f.name;
+      const name = f.name === from.main ? to.main : f.name;
       if (v.files.some(o => o !== f && o.name === name && o.ext === to.ext)) return;
       f.name = name;
       f.ext = to.ext;

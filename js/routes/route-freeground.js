@@ -448,9 +448,17 @@ function fgRun() {
   if (lang === 'html') { if (typeof fgPreviewOpen === 'function') fgPreviewOpen(); return; }
   if (lang === 'asm') {
     const ta = document.getElementById('editor-textarea');
-    const f = (state.userFiles || [])[state.activeFileIndex || 0];
+    const fi = state.activeFileIndex || 0;
+    const f = (state.userFiles || [])[fi];
     const code = ta ? ((typeof edFullSource === 'function') ? edFullSource(ta) : ta.value) : '';
-    if (typeof fgDosRun === 'function') fgDosRun(code, f ? f.name + f.ext : 'main.asm');
+    // A .bat is the DOSBox session (MOUNT, CD, A86, the .COM), run over the tab's files.
+    if (f && /^\.(bat|cmd)$/i.test(f.ext) && typeof fgDosRunSession === 'function') {
+      if (typeof savePracticeFileCode === 'function') savePracticeFileCode();
+      const files = (state.userFiles || []).map((x, i) => ({ name: x.name, ext: x.ext, code: i === fi ? code : (x.userCode || ''), fi: i }));
+      fgDosRunSession(code, files, { batName: f.name + f.ext, batIndex: fi });
+      return;
+    }
+    if (typeof fgDosRun === 'function') fgDosRun(code, f ? f.name + f.ext : 'main.asm', { fileIndex: fi });
     return;
   }
   const out = document.getElementById('editor-output-body');
@@ -1387,7 +1395,11 @@ function _fgLangExts(lang) {
       { ext: '.html', hint: 'Another page. The preview shows the page that is open.' },
       { ext: '.txt', hint: 'Notes only.' }];
   }
-  if (lang === 'asm') return [{ ext: '.asm', hint: 'Another program. Run runs the file that is open.' }, { ext: '.txt', hint: 'Notes only; never assembled.' }];
+  if (lang === 'asm') {
+    return [{ ext: '.asm', hint: 'Another program. Run runs the file that is open.' },
+      { ext: '.bat', hint: 'DOSBox commands: MOUNT, C:, CD, A86, then the .COM. Run plays them as a DOSBox session.' },
+      { ext: '.txt', hint: 'Notes only; never assembled.' }];
+  }
   return null;
 }
 

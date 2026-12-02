@@ -289,7 +289,8 @@ function edHighlight(code, ta) {
   const own = ta && ta.dataset ? ta.dataset.ext : '';
   if (own) return edHighlightExt(own, code);
   const c = typeof state === 'object' && state ? state.activeChallenge : null;
-  if (c && c.isFreeground && typeof fgLangHighlight === 'function') {
+  // A library program in another language (program.lang) is painted by its files' types too.
+  if (c && (c.isFreeground || (c.lang && c.lang !== 'c')) && typeof fgLangHighlight === 'function') {
     const f = (state.userFiles || [])[state.activeFileIndex || 0];
     const ext = f ? String(f.ext || '').toLowerCase() : '.c';
     if (ext !== '.c' && ext !== '.h') return fgLangHighlight(ext, code);

@@ -587,6 +587,13 @@ function codingStarterPack() {
     allCh = allCh.concat(pf.challenges);
     allNodes = allNodes.concat(pf.nodes);
   }
+  /* Assembly the way class runs it: A86 in DOSBox, each program with the
+     DOSBox commands as a file of its own -- see coding-starter-asm.js. */
+  if (typeof codingStarterAssembly === 'function') {
+    const asm = codingStarterAssembly();
+    allCh = allCh.concat(asm.challenges);
+    allNodes = allNodes.concat(asm.nodes);
+  }
 
   return _csStamp({ challenges: allCh, nodes: allNodes, sets: _csExamSets(allCh) });
 }

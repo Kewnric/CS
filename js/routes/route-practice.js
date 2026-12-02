@@ -188,6 +188,8 @@ function practiceDestroy() {
   if (typeof zdockUnmount === 'function') zdockUnmount();
   // The program admin window lives on <body>; an unsaved draft goes with it.
   if (typeof practiceAdminDrop === 'function') practiceAdminDrop();
+  // An Assembly program's DOS screen lives on <body> and keeps running until closed.
+  if (typeof fgDosClose === 'function' && document.getElementById('fg-dos')) fgDosClose();
   if (typeof skDestroy === 'function') skDestroy();
   if (typeof _stopSavedTicker === 'function') _stopSavedTicker();
   if (typeof edCloseFind === 'function') edCloseFind();

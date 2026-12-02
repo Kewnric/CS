@@ -15,6 +15,12 @@
 
    Assembly errors are listed under the screen; each one's line takes the
    editor there. The registers strip shows AX..DI, IP and the flags, live.
+
+   A .bat file of DOSBox commands (MOUNT, C:, CD, A86, the .COM) runs as a
+   session instead (fgDosRunSession, js/dos-session.js): the commands and
+   DOSBox's answers fill the screen and the program starts under them, the
+   way it does in class. Library programs in Assembly use this window too
+   (practice.js practiceAsmRun), passing their own Run again.
    ============================================================ */
 
 const FG_DOS_SPEED_KEY = 'ssp.fg.dosSpeed';
@@ -48,26 +54,69 @@ function _fgDosSpeed() {
  * Assemble `source` and run it on a fresh DOS screen.
  * @param {string} source
  * @param {string} fileName e.g. "main.asm"
+ * @param {{fileIndex?:number, rerun?:Function}} [opts]
+ *   fileIndex: the editor file the source came from (error lines jump there;
+ *   default the open one). rerun: what the window's Run again does (default
+ *   Freeground's fgRun; the coding attempt passes its own).
  */
-function fgDosRun(source, fileName) {
+function fgDosRun(source, fileName, opts) {
   if (typeof Asm86 === 'undefined') return;
+  const file = fileName || 'main.asm';
+  _fgDosStart(Asm86.assemble(source, { fileName: file }), file, opts || {});
+}
+
+/**
+ * Play a DOSBox session (js/dos-session.js) and run the program it ends on.
+ * @param {string} batText the .bat file: MOUNT, C:, CD, A86, the .COM
+ * @param {Array<{name, ext, code, fi}>} files every file of the program, for A86 to find
+ * @param {{batName?:string, batIndex?:number, rerun?:Function}} [opts]
+ */
+function fgDosRunSession(batText, files, opts) {
+  if (typeof Asm86 === 'undefined' || typeof DosSession === 'undefined') return;
+  const o = opts || {};
+  const s = DosSession.run(batText, files, { batName: o.batName, batIndex: o.batIndex });
+  if (s.run) {
+    _fgDosStart(s.run.result, s.run.fileName, { fileIndex: s.run.fi, rerun: o.rerun, screen: s.lines,
+      messages: s.messages, title: s.run.comName });
+    return;
+  }
+  // Nothing to run: the session as it ended, its prompt waiting.
+  _fgDosOpen('', { title: 'DOSBox · ' + String(o.batName || 'mount.bat').toUpperCase(), rerun: o.rerun });
+  const d = _fgDos;
+  d.fileName = o.batName || 'mount.bat';
+  d.fileIndex = o.batIndex;
+  d.warnings = [];
+  d.pre = [];
+  const idle = Asm86.assemble('int 20h', { fileName: 'idle.asm' });
+  d.machine = idle.ok ? Asm86.createMachine(idle.program, { screen: s.lines, cursorAtEnd: true }) : null;
+  d.idle = true;
+  _fgDosStatus(s.status.kind, s.status.text);
+  _fgDosMessages(s.messages);
+  _fgDosPaintScreen(true);
+}
+
+/** Open the window on an assembled program and start it. */
+function _fgDosStart(res, fileName, o) {
   const name = String(fileName || 'main.asm').replace(/\.[^.]*$/, '');
-  const res = Asm86.assemble(source, { fileName: fileName || 'main.asm' });
-  _fgDosOpen(name);
+  _fgDosOpen(name, o);
   const d = _fgDos;
   d.fileName = fileName || 'main.asm';
+  d.fileIndex = o.fileIndex;
+  d.idle = false;
   d.warnings = res.warnings || [];
+  // What came before the program (a session's own notes) stays listed.
+  d.pre = (o.messages || []).filter(m => !(m.type === 'warning' && d.warnings.some(w => w.line === m.line && w.msg === m.text)));
   if (!res.ok) {
     d.machine = null;
     _fgDosStatus('error', 'Assembly error' + (res.errors.length > 1 ? 's' : '') + ' · ' + res.errors.length);
-    _fgDosMessages(res.errors.map(e => ({ type: 'error', line: e.line, text: e.msg })).concat(d.warnings.map(w => ({ type: 'warning', line: w.line, text: w.msg }))));
+    _fgDosMessages(d.pre.concat(res.errors.map(e => ({ type: 'error', line: e.line, text: e.msg })), _fgDosWarnings()));
     _fgDosPaintScreen(true);
     return;
   }
-  d.machine = Asm86.createMachine(res.program, { name });
+  d.machine = Asm86.createMachine(res.program, { name, screen: o.screen });
   d.startedAt = performance.now();
   d.steps = 0;
-  _fgDosMessages(d.warnings.map(w => ({ type: 'warning', line: w.line, text: w.msg })));
+  _fgDosMessages(d.pre.concat(_fgDosWarnings()));
   _fgDosStatus('run', 'Running');
   _fgDosPaintScreen(true);
   const scr = document.getElementById('fg-dos-screen');
@@ -75,7 +124,17 @@ function fgDosRun(source, fileName) {
   _fgDosLoop();
 }
 
-function _fgDosOpen(name) {
+function _fgDosWarnings() {
+  return ((_fgDos && _fgDos.warnings) || []).map(w => ({ type: 'warning', line: w.line, text: w.msg }));
+}
+
+function _fgDosRerun() {
+  if (_fgDos && typeof _fgDos.rerun === 'function') _fgDos.rerun();
+  else if (typeof fgRun === 'function') fgRun();
+}
+
+function _fgDosOpen(name, opts) {
+  const o = opts || {};
   let el = document.getElementById('fg-dos');
   if (!_fgDos || !el) {
     if (el) el.remove();
@@ -113,7 +172,7 @@ function _fgDosOpen(name) {
     const on = (id, fn) => { const b = document.getElementById(id); if (b) b.onclick = fn; };
     on('fg-dos-close', () => fgDosClose());
     on('fg-dos-stop', () => _fgDosStop());
-    on('fg-dos-rerun', () => { if (typeof fgRun === 'function') fgRun(); });
+    on('fg-dos-rerun', () => _fgDosRerun());
     on('fg-dos-copy', () => _fgDosCopy());
     on('fg-dos-speed', () => _fgDosCycleSpeed());
     on('fg-dos-regs-btn', () => _fgDosToggleRegs());
@@ -131,7 +190,7 @@ function _fgDosOpen(name) {
     _fgDos.keyHandler = (e) => {
       if (e.key !== 'Escape' || !document.getElementById('fg-dos')) return;
       const m = _fgDos && _fgDos.machine;
-      const running = m && ['run', 'key', 'sleep'].indexOf(m.status().state) !== -1;
+      const running = m && !_fgDos.idle && ['run', 'key', 'sleep'].indexOf(m.status().state) !== -1;
       if (running && document.activeElement === document.getElementById('fg-dos-screen')) return;   // the program's Esc
       e.preventDefault();
       e.stopPropagation();
@@ -144,8 +203,9 @@ function _fgDosOpen(name) {
   } else {
     _fgDosHalt();
   }
+  _fgDos.rerun = o.rerun || null;
   const title = document.getElementById('fg-dos-title');
-  if (title) title.textContent = String(name || 'main').toUpperCase() + '.COM';
+  if (title) title.textContent = o.title || (String(name || 'main').toUpperCase() + '.COM');
   _fgDosPaintSpeed();
   _fgDosFit();
 }
@@ -226,12 +286,12 @@ function _fgDosEnded(st) {
   const notes = d.machine.notes().map(t => ({ type: 'info', text: t }));
   if (st.state === 'error') {
     _fgDosStatus('error', 'Stopped by an error');
-    _fgDosMessages([{ type: 'error', line: st.line, text: st.message }].concat(notes, d.warnings.map(w => ({ type: 'warning', line: w.line, text: w.msg }))));
+    _fgDosMessages((d.pre || []).concat([{ type: 'error', line: st.line, text: st.message }], notes, _fgDosWarnings()));
     return;
   }
   const msg = st.message ? st.message + ' ' : '';
   _fgDosStatus('done', msg ? msg.trim() : 'Program ended · exit code ' + st.exitCode + ' · ' + st.steps.toLocaleString() + ' instructions · ' + secs + ' s');
-  _fgDosMessages(notes.concat(d.warnings.map(w => ({ type: 'warning', line: w.line, text: w.msg }))));
+  _fgDosMessages((d.pre || []).concat(notes, _fgDosWarnings()));
 }
 
 /* ── Drawing ───────────────────────────────────────────────── */
@@ -326,8 +386,12 @@ function _fgDosMessages(list) {
   const el = document.getElementById('fg-dos-msgs');
   if (!el) return;
   const file = (_fgDos && _fgDos.fileName) || 'main.asm';
+  const fileFi = _fgDos ? _fgDos.fileIndex : undefined;
   el.innerHTML = (list || []).map(m => {
-    const where = m.line ? `<span class="fg-dos-loc" role="link" tabindex="0" data-line="${m.line}" title="Show line ${m.line} in the editor">${escapeHTML(file)}:${m.line}</span> ` : '';
+    // A session's messages name their own file (the .bat, or the .asm A86 read).
+    const f = m.file || file;
+    const fi = m.file ? m.fi : fileFi;
+    const where = m.line ? `<span class="fg-dos-loc" role="link" tabindex="0" data-line="${m.line}"${fi != null ? ` data-fi="${fi}"` : ''} title="Show line ${m.line} in the editor">${escapeHTML(f)}:${m.line}</span> ` : '';
     return `<div class="fg-dos-msg is-${m.type}">${where}${escapeHTML(m.text)}</div>`;
   }).join('');
   el.hidden = !list || !list.length;
@@ -338,7 +402,8 @@ function _fgDosMsgClick(e) {
   if (!loc) return;
   e.preventDefault();
   const line = parseInt(loc.dataset.line, 10);
-  if (line > 0 && typeof practiceJumpToLine === 'function') practiceJumpToLine(state.activeFileIndex || 0, line);
+  const fi = loc.dataset.fi != null ? parseInt(loc.dataset.fi, 10) : (state.activeFileIndex || 0);
+  if (line > 0 && typeof practiceJumpToLine === 'function') practiceJumpToLine(fi, line);
 }
 
 function _fgDosPaintRegs(force) {
@@ -394,7 +459,7 @@ function _fgDosCopy() {
 
 function _fgDosKeydown(e) {
   const d = _fgDos;
-  if (!d || !d.machine) return;
+  if (!d || !d.machine || d.idle) return;                      // a session that ran nothing
   const st = d.machine.status().state;
   if (st === 'exit' || st === 'error') return;
   if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') return;   // Run again

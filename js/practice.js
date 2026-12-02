@@ -3692,7 +3692,91 @@ function _termSetFloating(overlay, on, auto) {
   if (inp) inp.focus({ preventScroll: true });
 }
 
+/* ── Programs in another language ─────────────────────────────
+   A library program can be written in another language (program.lang, set
+   by the admin form's Language; none = C). Assembly runs on the DOS screen
+   (js/fg-dos.js), not through the C terminal: Run runs the file that is open,
+   a .asm on its own or a .bat as the DOSBox session that ends in it. Check
+   Code asks whether it assembles and runs (practiceAsmCheck), and Finish
+   grades by matching the target, as it does any program without tests. */
+
+/** The open library program's language: 'c' unless its form says otherwise. Freeground answers through fgLang. */
+function practiceLang() {
+  const c = state.activeChallenge;
+  if (!c || c.isFreeground) return 'c';
+  return c.lang && c.lang !== 'c' ? String(c.lang) : 'c';
+}
+
+/** The attempt's files as the DOS screen takes them, the open one fresh from the editor. */
+function _practiceAsmFiles() {
+  savePracticeFileCode();
+  return (state.userFiles || []).map((f, fi) => ({ name: f.name, ext: f.ext, code: f.userCode || '', fi }));
+}
+
+/** Which file Run means: the open one if it is a .bat or .asm, else the first .bat, else the first .asm. */
+function _practiceAsmPick(files) {
+  const open = files[state.activeFileIndex || 0];
+  const bat = (f) => /^\.(bat|cmd)$/i.test(f.ext), asm = (f) => /^\.(asm|a86)$/i.test(f.ext);
+  if (open && (bat(open) || asm(open))) return open;
+  return files.find(bat) || files.find(asm) || null;
+}
+
+/** Run an Assembly program's open file on the DOS screen. */
+function practiceAsmRun() {
+  if (typeof fgDosRun !== 'function') return;
+  if (typeof examNoteRun === 'function') examNoteRun();
+  const files = _practiceAsmFiles();
+  const f = _practiceAsmPick(files);
+  if (!f) {
+    if (typeof toast === 'function') toast('Nothing to run: this program has no .asm or .bat file.', { type: 'warning' });
+    return;
+  }
+  const rerun = () => practiceAsmRun();
+  if (/^\.(bat|cmd)$/i.test(f.ext)) fgDosRunSession(f.code, files, { batName: f.name + f.ext, batIndex: f.fi, rerun });
+  else fgDosRun(f.code, f.name + f.ext, { fileIndex: f.fi, rerun });
+}
+
+/**
+ * Check Code for an Assembly program: the DOSBox commands reach the program
+ * (when there is a .bat), it assembles, and its first 200,000 instructions run
+ * without an error. A program that waits for a key or loops forever passes.
+ * @returns {{name:string, ok:boolean, error:string}|null} null for a C program
+ */
+function practiceAsmCheck() {
+  if (practiceLang() !== 'asm' || typeof Asm86 === 'undefined') return null;
+  const files = _practiceAsmFiles();
+  const bat = files.find(f => /^\.(bat|cmd)$/i.test(f.ext));
+  const where = (m) => (m && m.line ? (m.file || '') + ':' + m.line + ' ' : '');
+  let res, label;
+  if (bat && bat.code.trim() && typeof DosSession !== 'undefined') {
+    const s = DosSession.run(bat.code, files, { batName: bat.name + bat.ext, batIndex: bat.fi });
+    label = 'The ' + bat.name + bat.ext + ' commands start the program';
+    if (!s.run) {
+      const bad = s.messages.find(m => m.type === 'error') || s.messages[0];
+      return { name: label, ok: false, error: bad ? where(bad) + bad.text : 'No program was run.' };
+    }
+    res = s.run.result;
+    label += ', and it runs';
+  } else {
+    const f = files.find(x => /^\.(asm|a86)$/i.test(x.ext));
+    if (!f) return { name: 'Assembles & runs', ok: false, error: 'This program has no .asm file.' };
+    res = Asm86.assemble(f.code, { fileName: f.name + f.ext });
+    label = f.name + f.ext + ' assembles and runs';
+    if (!res.ok) {
+      const e = res.errors[0];
+      return { name: label, ok: false, error: f.name + f.ext + ':' + e.line + ' ' + e.msg };
+    }
+  }
+  const m = Asm86.createMachine(res.program, { name: 'CHECK' });
+  const st = m.run(200000);
+  // Asleep (INT 15h) or waiting for a key is a program doing its job.
+  if (st.state === 'error') return { name: label, ok: false, error: 'Line ' + st.line + ': ' + st.message };
+  return { name: label, ok: true, error: '' };
+}
+
 function runCodeWithPiston(seedStdin) {
+  // An Assembly program runs on the DOS screen, not in this terminal.
+  if (practiceLang() === 'asm') { _starterAnimFlush(); practiceAsmRun(); return; }
   // Run what the file IS, not the part of the starter typed in so far.
   _starterAnimFlush();
   const textarea = document.getElementById('editor-textarea');
@@ -4981,6 +5065,8 @@ function _buildSubmissionSource() {
     return only.userCode != null ? only.userCode : (state.userCode || '');
   }
   savePracticeFileCode();
+  // Another language has no C translation unit: the files themselves are the submission.
+  if (practiceLang() !== 'c') return state.userFiles.map(f => f.userCode || '').join('\n');
   return mergeTranslationUnit(state.userFiles, entryFileIndex(state.userFiles));
 }
 

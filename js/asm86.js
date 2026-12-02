@@ -1117,9 +1117,28 @@
     function clearText(attr) { for (let a = TXT; a < TXT + 4000; a += 2) { mem[a] = 0x20; mem[a + 1] = attr; } }
     clearText(0x07);
     mem[0x449] = 3; mem[0x44A] = 80;
-    const prompt = 'C:\\>' + String(o.name || 'MAIN').toUpperCase();
-    for (let i = 0; i < prompt.length && i < 80; i++) mem[TXT + i * 2] = prompt.charCodeAt(i);
-    crow = 1;
+    /* What is on the screen when the program starts: DOS's prompt and the
+       program's name, or (opts.screen, lines of text) the whole DOSBox
+       session before it, as DOSBox leaves it (js/dos-session.js). Long lines
+       wrap at 80 columns; the last 24 rows are kept so the cursor's row, the
+       one under them, is on the screen. */
+    const shown = Array.isArray(o.screen) ? o.screen : ['C:\\>' + String(o.name || 'MAIN').toUpperCase()];
+    const rows = [];
+    shown.forEach(line => {
+      const s = String(line == null ? '' : line).replace(/[\r\n]+/g, ' ');
+      if (!s) { rows.push(''); return; }
+      for (let i = 0; i < s.length; i += 80) rows.push(s.slice(i, i + 80));
+    });
+    const kept = rows.slice(-24);
+    kept.forEach((s, r) => {
+      for (let i = 0; i < s.length; i++) {
+        const c = s.charCodeAt(i);
+        mem[TXT + (r * 80 + i) * 2] = c >= 32 && c < 127 ? c : (CP437_BACK.get(s[i]) || 0x3F);
+      }
+    });
+    crow = kept.length;
+    // A screen that ends on a prompt waiting for a command keeps the cursor after it.
+    if (o.cursorAtEnd && kept.length) { crow = kept.length - 1; ccol = Math.min(79, kept[crow].length); }
     syncCursor();
 
     const keys = [];                 // {ascii, scan}

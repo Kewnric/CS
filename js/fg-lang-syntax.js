@@ -200,6 +200,37 @@ function fgHlAsm(code) {
   });
 }
 
+/* ── DOS commands (.bat): what is typed at DOSBox's prompt ──
+   The command word first (MOUNT, CD, a drive like C:, a program like
+   ..\A86.COM), then its arguments: paths, file names, a drive letter. */
+
+const FG_HL_BAT_CMDS = new Set(('MOUNT IMGMOUNT CD CHDIR MD MKDIR RD RMDIR DIR CLS COPY DEL ERASE REN RENAME TYPE '
+  + 'ECHO SET PATH EXIT CALL GOTO IF PAUSE VER INTRO KEYB CONFIG LOADFIX CHOICE SHIFT FOR BOOT MEM').split(' '));
+const FG_HL_BAT_ARG_RE = /("[^"\r\n]*"?)|((?:[A-Za-z]:)?\.{0,2}\\[^\s"]*|[A-Za-z]:(?=\s|$))|(\b\d+\b)|((?:^|(?<=\s))[-\/+][\w-]+)|(\b[\w$~-]+\.[A-Za-z0-9]{1,3}\b)|(\b[A-Za-z]\b)/g;
+
+function fgHlBat(code) {
+  return String(code).split('\n').map((line) => {
+    const m = /^(\s*)(@?)(\S*)([^\n]*)$/.exec(line);
+    if (!m) return _fgHlEsc(line);
+    const ws = m[1], at = m[2], word = m[3], rest = m[4];
+    const u = word.toUpperCase();
+    if (u === 'REM' || word.indexOf('::') === 0) return _fgHlEsc(ws) + _fgHlSpan('operator', at) + _fgHlSpan('comment', word + rest);
+    let out = _fgHlEsc(ws) + _fgHlSpan('operator', at);
+    if (word) {
+      if (/^[A-Za-z]:$/.test(word)) out += _fgHlSpan('usertype', word);
+      else if (FG_HL_BAT_CMDS.has(u)) out += _fgHlSpan('keyword', word);
+      else out += _fgHlSpan('function', word);
+    }
+    return out + _fgHlScan(rest, FG_HL_BAT_ARG_RE, (a) => {
+      if (a[1] || a[2]) return 'string';
+      if (a[3]) return 'number';
+      if (a[4]) return 'operator';
+      if (a[5]) return 'var';
+      return 'usertype';
+    });
+  }).join('\n');
+}
+
 /**
  * Paint a file by its extension.
  * @param {string} ext ".js", ".html", ".asm" …
@@ -212,6 +243,7 @@ function fgLangHighlight(ext, code) {
     case '.css': return fgHlCss(code);
     case '.html': case '.htm': return fgHlHtml(code);
     case '.asm': case '.a86': case '.8': return fgHlAsm(code);
+    case '.bat': case '.cmd': return fgHlBat(code);
     case '.sql': return typeof sqlHighlight === 'function' ? sqlHighlight(code) : _fgHlEsc(code);
     case '.txt': case '.md': return _fgHlEsc(code);
   }

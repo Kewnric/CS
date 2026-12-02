@@ -305,6 +305,21 @@ against itself renamed, Allman-braced and in the other statement style; all must
   rules (leading 0 = hex, `b[es:di]`, `mov es,0b800`) on a DOS machine (`js/asm86.js`, no DOM: assembler +
   CPU + INT 21h/10h/16h/1Ah, text memory at B800h, mode 13h) drawn by `js/fg-dos.js` (80x25 window, a slice
   of instructions per frame, real keyboard). Tests: `node tools/test-asm86.js`, `node tools/test-fg-run.js`.
+- **Programs in another language** (`program.lang`, the admin form's Language dropdown, `adminLangOf`; none = C, so
+  old programs save unchanged): switching renames the files in the old language's type (`main.c` -> `main.js`) and
+  the Starter/Target editors paint by `data-ext` (`edHighlight(code, ta)`). In the attempt `practiceLang()`;
+  `edHighlight` paints such a program by extension. **Assembly** runs on Freeground's DOS screen, never the C
+  terminal (`runCodeWithPiston` -> `practiceAsmRun`: the open file, a .asm alone or a .bat as a session); Check Code
+  with no tests runs `practiceAsmCheck` (the commands reach the program, it assembles, 200k instructions without an
+  error); Finish grades by the target as for any program without tests; `_buildSubmissionSource` joins the files.
+  JavaScript/HTML programs only get the colouring so far; Run still compiles them as C.
+  **DOSBox session** (`js/dos-session.js`, `DosSession.run`, no DOM; `fgDosRunSession` draws it): a .bat's
+  MOUNT / C: / CD / A86 / .COM played as DOSBox shows them, with DOSBox's complaints (Illegal command, Drive C does
+  not exist!), then the program starts on that screen (`createMachine` `opts.screen`). There is no disk: a mounted
+  drive is the class's layout, A86.COM in its top folder and the program's files in any folder, so `A86.COM` from
+  C:\FILES is illegal, as it is there. Pack programs: `js/coding-starter-asm.js` (folder "Assembly · A86 in
+  DOSBox", mount.bat + test.asm, no tests; not in verify-pack's file list). After any change:
+  `node tools/test-dos-session.js`.
 
 **Tree bullets and the order lock** (`js/tree-dnd.js`, every tree that commits through
 `treeCommit`: Coding, Notebooks, Snippets, Visualize, Brain). Right-click a row → "Bullets for
