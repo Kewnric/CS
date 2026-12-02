@@ -36,11 +36,35 @@ const PEEK_TOKEN = /\s+|"(?:[^"\\]|\\.)*"?|'(?:[^'\\]|\\.)*'?|[A-Za-z_]\w*|0[xX]
  * Block comments are followed across lines, so the inside of one is never
  * compared as code.
  */
-function peekTokenize(src) {
+function peekTokenize(src, ext) {
+  /* A .asm or .bat file says comment its own way (diff.js codeCommentStyle):
+     `;` to the end of the line, or a whole `REM` / `::` line. The code before
+     it is tokenized as usual and the comment is one 'c' token, so it is drawn
+     and never compared, as a C comment is. */
+  const style = (ext && typeof codeCommentStyle === 'function') ? codeCommentStyle(ext) : 'c';
   let inBlock = false;
   return String(src).split('\n').map(line => {
     const toks = [];
     let i = 0;
+    if (style === 'bat' && batLineIsComment(line)) {
+      const lead = /^\s*/.exec(line)[0];
+      if (lead) toks.push({ t: lead, k: 'w', c: 0 });
+      if (lead.length < line.length) toks.push({ t: line.slice(lead.length), k: 'c', c: lead.length });
+      return toks;
+    }
+    if (style !== 'c') {
+      const at = style === 'asm' ? asmCommentAt(line) : -1;
+      const code = at < 0 ? line : line.slice(0, at);
+      while (i < code.length) {
+        PEEK_TOKEN.lastIndex = i;
+        const m = PEEK_TOKEN.exec(code);
+        const t = m ? m[0] : code[i];
+        toks.push({ t, k: /^\s+$/.test(t) ? 'w' : 'x', c: i });
+        i += t.length;
+      }
+      if (at >= 0) toks.push({ t: line.slice(at), k: 'c', c: at });
+      return toks;
+    }
     while (i < line.length) {
       if (inBlock) {
         const end = line.indexOf('*/', i);
@@ -88,7 +112,7 @@ const peekHasCode = toks => toks.some(t => t.k === 'x');
 
 /** A comment as compared with the starter's: no markers, no spacing, any case. */
 const peekCommentText = s => String(s).trim()
-  .replace(/^\/\/+|^\/\*+|\*+\/$/g, '').replace(/^\s*\*+(?!\/)/, '')
+  .replace(/^\/\/+|^\/\*+|\*+\/$/g, '').replace(/^;+|^@?\s*rem\b|^::/i, '').replace(/^\s*\*+(?!\/)/, '')
   .replace(/\s+/g, ' ').trim().toLowerCase();
 
 /**
@@ -98,9 +122,9 @@ const peekCommentText = s => String(s).trim()
  * after code is not drawn. The starter's own comments -- `// --- Your
  * Implementation ---`, the hints it leaves -- are kept.
  */
-function peekHideComments(lines, starter) {
+function peekHideComments(lines, starter, ext) {
   const keep = new Set();
-  peekTokenize(starter || '').forEach(toks => toks.forEach(t => {
+  peekTokenize(starter || '', ext).forEach(toks => toks.forEach(t => {
     if (t.k === 'c') keep.add(peekCommentText(t.t));
   }));
   lines.forEach(toks => toks.forEach(t => {
@@ -155,10 +179,10 @@ function peekFoldBraces(lines) {
  * Returns, per row, the leading white space for a missing line, or null for a
  * row that is not one (or is the inside of a block comment, drawn as it is).
  */
-function peekGhostIndents(rows, userSrc, refSrc) {
+function peekGhostIndents(rows, userSrc, refSrc, ext) {
   const unitOf = (src) => {
     let tabs = false, spaces = 0;
-    peekTokenize(src).forEach(toks => {
+    peekTokenize(src, ext).forEach(toks => {
       if (!peekHasCode(toks) || !toks.length || toks[0].k !== 'w') return;
       const ws = toks[0].t;
       if (ws.includes('\t')) { tabs = true; return; }
@@ -302,8 +326,9 @@ function peekPairScore(u, r) {
  *     r: the target's line index or -1, uToks, rToks }
  */
 function peekMerge(userSrc, refSrc, opts) {
-  const U = peekFoldBraces(peekTokenize(userSrc)), R = peekFoldBraces(peekTokenize(refSrc));
-  if (opts && opts.hideComments) peekHideComments(R, opts.starter);
+  const ext = opts && opts.ext;
+  const U = peekFoldBraces(peekTokenize(userSrc, ext)), R = peekFoldBraces(peekTokenize(refSrc, ext));
+  if (opts && opts.hideComments) peekHideComments(R, opts.starter, ext);
   const uk = U.map(peekKey), rk = R.map(peekKey);
   /* A line of the target's that holds only hidden comments is not there at
      all: it matches nothing and opens no row. As a blank line it matched your
@@ -444,14 +469,14 @@ function peekEsc(s) {
  *
  * Returns paint(line, from, to): the HTML for columns [from, to) of a line.
  */
-function peekPaint(src) {
+function peekPaint(src, ext) {
   const text = String(src);
   const lines = text.split('\n');
   const plain = (line, from, to) => peekEsc((lines[line] || '').slice(from, to));
   if (typeof syntaxHighlight !== 'function') return plain;
 
-  // One class list per character, line by line.
-  const html = syntaxHighlight(text);
+  // One class list per character, line by line. A .asm or .bat by its own painter.
+  const html = (ext && typeof edHighlightExt === 'function') ? edHighlightExt(ext, text) : syntaxHighlight(text);
   const per = [[]];
   const stack = [];
   const ENT = { amp: '&', lt: '<', gt: '>', quot: '"', '#39': "'" };
@@ -626,12 +651,13 @@ function peekBadgeText(c) {
 }
 
 /** Everything the overlay draws, without the page: the rows, each row's code
-    as HTML, and the counts. opts: { hideComments, starter } (see
-    peekHideComments). */
+    as HTML, and the counts. opts: { hideComments, starter, ext } (see
+    peekHideComments; ext is the file's type, C when absent). */
 function peekRender(userSrc, refSrc, opts) {
   const rows = peekMerge(userSrc, refSrc, opts);
-  const paintU = peekPaint(userSrc), paintR = peekPaint(refSrc);
-  const indents = peekGhostIndents(rows, userSrc, refSrc);
+  const ext = opts && opts.ext;
+  const paintU = peekPaint(userSrc, ext), paintR = peekPaint(refSrc, ext);
+  const indents = peekGhostIndents(rows, userSrc, refSrc, ext);
   return { rows, codeHTML: rows.map((r, i) => peekRowCode(r, paintU, paintR, indents[i])), counts: peekCounts(rows) };
 }
 
@@ -681,7 +707,8 @@ function codePeekShow() {
   const mine = ((typeof edFullSource === 'function') ? edFullSource(ta) : ta.value).replace(/\r\n/g, '\n');
   const target = String(file.code).replace(/\r\n/g, '\n');
   const view = peekRender(mine, target,
-    { hideComments: !peekPrefs().targetComments, starter: String(file.starterCode || '').replace(/\r\n/g, '\n') });
+    { hideComments: !peekPrefs().targetComments, starter: String(file.starterCode || '').replace(/\r\n/g, '\n'),
+      ext: file.ext || '' });
   const rows = view.rows;
   const c = view.counts;
   const ok = !c.missing && !c.incomplete && !c.different;

@@ -318,8 +318,14 @@ against itself renamed, Allman-braced and in the other statement style; all must
   not exist!), then the program starts on that screen (`createMachine` `opts.screen`). There is no disk: a mounted
   drive is the class's layout, A86.COM in its top folder and the program's files in any folder, so `A86.COM` from
   C:\FILES is illegal, as it is there. Pack programs: `js/coding-starter-asm.js` (folder "Assembly · A86 in
-  DOSBox", mount.bat + test.asm, no tests; not in verify-pack's file list). After any change:
-  `node tools/test-dos-session.js`.
+  DOSBox": a section's exam, Rolling Column, and its variations, each mount.bat + test.asm, no tests; not in
+  verify-pack's file list). `node tools/test-dos-session.js` runs every one on a filled screen, pass by pass, and
+  compares the whole screen with what its description says; a new program needs a `BEHAVIOUR` entry there.
+  **Comments by file type** (`diff.js` `codeCommentStyle` / `stripComments(code, ext)`): a .asm's `;` and a .bat's
+  REM / `::` lines are out of the Finish grade, the boss bar, the review screen and the peek, as C's are. Callers
+  pass the file's ext (`computeDiffs(..., { ext })`, `_bossNormalize(code, ext)`, `peekRender(..., { ext })`); a
+  .asm pairs only labels and variables (`asmPairNames`), never registers. After any change:
+  `node tools/test-dos-session.js` and `node tools/test-asm-compare.js`.
 
 **Tree bullets and the order lock** (`js/tree-dnd.js`, every tree that commits through
 `treeCommit`: Coding, Notebooks, Snippets, Visualize, Brain). Right-click a row → "Bullets for

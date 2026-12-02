@@ -2,9 +2,55 @@
    DIFF.JS — Character-Level Diff Engine with Comment Stripping
    ============================================================ */
 
+/* --- Comments by file type ----------------------------------------------
+   Comments never count against you, in any language: not in the grade, not
+   in the boss bar, not on the review screen, not in the peek. C has `//` and
+   `/* *\/`; the others say it their own way, so each file is read by its type:
+     'asm'  .asm   `;` to the end of the line (outside quotes)
+     'bat'  .bat   a line that is `REM ...` or `:: ...` (an `@` before is fine)
+     'c'    anything else
+   Before this every caller stripped C's comments only, so `; col dw 6` in a
+   test.asm was code you had to type to beat the bar. */
+function codeCommentStyle(ext) {
+  const e = String(ext || '').toLowerCase();
+  if (e === '.asm' || e === '.inc') return 'asm';
+  if (e === '.bat' || e === '.cmd') return 'bat';
+  return 'c';
+}
+
+/** Where the comment on one line of a .asm starts, or -1: the first `;` not
+ *  inside '...' or "...". */
+function asmCommentAt(line) {
+  let q = '';
+  for (let i = 0; i < line.length; i++) {
+    const ch = line[i];
+    if (q) { if (ch === q) q = ''; continue; }
+    if (ch === '"' || ch === "'") { q = ch; continue; }
+    if (ch === ';') return i;
+  }
+  return -1;
+}
+
+/** Is this whole line of a .bat a comment (REM or ::)? */
+function batLineIsComment(line) {
+  return /^\s*@?\s*(?:rem(?:\s|$)|::)/i.test(line);
+}
+
+/* Newlines are kept, so line i of the result is still line i. */
+function _stripCommentsByLine(code, style) {
+  return String(code).split('\n').map(line => {
+    if (style === 'bat') return batLineIsComment(line) ? '' : line;
+    const at = asmCommentAt(line);
+    return at < 0 ? line : line.slice(0, at);
+  }).join('\n');
+}
+
 // --- Comment Stripping (Feature 2) ---
-function stripComments(code) {
+/** @param {string} [ext] the file's type ('.asm', '.bat', ...); C when absent */
+function stripComments(code, ext) {
   if (!code) return '';
+  const style = codeCommentStyle(ext);
+  if (style !== 'c') return _stripCommentsByLine(code, style);
   let result = '';
   let i = 0;
   let inString = false;
@@ -649,6 +695,32 @@ function diffPairNames(userCode, expectedCode) {
   return { user, expected, also };
 }
 
+/* ── Names in Assembly ────────────────────────────────────────
+   In a .asm almost every word is fixed: `mov`, `ax`, `es`, `int`. Pairing
+   those the way C's names are paired would let `mov bx, 5` stand for
+   `mov cx, 5`, which is a different program. The only names that are yours
+   to choose are labels (`inf_loop:`) and variables (`col dw 5`), so those
+   alone are paired, by the order they are defined in: your first label is
+   the target's first label, whatever either is called. */
+function _asmDefinedNames(src) {
+  const out = [];
+  String(src || '').split('\n').forEach(line => {
+    const m = /^\s*([A-Za-z_.@?$][\w.@?$]*)\s*:(?!\s*\[)/.exec(line)
+           || /^\s*([A-Za-z_][\w]*)\s+(?:db|dw|dd|equ)\b/i.exec(line);
+    if (m && out.indexOf(m[1]) === -1) out.push(m[1]);
+  });
+  return out;
+}
+
+/** Same shape as diffPairNames: { user, expected, also }. */
+function asmPairNames(userCode, expectedCode) {
+  const u = _asmDefinedNames(userCode), e = _asmDefinedNames(expectedCode);
+  const expected = new Map(), user = new Map();
+  e.forEach((name, k) => expected.set(name, 'L' + (k + 1)));
+  u.forEach((name, k) => user.set(name, k < e.length ? 'L' + (k + 1) : 'u' + (k + 1 - e.length)));
+  return { user, expected, also: new Map() };
+}
+
 /** The source with every name replaced by the one it is compared under. */
 function diffRenameC(code, names) {
   let out = '';
@@ -811,11 +883,14 @@ function computeDiffs(userCode, expectedCode, opts) {
   const ignoreWhitespace = o.ignoreWhitespace !== false;
   const ignoreNames = o.ignoreNames !== false;
 
+  // The file's type decides what a comment is and which names may be paired.
+  const style = codeCommentStyle(o.ext);
+
   const rawULines = String(userCode || '').split('\n');
   const rawCLines = String(expectedCode || '').split('\n');
   // stripComments preserves newlines, so stripped line i is still raw line i.
-  let strippedUser = ignoreComments ? stripComments(userCode) : String(userCode || '');
-  let strippedExpected = ignoreComments ? stripComments(expectedCode) : String(expectedCode || '');
+  let strippedUser = ignoreComments ? stripComments(userCode, o.ext) : String(userCode || '');
+  let strippedExpected = ignoreComments ? stripComments(expectedCode, o.ext) : String(expectedCode || '');
   /* Only what is COMPARED is renamed. rawULines / rawCLines below are the
      untouched source and are what gets displayed, so the panels still show
      the names you actually wrote. Both passes preserve newlines, so line i
@@ -832,10 +907,15 @@ function computeDiffs(userCode, expectedCode, opts) {
   const plainCLines = strippedExpected.split('\n');
 
   let names = null;
-  if (ignoreNames) {
+  if (ignoreNames && style === 'c') {
     strippedUser = _diffCanonC(strippedUser);
     strippedExpected = _diffCanonC(strippedExpected);
     names = diffPairNames(strippedUser, strippedExpected);
+    strippedUser = diffRenameC(strippedUser, names.user);
+    strippedExpected = diffRenameC(strippedExpected, names.expected);
+  } else if (ignoreNames && style === 'asm') {
+    // Labels and variables only: a register or an instruction is never a name.
+    names = asmPairNames(strippedUser, strippedExpected);
     strippedUser = diffRenameC(strippedUser, names.user);
     strippedExpected = diffRenameC(strippedExpected, names.expected);
   }
@@ -866,11 +946,12 @@ function computeDiffs(userCode, expectedCode, opts) {
   }
 
   // Where a brace or an else sits is layout, once whitespace is ignored (see _diffJoinLayout).
-  if (ignoreWhitespace) {
+  // Both are C's layout (braces, #include); nothing in the other languages is either.
+  if (ignoreWhitespace && style === 'c') {
     uLinesData = _diffJoinLayout(uLinesData, normalizeLine);
     cLinesData = _diffJoinLayout(cLinesData, normalizeLine);
   }
-  uLinesData = _diffAlignIncludes(uLinesData, cLinesData);
+  if (style === 'c') uLinesData = _diffAlignIncludes(uLinesData, cLinesData);
 
   const n = uLinesData.length;
   const m = cLinesData.length;

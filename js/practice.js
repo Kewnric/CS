@@ -1801,7 +1801,7 @@ async function submitCode() {
                        state.userFiles[fi] || { userCode: '' };
       const userCode = userFile.userCode || '';
       const expectedCode = targetFile.code || '';
-      const { diffs, scoreCount, cLinesLen } = computeDiffs(userCode, expectedCode);
+      const { diffs, scoreCount, cLinesLen } = computeDiffs(userCode, expectedCode, { ext: targetFile.ext });
       allFileDiffs.push({
         fileName: targetFile.name + targetFile.ext,
         name: targetFile.name, ext: targetFile.ext,
@@ -2085,8 +2085,19 @@ function retryPractice() {
 // Strip comments + whitespace so the health bar measures real code similarity,
 // matching how submissions are actually graded (computeDiffs strips comments too).
 // Otherwise comments would move the boss health bar.
-function _bossNormalize(code) {
-  let stripped = (typeof stripComments === 'function') ? stripComments(code || '') : (code || '');
+function _bossNormalize(code, ext) {
+  let stripped = (typeof stripComments === 'function') ? stripComments(code || '', ext) : (code || '');
+  /* Another language: its comments are out (above), and only its own names
+     are renamed -- a .asm's labels and variables, in the order they are
+     defined, so `again:` is `inf_loop:`. C's renaming would treat registers
+     and instructions as names. */
+  const style = typeof codeCommentStyle === 'function' ? codeCommentStyle(ext) : 'c';
+  if (style !== 'c') {
+    if (style === 'asm' && typeof asmPairNames === 'function' && typeof diffRenameC === 'function') {
+      stripped = diffRenameC(stripped, asmPairNames(stripped, '').user);
+    }
+    return stripped.replace(/\s+/g, '');
+  }
   /* Renamed the same way the diff renames, so the two agree. Without this the
      bar could sit short of full on a submission the review screen calls
      identical -- and the bar is the thing you watch while typing, so it is
@@ -2123,7 +2134,8 @@ function _updateBossHealthBarNow(currentCode) {
       return {
         cur: userFile ? (userFile.userCode || '') : '',
         tgt: targetFile.code || '',
-        starter: targetFile.starterCode || ''
+        starter: targetFile.starterCode || '',
+        ext: targetFile.ext || ''
       };
     });
   } else {
@@ -2178,10 +2190,10 @@ function _bossStarterEditsLeft(normStarter, normTgt) {
 function _bossFight(parts) {
   let left = 0, max = 0, whole = 0;
   parts.forEach(p => {
-    const tgt = _bossNormalize(p.tgt);
+    const tgt = _bossNormalize(p.tgt, p.ext);
     if (!tgt) return;                       // no reference for this file: no HP in it
-    left += _bossEditsLeft(_bossNormalize(p.cur), tgt);
-    max += _bossStarterEditsLeft(_bossNormalize(p.starter), tgt);
+    left += _bossEditsLeft(_bossNormalize(p.cur, p.ext), tgt);
+    max += _bossStarterEditsLeft(_bossNormalize(p.starter, p.ext), tgt);
     whole += tgt.length;
   });
   if (!whole) return null;

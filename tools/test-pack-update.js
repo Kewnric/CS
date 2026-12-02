@@ -77,15 +77,18 @@ run(`(function () {
 })()`);
 
 run('renderBrowse()');
-ok(run('codingStarterPendingCount()') === 2, 'two items pending: the new folder and its program');
-ok(/Starter pack update\.<\/strong> 2 items/.test(banner.innerHTML), 'the banner says 2 items');
+/* The Assembly folder and every program in it. */
+const nAsm = run('codingStarterAssembly().challenges.length');
+ok(run('codingStarterPendingCount()') === nAsm + 1, 'pending: the new folder and its ' + nAsm + ' programs');
+ok(new RegExp('Starter pack update\\.</strong> ' + (nAsm + 1) + ' items').test(banner.innerHTML),
+  'the banner says ' + (nAsm + 1) + ' items');
 
 run('updateCodingStarterPack()');
 ok(run('state.challenges.some(c => c.id === "starter-asm-roll-column")'), 'Update brings in Rolling Column');
 ok(run('state.nodes.some(n => n.id === "starter-folder-asm" && n.scope === "challenge")'), '...and its folder');
 ok(run('codingStarterPendingCount()') === 0, 'nothing pending after Update');
 ok(banner.innerHTML === '', 'the banner is gone after Update, whatever the content pane shows');
-ok(/^1 new program, 1 new folder\.$/.test(toasts[toasts.length - 1] || ''),
+ok((toasts[toasts.length - 1] || '') === nAsm + ' new program' + (nAsm === 1 ? '' : 's') + ', 1 new folder.',
   'the toast names what came in, not every program rewritten (got: ' + toasts[toasts.length - 1] + ')');
 
 run('updateCodingStarterPack()');

@@ -153,6 +153,112 @@ pack.challenges.forEach(c => {
   ok(st2.state !== 'error', c.id + ': runs without an error (' + (st2.message || st2.state) + ')');
 });
 
+/* ── Each program does what its description says ─────────────
+   The screen is filled with a pattern (every cell a different character and
+   colour), then the program is run one pass at a time on a fake clock. After
+   each pass the WHOLE screen is compared with what the description says that
+   pass does to it, so a cell moved wrongly anywhere is caught, not only in
+   the column or row being watched. */
+const AT = (r, c) => r * 80 + c;
+function fillScreen(mm) {
+  const tx = mm.screen().text;
+  for (let i = 0; i < 2000; i++) {
+    tx[i * 2] = 33 + (i * 7) % 90;
+    tx[i * 2 + 1] = 1 + (Math.floor(i / 80) * 7 + i % 80) % 15;
+  }
+}
+function grid(mm) {
+  const tx = mm.screen().text, g = [];
+  for (let i = 0; i < 2000; i++) g.push(tx[i * 2] | (tx[i * 2 + 1] << 8));
+  return g;
+}
+const colDown = col => g => { const n = g.slice(); for (let r = 0; r < 25; r++) n[AT(r, col)] = g[AT((r + 24) % 25, col)]; return n; };
+const colUp = col => g => { const n = g.slice(); for (let r = 0; r < 25; r++) n[AT(r, col)] = g[AT((r + 1) % 25, col)]; return n; };
+const rowRight = row => g => { const n = g.slice(); for (let c = 0; c < 80; c++) n[AT(row, c)] = g[AT(row, (c + 79) % 80)]; return n; };
+const rowLeft = row => g => { const n = g.slice(); for (let c = 0; c < 80; c++) n[AT(row, c)] = g[AT(row, (c + 1) % 80)]; return n; };
+const both = (f1, f2) => g => f2(f1(g));
+const every = (n, f) => g => { for (let k = 0; k < n; k++) g = f(k)(g); return g; };
+const swapCols = (a, b) => g => { const n = g.slice(); for (let r = 0; r < 25; r++) { n[AT(r, a)] = g[AT(r, b)]; n[AT(r, b)] = g[AT(r, a)]; } return n; };
+const colourRow = row => g => {
+  const n = g.slice();
+  for (let c = 0; c < 80; c++) { const v = g[AT(row, c)]; n[AT(row, c)] = (v & 0xFF) | ((((v >> 8) + 1) & 0x0F) << 8); }
+  return n;
+};
+const setCh = (g, i, ch) => { g[i] = (g[i] & 0xFF00) | ch.charCodeAt(0); };
+/* step(g, k): the screen after pass k (from 0), given the screen before it. */
+const BEHAVIOUR = {
+  'starter-asm-roll-column':      { wait: 100, step: colDown(5) },
+  'starter-asm-roll-column-up':   { wait: 100, step: colUp(5) },
+  'starter-asm-half-second':      { wait: 500, step: colDown(9) },
+  'starter-asm-column-variable':  { wait: 100, step: colDown(5) },
+  'starter-asm-quit-on-q':        { wait: 100, step: colDown(5), onlyKey: 'q' },
+  'starter-asm-roll-row-right':   { wait: 100, step: rowRight(1) },
+  'starter-asm-roll-row-left':    { wait: 100, step: rowLeft(1) },
+  'starter-asm-walking-star':     { wait: 100, passes: 82, step: (g, k) => {
+    const n = g.slice();
+    if (k > 0) setCh(n, AT(12, (k - 1) % 80), ' ');
+    setCh(n, AT(12, k % 80), '*');
+    return n;
+  } },
+  'starter-asm-colour-row':       { wait: 100, passes: 20, step: colourRow(1) },
+  'starter-asm-swap-columns':     { wait: 1000, step: swapCols(5, 6) },
+  'starter-asm-zipper':           { wait: 100, step: both(colDown(5), colUp(6)) },
+  'starter-asm-roll-screen-down': { wait: 100, step: every(80, colDown) },
+  'starter-asm-roll-screen-left': { wait: 100, step: every(25, rowLeft) }
+};
+ok(pack.challenges.length >= 13, 'the folder has the exam and its variations (' + pack.challenges.length + ')');
+pack.challenges.forEach(c => {
+  const spec = BEHAVIOUR[c.id];
+  ok(!!spec, c.id + ': has a behaviour check');
+  if (!spec) return;
+  ok(/<ul>/.test(c.description) && c.variants[0].hints.length >= 3 && !!c.coverDescription && !!c.title,
+     c.id + ': title, cover, description and hints');
+  const asmFile = c.variants[0].files.find(f => f.ext === '.asm');
+  const res = Asm86.assemble(asmFile.code, { fileName: 'test.asm' });
+  ok(!res.errors.length && !(res.warnings || []).length,
+     c.id + ': assembles cleanly' + (res.errors.length ? ' (' + res.errors[0].message + ' line ' + res.errors[0].line + ')' : ''));
+  if (res.errors.length) return;
+  let clock = 0;
+  const mm = Asm86.createMachine(res.program, { name: 'TEST', now: () => clock });
+  fillScreen(mm);
+  let g = grid(mm), good = true, st3;
+  const passes = spec.passes || 4;
+  for (let k = 0; k < passes && good; k++) {
+    st3 = mm.run(400000);
+    if (st3.state !== 'sleep') { good = false; ok(false, c.id + ': pass ' + k + ' ends in the wait (' + st3.state + ' ' + (st3.message || '') + ')'); break; }
+    const want = spec.step(g, k);
+    const got = grid(mm);
+    const bad = got.findIndex((v, i) => v !== want[i]);
+    if (bad !== -1) {
+      good = false;
+      ok(false, c.id + ': pass ' + k + ' moves the screen as described (first wrong cell row '
+        + Math.floor(bad / 80) + ' col ' + bad % 80 + ')');
+      break;
+    }
+    g = want;
+    // Still asleep just before the wait is up, and nothing moves meanwhile.
+    clock += spec.wait - 5;
+    st3 = mm.run(400000);
+    if (st3.state !== 'sleep' || grid(mm).some((v, i) => v !== g[i])) {
+      good = false; ok(false, c.id + ': waits ' + spec.wait + ' ms between passes'); break;
+    }
+    clock += 10;
+  }
+  if (good) ok(true, c.id + ': moves the screen as described, ' + passes + ' passes');
+  if (!good) return;
+  if (spec.onlyKey) {
+    mm.pushKey(0x61, 0x1E);                     // a: taken, and it keeps going
+    st3 = mm.run(400000);
+    ok(st3.state === 'sleep' && grid(mm).some((v, i) => v !== g[i]), c.id + ': another key is ignored');
+    clock += spec.wait + 10;
+    mm.pushKey(spec.onlyKey.charCodeAt(0), 0x10);
+  } else {
+    mm.pushKey(0x61, 0x1E);
+  }
+  for (let i = 0; i < 3 && st3.state !== 'exit'; i++) { st3 = mm.run(400000); clock += spec.wait + 10; }
+  eq([st3.state, st3.exitCode], ['exit', 0], c.id + ': ' + (spec.onlyKey ? spec.onlyKey : 'a key') + ' ends it');
+});
+
 /* ── The .bat painter gives the text back unchanged ──────── */
 const strip = (h) => h.replace(/<span[^>]*>|<\/span>/g, '').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
 [files[0].code, 'REM a comment\n@echo off\nmount c "C:\\my files" -t dir\r\ncd..\nDIR /w\n', '', 'x'].forEach((txt, i) => {

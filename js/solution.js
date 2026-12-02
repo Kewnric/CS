@@ -232,7 +232,8 @@ function _solRecompute(opts) {
     const res = computeDiffs(_solLeftCode(f), _solRightCode(f), {
       ignoreComments: _solOpts.ignoreComments,
       ignoreWhitespace: _solOpts.ignoreWhitespace,
-      ignoreNames: _solOpts.ignoreNames
+      ignoreNames: _solOpts.ignoreNames,
+      ext: f.ext                          // a .asm's `;` comments, a .bat's REM lines
     });
     f.diffs = res.diffs;
     /* Which of your names stands for which of the reference's. The highlight
@@ -571,6 +572,15 @@ function _solText(line, side) {
   return line.expectedRaw != null ? line.expectedRaw : (line.expected || '');
 }
 
+/** A line of code coloured for the file it is from: a .asm or .bat file by its
+ *  own painter, so its comments look like comments; C otherwise. */
+function _solPaintLine(text) {
+  const f = _solFiles[_solActiveFile];
+  const ext = f && f.ext ? String(f.ext) : '';
+  if (ext && typeof edHighlightExt === 'function') return edHighlightExt(ext, text);
+  return typeof syntaxHighlight === 'function' ? syntaxHighlight(text) : escapeHTML(text);
+}
+
 function _solCommentHTML(raw, stripped) {
   if (!_solOpts.showComments || !raw) return '';
   const c = typeof diffLineComment === 'function' ? diffLineComment(raw, stripped || '') : '';
@@ -667,7 +677,7 @@ function renderDiffPanels(diffs, names) {
     if (lineStatus === 'extra') {
       expectedHTML += `<div class="diff-line extra-expected" data-row="${i}"><span class="diff-line-number"></span><span class="diff-line-content diff-char-placeholder">— extra line —</span></div>`;
     } else if (lineStatus === 'perfect') {
-      const syntaxHTML = typeof syntaxHighlight === 'function' ? syntaxHighlight(_solText(line, 'expected')) : escapeHTML(_solText(line, 'expected'));
+      const syntaxHTML = _solPaintLine(_solText(line, 'expected'));
       expectedHTML += `<div class="diff-line perfect" data-row="${i}">${_solNumHTML(line.expectedLine, 'expected')}<span class="diff-line-content">${syntaxHTML || '&nbsp;'}${_solCommentHTML(line.expectedRaw, _solText(line, 'expected'))}</span></div>`;
     } else {
       const charHTML = line.expectedChars ? renderCharSpans(line.expectedChars) : `<span class="diff-char-neutral">${escapeHTML(_solText(line, 'expected'))}</span>`;
@@ -679,7 +689,7 @@ function renderDiffPanels(diffs, names) {
     const aNum = line.actualLine != null ? line.actualLine : '';
     const eNum = line.expectedLine != null ? line.expectedLine : '';
     if (lineStatus === 'perfect') {
-      unifiedHTML += `<div class="diff-line perfect" data-row="${i}"><span class="diff-line-number">${eNum}</span><span class="diff-line-prefix"> </span><span class="diff-line-content">${typeof syntaxHighlight === 'function' ? syntaxHighlight(_solText(line, 'expected')) : escapeHTML(_solText(line, 'expected'))}${_solCommentHTML(line.expectedRaw, _solText(line, 'expected'))}</span></div>`;
+      unifiedHTML += `<div class="diff-line perfect" data-row="${i}"><span class="diff-line-number">${eNum}</span><span class="diff-line-prefix"> </span><span class="diff-line-content">${_solPaintLine(_solText(line, 'expected'))}${_solCommentHTML(line.expectedRaw, _solText(line, 'expected'))}</span></div>`;
     } else if (lineStatus === 'missing') {
       unifiedHTML += `<div class="diff-line missing" data-row="${i}"><span class="diff-line-number">${eNum}</span><span class="diff-line-prefix add">+</span><span class="diff-line-content">${renderCharSpans(line.expectedChars) || escapeHTML(_solText(line, 'expected'))}</span></div>`;
     } else if (lineStatus === 'extra') {

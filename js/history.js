@@ -1038,7 +1038,7 @@ function viewHistoricalDiff(id, challengeId) {
       fileDiffs = pairs.map(p => ({
         fileName: p.name, name: p.rawName, ext: p.ext,
         userCode: p.user, expectedCode: p.target,
-        diffs: computeDiffs(p.user, p.target).diffs
+        diffs: computeDiffs(p.user, p.target, { ext: p.ext }).diffs
       }));
     }
   }
