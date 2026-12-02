@@ -307,6 +307,12 @@ function renderBrowse() {
   });
   renderBrowseTree();
   renderBrowseContent();
+  /* The starter banner, here and not only at the end of renderBrowseContent:
+     that end is never reached with no folder chosen, a program or set open, or
+     a folder locked, so Update changed the library and the banner stayed up
+     however many times it was pressed. A repaint that changes nothing is a
+     no-op (csRefreshBanner compares before writing). */
+  if (typeof csRefreshBanner === 'function') csRefreshBanner();
   if (typeof updateBrowseHeaderStats === 'function') updateBrowseHeaderStats();
   const browseRoot = document.getElementById('browse-view') || document.getElementById('main-content');
   if (typeof lucide !== 'undefined') lucide.createIcons(browseRoot ? { root: browseRoot } : undefined);

@@ -372,8 +372,13 @@ function updateCodingStarterPack() {
        program installed before that field existed carries no such record, so
        it follows the pack exactly as it always did. */
     if (have.packOrder != null && have.order !== have.packOrder) f.order = have.order;
+    /* Every untouched program is rewritten, but only one whose content really
+       changed is counted. Counting them all told a pack that was already
+       current "193 updated" on every press, which read as an update that never
+       finished. Same test as codingStarterPendingCount, so the toast and the
+       banner agree. */
+    if (_csFingerprint(have) !== f.packFp) refreshed++;
     target.challenges[posById[f.id]] = f;
-    refreshed++;
   });
 
   /* Sets too. They were missed the first time round, which meant an existing

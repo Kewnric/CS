@@ -412,6 +412,11 @@ checks every minimum requirement against that same reference. Run it after any
 pack change: `node tools/verify-pack.js .`. If you add a program, do the same — a reference that fails its own tests
 marks correct work wrong, silently.
 
+An installed pack gets new content through the **Starter pack update** banner (`updateCodingStarterPack`,
+`codingStarterPendingCount`). The banner is repainted from `renderBrowse` itself, because `renderBrowseContent`
+returns early ("Select a folder", an open program or set, a locked folder), and repainting only at its end once
+left the banner up after every Update. `node tools/test-pack-update.js` covers this.
+
 ---
 
 ## The front door: login page, accounts, Status Window, sidebar wheel
