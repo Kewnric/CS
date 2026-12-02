@@ -259,6 +259,103 @@ pack.challenges.forEach(c => {
   eq([st3.state, st3.exitCode], ['exit', 0], c.id + ': ' + (spec.onlyKey ? spec.onlyKey : 'a key') + ' ends it');
 });
 
+/* ── Every run starts on DOSBox's welcome screen ─────────────
+   In class the screen already holds DOSBox's welcome box and the commands
+   typed, so a program that rolls a column has characters to move. Started
+   on a bare "C:\>TEST" most columns are blank and rolling them shows
+   nothing: that is the bug this section keeps fixed. */
+const W = DosSession.welcome();
+eq(W.length, 15, 'the welcome screen: 13 rows of box, SET BLASTER, a blank line');
+ok(W.slice(0, 13).every(l => typeof l === 'object' && l.text.length === 70 && l.attr.length === 70),
+   'every box row is 70 columns, one colour per character');
+eq(W.slice(0, 13).map(l => l.text.slice(1, -1).replace(/\s+$/, '')), [
+  '\u2550'.repeat(68),
+  ' Welcome to DOSBox v0.74-3',
+  '',
+  ' For a short introduction for new users type: INTRO',
+  ' For supported shell commands type: HELP',
+  '',
+  ' To adjust the emulated CPU speed, use ctrl-F11 and ctrl-F12.',
+  ' To activate the keymapper ctrl-F1.',
+  ' For more information read the README file in the DOSBox directory.',
+  '',
+  ' HAVE FUN!',
+  ' The DOSBox Team http://www.dosbox.com',
+  '\u2550'.repeat(68)
+], 'the box says what DOSBox 0.74-3 says');
+eq([W[0].text[0], W[0].text[69], W[12].text[0], W[12].text[69], W[5].text[0], W[5].text[69]],
+   ['\u2554', '\u2557', '\u255A', '\u255D', '\u2551', '\u2551'], 'drawn with the double-line box characters');
+eq(W.slice(13), ['Z:\\>SET BLASTER=A220 I7 D1 H5 T6', ''], 'then the line DOSBox\'s own AUTOEXEC.BAT echoes');
+const colourOf = (l, word) => l.attr[l.text.indexOf(word)];
+eq([W[0].attr[0], colourOf(W[1], 'Welcome'), colourOf(W[3], 'INTRO'), colourOf(W[6], 'ctrl-F11'), colourOf(W[8], 'README'),
+    colourOf(W[10], 'HAVE'), colourOf(W[11], 'http'), colourOf(W[3], 'For')],
+   [0x1F, 0x1A, 0x1E, 0x1C, 0x1B, 0x1A, 0x1E, 0x1F], 'bright white on blue, the words in green, yellow, red and cyan');
+ok(DosSession.welcome() !== W && DosSession.welcome()[0] !== W[0], 'each call gives a fresh copy (a run cannot change the next one)');
+
+const sw = DosSession.run(files[0].code, files, { batName: 'mount.bat', batIndex: 0, welcome: true });
+eq(sw.lines.slice(0, 15), W, 'a session starts on the welcome screen');
+eq(sw.lines.slice(15), s.lines, '...then the commands, as before');
+ok(sw.run && sw.run.comName === 'TEST.COM', '...and still runs the program');
+r = DosSession.run('MOUNT C C:\\a86\nCLS\nC:\n', files, { welcome: true });
+eq(r.lines, ['Z:\\>C:', '', 'C:\\>'], 'CLS clears the welcome box too, as in DOSBox');
+
+/* The machine draws it, colours and all. */
+const mw = Asm86.createMachine(tiny.program, { screen: W.concat(['C:\\>TEST']) });
+eq(mw.screenText().split('\n').slice(0, 2), [W[0].text, W[1].text.replace(/\s+$/, '')], 'the machine draws the box');
+eq(mw.screenText().split('\n').slice(13), ['Z:\\>SET BLASTER=A220 I7 D1 H5 T6', '', 'C:\\>TEST'], '...the BLASTER line, a blank, the prompt');
+const txw = mw.screen().text;
+const attrAt = (row, c) => txw[(row * 80 + c) * 2 + 1];
+eq([attrAt(0, 0), attrAt(1, 2), attrAt(3, 47), attrAt(0, 70), attrAt(13, 0), attrAt(15, 0)], [0x1F, 0x1A, 0x1E, 0x07, 0x07, 0x07],
+   'blue box with coloured words; grey on black beside and under it');
+eq(mw.screen().row + ':' + mw.screen().col, '16:0', 'the program\'s own output goes under the prompt');
+const m5 = Asm86.createMachine(tiny.program, { screen: [{ text: 'C:\\FILES>', attr: 0x07 }], cursorAtEnd: true });
+eq(m5.screen().row + ':' + m5.screen().col, '0:9', 'a coloured last line still keeps the cursor after the prompt');
+const mws = Asm86.createMachine(tiny.program, { screen: sw.lines });
+const wsRows = mws.screenText().split('\n');
+eq([wsRows.length, wsRows[23]], [24, 'C:\\FILES>TEST.COM'], 'a long session scrolls the box up, as DOSBox does');
+
+/* fg-dos.js really starts both kinds of run there. */
+const fgSrc = fs.readFileSync(path.join(ROOT, 'js', 'fg-dos.js'), 'utf8');
+const fgFn = (name) => {
+  const i = fgSrc.indexOf('function ' + name + '(');
+  const j = fgSrc.indexOf('\n}\n', i);
+  return i === -1 || j === -1 ? '' : fgSrc.slice(i, j + 3);
+};
+const starts = [];
+const fgCtx = vm.createContext({ Asm86, DosSession, _fgDosStart: (res, file, o) => starts.push({ res, file, o }) });
+vm.runInContext(fgFn('_fgDosWelcome') + fgFn('fgDosRun') + fgFn('fgDosRunSession'), fgCtx);
+const rerunFn = () => 0;
+fgCtx.fgDosRun(files[1].code, 'test.asm', { fileIndex: 1, rerun: rerunFn });
+const alone = starts.pop();
+ok(alone && alone.res.ok && alone.o.fileIndex === 1 && alone.o.rerun === rerunFn, 'test.asm alone: assembled, its options kept');
+eq(alone && alone.o.screen, W.concat(['C:\\>TEST']), 'test.asm alone starts on the welcome screen, then C:\\>TEST');
+fgCtx.fgDosRunSession(files[0].code, files, { batName: 'mount.bat', batIndex: 0 });
+const viaBat = starts.pop();
+eq(viaBat && viaBat.o.screen.slice(0, 15), W, 'mount.bat starts on the welcome screen too');
+eq(viaBat && viaBat.o.screen.slice(15), s.lines, '...with its commands under it');
+
+/* So every program in the pack visibly does something on its first pass,
+   run alone or through mount.bat. */
+const COLOUR_ONLY = new Set(['starter-asm-colour-row']);
+pack.challenges.forEach(c => {
+  const v = c.variants[0];
+  const fs3 = v.files.map((f, fi) => ({ name: f.name, ext: f.ext, code: f.code, fi }));
+  const asmF = fs3.find(f => f.ext === '.asm'), batF = fs3.find(f => f.ext === '.bat');
+  starts.length = 0;
+  fgCtx.fgDosRun(asmF.code, asmF.name + asmF.ext, { fileIndex: asmF.fi });
+  fgCtx.fgDosRunSession(batF.code, fs3, { batName: batF.name + batF.ext, batIndex: batF.fi });
+  eq(starts.length, 2, c.id + ': runs alone and through ' + batF.name + batF.ext);
+  starts.forEach((run, k) => {
+    const how = k === 0 ? 'alone' : 'via ' + batF.name + batF.ext;
+    const mm = Asm86.createMachine(run.res.program, { name: 'TEST', screen: run.o.screen, now: () => 0 });
+    const g0 = grid(mm), text0 = mm.screenText();
+    const st4 = mm.run(400000);
+    const moved = grid(mm).filter((x, i) => x !== g0[i]).length;
+    ok(st4.state === 'sleep' && moved > 0, c.id + ' (' + how + '): the first pass changes the screen (' + moved + ' cells)');
+    if (!COLOUR_ONLY.has(c.id)) ok(mm.screenText() !== text0, c.id + ' (' + how + '): ...and you can see characters move');
+  });
+});
+
 /* ── The .bat painter gives the text back unchanged ──────── */
 const strip = (h) => h.replace(/<span[^>]*>|<\/span>/g, '').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
 [files[0].code, 'REM a comment\n@echo off\nmount c "C:\\my files" -t dir\r\ncd..\nDIR /w\n', '', 'x'].forEach((txt, i) => {

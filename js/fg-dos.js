@@ -62,7 +62,19 @@ function _fgDosSpeed() {
 function fgDosRun(source, fileName, opts) {
   if (typeof Asm86 === 'undefined') return;
   const file = fileName || 'main.asm';
-  _fgDosStart(Asm86.assemble(source, { fileName: file }), file, opts || {});
+  const o = Object.assign({}, opts || {});
+  // DOSBox's welcome box, then the program's name typed at a prompt.
+  if (!o.screen) o.screen = _fgDosWelcome().concat(['C:\\>' + file.replace(/\.[^.]*$/, '').toUpperCase()]);
+  _fgDosStart(Asm86.assemble(source, { fileName: file }), file, o);
+}
+
+/**
+ * The screen DOSBox starts on (js/dos-session.js DosSession.welcome): its blue
+ * welcome box and the SET BLASTER line. Every run starts under it, as it does
+ * in class, so a program that moves what is on the screen has text to move.
+ */
+function _fgDosWelcome() {
+  return typeof DosSession !== 'undefined' && typeof DosSession.welcome === 'function' ? DosSession.welcome() : [];
 }
 
 /**
@@ -74,7 +86,7 @@ function fgDosRun(source, fileName, opts) {
 function fgDosRunSession(batText, files, opts) {
   if (typeof Asm86 === 'undefined' || typeof DosSession === 'undefined') return;
   const o = opts || {};
-  const s = DosSession.run(batText, files, { batName: o.batName, batIndex: o.batIndex });
+  const s = DosSession.run(batText, files, { batName: o.batName, batIndex: o.batIndex, welcome: true });
   if (s.run) {
     _fgDosStart(s.run.result, s.run.fileName, { fileIndex: s.run.fi, rerun: o.rerun, screen: s.lines,
       messages: s.messages, title: s.run.comName });

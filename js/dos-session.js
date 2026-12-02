@@ -28,7 +28,8 @@
 
    No DOM. DosSession.run(text, files, opts) answers
      { lines, run, messages, status }
-   lines     the screen's text, top to bottom
+   lines     the screen's text, top to bottom (with opts.welcome, DOSBox's
+             welcome box first: those rows are { text, attr } for its colours)
    run       { result, fileName, fi, comName } to start (result is
              Asm86.assemble's), or null when nothing was run
    messages  [{ type, text, line, file, fi }] for the list under the screen
@@ -65,6 +66,49 @@
 
   function dirText(drive, dirs) { return drive + ':\\' + dirs.join('\\'); }
 
+  /**
+   * The screen DOSBox 0.74-3 starts on, before anything is typed: its welcome
+   * box, bright white on blue with the words in colour (src/shell/shell.cpp
+   * writes it with ANSI codes: 44;1m, then 32m green, 33m yellow, 31m red,
+   * 36m cyan), and the SET BLASTER line its own AUTOEXEC.BAT echoes. In class
+   * a program that moves what is already on the screen (rolling a column) has
+   * these characters to move; without them it would roll blanks.
+   * Box rows are { text, attr: [one attribute per character] }; the rest are
+   * plain text (grey on black). Asm86.createMachine takes both (opts.screen).
+   */
+  function welcome() {
+    const W = 0x1F, G = 0x1A, Y = 0x1E, R = 0x1C, C = 0x1B;
+    const row = (segs) => {
+      let text = '';
+      const attr = [];
+      segs.forEach(([t, a]) => { text += t; for (let i = 0; i < t.length; i++) attr.push(a); });
+      return { text, attr };
+    };
+    // One row inside the box: the border, 68 columns, the border.
+    const inner = (segs) => {
+      const used = segs.reduce((n, s) => n + s[0].length, 0);
+      return row([['\u2551', W]].concat(segs, [[' '.repeat(Math.max(0, 68 - used)), W], ['\u2551', W]]));
+    };
+    const bar = '\u2550'.repeat(68);
+    return [
+      row([['\u2554' + bar + '\u2557', W]]),
+      inner([[' ', W], ['Welcome to DOSBox v0.74-3', G]]),
+      inner([]),
+      inner([[' For a short introduction for new users type: ', W], ['INTRO', Y]]),
+      inner([[' For supported shell commands type: ', W], ['HELP', Y]]),
+      inner([]),
+      inner([[' To adjust the emulated CPU speed, use ', W], ['ctrl-F11', R], [' and ', W], ['ctrl-F12', R], ['.', W]]),
+      inner([[' To activate the keymapper ', W], ['ctrl-F1', R], ['.', W]]),
+      inner([[' For more information read the ', W], ['README', C], [' file in the DOSBox directory.', W]]),
+      inner([]),
+      inner([[' ', W], ['HAVE FUN!', G]]),
+      inner([[' ', W], ['The DOSBox Team ', G], ['http://www.dosbox.com', Y]]),
+      row([['\u255A' + bar + '\u255D', W]]),
+      'Z:\\>SET BLASTER=A220 I7 D1 H5 T6',
+      ''
+    ];
+  }
+
   /** Split a command line into words; a "quoted path" stays one word. */
   function words(s) {
     const out = [];
@@ -78,7 +122,9 @@
    * Play the commands in `text`.
    * @param {string} text the .bat file
    * @param {Array<{name:string, ext:string, code:string, fi?:number}>} files the program's files
-   * @param {{batName?:string, batIndex?:number}} [opts]
+   * @param {{batName?:string, batIndex?:number, welcome?:boolean}} [opts]
+   *   welcome: start on DOSBox's welcome screen (welcome()), as the DOS window
+   *   does; CLS clears it, as it does in DOSBox.
    */
   function run(text, files, opts) {
     const o = opts || {};
@@ -90,7 +136,7 @@
       fi: f.fi != null ? f.fi : i
     }));
 
-    let lines = [];
+    let lines = o.welcome ? welcome() : [];
     const messages = [];
     const mounts = { Z: 'Z:\\' };
     const cwd = { Z: [] };
@@ -284,6 +330,6 @@
     };
   }
 
-  root.DosSession = { run, splitPath };
+  root.DosSession = { run, splitPath, welcome };
   if (typeof module === 'object' && module.exports) module.exports = root.DosSession;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

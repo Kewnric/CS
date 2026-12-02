@@ -1121,24 +1121,38 @@
        program's name, or (opts.screen, lines of text) the whole DOSBox
        session before it, as DOSBox leaves it (js/dos-session.js). Long lines
        wrap at 80 columns; the last 24 rows are kept so the cursor's row, the
-       one under them, is on the screen. */
+       one under them, is on the screen. A line is text (grey on black) or
+       { text, attr } with attr one attribute byte, or one per character
+       (DOSBox's blue welcome box, DosSession.welcome). */
     const shown = Array.isArray(o.screen) ? o.screen : ['C:\\>' + String(o.name || 'MAIN').toUpperCase()];
     const rows = [];
     shown.forEach(line => {
-      const s = String(line == null ? '' : line).replace(/[\r\n]+/g, ' ');
-      if (!s) { rows.push(''); return; }
-      for (let i = 0; i < s.length; i += 80) rows.push(s.slice(i, i + 80));
+      const lit = line != null && typeof line === 'object';
+      const s = lit ? String(line.text == null ? '' : line.text).replace(/[\r\n]/g, ' ')
+        : String(line == null ? '' : line).replace(/[\r\n]+/g, ' ');
+      const attrAt = (i) => {
+        const a = !lit ? null : Array.isArray(line.attr) ? line.attr[i] : line.attr;
+        return typeof a === 'number' ? a & 0xFF : 0x07;
+      };
+      if (!s) { rows.push({ s: '', a: [] }); return; }
+      for (let i = 0; i < s.length; i += 80) {
+        const a = [];
+        for (let k = i; k < Math.min(s.length, i + 80); k++) a.push(attrAt(k));
+        rows.push({ s: s.slice(i, i + 80), a });
+      }
     });
     const kept = rows.slice(-24);
-    kept.forEach((s, r) => {
+    kept.forEach((row, r) => {
+      const s = row.s;
       for (let i = 0; i < s.length; i++) {
         const c = s.charCodeAt(i);
         mem[TXT + (r * 80 + i) * 2] = c >= 32 && c < 127 ? c : (CP437_BACK.get(s[i]) || 0x3F);
+        mem[TXT + (r * 80 + i) * 2 + 1] = row.a[i];
       }
     });
     crow = kept.length;
     // A screen that ends on a prompt waiting for a command keeps the cursor after it.
-    if (o.cursorAtEnd && kept.length) { crow = kept.length - 1; ccol = Math.min(79, kept[crow].length); }
+    if (o.cursorAtEnd && kept.length) { crow = kept.length - 1; ccol = Math.min(79, kept[crow].s.length); }
     syncCursor();
 
     const keys = [];                 // {ascii, scan}

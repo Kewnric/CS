@@ -320,7 +320,10 @@ against itself renamed, Allman-braced and in the other statement style; all must
   MOUNT / C: / CD / A86 / .COM played as DOSBox shows them, with DOSBox's complaints (Illegal command, Drive C does
   not exist!), then the program starts on that screen (`createMachine` `opts.screen`). There is no disk: a mounted
   drive is the class's layout, A86.COM in its top folder and the program's files in any folder, so `A86.COM` from
-  C:\FILES is illegal, as it is there. Pack programs: `js/coding-starter-asm.js` (folder "Assembly · A86 in
+  C:\FILES is illegal, as it is there. **Every run starts on DOSBox 0.74-3's welcome screen** (`DosSession.welcome()`:
+  the blue box, rows `{ text, attr }`, then SET BLASTER; `run(..., { welcome: true })` from `fgDosRunSession`, and
+  `fgDosRun` puts it above `C:\>NAME`): a program that rolls what is on the screen needs characters there, and a
+  bare `C:\>TEST` left most columns blank, so rolling them showed nothing. CLS clears it. Pack programs: `js/coding-starter-asm.js` (folder "Assembly · A86 in
   DOSBox": a section's exam, Rolling Column, and its variations, each mount.bat + test.asm, no tests; not in
   verify-pack's file list). `node tools/test-dos-session.js` runs every one on a filled screen, pass by pass, and
   compares the whole screen with what its description says; a new program needs a `BEHAVIOUR` entry there.
