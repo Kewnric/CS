@@ -2,9 +2,10 @@
    CODE-PEEK.JS — hold Ctrl+Space to see your code against the target
    ------------------------------------------------------------
    The only way to see the reference solution used to be finishing the attempt
-   and opening the review page. Holding Ctrl+Space (or the eye in the editor
-   toolbar) now draws your code over the editor merged with the target, and
-   letting go puts the editor back:
+   and opening the review page. Holding Ctrl+Space (or clicking the eye in the
+   editor toolbar, which toggles it) now draws your code over the editor
+   merged with the target, and letting go (or clicking the eye again) puts the
+   editor back. While it is up, Ctrl+A selects the target and Ctrl+C copies it:
 
      - a line that matches is drawn exactly as you wrote it, so a correct
        program looks unchanged;
@@ -669,6 +670,7 @@ function peekRowsHTML(rows, codeHTML) {
     let cls = 'cp-row';
     if (r.kind === 'ghost') cls += ' cp-row-ghost';
     else if (r.kind === 'pair' || r.kind === 'extra') cls += ' cp-row-diff';
+    if (r.kind === 'extra') cls += ' cp-row-extra';   // yours only: not part of the target (Ctrl+A)
     const ln = r.u >= 0 ? String(r.u + 1) : '+';
     return `<div class="${cls}"${r.u >= 0 ? ` data-u="${r.u}"` : ''}><span class="cp-ln"><span class="cp-ln-no">${ln}</span></span><span class="cp-code">${codeHTML[i] || ' '}</span></div>`;
   }).join('');
@@ -696,6 +698,8 @@ function _peekBlocked() {
 /** Puts the overlay up. True when it did; false when it was already up, this
     screen has no peek, or the peek is off here (the toast says why). */
 function codePeekShow() {
+  // One left behind by a page that has since gone (the eye's peek outlives no route).
+  if (_peekEl && !_peekEl.isConnected) codePeekHide();
   if (_peekEl || !codePeekAvailable()) return false;
   const why = _peekBlocked();
   if (why) { if (typeof toast === 'function') toast(why, { type: 'info', duration: 2000 }); return false; }
@@ -845,24 +849,120 @@ function _peekWrappedTops(ta, pre, text) {
 
 function codePeekHide() {
   if (_peekWheel) { window.removeEventListener('wheel', _peekWheel, { capture: true }); _peekWheel = null; }
+  if (_peekPinned) _peekUnpin();
   if (!_peekEl) return;
   _peekEl.remove();
   _peekEl = null;
 }
 
-/** The eye in the editor toolbar: shows while held, for mouse and touch. */
-function codePeekHold(e) {
-  if (e && e.button !== 0) return;   // a right-click opens the settings instead
-  if (e) e.preventDefault();
-  codePeekShow();
-  const end = () => {
-    codePeekHide();
-    window.removeEventListener('pointerup', end);
-    window.removeEventListener('pointercancel', end);
-  };
-  window.addEventListener('pointerup', end);
-  window.addEventListener('pointercancel', end);
+/* ── The eye: a toggle ─────────────────────────────────────────
+   Click the eye and the peek stays up; click it again and it goes. Ctrl+Space
+   is still held, showing only while it is down. The eye used to be held too,
+   which meant keeping the mouse pressed to read a long target.
+
+   A peek left up covers the editor, so it also goes on Esc, on typing, and
+   on a click anywhere but the peek, the eye and its settings: a file tab
+   clicked under it would otherwise leave the old file's target on screen. */
+let _peekPinned = false;
+
+function codePeekToggle(e) {
+  if (e && e.preventDefault) e.preventDefault();
+  if (_peekEl && _peekEl.isConnected) { codePeekHide(); return; }
+  if (!codePeekShow()) return;
+  _peekPinned = true;
+  _peekPinButtons(true);
+  _peekHint('click the eye or press Esc to go back');
+  document.addEventListener('pointerdown', _peekPinOutside, true);
+  document.addEventListener('keydown', _peekPinKey, true);
+  document.addEventListener('input', _peekPinInput, true);
+  window.addEventListener('hashchange', codePeekHide);
 }
+
+function _peekUnpin() {
+  _peekPinned = false;
+  _peekPinButtons(false);
+  document.removeEventListener('pointerdown', _peekPinOutside, true);
+  document.removeEventListener('keydown', _peekPinKey, true);
+  document.removeEventListener('input', _peekPinInput, true);
+  window.removeEventListener('hashchange', codePeekHide);
+}
+
+/** The eye shows it is on, as the toolbar's other toggles do. */
+function _peekPinButtons(on) {
+  ['ed-peek-btn', 'td-peek-btn'].forEach(id => {
+    const b = document.getElementById(id);
+    if (!b) return;
+    b.classList.toggle('active', on);
+    b.setAttribute('aria-pressed', String(on));
+  });
+}
+
+function _peekPinOutside(e) {
+  const t = e.target;
+  if (_peekEl && _peekEl.contains(t)) return;
+  // The eye's own click is the toggle; its settings are allowed while it is up.
+  if (t && t.closest && t.closest('#ed-peek-btn, #td-peek-btn, #cp-menu')) return;
+  codePeekHide();
+}
+
+function _peekPinKey(e) {
+  if (e.key !== 'Escape' || document.getElementById('cp-menu')) return;
+  e.preventDefault();
+  e.stopPropagation();
+  codePeekHide();
+}
+
+function _peekPinInput(e) {
+  if (e.target && e.target.id === 'editor-textarea') codePeekHide();
+}
+
+/** The badge's small print, e.g. how to get back. */
+function _peekHint(text) {
+  const h = _peekEl && _peekEl.querySelector('.cp-badge-hint');
+  if (h) h.textContent = text;
+}
+
+/* ── Ctrl+A, Ctrl+C on the peek ────────────────────────────────
+   While the peek is up -- Ctrl+Space held, or the eye on -- Ctrl+A selects
+   the target and Ctrl+C copies it. With Ctrl+Space held, Ctrl is already
+   down, so it is A then C. What is copied is the target file exactly as
+   written, not the drawing: the drawing mixes your lines into it. Both are
+   taken before the editor sees them, or Ctrl+A would select your own code
+   under the peek. */
+function _peekSelectAll() {
+  if (!_peekEl) return;
+  _peekEl.classList.add('cp-selected');
+  _peekHint('target selected · Ctrl+C copies it');
+}
+
+function _peekCopy() {
+  if (!_peekEl) return;
+  if (!_peekEl.classList.contains('cp-selected')) {
+    _peekHint('Ctrl+A selects the target first');
+    return;
+  }
+  const f = state.userFiles && state.userFiles[state.activeFileIndex];
+  const target = f ? String(f.code || '').replace(/\r\n/g, '\n') : '';
+  const done = () => {
+    _peekHint('target copied');
+    if (typeof toast === 'function') toast('Target code copied' + (f ? ': ' + (f.name || '') + (f.ext || '') : '') + '.', { type: 'success', duration: 2000 });
+  };
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(target).then(done).catch(() => {
+      if (typeof toast === 'function') toast('Copying was blocked by the browser.', { type: 'error', duration: 3000 });
+    });
+  }
+}
+
+document.addEventListener('keydown', (e) => {
+  if (!_peekEl || !_peekEl.isConnected) return;
+  if (!(e.ctrlKey || e.metaKey) || e.altKey || e.shiftKey) return;
+  if (e.code !== 'KeyA' && e.code !== 'KeyC') return;
+  e.preventDefault();
+  e.stopPropagation();
+  if (e.repeat) return;
+  if (e.code === 'KeyA') _peekSelectAll(); else _peekCopy();
+}, true);
 
 /* ── Settings: right-click the eye ─────────────────────────────
    Per device, in localStorage `ssp.peek`:
@@ -941,14 +1041,6 @@ function codePeekMenu(e) {
   window.addEventListener('resize', _peekMenuClose);
 }
 
-/** The eye in the editor toolbar, from the keyboard: Space or Enter held. */
-function codePeekKey(e) {
-  if (e.key !== ' ' && e.key !== 'Enter') return;
-  e.preventDefault();
-  if (e.type === 'keydown') { if (!e.repeat) codePeekShow(); }
-  else codePeekHide();
-}
-
 /* Once the chord is taken, Space belongs to it until Space itself is let go.
    Letting go of Ctrl first hides the peek while Space is still down, and its
    auto-repeat used to type spaces into your code. */
@@ -969,8 +1061,11 @@ document.addEventListener('keydown', (e) => {
 }, true);
 document.addEventListener('keyup', (e) => {
   if (e.code === 'Space') _peekStopEating();
-  if (_peekEl && (e.code === 'Space' || e.key === 'Control')) codePeekHide();
+  // A peek the eye turned on stays: letting go of Ctrl+Space is not the eye.
+  if (_peekEl && !_peekPinned && (e.code === 'Space' || e.key === 'Control')) codePeekHide();
 }, true);
-// A key let go in another window would never reach us.
-window.addEventListener('blur', () => { _peekStopEating(); codePeekHide(); });
-document.addEventListener('visibilitychange', () => { if (document.hidden) { _peekStopEating(); codePeekHide(); } });
+// A key let go in another window would never reach us. The eye's peek has no key to wait for.
+window.addEventListener('blur', () => { _peekStopEating(); if (!_peekPinned) codePeekHide(); });
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) { _peekStopEating(); if (!_peekPinned) codePeekHide(); }
+});

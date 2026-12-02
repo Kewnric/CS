@@ -251,10 +251,13 @@ browser when the lock refuses their fancy version, so a plain keystroke can stil
 thing between the user and lost code), `brackets.js` (pair highlight, matched
 against the *whole* file so a folded partner is not mismatched), `editor-fx.js`
 (per-character animation; hides the real glyph while its ghost flies), and
-`code-peek.js` (hold Ctrl+Space or the toolbar eye: your code merged with the
+`code-peek.js` (hold Ctrl+Space, or click the toolbar eye to toggle it -- `codePeekToggle`; a toggled
+peek also goes on Esc, typing, or a click outside it: your code merged with the
 reference `code` -- missing lines faint, wrong tokens wavy-red, compared as C
-tokens so spacing and comments never count; off in Recall mode). Its merge is
-pure (`peekRender`); after any change to it run `node tools/test-code-peek.js .`.
+tokens so spacing and comments never count; off in Recall mode). While it is up,
+Ctrl+A selects the target and Ctrl+C copies the target file as written. Its merge is
+pure (`peekRender`); after any change to it run `node tools/test-code-peek.js .`
+and, for the eye / keys, `node tools/test-peek-toggle.js`.
 Right-click either eye for its settings (`ssp.peek`: hide the target's comments
 that the starter does not have).
 

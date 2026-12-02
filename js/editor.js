@@ -406,10 +406,10 @@ function editorToolbarTemplate() {
         <span class="ed-font-label" id="ed-font-label">14</span>
         <button class="ed-tool" onclick="edChangeFontSize(1)" title="Larger text" aria-label="Larger text"><i data-lucide="plus"></i></button>
       </span>
-      <!-- Hold to see your code against the target: js/code-peek.js -->
-      <button class="ed-tool" id="ed-peek-btn" onpointerdown="codePeekHold(event)"
-              onkeydown="codePeekKey(event)" onkeyup="codePeekKey(event)" oncontextmenu="codePeekMenu(event)"
-              title="Peek at the target code: hold this, or hold Ctrl+Space. Right-click for settings" aria-label="Peek at the target code">
+      <!-- Your code against the target: click to toggle, or hold Ctrl+Space (js/code-peek.js) -->
+      <button class="ed-tool" id="ed-peek-btn" onclick="codePeekToggle(event)" oncontextmenu="codePeekMenu(event)"
+              aria-pressed="false"
+              title="Peek at the target code: click to show or hide, or hold Ctrl+Space. While it shows, Ctrl+A then Ctrl+C copies the target. Right-click for settings" aria-label="Peek at the target code">
         <i data-lucide="eye"></i>
       </button>
       <button class="ed-tool" id="ed-zen-btn" onclick="toggleZenMode()" title="Zen mode — editor only (Ctrl+\\)" aria-label="Zen mode">

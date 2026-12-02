@@ -1310,6 +1310,11 @@ mark.diff-hit.current {
 .practice-icon-btn:hover {
   color: var(--text-primary);
 }
+/* On, like the editor toolbar's toggles (.ed-tool.active): the peek eye. */
+.practice-icon-btn.active {
+  color: var(--color-primary, #6366f1);
+  background: color-mix(in srgb, var(--color-primary, #6366f1) 14%, transparent);
+}
 
 /* --- Typing sound: the toggle keeps its click, the slider comes in on hover ---
    The pop sits in a wrapper with no gap between it and the button, so the
@@ -5473,6 +5478,11 @@ body.is-resizing .practice-panel { transition: none; }
 }
 .cp-badge-ok { border-color: rgba(63, 185, 80, 0.45); color: #7ee787; }
 .cp-badge-hint { margin-left: 8px; font-weight: 400; color: #8b949e; }
+/* Ctrl+A on the peek: the target's lines, selected. A line that is yours only
+   is not part of what Ctrl+C copies, so it is not marked. */
+.code-peek.cp-selected .cp-row:not(.cp-row-extra) .cp-code {
+  background: color-mix(in srgb, var(--color-primary, #6366f1) 26%, transparent);
+}
 
 /* Right-click on an eye: the peek's settings. Built like the library's
    right-click menu (.tree-ctx), from the theme's own surfaces. */
