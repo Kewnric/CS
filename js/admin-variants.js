@@ -18,13 +18,23 @@ function renderAdminVariantForm() {
   `).join('');
 
   const activeVar = adminState.variants[adminState.activeVariantIndex];
+  const langDef = _adminLangDef(adminLangOf(adminState));
   if (!activeVar.files || activeVar.files.length === 0) {
-    activeVar.files = [{ id: generateId(), name: 'main', ext: '.c', starterCode: activeVar.starterCode || '', code: activeVar.code || '' }];
+    activeVar.files = [{ id: generateId(), name: langDef.main, ext: langDef.ext, starterCode: activeVar.starterCode || '', code: activeVar.code || '' }];
   }
   if (typeof activeVar.activeFileIndex !== 'number') activeVar.activeFileIndex = 0;
   if (!activeVar.tests) activeVar.tests = [];
   if (!activeVar.minRequirements) activeVar.minRequirements = [];
   const activeFile = activeVar.files[activeVar.activeFileIndex];
+  // The editors paint the open file as its own type (edHighlight reads data-ext),
+  // and their empty-box hint is a comment in that language.
+  const fileExt = String(activeFile.ext || '.c').toLowerCase();
+  const paint = (code) => edHighlightExt(fileExt, code || '');
+  const note = (text) => fileExt === '.html' || fileExt === '.htm' ? '<!-- ' + text + ' -->'
+    : fileExt === '.asm' ? '; ' + text
+    : fileExt === '.css' ? '/* ' + text + ' */'
+    : fileExt === '.txt' ? text
+    : '// ' + text;
 
   function fileTabsHTML(prefix, actionAdd) {
     return `<div class="file-tab-bar">
@@ -73,7 +83,7 @@ function renderAdminVariantForm() {
         ${fileTabsHTML('starter')}
         <div class="editor-container" style="flex:1; border-color:var(--color-accent); border-top:none; border-radius:0 0 var(--radius-md) var(--radius-md);">
           <pre id="admin-starter-pre" class="editor-pre"><code id="admin-starter-code"></code></pre>
-          <textarea id="admin-starter-ta" spellcheck="false" class="editor-textarea" placeholder="// Add starter boilerplate here..."></textarea>
+          <textarea id="admin-starter-ta" spellcheck="false" class="editor-textarea" data-ext="${escapeHTML(fileExt)}" placeholder="${escapeHTML(note('Add starter boilerplate here...'))}"></textarea>
         </div>
         <!-- js/starter-lock.js: the starter can be added to in the attempt, not changed. -->
         <label class="af-check af-lock-starter" for="admin-lock-starter">
@@ -98,7 +108,7 @@ function renderAdminVariantForm() {
         ${fileTabsHTML('target')}
         <div class="editor-container" style="flex:1; border-color:var(--color-success); border-top:none; border-radius:0 0 var(--radius-md) var(--radius-md);">
           <pre id="admin-target-pre" class="editor-pre"><code id="admin-target-code"></code></pre>
-          <textarea id="admin-target-ta" spellcheck="false" class="editor-textarea" placeholder="// Target code for this file..."></textarea>
+          <textarea id="admin-target-ta" spellcheck="false" class="editor-textarea" data-ext="${escapeHTML(fileExt)}" placeholder="${escapeHTML(note('Target code for this file...'))}"></textarea>
         </div>
       </div>
 
@@ -218,10 +228,10 @@ function renderAdminVariantForm() {
   const starterTA = document.getElementById('admin-starter-ta');
   const starterPre = document.getElementById('admin-starter-code');
   starterTA.value = activeFile.starterCode || '';
-  starterPre.innerHTML = syntaxHighlight(activeFile.starterCode || '') + '<br/>';
+  starterPre.innerHTML = paint(activeFile.starterCode) + '<br/>';
   starterTA.oninput = function() {
     activeFile.starterCode = this.value;
-    starterPre.innerHTML = syntaxHighlight(this.value) + '<br/>';
+    starterPre.innerHTML = paint(this.value) + '<br/>';
     // Keep legacy field in sync with first file
     if (activeVar.activeFileIndex === 0) activeVar.starterCode = this.value;
     _adminMarkDirty();
@@ -241,10 +251,10 @@ function renderAdminVariantForm() {
   const targetTA = document.getElementById('admin-target-ta');
   const targetPre = document.getElementById('admin-target-code');
   targetTA.value = activeFile.code || '';
-  targetPre.innerHTML = syntaxHighlight(activeFile.code || '') + '<br/>';
+  targetPre.innerHTML = paint(activeFile.code) + '<br/>';
   targetTA.oninput = function() {
     activeFile.code = this.value;
-    targetPre.innerHTML = syntaxHighlight(this.value) + '<br/>';
+    targetPre.innerHTML = paint(this.value) + '<br/>';
     // Keep legacy field in sync with first file
     if (activeVar.activeFileIndex === 0) activeVar.code = this.value;
     _adminMarkDirty();
@@ -267,6 +277,7 @@ function switchAdminVariant(idx) {
 
 function addAdminVariant() {
   const vLen = adminState.variants.length + 1;
+  const L = _adminLangDef(adminLangOf(adminState));
   adminState.variants.push({
     id: generateId(),
     name: `Version ${vLen}`,
@@ -274,7 +285,7 @@ function addAdminVariant() {
     starterCode: '',
     code: '',
     activeFileIndex: 0,
-    files: [{ id: generateId(), name: 'main', ext: '.c', starterCode: '', code: '' }],
+    files: [{ id: generateId(), name: L.main, ext: L.ext, starterCode: '', code: '' }],
     samples: [],
     tests: []
   });
@@ -314,6 +325,24 @@ function adminSwitchFile(fi) {
 function adminAddFile(anchor) {
   const v = adminState.variants[adminState.activeVariantIndex];
   if (!v) return;
+  // Another language offers its own file types (Freeground's list); headers,
+  // guards and #include are C's.
+  const lang = adminLangOf(adminState);
+  const exts = lang !== 'c' && typeof _fgLangExts === 'function' ? _fgLangExts(lang) : null;
+  if (exts) {
+    openFileDialog({
+      mode: 'add', files: v.files, mainCode: '', canPair: false, exts,
+      anchor: anchor || document.querySelector('.file-tab-add'),
+      onSubmit: (r) => {
+        if (v.files.some(x => x.name === r.name && x.ext === r.ext)) return;
+        v.files.push({ id: generateId(), name: r.name, ext: r.ext, starterCode: '', code: '' });
+        v.activeFileIndex = v.files.length - 1;
+        _adminMarkDirty();
+        renderAdminVariantForm();
+      }
+    });
+    return;
+  }
   openFileDialog({
     mode: 'add',
     files: v.files,

@@ -58,6 +58,7 @@ function openAdminForm(id, prefill) {
     };
     if (prefill && id === 'new') {
       adminState.title = String(prefill.title || '');
+      if (prefill.lang) adminState.lang = String(prefill.lang);   // checked by adminLangOf below
       const v = adminState.variants[0];
       const files = (prefill.files || []).filter(f => f && typeof f.code === 'string');
       if (files.length) {
@@ -84,10 +85,15 @@ function openAdminForm(id, prefill) {
     adminState.activeVariantIndex = 0;
   }
 
+  // The language first: a version with no files yet gets its main file in it.
+  const lang = adminLangOf(adminState);
+  if (lang === 'c') delete adminState.lang; else adminState.lang = lang;
+  const langDef = _adminLangDef(lang);
+
   // Ensure all variants have a files[] (migration guard)
   adminState.variants.forEach(v => {
     if (!v.files || v.files.length === 0) {
-      v.files = [{ id: generateId(), name: 'main', ext: '.c', starterCode: v.starterCode || '', code: v.code || '' }];
+      v.files = [{ id: generateId(), name: langDef.main, ext: langDef.ext, starterCode: v.starterCode || '', code: v.code || '' }];
     }
     v.activeFileIndex = 0;
   });
@@ -113,12 +119,79 @@ function openAdminForm(id, prefill) {
 
   renderAdminTags();
   renderTagSuggestions('admin', 'challenge');
+  renderAdminLang();
   renderAdminVariantForm();
   renderAdminCover();
 
   if (id === 'new') {
     setTimeout(() => document.getElementById('admin-title')?.focus(), 60);
   }
+}
+
+/* ---- Program language ----
+   What the program is written in: `program.lang`, one of Freeground's
+   languages (FG_LANGS, js/freeground.js). None means C, so every program made
+   before this reads as C and is saved unchanged. A program without one whose
+   first file is .js / .html / .asm (Save as program from Freeground) reads as
+   that language.
+
+   The language names the files' type, which is what the Starter and Target
+   Code tabs show (main.c, main.js, index.html, main.asm), and the two editors
+   are painted as that type (data-ext on their textareas, see edHighlight).
+   Switching renames the files that were in the old language, as Freeground's
+   language button does: the main file always, others only if they had the old
+   language's extension, so a .h, a .css or a notes .txt keeps its own. The
+   code in them is left as it is. */
+function _adminLangList() {
+  if (typeof FG_LANGS === 'undefined') return [{ id: 'c', name: 'C Programming', short: 'C', icon: 'file-code', ext: '.c', main: 'main' }];
+  const order = typeof FG_LANG_ORDER !== 'undefined' ? FG_LANG_ORDER : Object.keys(FG_LANGS);
+  return order.map(id => FG_LANGS[id]).filter(L => L && !L.soon);
+}
+
+/** A language's entry (name, ext, main file name); C for one not on the list. */
+function _adminLangDef(id) {
+  const list = _adminLangList();
+  return list.find(L => L.id === id) || list.find(L => L.id === 'c') || list[0];
+}
+
+/** A program's language: its own, else the one its first file is written in, else C. */
+function adminLangOf(prog) {
+  const list = _adminLangList();
+  if (prog && prog.lang && list.some(L => L.id === prog.lang)) return prog.lang;
+  const v = prog && (prog.variants || [])[0];
+  const f = v && (v.files || [])[0];
+  const ext = f ? String(f.ext || '').toLowerCase() : '';
+  const hit = ext && ext !== '.c' ? list.find(L => L.ext === ext) : null;
+  return hit ? hit.id : 'c';
+}
+
+function renderAdminLang() {
+  if (!adminState || typeof renderCustomSelect !== 'function') return;
+  const opts = _adminLangList().map(L => ({ value: L.id, label: L.name, icon: L.icon }));
+  renderCustomSelect('admin-lang-cs', opts, adminLangOf(adminState), (val) => adminSetLang(val), 'Select language...');
+}
+
+/** Switch the program's language: rename its files to the new type and repaint the code. */
+function adminSetLang(lang) {
+  if (!adminState) return;
+  const was = adminLangOf(adminState);
+  const to = _adminLangDef(lang);
+  if (!to || to.id === was) return;
+  const from = _adminLangDef(was);
+  (adminState.variants || []).forEach(v => {
+    (v.files || []).forEach((f, i) => {
+      if (i !== 0 && String(f.ext || '').toLowerCase() !== from.ext) return;
+      // The main file follows the language's own name too (index.html, main.c).
+      const name = (i === 0 && f.name === from.main) ? to.main : f.name;
+      if (v.files.some(o => o !== f && o.name === name && o.ext === to.ext)) return;
+      f.name = name;
+      f.ext = to.ext;
+    });
+  });
+  if (to.id === 'c') delete adminState.lang; else adminState.lang = to.id;
+  window.adminIsDirty = true;
+  setSaveStatus('admin-save-status', 'unsaved');
+  if (typeof renderAdminVariantForm === 'function') renderAdminVariantForm();
 }
 
 /* ---- Program cover image ----

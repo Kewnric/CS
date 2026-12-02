@@ -272,11 +272,22 @@ function syntaxHighlight(code) {
     .replace(/\uE00F/g, '</span>');
 }
 
+/** Paint code as a file of type `ext`: C for .c/.h, the others by js/fg-lang-syntax.js. */
+function edHighlightExt(ext, code) {
+  const e = String(ext || '').toLowerCase();
+  if (e !== '.c' && e !== '.h' && typeof fgLangHighlight === 'function') return fgLangHighlight(e, code);
+  return syntaxHighlight(code);
+}
+
 /**
  * What the code editor paints with: C, except in a Freeground tab whose open
  * file is another language (js/fg-lang-syntax.js picks by the extension).
+ * An editor that names its own file type (`ta` with data-ext: the program
+ * form's Starter and Target Code, set by its Language) is painted as that.
  */
-function edHighlight(code) {
+function edHighlight(code, ta) {
+  const own = ta && ta.dataset ? ta.dataset.ext : '';
+  if (own) return edHighlightExt(own, code);
   const c = typeof state === 'object' && state ? state.activeChallenge : null;
   if (c && c.isFreeground && typeof fgLangHighlight === 'function') {
     const f = (state.userFiles || [])[state.activeFileIndex || 0];

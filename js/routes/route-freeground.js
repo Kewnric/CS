@@ -99,7 +99,7 @@ function fgSaveAsProgram(id) {
   const t = fgFindTab(id);
   if (!t) return;
   fgCommit();
-  setSessionParam('adminPrefill', { kind: 'program', title: t.name, files: t.files.map(f => ({ name: f.name, ext: f.ext, code: f.code })) });
+  setSessionParam('adminPrefill', { kind: 'program', title: t.name, lang: fgLangOf(t), files: t.files.map(f => ({ name: f.name, ext: f.ext, code: f.code })) });
   spaNavigate('admin-coding');
 }
 

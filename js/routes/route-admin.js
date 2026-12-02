@@ -55,10 +55,19 @@ function getAdminFormHTML() {
             <div id="admin-cover-field" class="nb-cover-field"></div>
           </div>
 
-          <div class="af-field">
-            <label class="form-label"><i data-lucide="tag" class="af-label-icon"></i>Alias <span class="af-label-hint">(optional — short name shown on the boss bar)</span></label>
-            <input id="admin-alias" class="form-input" maxlength="28" placeholder="e.g. Celsius → F"
-                   oninput="if(adminState) { adminState.alias = this.value.trim() || null; window.adminIsDirty = true; setSaveStatus('admin-save-status','unsaved'); }" />
+          <div class="af-row-2">
+            <!-- admin-form.js renderAdminLang / adminSetLang: names the files' type
+                 (main.c, main.js, index.html, main.asm) and paints the Code step's
+                 Starter and Target editors in that language. -->
+            <div class="af-field">
+              <label class="form-label"><i data-lucide="code-xml" class="af-label-icon"></i>Language <span class="af-label-hint">(file type and colouring in Code)</span></label>
+              <div id="admin-lang-cs"></div>
+            </div>
+            <div class="af-field">
+              <label class="form-label"><i data-lucide="tag" class="af-label-icon"></i>Alias <span class="af-label-hint">(optional — short name shown on the boss bar)</span></label>
+              <input id="admin-alias" class="form-input" maxlength="28" placeholder="e.g. Celsius → F"
+                     oninput="if(adminState) { adminState.alias = this.value.trim() || null; window.adminIsDirty = true; setSaveStatus('admin-save-status','unsaved'); }" />
+            </div>
           </div>
 
           <div class="af-field">
