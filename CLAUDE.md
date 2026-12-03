@@ -381,6 +381,14 @@ Start options (`notes.js notesConfirmStart`, the `#np-start-opts` block in the s
 only with no backtracking). Read once at init, cleared, and kept in the progress draft with the
 question clock (`npQKey`/`npQLeft`). `npSubmitted` stops anything re-saving a finished attempt.
 
+**Notebook starter packs** (`js/notebook-starter.js`, data in `js/notebook-starter-<name>.js`): the package
+button in the Notes Library header (`nbStarterButtonTemplate`, route-study.js) adds a pack as an ordinary notebook
+(id `nbstarter_<pack id>`) in a top-level "Starter pack" folder and opens it; pressed again it opens it, or adds it
+back if deleted. No library swap as in the Coding Library. A pack's questions are notebook-import text parsed when
+added (`nbStarterSection`); raise the pack's `ver` when they change and an older copy is offered the update (never
+overwritten silently). Packs: CCNA 2 SRWE Practice Final, 56 questions written in our own words (`srwe-final`).
+After any change: `node tools/test-notebook-starter.js` (count, every question gradable, choose-N matches).
+
 **Execution stack** (the layers button in the attempt's editor toolbar): memory as it
 stands when the program reaches the cursor's line — frames, globals, heap — redrawn a
 moment after typing stops. It does not use the compiler: a small C interpreter runs

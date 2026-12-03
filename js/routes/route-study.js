@@ -21,6 +21,7 @@ function studyTemplate() {
               </h2>
             </div>
             <div style="display: flex; align-items: center; gap: 0.35rem; flex-shrink: 0;">
+              ${typeof nbStarterButtonTemplate === 'function' ? nbStarterButtonTemplate() : ''}
               <button class="tutorial-trigger-btn" id="study-toggle-items-btn" onclick="toggleStudyTreeItems()" title="Toggle notebook visibility">
                 <i data-lucide="${localStorage.getItem('studyHideItems') === 'true' ? 'eye-off' : 'eye'}" id="study-toggle-items-icon"></i>
               </button>
