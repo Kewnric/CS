@@ -9,11 +9,14 @@ const vm = require('vm');
 const root = path.join(__dirname, '..');
 const ctx = { console, module: undefined, window: {} };
 vm.createContext(ctx);
-for (const f of ['js/notebook-import.js', 'js/admin-notebook-questions.js', 'js/notebook-starter-srwe.js', 'js/notebook-starter.js']) {
+const files = ['js/notebook-import.js', 'js/admin-notebook-questions.js']
+  .concat(fs.readdirSync(path.join(root, 'js')).filter(f => /^notebook-starter-.+\.js$/.test(f)).sort().map(f => 'js/' + f))
+  .concat(['js/notebook-starter.js']);
+for (const f of files) {
   vm.runInContext(fs.readFileSync(path.join(root, f), 'utf8'), ctx, { filename: f });
 }
 
-const EXPECT = { 'srwe-final': 56 };
+const EXPECT = { 'srwe-final': 56, 'srwe-final-exam': 174 };
 let fails = 0;
 const fail = (m) => { fails++; console.log('FAIL ' + m); };
 
@@ -34,8 +37,10 @@ for (const pack of packs) {
     if (!hasAnswer(d)) fail(pack.id + ' Q' + d.qNum + ': cannot be graded');
     if (!d.explanation && d.type !== 'matching') fail(pack.id + ' Q' + d.qNum + ': no explanation');
     if (d.type === 'mcq' && !(d.answer in (d.choices || {}))) fail(pack.id + ' Q' + d.qNum + ': answer ' + d.answer + ' is not a choice');
-    if (d.type === 'checkbox' && /choose (two|three)/i.test(d.question)) {
-      const n = /two/i.test(d.question) ? 2 : 3;
+    const choose = d.question.match(/\(choose (two|three)\.?\)/i);
+    if (choose) {
+      const n = choose[1].toLowerCase() === 'two' ? 2 : 3;
+      if (d.type !== 'checkbox') fail(pack.id + ' Q' + d.qNum + ': says choose ' + n + ' but is ' + d.type);
       if (d.answer.length !== n) fail(pack.id + ' Q' + d.qNum + ': says choose ' + n + ' but has ' + d.answer.length + ' answers');
     }
     if (/[\[\]]\s*$/.test(d.question)) fail(pack.id + ' Q' + d.qNum + ': type tag left in the question text');

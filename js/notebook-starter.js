@@ -26,7 +26,26 @@ const NB_STARTER_PACKS = [
     description: 'Switching, Routing, and Wireless Essentials (CCNA v7 course 2): 56 practice-final questions on VLANs and inter-VLAN routing, STP, EtherChannel, DHCPv4/v6, FHRP, LAN security, WLANs and static routing.',
     tags: ['CCNA 2', 'SRWE', 'Networking'],
     icon: 'network',
+    short: 'Practice Final (56)',
     text: () => (typeof NB_STARTER_SRWE_TEXT === 'string' ? NB_STARTER_SRWE_TEXT : '')
+  },
+  {
+    id: 'srwe-final-exam',
+    ver: 1,
+    folder: 'Starter pack',
+    title: 'CCNA 2 SRWE: Final Exam (1-174)',
+    section: 'Final Exam 1-174',
+    description: 'Switching, Routing, and Wireless Essentials (CCNA v7 course 2): 174 final exam questions, numbered like the CCNA 2 v7 final exam answers list, on switching, VLANs, STP, EtherChannel, DHCP, FHRP, LAN security, WLANs and static routing.',
+    tags: ['CCNA 2', 'SRWE', 'Networking', 'Final Exam'],
+    icon: 'network',
+    short: 'Final Exam (174)',
+    // Four data files, one per quarter of the exam; see notebook-starter-srwe2-d.js.
+    text: () => [
+      typeof NB_STARTER_SRWE2_A === 'string' ? NB_STARTER_SRWE2_A : '',
+      typeof NB_STARTER_SRWE2_B === 'string' ? NB_STARTER_SRWE2_B : '',
+      typeof NB_STARTER_SRWE2_C === 'string' ? NB_STARTER_SRWE2_C : '',
+      typeof NB_STARTER_SRWE2_D === 'string' ? NB_STARTER_SRWE2_D : ''
+    ].join(String.fromCharCode(10))
   }
 ];
 
@@ -89,8 +108,17 @@ function _nbStarterUpdate(pack, nb) {
   _nbStarterShow(nb);
 }
 
-/** The package button: add the pack (or add it back), then open it. */
+/** The package button: with more than one pack, ask which; then add it (or add it back) and open it. */
 function nbStarterOpen(packId) {
+  if (!packId && NB_STARTER_PACKS.length > 1 && typeof _showThreeButtonDialog === 'function') {
+    const have = new Set((state.notebooks || []).map(n => n.id));
+    _showThreeButtonDialog('Starter packs',
+      'Pick a pack to open. One you have not added yet is added to the "Starter pack" folder first.',
+      NB_STARTER_PACKS.map((p, i) => ({ label: p.short + (have.has(_nbStarterId(p)) ? '' : ' (add)'), primary: i === 0, action: p.id }))
+        .concat([{ label: 'Cancel', action: '' }]),
+      (choice) => { if (choice) nbStarterOpen(choice); });
+    return;
+  }
   const pack = _nbStarterFind(packId || (NB_STARTER_PACKS[0] && NB_STARTER_PACKS[0].id));
   if (!pack) return;
   if (!state.notebooks) state.notebooks = [];
@@ -117,9 +145,8 @@ function nbStarterOpen(packId) {
 }
 
 function nbStarterButtonTemplate() {
-  const pack = NB_STARTER_PACKS[0];
-  if (!pack) return '';
-  const label = 'Starter pack: ' + pack.title;
+  if (!NB_STARTER_PACKS.length) return '';
+  const label = NB_STARTER_PACKS.length > 1 ? 'Starter packs' : 'Starter pack: ' + NB_STARTER_PACKS[0].title;
   return '<button class="tutorial-trigger-btn" id="study-starter-btn" data-label="Starter pack"'
        + ' onclick="nbStarterOpen()" title="' + escapeHTML(label) + '" aria-label="' + escapeHTML(label) + '">'
        + '<i data-lucide="package"></i></button>';

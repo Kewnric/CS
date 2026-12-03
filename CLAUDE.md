@@ -386,7 +386,10 @@ button in the Notes Library header (`nbStarterButtonTemplate`, route-study.js) a
 (id `nbstarter_<pack id>`) in a top-level "Starter pack" folder and opens it; pressed again it opens it, or adds it
 back if deleted. No library swap as in the Coding Library. A pack's questions are notebook-import text parsed when
 added (`nbStarterSection`); raise the pack's `ver` when they change and an older copy is offered the update (never
-overwritten silently). Packs: CCNA 2 SRWE Practice Final, 56 questions written in our own words (`srwe-final`).
+overwritten silently). With more than one pack the button asks which (`_showThreeButtonDialog`). Packs: CCNA 2
+SRWE Practice Final, 56 questions (`srwe-final`); CCNA 2 SRWE Final Exam, 174 questions in four data files
+`notebook-starter-srwe2-a..d.js`, numbered like the public final exam list (`srwe-final-exam`). Both are written in
+our own words; commands, feature names, numbers and the correct answers stay as the exam has them.
 After any change: `node tools/test-notebook-starter.js` (count, every question gradable, choose-N matches).
 
 **Execution stack** (the layers button in the attempt's editor toolbar): memory as it
