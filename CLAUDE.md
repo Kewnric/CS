@@ -407,7 +407,7 @@ the program quietly in the page, because only an interpreter knows which bytes a
 - `stack-window.js` — the window: docked beside the code or floating, `ssp.stackWindow`.
 All three `cvm-*` files attach to one global `CVM` and run under Node. After any change
 run `node tools/test-cvm.js`: every starter-pack reference must print exactly its
-tests' expected output (563/563), plus snapshot checks.
+tests' expected output (863/863), plus snapshot checks.
 
 **Starter-pack switch** (`js/coding-starter*.js`): the package button in the
 Coding Library header swaps the whole library. Whatever is live is parked in
@@ -428,7 +428,24 @@ Every `answer.c` is written in the teacher's style, kept in `tools/prefinal/teac
 `memmove` for every shift, an empty-body `for` to search, the space check wrapping the
 insert, one `return` at the end. It is the boss bar's target, so match it.
 
-The pack is 35 folders / 192 programs plus 12 practice sets. Every program has a reference solution in
+**Final Boss folder** (`coding-starter-finalboss.js`, after Pre-Final): the Finals linked-list
+exam's two items (University Waitlist, Content Moderation) and a "Boilerplate" subfolder that
+takes the teacher's `linkedList.c` apart. Every program is two files, main.c first (driver, the
+functions to write EMPTY, the rest under PROVIDED FUNCTIONS; starter locked) and a read-only
+header named after the problem. Exam sources are real C in `tools/finalboss/<dir>/` (header,
+main.c with empty `... {` stubs, answer.c, tests.json = the exam's own five cases). The 58
+drills -- 12 singles, all 45 pairs of the ten working functions, one "all 12" -- are GENERATED
+from `CSFB_THEMES` / `CSFB_BP_LIST` by `_csfbFiles` (each has its own themed struct: a string
+for member/deleteElem, an int for insertSorted/deleteAll/deleteMultiples). Targets follow the
+boilerplate (a `List* trav` pointing at the pointer, empty-body for, its Step comments) under the
+exam's SESE rule: no break, no early return (deleteMultiples' 0 guard and displayList's empty
+case are an if around the work). `node tools/build-finalboss.js` writes each drill's tests
+(seeded), compiles every target and starter with gcc `-Wall -Wextra` (a warning fails), runs the
+tests into `coding-starter-finalboss-files.js`, and breaks each drill on purpose (skip after
+delete, `<` for `<=`, wrong end, no 0 guard, ...) -- every slip must fail a test. Run it after
+any change there, then `node tools/verify-pack.js .`.
+
+The pack is 55 folders / 252 programs plus 12 practice sets. Every program has a reference solution in
 `coding-starter-solutions.js` (or `-advanced-solutions.js`) that has been
 **compiled and run against its own tests** by `tools/verify-pack.js`, which also
 checks every minimum requirement against that same reference. Run it after any

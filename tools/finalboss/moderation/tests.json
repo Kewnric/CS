@@ -1,0 +1,7 @@
+[
+  { "name": "Test case 1", "stdin": "4\nADD C01 Hater1 1 Awful_code\nADD C02 Hater2 1 Uninstall_plz\nADD C03 Hater3 1 Trash\nMODERATE\n" },
+  { "name": "Test case 2", "stdin": "5\nADD C01 Alice 0 Great_job!\nADD C02 Bob 0 Keep_it_up!\nADD C03 Troll99 1 U_suck_lol\nADD C04 Charlie 0 Nice_work!\nMODERATE\n" },
+  { "name": "Test case 3", "stdin": "5\nADD C01 GoodGuy 0 First!\nADD C02 Spammer1 1 Buy_crypto!\nADD C03 Spammer2 1 Scam_link_here\nADD C04 Spammer3 1 Follow_me_plz\nMODERATE\n" },
+  { "name": "Test case 4", "stdin": "4\nADD X01 HappyDev 0 Looks_great!\nADD X02 Student 0 Helped_me_a_lot!\nMODERATE\nADD X03 Mentor 0 Clean_logic!\n" },
+  { "name": "Test case 5", "stdin": "6\nADD 001 UserA 0 Hello\nADD 002 UserB 1 Spam\nMODERATE\nADD 003 UserC 1 More_Spam\nMODERATE\nADD 004 UserD 0 Bye\n" }
+]

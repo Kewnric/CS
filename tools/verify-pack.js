@@ -46,6 +46,8 @@ const files = [
   'js/coding-starter-lists.js',
   'js/coding-starter-prefinal-files.js',
   'js/coding-starter-prefinal.js',
+  'js/coding-starter-finalboss-files.js',
+  'js/coding-starter-finalboss.js',
   // Walkthrough coverage is part of what "the pack is finished" now means.
   'js/demo-lessons.js'
 ];

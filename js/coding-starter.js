@@ -592,6 +592,13 @@ function codingStarterPack() {
     allCh = allCh.concat(pf.challenges);
     allNodes = allNodes.concat(pf.nodes);
   }
+  /* The Finals linked-list exam's items, and the boilerplate taken apart
+     into drills -- see coding-starter-finalboss.js. */
+  if (typeof codingStarterFinalBoss === 'function') {
+    const fb = codingStarterFinalBoss();
+    allCh = allCh.concat(fb.challenges);
+    allNodes = allNodes.concat(fb.nodes);
+  }
   /* Assembly the way class runs it: A86 in DOSBox, each program with the
      DOSBox commands as a file of its own -- see coding-starter-asm.js. */
   if (typeof codingStarterAssembly === 'function') {

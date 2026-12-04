@@ -42,7 +42,9 @@ const files = [
   'js/coding-starter-lists-expected.js',
   'js/coding-starter-lists.js',
   'js/coding-starter-prefinal-files.js',
-  'js/coding-starter-prefinal.js'
+  'js/coding-starter-prefinal.js',
+  'js/coding-starter-finalboss-files.js',
+  'js/coding-starter-finalboss.js'
 ];
 
 const sandbox = {

@@ -1,0 +1,7 @@
+[
+  { "name": "Test case 1", "stdin": "5\nADD 20230002 Bob 0\nADD 20230004 Diana 1\nADD 20230001 Alice 1\nADD 20230003 Charlie 0\nPURGE\n" },
+  { "name": "Test case 2", "stdin": "3\nADD 19101010 Edward 1\nADD 19101010 Edward 1\nADD 19101011 Frank 1\n" },
+  { "name": "Test case 3", "stdin": "5\nADD 1001 Greg 0\nADD 1002 Hannah 0\nADD 1003 Ian 0\nADD 1004 Jenny 0\nPURGE\n" },
+  { "name": "Test case 4", "stdin": "4\nADD 8888 Kara 1\nADD 9999 Liam 1\nADD 7777 Mia 1\nPURGE\n" },
+  { "name": "Test case 5", "stdin": "6\nADD 5001 Ned 0\nPURGE\nADD 5002 Olive 1\nADD 5003 Pete 0\nPURGE\nADD 5004 Quinn 1\n" }
+]
