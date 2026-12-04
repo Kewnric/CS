@@ -1961,13 +1961,14 @@ function renderBrowseContent() {
     paintedInRegions = true;
   }
 
-  // Restore scroll — both panes, so coming back from an attempt puts the list
-  // AND the folder tree back where they were rather than only the list.
+  /* Restore the list's scroll. The folder tree's is NOT put back here: this
+     runs after every folder click, page and filter, and the saved tree
+     position is only written on the way out to an attempt -- so it snapped the
+     tree to that old spot (usually the top) under every click. The tree is
+     put back once, on arriving at the library (browseInit). */
   setTimeout(() => {
     const pane2 = document.querySelector('.messenger-pane-2');
     if (pane2) pane2.scrollTop = getSessionParam('browseScroll') || 0;
-    const pane1 = document.querySelector('.messenger-pane-1 .pane-1-content');
-    if (pane1) pane1.scrollTop = getSessionParam('studySidebarScroll') || 0;
   }, 50);
 
   // The region painter has already done the icons for whatever it rewrote.

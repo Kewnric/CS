@@ -188,6 +188,14 @@ function browseInit() {
     browseActiveSetId = null;
     renderBrowse();
   }
+  /* The folder tree goes back where it was, once, on arriving. This used to
+     happen inside renderBrowseContent, which also runs on every click in here,
+     so every folder click threw the tree back to this saved spot. It also never
+     ran when you came back to an open program or set, which return before it. */
+  setTimeout(() => {
+    const pane1 = document.querySelector('.messenger-pane-1 .pane-1-content');
+    if (pane1) pane1.scrollTop = getSessionParam('studySidebarScroll') || 0;
+  }, 50);
   updateBrowseHeaderStats();
   checkSharedChallenge();
   GuidedTutorial.init('browse');
