@@ -27,6 +27,9 @@ const OUT = fs.mkdtempSync(path.join(os.tmpdir(), 'packverify-'));
 
 const files = [
   'js/utils.js',
+  // stripComments: the requirement checks drop comments first, as in the app.
+  // Without it an apostrophe in a comment reads as a char literal and hides code.
+  'js/diff.js',
   'js/coding-starter-solutions.js',
   'js/coding-starter-core-solutions.js',
   'js/coding-starter-ptr-solutions.js',
@@ -48,8 +51,12 @@ const files = [
   'js/coding-starter-prefinal.js',
   'js/coding-starter-finalboss-files.js',
   'js/coding-starter-finalboss.js',
+  'js/coding-starter-progressive-files.js',
+  'js/coding-starter-progressive.js',
   // Walkthrough coverage is part of what "the pack is finished" now means.
-  'js/demo-lessons.js'
+  'js/demo-lessons.js',
+  // Guided tasks are checked the way the attempt checks them.
+  'js/guided-tasks-engine.js'
 ];
 
 const sandbox = {
@@ -152,6 +159,31 @@ function hasWalkthrough(ch, v) {
    actually prints is reported rather than left to confuse someone. */
 const sampleChecks = { checked: 0, matched: 0, drifted: [], unparsed: 0 };
 
+/* ── Do the guided tasks fit the program? ──────────────────────
+   A program with tasks (the attempt's Tasks tab, js/guided-tasks.js) must
+   pass every one of them on its own reference -- or the last step can never
+   be done -- and must fail the first on the starter, or the tab opens with a
+   step already ticked that the learner never wrote. */
+const taskChecks = { programs: 0, tasks: 0, failures: [] };
+function checkTasks(ch, v) {
+  const tasks = v.tasks || [];
+  if (!tasks.length) return;
+  taskChecks.programs++;
+  taskChecks.tasks += tasks.length;
+  const filesOf = (key) => (v.files || []).map(f => ({ name: (f.name || 'main') + (f.ext || '.c'), code: f[key] || '' }));
+  const run = (files) => vm.runInContext('gtCheckAll(' + JSON.stringify(tasks) + ', ' + JSON.stringify(files) + ')', sandbox);
+  const ref = run(filesOf('code'));
+  const bad = ref.find(r => !r.pass);
+  if (bad || ref.length !== tasks.length) {
+    taskChecks.failures.push({ prog: ch.title, id: ch.id, on: 'reference',
+      detail: 'task ' + ref.length + ' fails: ' + (bad ? bad.reason + ' ' + (bad.say || '') : '') });
+  }
+  const st = run(filesOf('starterCode'));
+  if (st[0] && st[0].pass) {
+    taskChecks.failures.push({ prog: ch.title, id: ch.id, on: 'starter', detail: 'task 1 already passes' });
+  }
+}
+
 const RE_OUT = /^Output:[ \t]*$/m;
 const RE_IN = /^Input:[ \t]*$/m;
 
@@ -171,6 +203,7 @@ for (const ch of pack.challenges) {
   progs++;
   const v = (ch.variants || [])[0];
   if (!v) continue;
+  checkTasks(ch, v);
   if (!reqTypes(v).length) coverage.noRequirements.push(ch.title);
   if (!((v.samples || []).length) && !BY_DESIGN[ch.id]) coverage.noSamples.push(ch.title);
   if (!hasWalkthrough(ch, v)) coverage.noWalkthrough.push(ch.title);
@@ -299,6 +332,7 @@ console.log(JSON.stringify({
       noWalkthrough: coverage.noWalkthrough.slice(0, 20)
     }
   },
+  tasks: taskChecks,
   samples: {
     checked: sampleChecks.checked,
     matched: sampleChecks.matched,

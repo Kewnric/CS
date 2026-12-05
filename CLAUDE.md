@@ -445,7 +445,28 @@ tests into `coding-starter-finalboss-files.js`, and breaks each drill on purpose
 delete, `<` for `<=`, wrong end, no 0 guard, ...) -- every slip must fail a test. Run it after
 any change there, then `node tools/verify-pack.js .`.
 
-The pack is 55 folders / 252 programs plus 12 practice sets. Every program has a reference solution in
+**Progressive** (Final Boss > Progressive, `coding-starter-progressive.js`): a game of levels from "what is a
+node" to the exam itself, one line or block at a time, in eight world subfolders (`CSPG_WORLDS`, levels 1-100).
+Each level is a two-file program in the exam's shape: main.c (LEVEL NOTES at the top, main, the function(s) to
+write with their Step comments, PROVIDED FUNCTIONS locked) and a read-only header. Every level carries guided
+**tasks** (`variant.tasks`, the attempt's Tasks tab, below). Levels are written in `tools/progressive/w<N>.js`
+(themes and the provided library in `tools/progressive/themes.js`) and built by
+`node tools/build-progressive.js [level]` into `coding-starter-progressive-files.js` (`CSPG_LEVELS`). The build
+fails unless: the reference compiles under `-Werror` and is SESE, the starter compiles and fails a test, the
+interpreter prints what gcc prints, memory-counter levels end at 0 nodes, and for every k the starter with
+tasks 1..k written passes exactly tasks 1..k (each task is a real step). A level's `reqs` overrides the
+default requirements (`pointer`, `function`). verify-pack also checks every program with tasks: all pass on
+the reference, the first fails on the starter.
+
+**Guided tasks** (`js/guided-tasks-engine.js` matching, no DOM; `js/guided-tasks.js` the tab, the editor
+sweep and the tutor's lines; `js/admin-tasks.js` the program editor's Tasks step). A task is ordered checks
+(`has` with `alts`, `not`, `mistake` with its own explanation) matched as C tokens with comments dropped and
+wildcards `{id}` `{num}` `{str}` `{expr}`, inside one function (`scope`), after the previous task's match.
+A mistake pattern must not be a run of tokens inside the right line (`head = temp;` is inside
+`*head = temp;`; write `; head = temp;`). Tests: `node tools/test-tasks.js`,
+`node tools/test-guided-tasks-ui.js`, `node tools/test-admin-tasks.js`.
+
+The pack is 58 folders / 272 programs plus 12 practice sets. Every program has a reference solution in
 `coding-starter-solutions.js` (or `-advanced-solutions.js`) that has been
 **compiled and run against its own tests** by `tools/verify-pack.js`, which also
 checks every minimum requirement against that same reference. Run it after any

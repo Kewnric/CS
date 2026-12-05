@@ -599,6 +599,13 @@ function codingStarterPack() {
     allCh = allCh.concat(fb.challenges);
     allNodes = allNodes.concat(fb.nodes);
   }
+  /* Final Boss > Progressive: the 100-level game from "what is a node" to
+     the exam, with guided tasks -- see coding-starter-progressive.js. */
+  if (typeof codingStarterProgressive === 'function') {
+    const pg = codingStarterProgressive();
+    allCh = allCh.concat(pg.challenges);
+    allNodes = allNodes.concat(pg.nodes);
+  }
   /* Assembly the way class runs it: A86 in DOSBox, each program with the
      DOSBox commands as a file of its own -- see coding-starter-asm.js. */
   if (typeof codingStarterAssembly === 'function') {

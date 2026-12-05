@@ -32,7 +32,8 @@ const PACK = [
   'js/coding-starter-loop.js', 'js/coding-starter-workshop.js', 'js/coding-starter-c.js',
   'js/coding-starter-advanced-solutions.js', 'js/coding-starter-advanced.js', 'js/coding-starter-lists-expected.js',
   'js/coding-starter-lists.js', 'js/coding-starter-prefinal-files.js', 'js/coding-starter-prefinal.js',
-  'js/coding-starter-finalboss-files.js', 'js/coding-starter-finalboss.js'
+  'js/coding-starter-finalboss-files.js', 'js/coding-starter-finalboss.js',
+  'js/coding-starter-progressive-files.js', 'js/coding-starter-progressive.js'
 ];
 for (const f of ['js/utils.js', 'js/diff.js', ...PACK]) {
   const p = path.join(root, f);
