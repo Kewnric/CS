@@ -16,15 +16,23 @@
    Show answer, which shows the line in the dialogue and never types it. A
    task you already passed that breaks becomes the current one again.
 
+   Auto-check (the Tasks tab's switch, or the Feel panel's Tutor page): a
+   one-second pause in your typing checks too, and only a pass speaks. It
+   never counts a miss, never unmarks a task that broke, never runs your
+   program (a task that checks what it prints gets one "Run it" note), and
+   never turns the file or scrolls a line you can already see.
+
    What decides pass or miss is js/guided-tasks-engine.js. Progress (done,
    misses, assisted) rides in the attempt draft. Single-program attempts only.
    Tests: node tools/test-guided-tasks-ui.js
    ============================================================ */
 
-let _gt = { key: '', done: [], misses: {}, assisted: [], log: [], busy: false };
+let _gt = { key: '', done: [], misses: {}, assisted: [], log: [], nudged: [], busy: false };
+let _gtAutoTimer = null;
 
 const GT_SCAN_MS = 450;
 const GT_MARK_MS = 1600;
+const GT_AUTO_MS = 1000;      // the pause in typing that auto-check waits for
 
 function gtHasTasks() {
   const v = state && state.activeVariant;
@@ -41,7 +49,7 @@ function _gtKeyNow() {
   const c = state && state.activeChallenge, v = state && state.activeVariant;
   return c && v ? c.id + '|' + v.id : '';
 }
-function _gtFresh() { return { key: _gtKeyNow(), done: [], misses: {}, assisted: [], log: [], busy: false }; }
+function _gtFresh() { return { key: _gtKeyNow(), done: [], misses: {}, assisted: [], log: [], nudged: [], busy: false }; }
 function _gtEnsure() {
   if (_gt.key === _gtKeyNow()) return;
   _gt = _gtFresh();
@@ -114,6 +122,13 @@ function _gtFocusFile(fileName) {
   }
 }
 
+function _gtIsOpenFile(fileName) {
+  const f = (state.userFiles || [])[state.activeFileIndex || 0];
+  if (!f) return false;
+  const n = String(f.name || ''), e = String(f.ext || '');
+  return (e && !n.endsWith(e) ? n + e : n) === fileName;
+}
+
 /* File line -> line on screen, or 0 when it is folded away. */
 function _gtViewLine(line) {
   if (typeof edFoldsFor === 'function' && typeof edRealToView === 'function') {
@@ -122,12 +137,15 @@ function _gtViewLine(line) {
   return line;
 }
 
-/** Scroll to a result's lines and sweep them; resolves when it is done. */
-function _gtScan(r, kind) {
+/** Scroll to a result's lines and sweep them; resolves when it is done.
+    gentle (auto-check, while you type): never turn the file, and scroll only
+    when the lines are off screen. */
+function _gtScan(r, kind, gentle) {
   const ta = document.getElementById('editor-textarea');
   const pre = document.getElementById('editor-pre');
   if (!ta || !pre || !r || !r.lines) return Promise.resolve(null);
-  _gtFocusFile(r.file);
+  if (gentle) { if (!_gtIsOpenFile(r.file)) return Promise.resolve(null); }
+  else _gtFocusFile(r.file);
   const v1 = _gtViewLine(r.lines[0]), v2 = _gtViewLine(r.lines[1]);
   if (!(v1 > 0)) return Promise.resolve(null);            // folded away: nothing on screen to sweep
   // With word wrap a line is not one row, so a band would land on the wrong one.
@@ -135,8 +153,11 @@ function _gtScan(r, kind) {
   const cs = typeof getComputedStyle === 'function' ? getComputedStyle(pre) : { lineHeight: '21px' };
   const lh = parseFloat(cs.lineHeight) || 21;
   const padTop = parseFloat(cs.paddingTop) || 0;
-  ta.scrollTop = Math.max(0, (v1 - 1) * lh - (ta.clientHeight || 300) / 3);
-  try { ta.dispatchEvent(new Event('scroll')); } catch (e) { /* stub */ }
+  const top = (v1 - 1) * lh, bottom = (v2 > 0 ? v2 : v1) * lh, h = ta.clientHeight || 300;
+  if (!gentle || top < ta.scrollTop || bottom > ta.scrollTop + h) {
+    ta.scrollTop = Math.max(0, top - h / 3);
+    try { ta.dispatchEvent(new Event('scroll')); } catch (e) { /* stub */ }
+  }
 
   let layer = pre.querySelector('.gt-scan-layer');
   if (!layer) {
@@ -265,7 +286,9 @@ async function _gtRunCheck(task) {
 
 /**
  * Verify the tasks. True when every one passes (Check Code then goes on to
- * the tests). from: 'check' | 'run' | 'button' | 'hint'.
+ * the tests). from: 'check' | 'run' | 'button' | 'hint' | 'auto'.
+ * 'auto' only moves forward: a miss or a break says nothing and changes
+ * nothing, and a task that must run stops it with a one-time note.
  */
 async function gtVerify(opts) {
   const from = (opts && opts.from) || 'button';
@@ -273,6 +296,7 @@ async function gtVerify(opts) {
   _gtEnsure();
   if (_gt.busy) return false;
   _gt.busy = true;
+  let quiet = false;           // an auto check that changed nothing saves nothing (a save syncs)
   try {
     const tasks = _gtTasks();
     const set = _gtSettings();
@@ -288,10 +312,33 @@ async function gtVerify(opts) {
       if (r.pass) prev = { file: r.file, scope: t.scope || '', start: r.match.start, end: r.match.end };
     });
 
-    let k = set.recheck === false ? before : 0;
+    const auto = from === 'auto';
+    let k = (set.recheck === false || auto) ? before : 0;
     while (k < tasks.length && res[k].pass) k++;
+    // Auto-check never runs your program: a task that checks what it prints
+    // waits for Run Code or Check task, with one note that its line is right.
+    let nudge = '';
+    if (auto) {
+      for (let j = before; j < k; j++) {
+        if (!tasks[j].run) continue;
+        if (_gt.nudged.indexOf(tasks[j].id) === -1) {
+          _gt.nudged.push(tasks[j].id);
+          nudge = '<b>Task ' + (j + 1) + ' · ' + _gtEsc(tasks[j].title) + ':</b> the line is right. '
+            + (set.runChecks !== false && !(typeof tdSettings === 'function' && tdSettings().runChecks === false)
+              ? 'Run it to check what it prints.' : 'Press Check task to run it and check what it prints.');
+        }
+        k = j;
+        break;
+      }
+      if (k === before) {
+        if (nudge) _gtSay({ mood: 'info', html: nudge });
+        quiet = true;
+        return false;
+      }
+    }
     // A run check is only asked of a task that is passing for the first time.
     for (let j = before; j < k; j++) {
+      if (auto) break;
       const rc = await _gtRunCheck(tasks[j]);
       if (!rc.pass) { res[j] = Object.assign({}, res[j], { pass: false, reason: 'run', say: rc.say }); k = j; break; }
     }
@@ -300,7 +347,7 @@ async function gtVerify(opts) {
     _gtRefreshTab();
 
     // The editor shows it: each new pass, then the line that is not there yet.
-    for (let j = before; j < k; j++) await _gtScan(res[j], 'ok');
+    for (let j = before; j < k; j++) await _gtScan(res[j], 'ok', auto);
     const broke = set.recheck !== false && k < before;
     if (k >= tasks.length) {
       if (k > before) {
@@ -317,7 +364,8 @@ async function gtVerify(opts) {
     if (!broke && k > before) {
       // Progress: say so, and what is next. Not a miss -- task k was never tried.
       _gtSay({ mood: 'pass', html: (k - before > 1 ? 'Tasks ' + (before + 1) + '–' + k + ' done. ' : '')
-        + (_gtHtml(tasks[k - 1].pass) || 'Good.') + ' Still incomplete, though.<br><b>Next:</b> ' + _gtEsc(cur.title),
+        + (_gtHtml(tasks[k - 1].pass) || 'Good.') + ' Still incomplete, though.<br><b>Next:</b> ' + _gtEsc(cur.title)
+        + (nudge ? '<br>' + nudge : ''),
         choices: [{ label: 'Next task', run: () => gtSayTask(cur.id) }, { label: 'Why?', run: () => _gtWhy(tasks[k - 1]) }] });
       return false;
     }
@@ -332,7 +380,7 @@ async function gtVerify(opts) {
     return false;
   } finally {
     _gt.busy = false;
-    if (typeof _practiceAutoSave === 'function') { try { _practiceAutoSave(); } catch (e) { /* no editor */ } }
+    if (!quiet && typeof _practiceAutoSave === 'function') { try { _practiceAutoSave(); } catch (e) { /* no editor */ } }
   }
 }
 
@@ -352,6 +400,40 @@ async function gtAfterRun(session) {
   if (_gtSettings().runChecks === false) return;
   if (typeof tdSettings === 'function' && tdSettings().runChecks === false) return;
   await gtVerify({ from: 'run' });
+}
+
+/* ── Auto-check ───────────────────────────────────────────── */
+
+function _gtAutoOn() { return typeof tdSettings === 'function' && tdSettings().autoCheck === true; }
+
+/** Typing: (re)start the pause. The check runs when you stop. */
+function gtAutoSoon() {
+  if (!_gtAutoOn() || !gtHasTasks()) return;
+  if (_gtAutoTimer) clearTimeout(_gtAutoTimer);
+  _gtAutoTimer = setTimeout(() => { _gtAutoTimer = null; return gtAutoCheck(); }, GT_AUTO_MS);
+}
+
+/** The pause is over. A check already running (Run Code, Check task) goes first. */
+async function gtAutoCheck() {
+  if (!_gtAutoOn() || !gtHasTasks()) return;
+  _gtEnsure();
+  if (_gt.busy) { gtAutoSoon(); return; }
+  if (gtProgress().done >= _gtTasks().length) return;
+  await gtVerify({ from: 'auto' });
+}
+
+/** The switch (Tasks tab, or the Feel panel's row). On checks right away. */
+function gtSetAuto(on) {
+  if (typeof tdSettings === 'function' && tdSettings().autoCheck !== !!on && typeof tdSetSetting === 'function') tdSetSetting('autoCheck', !!on);
+  if (_gtAutoTimer) { clearTimeout(_gtAutoTimer); _gtAutoTimer = null; }
+  _gtRefreshTab();
+  return on ? gtAutoCheck() : Promise.resolve();
+}
+
+/* One listener for the page: practice.js rebinds the editor's own handler on
+   every file it opens, so this watches the document for the editor's input. */
+if (typeof document !== 'undefined' && document && typeof document.addEventListener === 'function') {
+  document.addEventListener('input', (e) => { if (e && e.target && e.target.id === 'editor-textarea') gtAutoSoon(); }, true);
 }
 
 /* ── The level is cleared: every task, every test ─────────── */
@@ -454,8 +536,12 @@ function gtTabHtml() {
   }).join('');
   const allDone = p.done >= tasks.length;
   const log = _gt.log.slice(-4).reverse().map(l => '<li class="gt-log-' + l.mood + '">' + _gtEsc(l.text) + '</li>').join('');
+  const auto = _gtAutoOn();
+  const sw = '<button type="button" class="gt-auto' + (auto ? ' is-on' : '') + '" aria-pressed="' + auto + '"'
+    + ' title="' + (auto ? 'On: a pause in your typing checks the current task' : 'Off: tasks are checked when you check') + '"'
+    + ' onclick="gtSetAuto(' + !auto + ')"><i data-lucide="' + (auto ? 'zap' : 'zap-off') + '"></i> Auto-check</button>';
   return '<div class="gt-tab">'
-    + '<div class="gt-progress"><b>' + (allDone ? 'All ' + tasks.length + ' tasks done' : 'Task ' + (p.current + 1) + ' of ' + tasks.length) + '</b>'
+    + '<div class="gt-progress"><div class="gt-progress-head"><b>' + (allDone ? 'All ' + tasks.length + ' tasks done' : 'Task ' + (p.current + 1) + ' of ' + tasks.length) + '</b>' + sw + '</div>'
     + '<span class="gt-bar"><i style="width:' + pct + '%"></i></span></div>'
     + '<ol class="gt-list">' + rows + '</ol>'
     + (allDone ? '<p class="gt-alldone">Every task is done. Check Code runs the tests.</p>' : '')

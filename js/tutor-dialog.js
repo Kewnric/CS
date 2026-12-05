@@ -15,7 +15,7 @@
    ============================================================ */
 
 const TD_KEY = 'ssp.tutor';
-const TD_DEFAULTS = { theme: 'system', style: 1, avatar: true, speed: 26, intro: true, runChecks: true, scan: true };
+const TD_DEFAULTS = { theme: 'system', style: 1, avatar: true, speed: 26, intro: true, runChecks: true, scan: true, autoCheck: false };
 const TD_SPEEDS = [{ v: 44, name: 'Slow' }, { v: 26, name: 'Normal' }, { v: 14, name: 'Fast' }];
 const TD_SPEAKER = { system: 'SYSTEM', link: 'Mira', reactor: 'Vera' };
 
@@ -29,7 +29,7 @@ function tdSettings() {
   if (['system', 'link', 'reactor'].indexOf(raw.theme) !== -1) s.theme = raw.theme;
   if (Number.isInteger(raw.style) && raw.style >= 1 && raw.style <= 5) s.style = raw.style;
   if (TD_SPEEDS.some(x => x.v === raw.speed)) s.speed = raw.speed;
-  ['avatar', 'intro', 'runChecks', 'scan'].forEach(k => { if (typeof raw[k] === 'boolean') s[k] = raw[k]; });
+  ['avatar', 'intro', 'runChecks', 'scan', 'autoCheck'].forEach(k => { if (typeof raw[k] === 'boolean') s[k] = raw[k]; });
   return s;
 }
 
@@ -192,6 +192,7 @@ function tdPreview() {
 function tdPick(key, value) {
   tdSetSetting(key, value);
   if (key === 'theme' || key === 'style' || key === 'avatar' || key === 'speed') tdPreview();
+  if (key === 'autoCheck' && typeof gtSetAuto === 'function') gtSetAuto(value);   // the Tasks tab's switch, and a check now
 }
 
 function tdFeelRows() {
@@ -213,5 +214,6 @@ function tdFeelRows() {
     + onOff('avatar', 'Avatar', 'the speaker\'s picture beside the box', 'the box alone')
     + onOff('intro', 'Greeting', 'says what the level is when it opens', 'quiet until you check')
     + onOff('runChecks', 'Run Code checks tasks', 'a run also checks the current task', 'only Check Code checks tasks')
+    + onOff('autoCheck', 'Auto-check tasks', 'a pause in your typing checks the current task', 'only when you check')
     + onOff('scan', 'Scan animation', 'a sweep over the lines being checked', 'no sweep');
 }

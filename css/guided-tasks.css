@@ -8,6 +8,15 @@
 
 .gt-progress { display: flex; flex-direction: column; gap: 0.35rem; font-size: 0.78rem; color: #c9d1d9; }
 .gt-progress b { font-weight: 800; letter-spacing: 0.02em; }
+.gt-progress-head { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; }
+
+/* Auto-check: a pill switch, green while it is on. */
+.gt-auto { display: inline-flex; align-items: center; gap: 0.3rem; padding: 0.15rem 0.55rem; border-radius: var(--radius-full, 9999px); border: 1px solid #30363d; background: transparent; color: #8b949e; font-size: 0.7rem; font-weight: 700; cursor: pointer; transition: color 0.15s ease, border-color 0.15s ease, background-color 0.15s ease; }
+.gt-auto svg { width: 12px; height: 12px; }
+.gt-auto:hover { color: #c9d1d9; border-color: #484f58; }
+.gt-auto:focus-visible { outline: 2px solid var(--color-primary, #6366f1); outline-offset: 2px; }
+.gt-auto.is-on { color: #6ee7b7; border-color: rgba(52, 211, 153, 0.55); background: rgba(16, 185, 129, 0.12); }
+.gt-auto.is-on:hover { color: #a7f3d0; border-color: #34d399; }
 .gt-bar { display: block; height: 6px; border-radius: 3px; background: #21262d; overflow: hidden; }
 .gt-bar i { display: block; height: 100%; border-radius: 3px; background: linear-gradient(90deg, var(--color-primary, #6366f1), #34d399); transition: width 0.4s ease; }
 
@@ -69,7 +78,7 @@
 @media (prefers-reduced-motion: reduce) {
   .gt-band.is-scanning::after { animation: none; transform: none; }
   .gt-band.is-ok, .gt-band.is-miss { animation: none; }
-  .gt-bar i { transition: none; }
+  .gt-bar i, .gt-auto { transition: none; }
 }
 
 /* ── The program editor's Tasks step (js/admin-tasks.js) ───── */

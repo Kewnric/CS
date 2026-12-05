@@ -468,7 +468,10 @@ sweep and the tutor's lines; `js/admin-tasks.js` the program editor's Tasks step
 (`has` with `alts`, `not`, `mistake` with its own explanation) matched as C tokens with comments dropped and
 wildcards `{id}` `{num}` `{str}` `{expr}`, inside one function (`scope`), after the previous task's match.
 A mistake pattern must not be a run of tokens inside the right line (`head = temp;` is inside
-`*head = temp;`; write `; head = temp;`). Tests: `node tools/test-tasks.js`,
+`*head = temp;`; write `; head = temp;`). Auto-check (`autoCheck` in `ssp.tutor`, off by default; the Tasks
+tab's switch and the Feel panel's Tutor page) runs `gtVerify({ from: 'auto' })` after a 1 s typing pause:
+forward only, silent on a miss or a break, never runs the program, saves nothing when nothing changed.
+Tests: `node tools/test-tasks.js`,
 `node tools/test-guided-tasks-ui.js`, `node tools/test-admin-tasks.js`.
 
 The pack is 64 folders / 352 programs plus 12 practice sets. Every program has a reference solution in

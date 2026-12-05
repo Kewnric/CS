@@ -51,7 +51,19 @@ test('an avatar per theme', () => {
 });
 
 test('settings default', () => {
-  eq(run('tdSettings()'), { theme: 'system', style: 1, avatar: true, speed: 26, intro: true, runChecks: true, scan: true });
+  eq(run('tdSettings()'), { theme: 'system', style: 1, avatar: true, speed: 26, intro: true, runChecks: true, scan: true, autoCheck: false });
+});
+
+test('autoCheck is kept, and a bad value falls back', () => {
+  run("tdSetSetting('autoCheck', true)");
+  eq(run('tdSettings().autoCheck'), true, 'kept');
+  store['ssp.tutor'] = JSON.stringify({ autoCheck: 'yes' });
+  eq(run('tdSettings().autoCheck'), false, 'bad value');
+  delete store['ssp.tutor'];
+  sb._feelOpt = (o) => '<row>' + o.name + '</row>';
+  const rows = run('tdFeelRows()');
+  delete sb._feelOpt;
+  if (rows.indexOf('Auto-check tasks') === -1) throw new Error('no Auto-check tasks row on the Tutor page');
 });
 
 test('a setting is kept, and a bad value falls back', () => {

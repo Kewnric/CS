@@ -20,8 +20,10 @@ const sb = {
   state: {},
   document: {
     getElementById: (id) => (sb._dom && id === 'editor-textarea') ? textarea : (sb._dom && id === 'editor-pre') ? pre : null,
-    querySelector: () => null, querySelectorAll: () => [], createElement: () => el(), addEventListener() {}
+    querySelector: () => null, querySelectorAll: () => [], createElement: () => el(),
+    addEventListener: (type, fn) => { (sb._listeners[type] = sb._listeners[type] || []).push(fn); }
   },
+  _listeners: {},
   getComputedStyle: () => ({ lineHeight: '21px', paddingTop: '8px' }),
   window: {},
   escapeHTML: s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'),
@@ -208,6 +210,138 @@ const last = () => said[said.length - 1] || {};
     ['Hello.', 'Because.', 'Because.', 'Step 1.', 'Good.'].forEach((w, i) => {
       if (String(shown[i]).indexOf(w) === -1) throw new Error('shown #' + i + ' lost its text "' + w + '"');
     });
+  });
+
+  /* ── Auto-check: a pause in typing checks, and only a pass speaks ── */
+
+  const fakeTimers = () => {
+    const timers = [], real = { set: sb.setTimeout, clear: sb.clearTimeout };
+    sb.setTimeout = (f, ms) => { const t = { f, ms, live: true }; timers.push(t); return t; };
+    sb.clearTimeout = (t) => { if (t) t.live = false; };
+    return { timers, live: () => timers.filter(t => t.live), restore: () => { sb.setTimeout = real.set; sb.clearTimeout = real.clear; } };
+  };
+
+  await test('auto passes a finished task and says what is next', async () => {
+    setup(FN('    LinkedList temp;\n'));
+    await run("gtVerify({ from: 'auto' })");
+    eq(run('gtDraftFields().done'), ['t1'], 'done');
+    eq(last().mood, 'pass', 'mood');
+    if (last().html.indexOf('Ask for memory') < 0) throw new Error('no next title: ' + last().html);
+  });
+
+  await test('auto is quiet on a miss', async () => {
+    setup(FN('    LinkedList tmp;\n'));
+    let saves = 0;
+    sb._practiceAutoSave = () => { saves++; };
+    try { await run("gtVerify({ from: 'auto' })"); } finally { delete sb._practiceAutoSave; }
+    eq(saves, 0, 'draft saves (each one syncs to the cloud)');
+    eq(said.length, 0, 'nothing said');
+    eq(run('gtDraftFields()'), { done: [], misses: {}, assisted: [] }, 'nothing changed');
+  });
+
+  await test('auto never unmarks a broken task', async () => {
+    setup(FN('    temp = malloc(sizeof(node));\n'));
+    run("gtRestore({ done: ['t1', 't2'], misses: {}, assisted: [] })");
+    await run("gtVerify({ from: 'auto' })");
+    eq(run('gtDraftFields().done'), ['t1', 't2'], 'done');
+    eq(said.length, 0, 'nothing said');
+  });
+
+  await test('auto never runs the program; it says once that the line is right', async () => {
+    setup(FN('    LinkedList temp;\n'));
+    sb.state.activeVariant.tasks[0].run = { stdin: '', output: 'x' };
+    let calls = 0;
+    const realRun = sb.runTestCases;
+    sb.runTestCases = async () => { calls++; return [{ passed: true, actual: 'x' }]; };
+    try {
+      await run("gtVerify({ from: 'auto' })");
+      await run("gtVerify({ from: 'auto' })");
+    } finally { sb.runTestCases = realRun; }
+    eq(calls, 0, 'program runs');
+    eq(said.length, 1, 'said once');
+    if (said[0].html.indexOf('Run it') < 0) throw new Error('no run nudge: ' + said[0].html);
+    eq(run('gtDraftFields().done'), [], 'not done until it runs');
+  });
+
+  await test('a pass that reaches a run task says both, once', async () => {
+    setup(FN('    LinkedList temp;\n    temp = malloc(sizeof(node));\n'));
+    sb.state.activeVariant.tasks[1].run = { stdin: '', output: 'x' };
+    await run("gtVerify({ from: 'auto' })");
+    eq(run('gtDraftFields().done'), ['t1'], 'done');
+    eq(said.length, 1, 'one line');
+    if (said[0].html.indexOf('temp is ready.') < 0 || said[0].html.indexOf('Run it') < 0) throw new Error('pass + nudge: ' + said[0].html);
+    await run("gtVerify({ from: 'auto' })");
+    eq(said.length, 1, 'not said again');
+  });
+
+  await test('typing arms one check after a pause, only when it is on', async () => {
+    setup(FN('    LinkedList temp;\n'));
+    const ft = fakeTimers();
+    try {
+      run('gtAutoSoon()');
+      eq(ft.timers.length, 0, 'off: nothing armed');
+      settings = Object.assign({}, settings, { autoCheck: true });
+      run('gtAutoSoon(); gtAutoSoon(); gtAutoSoon()');
+      eq(ft.live().length, 1, 'one live timer');
+      eq(ft.live()[0].ms, 1000, 'a 1 s pause');
+      await ft.live()[0].f();
+      eq(run('gtDraftFields().done'), ['t1'], 'the timer checks');
+      ft.timers.forEach(t => { t.live = false; });
+      (sb._listeners.input || []).forEach(f => f({ target: { id: 'editor-textarea' } }));
+      eq(ft.live().length, 1, 'typing in the editor arms it');
+      ft.timers.forEach(t => { t.live = false; });
+      (sb._listeners.input || []).forEach(f => f({ target: { id: 'find-input' } }));
+      eq(ft.live().length, 0, 'another field arms nothing');
+      sb.state.activeVariant = { id: 'v2' };
+      run('gtAutoSoon()');
+      eq(ft.live().length, 0, 'no tasks: nothing armed');
+    } finally { ft.restore(); settings = Object.assign({}, settings, { autoCheck: false }); }
+  });
+
+  await test('busy re-arms instead of checking', async () => {
+    setup(FN('    LinkedList temp;\n'));
+    const ft = fakeTimers();
+    settings = Object.assign({}, settings, { autoCheck: true });
+    try {
+      run('_gt.busy = true');
+      await run('gtAutoCheck()');
+      eq(said.length, 0, 'nothing said');
+      eq(ft.live().length, 1, 're-armed');
+    } finally { run('_gt.busy = false'); ft.restore(); settings = Object.assign({}, settings, { autoCheck: false }); }
+  });
+
+  await test('auto never scrolls a line you can see, nor turns the file', async () => {
+    let turned = 0;
+    sb.loadPracticeFile = () => { turned++; };
+    sb._dom = true;
+    try {
+      setup(FN('    LinkedList temp;\n'));                 // t1 is line 3: rows 42-63
+      textarea.scrollTop = 30; textarea.clientHeight = 300;
+      await run("gtVerify({ from: 'auto' })");
+      eq(textarea.scrollTop, 30, 'a line on screen is not scrolled to');
+      setup(FN('    LinkedList temp;\n'));
+      textarea.scrollTop = 600;
+      await run("gtVerify({ from: 'auto' })");
+      if (textarea.scrollTop === 600) throw new Error('a line off screen was not scrolled to');
+      setup('');
+      sb.state.userFiles = [{ name: 'list', ext: '.c', userCode: '' }, { name: 'main', ext: '.c', userCode: FN('    LinkedList temp;\n') }];
+      await run("gtVerify({ from: 'auto' })");
+      eq(turned, 0, 'files turned');
+      eq(run('gtDraftFields().done'), ['t1'], 'still passes');
+    } finally { sb._dom = false; delete sb.loadPracticeFile; textarea.scrollTop = 0; }
+  });
+
+  await test('the Tasks tab has the switch, and turning it on checks now', async () => {
+    setup(FN('    LinkedList temp;\n'));
+    sb.tdSetSetting = (k, v) => { settings = Object.assign({}, settings, { [k]: v }); };
+    try {
+      if (!/class="gt-auto[^"]*"[^>]*aria-pressed="false"/.test(run('gtTabHtml()'))) throw new Error('no switch, off');
+      await run('gtSetAuto(true)');
+      eq(run('gtDraftFields().done'), ['t1'], 'checked on the spot');
+      if (!/class="gt-auto[^"]*"[^>]*aria-pressed="true"/.test(run('gtTabHtml()'))) throw new Error('the switch is not on');
+      await run('gtSetAuto(false)');
+      eq(settings.autoCheck, false, 'off again');
+    } finally { delete sb.tdSetSetting; settings = Object.assign({}, settings, { autoCheck: false }); }
   });
 
   console.log(failed ? failed + ' failed, ' + passed + ' passed' : 'all passed (' + passed + ')');
