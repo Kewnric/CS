@@ -1,0 +1,217 @@
+/* ============================================================
+   TUTOR-DIALOG.JS — the voice of Guided Tasks
+   ------------------------------------------------------------
+   One game-style dialogue box at the foot of the code editor: "Good, temp is
+   declared. Still incomplete, though: next, ...". Its look is the user's own
+   dialogue showcase, ported as it is by tools/port-dialogue.js into
+   css/tutor-dialog.css and js/tutor-dialog-styles.js (three themes, five
+   styles each). The typing is the showcase's too: one 20 ms tick, a ghost
+   copy of the rest of the line holding the box at its final size, a click on
+   the text to finish it, and the choices arriving when it is done.
+
+   It never takes the keyboard. Esc, the x, or a click in the code closes it.
+   Settings are on the Feel panel's Tutor page (ssp.tutor, synced).
+   Tests: node tools/test-tutor-dialog.js
+   ============================================================ */
+
+const TD_KEY = 'ssp.tutor';
+const TD_DEFAULTS = { theme: 'system', style: 1, avatar: true, speed: 26, intro: true, runChecks: true, scan: true };
+const TD_SPEEDS = [{ v: 44, name: 'Slow' }, { v: 26, name: 'Normal' }, { v: 14, name: 'Fast' }];
+const TD_SPEAKER = { system: 'SYSTEM', link: 'Mira', reactor: 'Vera' };
+
+let _tdBox = null;            // the box on screen: { host, dlg, plain, html, n, L, acc, timer, choices, busy }
+
+/** The tutor settings, each checked: a bad stored value falls back to its default. */
+function tdSettings() {
+  let raw = {};
+  try { raw = JSON.parse(localStorage.getItem(TD_KEY) || '{}') || {}; } catch (e) { raw = {}; }
+  const s = Object.assign({}, TD_DEFAULTS);
+  if (['system', 'link', 'reactor'].indexOf(raw.theme) !== -1) s.theme = raw.theme;
+  if (Number.isInteger(raw.style) && raw.style >= 1 && raw.style <= 5) s.style = raw.style;
+  if (TD_SPEEDS.some(x => x.v === raw.speed)) s.speed = raw.speed;
+  ['avatar', 'intro', 'runChecks', 'scan'].forEach(k => { if (typeof raw[k] === 'boolean') s[k] = raw[k]; });
+  return s;
+}
+
+function tdSetSetting(key, value) {
+  const s = tdSettings();
+  s[key] = value;
+  try { localStorage.setItem(TD_KEY, JSON.stringify(s)); } catch (e) { /* private mode */ }
+  if (typeof feelSync === 'function') feelSync();
+}
+
+/* Which of the theme's five styles to draw. A miss in Awakened System uses
+   its Red warning window; everything else is the style you picked. */
+function _tdStyleIndex(theme, style, mood) {
+  if (theme === 'system' && mood === 'fail') return 2;
+  return Math.max(1, Math.min(5, style | 0)) - 1;
+}
+
+/* One style's markup with its avatar and speaker filled in -- or with no
+   avatar at all, which is the showcase's standard layout. */
+function _tdMarkup(theme, idx, avatarOn, name) {
+  let m = (TD_STYLES[theme] || TD_STYLES.system)[idx] || TD_STYLES.system[0];
+  if (!avatarOn) m = m.replace(/<div class="av">[\s\S]*?<\/div>/g, '');
+  const esc = typeof escapeHTML === 'function' ? escapeHTML : (x => String(x));
+  return m.split('{AV}').join(TD_AVATARS[theme] || '').split('{NAME}').join(esc(name || TD_SPEAKER[theme] || ''));
+}
+
+function _tdPlain(html) {
+  const d = document.createElement('div');
+  d.innerHTML = html;
+  return (d.textContent || '').replace(/\s+/g, ' ').trim();
+}
+
+/* Where the box lives: over the code, inside the editor's own box, so it
+   moves with the layout. Anywhere else (a Feel preview), fixed to the page. */
+function _tdMount() {
+  const ta = document.getElementById('editor-textarea');
+  const host = document.createElement('div');
+  if (ta && ta.parentElement) { ta.parentElement.appendChild(host); return host; }
+  host.classList.add('td-fixed');
+  document.body.appendChild(host);
+  return host;
+}
+
+function _tdPaint() {
+  if (!_tdBox) return;
+  const n = Math.max(0, _tdBox.n);
+  const tw = _tdBox.dlg.querySelector('.tw'), gh = _tdBox.dlg.querySelector('.gh');
+  if (tw) tw.textContent = _tdBox.plain.slice(0, n);
+  if (gh) gh.textContent = _tdBox.plain.slice(n);
+}
+
+function _tdFinish() {
+  if (!_tdBox) return;
+  _tdBox.n = _tdBox.L;
+  const tw = _tdBox.dlg.querySelector('.tw'), gh = _tdBox.dlg.querySelector('.gh');
+  // The rich version (code, marked tokens) goes in once the typing is done.
+  if (tw) tw.innerHTML = _tdBox.html;
+  if (gh) gh.textContent = '';
+  _tdBox.dlg.classList.remove('typing');
+  _tdBox.dlg.classList.add('done');
+  if (_tdBox.timer) { clearInterval(_tdBox.timer); _tdBox.timer = null; }
+  const box = _tdBox.dlg.querySelector('.ops');
+  if (!box) return;
+  const num = box.hasAttribute('data-num');
+  box.textContent = '';
+  (_tdBox.choices || []).forEach((c, j) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'op';
+    b.dataset.j = j;
+    if (num) { const i = document.createElement('b'); i.textContent = j + 1; b.append(i); }
+    b.append(c.label);
+    box.append(b);
+  });
+}
+
+/**
+ * Say something. Replaces whatever the tutor was saying.
+ * @param o { mood:'info'|'pass'|'fail'|'clear', html, choices:[{label, run}], avoid: DOMRect|null, name? }
+ */
+function tdSay(o) {
+  tdClose();
+  const s = tdSettings();
+  const host = _tdMount();
+  host.className = 'td-host th-' + s.theme + (host.classList.contains('td-fixed') ? ' td-fixed' : '')
+    + ' td-mood-' + (o.mood || 'info');
+  host.setAttribute('role', 'status');
+  host.setAttribute('aria-live', 'polite');
+  host.innerHTML = '<button type="button" class="td-x" aria-label="Close" title="Close (Esc)">×</button>'
+    + _tdMarkup(s.theme, _tdStyleIndex(s.theme, s.style, o.mood), s.avatar, o.name);
+  const dlg = host.querySelector('.dlg');
+  if (!dlg) { host.remove(); return; }
+  dlg.classList.add('typing');
+
+  if (o.avoid && host.parentElement && !host.classList.contains('td-fixed')) {
+    const pane = host.parentElement.getBoundingClientRect();
+    const mid = (o.avoid.top + o.avoid.bottom) / 2;
+    if (mid > pane.top + pane.height / 2) host.classList.add('td-top');
+  }
+
+  const html = String(o.html || '');
+  const plain = _tdPlain(html);
+  _tdBox = { host, dlg, html, plain, n: -8, L: plain.length, acc: 0, choices: o.choices || [], busy: false, timer: null };
+  _tdPaint();
+
+  host.addEventListener('click', (e) => {
+    if (!_tdBox || _tdBox.host !== host) return;
+    if (e.target.closest('.td-x')) { tdClose(); return; }
+    if (e.target.closest('.tx')) { if (_tdBox.n < _tdBox.L) _tdFinish(); return; }
+    const b = e.target.closest('.op');
+    if (b && !_tdBox.busy) {
+      _tdBox.busy = true;
+      const j = +b.dataset.j;
+      host.querySelectorAll('.op').forEach((x, i) => x.classList.add(i === j ? 'on' : 'off'));
+      const c = _tdBox.choices[j];
+      setTimeout(() => {
+        if (!_tdBox || _tdBox.host !== host) return;
+        if (c && typeof c.run === 'function') c.run();
+        else tdClose();
+      }, 420);
+    }
+  });
+
+  const sp = s.speed;
+  _tdBox.timer = setInterval(() => {
+    if (!_tdBox || _tdBox.host !== host) return;
+    _tdBox.acc += 20;
+    if (_tdBox.acc < sp) return;
+    const step = Math.floor(_tdBox.acc / sp);
+    _tdBox.acc %= sp;
+    _tdBox.n = Math.min(_tdBox.L, _tdBox.n + step);
+    if (_tdBox.n >= _tdBox.L) _tdFinish(); else if (_tdBox.n > 0) _tdPaint();
+  }, 20);
+}
+
+function tdClose() {
+  if (!_tdBox) return;
+  if (_tdBox.timer) clearInterval(_tdBox.timer);
+  if (_tdBox.host && _tdBox.host.parentElement) _tdBox.host.remove();
+  _tdBox = null;
+}
+
+function tdIsOpen() { return !!_tdBox; }
+
+// Esc, or a click in the code, puts it away: the tutor never holds the keyboard.
+if (typeof document !== 'undefined' && document.addEventListener) {
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && _tdBox) tdClose(); });
+  document.addEventListener('mousedown', (e) => {
+    if (_tdBox && e.target && e.target.id === 'editor-textarea') tdClose();
+  });
+}
+
+/* ── Feel panel: the Tutor page ───────────────────────────── */
+
+function tdPreview() {
+  tdSay({ mood: 'pass', html: 'This is how I\'ll talk to you. <b>Good</b>, that line is right. Still incomplete, though: there\'s more.',
+          choices: [{ label: 'Got it', run: tdClose }] });
+}
+
+function tdPick(key, value) {
+  tdSetSetting(key, value);
+  if (key === 'theme' || key === 'style' || key === 'avatar' || key === 'speed') tdPreview();
+}
+
+function tdFeelRows() {
+  if (typeof _feelOpt !== 'function' || typeof TD_STYLES === 'undefined') return '';
+  const s = tdSettings();
+  const onOff = (key, name, onHint, offHint) => _feelOpt({ name, hint: s[key] ? onHint : offHint, on: s[key],
+    title: name + ' (click to switch)', onclick: "tdPick('" + key + "', " + !s[key] + ')' });
+  return '<div class="feel-sub">Theme</div>'
+    + ['system', 'link', 'reactor'].map(t => _feelOpt({ name: TD_THEME_NAMES[t], on: s.theme === t,
+        hint: t === 'system' ? 'the system window, red on a miss' : t === 'link' ? 'bright panels' : 'dark glass',
+        title: 'Use the ' + TD_THEME_NAMES[t] + ' dialogue (shows a sample)', onclick: "tdPick('theme', '" + t + "')" })).join('')
+    + '<div class="feel-sub">Style</div>'
+    + TD_STYLE_NAMES[s.theme].map((x, i) => _feelOpt({ name: (i + 1) + ' ' + x.name, hint: x.hint, on: s.style === i + 1,
+        title: x.hint + ' (shows a sample)', onclick: "tdPick('style', " + (i + 1) + ')' })).join('')
+    + '<div class="feel-sub">Typing</div>'
+    + TD_SPEEDS.map(x => _feelOpt({ name: x.name, on: s.speed === x.v, title: x.name + ' typing (shows a sample)',
+        onclick: "tdPick('speed', " + x.v + ')' })).join('')
+    + '<div class="feel-sub">Tutor</div>'
+    + onOff('avatar', 'Avatar', 'the speaker\'s picture beside the box', 'the box alone')
+    + onOff('intro', 'Greeting', 'says what the level is when it opens', 'quiet until you check')
+    + onOff('runChecks', 'Run Code checks tasks', 'a run also checks the current task', 'only Check Code checks tasks')
+    + onOff('scan', 'Scan animation', 'a sweep over the lines being checked', 'no sweep');
+}

@@ -122,6 +122,8 @@
   <link rel="stylesheet" href="css/mx-nav.css">
   <link rel="stylesheet" href="css/mx-controls.css">
   <link rel="stylesheet" href="css/mx-pages.css">
+  <!-- Guided Tasks: the tutor's dialogue box (ported from the user's showcase by tools/port-dialogue.js). -->
+  <link rel="stylesheet" href="css/tutor-dialog.css">
 
   <!-- Pixel faces, used only by the Language run screen. -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -131,6 +133,8 @@
   <link href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@500;600;700&display=swap" rel="stylesheet">
   <!-- Brush lettering for the attempt's title card (boss bar off); offline it falls back to the bundled Manga Lettering. -->
   <link href="https://fonts.googleapis.com/css2?family=Knewave&display=swap" rel="stylesheet">
+  <!-- The tutor dialogue's faces, as the showcase loads them; offline they fall back to system fonts. -->
+  <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@600;700&family=Orbitron:wght@600;800&family=Rajdhani:wght@500;600;700&family=Saira:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link href="https://cdn.quilljs.com/1.3.7/quill.snow.css" rel="stylesheet">
   <script defer src="https://cdn.quilljs.com/1.3.7/quill.min.js"></script>
   <script defer src="https://unpkg.com/lucide@0.408.0/dist/umd/lucide.min.js"></script>
@@ -885,6 +889,9 @@
   <script defer src="js/typing-sfx.js"></script>
   <script defer src="js/typing-voices.js"></script>
   <script defer src="js/editor-fx.js"></script>
+  <!-- The tutor (Guided Tasks); before the Feel panel, whose Tutor page it fills. -->
+  <script defer src="js/tutor-dialog-styles.js"></script>
+  <script defer src="js/tutor-dialog.js"></script>
   <script defer src="js/feel-panel.js"></script>
   <script defer src="js/practice-sfx.js"></script>
   <script defer src="js/ui-sfx.js"></script>

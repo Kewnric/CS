@@ -191,7 +191,10 @@ const FEEL_PAGES = [
       return (t && t.icon) || 'sparkles';
     } },
   { id: 'break',   title: 'Boss break',       rows: _feelBreakRows,
-    icon: () => (typeof bossBreakOn === 'function' && bossBreakOn()) ? 'zap' : 'zap-off' }
+    icon: () => (typeof bossBreakOn === 'function' && bossBreakOn()) ? 'zap' : 'zap-off' },
+  /* The Guided Tasks tutor's look and manners (js/tutor-dialog.js). */
+  { id: 'tutor',   title: 'Tutor',            rows: () => (typeof tdFeelRows === 'function' ? tdFeelRows() : ''),
+    icon: () => 'message-square' }
 ];
 
 /* Kept across opens on purpose. Coming back to the page you were last on is
