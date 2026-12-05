@@ -22,25 +22,24 @@ modules. A duplicate top-level `const` or `let` is a hard `SyntaxError` that
 kills the *entire second file* — every function in it silently stops existing,
 and the failure looks like an unrelated feature breaking.
 
-There are currently **2882 top-level declarations across 108 files and zero
-collisions**. Keep it that way. After adding or renaming anything top-level:
+A duplicate top-level `function` or `var` is quieter and just as bad: the file
+loaded later silently replaces the earlier one (fold.js once took over
+editor.js's Ctrl+/ handler that way).
+
+There are currently **6774 top-level names across 249 scripts and zero
+clashes**. Keep it that way. After adding or renaming anything top-level:
 
 ```bash
-python - <<'PY'
-import re, io, glob, collections
-names = collections.defaultdict(list)
-for f in sorted(glob.glob('js/**/*.js', recursive=True)):
-    if 'JSCPP' in f: continue
-    depth = 0
-    for line in io.open(f, encoding='utf-8', errors='replace'):
-        if depth == 0:
-            m = re.match(r'\s*(?:async\s+)?(?:const|let|var|function|class)\s+([A-Za-z_$][\w$]*)', line)
-            if m: names[m.group(1)].append(f)
-        depth += line.count('{') - line.count('}')
-        if depth < 0: depth = 0
-print({k: v for k, v in names.items() if len(v) > 1} or 'none')
-PY
+node tools/check-dup-globals.js          # exit 1 and a CLASH line per name
+node tools/check-dup-globals.js --dump js/fold.js   # list one file's names
 ```
+
+It scans every script `index.html` loads (inline ones too) plus the `.js`
+files under `js/` and `vendor/` loaded on demand, and lets V8 itself list each
+file's declarations, so braces in comments, strings or regexes cannot hide
+names (the old brace-counting snippet stopped seeing fold.js near line 90). A
+file wrapped in one IIFE declares nothing. `--replace js/x.js=PATH` scans
+another copy in a file's place. Tests: `node tools/test-check-dup-globals.js`.
 
 **Load order matters.** A new file needs a `<script>` tag in `index.html`, placed
 after anything it reads at load time. Most modules only call each other at
