@@ -34,7 +34,16 @@
    outer block moves every inner anchor, and a folded block's closing brace is
    not on screen at all — so scanning the textarea could never match the braces
    of a block that contains a fold. Everything below scans the reconstructed
-   file and maps the answer back down to a row. */
+   file and maps the answer back down to a row.
+
+   A HIDDEN COMMENT is a fold too, `comment: true`: the gutter arrow on a
+   whole-line comment takes its lines out of view completely -- no badge, no
+   row of its own -- and the numbers skip them as they do any fold. Its `real`
+   is the line BEFORE the comment (0 for one on line 1), so it can sit before
+   row 1, and it can share a row with another fold (a comment right after a
+   swallowed `}`): nothing below may assume one fold per row. A code fold that
+   swallows hidden comments keeps them in `inner` ({ off, lines, text }, off
+   from its own `real`) and hides them again when it is expanded. */
 let _edFolds = {};
 let _edFoldTrack = { key: null, lines: 0 };
 
@@ -121,29 +130,40 @@ function edFullSource(textarea) {
   if (!rows.length) return ta.value;
   const lines = ta.value.split('\n');
   const out = [];
-  for (let i = 0; i < lines.length; i++) {
+  /* Everything parked after view row k, in file order. Several folds can share
+     a row (a hidden comment after a swallowed `}`), a hidden comment on line 1
+     sits after row 0, and a fold whose row has gone past the end -- the lines
+     under it deleted -- goes at the end: never dropped. */
+  const n = lines.length;
+  const rowOf = r => Math.max(0, Math.min(n, r.view));
+  const putAfter = (k) => rows.forEach(r => { if (rowOf(r) === k) _edFullPut(out, lines, r.fold, k); });
+  putAfter(0);
+  for (let i = 0; i < n; i++) {
     out.push(lines[i]);
-    const hit = rows.find(r => r.view === i + 1);
-    if (!hit) continue;
-    out.push.apply(out, hit.fold.text.split('\n'));
-    // The brace goes back on the closing line, which is then left for the loop
-    // to reach normally -- it may carry a fold of its own. See _edRenderView.
-    const cut = hit.fold.closeCut;
-    if (cut) {
-      const next = lines[i + 1];
-      /* Only onto the line the brace actually came off. Deleting that line
-         while the block is folded slides a stranger up into its place, and
-         stapling the brace to that produces `}     return 0;` — a line nobody
-         wrote, in the text that gets compiled. The brace still has to come
-         back, so when its line is gone it gets one of its own. */
-      if (next != null && _edCloseCut(_edUncutClose(next, cut)) === cut) {
-        lines[i + 1] = _edUncutClose(next, cut);
-      } else {
-        out.push(cut.replace(/\s+$/, ''));
-      }
-    }
+    putAfter(i + 1);
   }
   return out.join('\n');
+}
+
+/* One fold's parked text into `out`, after view row k (1-based; lines[k] is
+   the row under it). */
+function _edFullPut(out, lines, fold, k) {
+  out.push.apply(out, fold.text.split('\n'));
+  // The brace goes back on the closing line, which is then left for the loop
+  // to reach normally -- it may carry a fold of its own. See _edRenderView.
+  const cut = fold.closeCut;
+  if (!cut) return;
+  const next = lines[k];
+  /* Only onto the line the brace actually came off. Deleting that line
+     while the block is folded slides a stranger up into its place, and
+     stapling the brace to that produces `}     return 0;` — a line nobody
+     wrote, in the text that gets compiled. The brace still has to come
+     back, so when its line is gone it gets one of its own. */
+  if (next != null && _edCloseCut(_edUncutClose(next, cut)) === cut) {
+    lines[k] = _edUncutClose(next, cut);
+  } else {
+    out.push(cut.replace(/\s+$/, ''));
+  }
 }
 
 /** View line to line number in the complete file. */
@@ -233,23 +253,40 @@ function edFullOffsetToView(ta, off) {
 /** Rebuild the textarea from the complete file minus everything parked. */
 function _edRenderView(ta, full, caretReal) {
   const lines = full.split('\n');
-  const folds = edFoldsFor().slice().sort((a, b) => a.real - b.real);
+  /* Line by line, by what is parked rather than by anchor: a hidden comment
+     has no anchor of its own on screen, and two folds can share one.
+
+     A split closing line loses only its brace and stays a line like any other
+     -- because it can be a fold anchor itself. `} else if (...) {` folded after
+     the `if` above it is exactly that; skipping past it once left the second
+     fold recorded but never applied, its body on screen while the numbers
+     counted it as hidden. */
+  const parked = new Set(), cuts = {};
+  edFoldsFor().forEach(f => {
+    for (let r = f.real + 1; r <= f.real + f.lines; r++) parked.add(r);
+    if (f.closeCut) cuts[f.real + f.lines + 1] = f.closeCut;
+  });
   const out = [];
-  let i = 0;
-  while (i < lines.length) {
-    out.push(lines[i]);
-    const f = folds.find(x => x.real === i + 1);
-    if (!f) { i++; continue; }
-    i += f.lines + 1;
-    /* The closing line loses its brace and is then left for the loop to handle
-       like any other line -- because it can be a fold anchor itself.
-       `} else if (...) {` folded after the `if` above it is exactly that, and
-       skipping past it here left the second fold recorded but never applied:
-       its body stayed on screen while the line numbers counted it as hidden,
-       so every number below it read one too high. */
-    if (f.closeCut && i < lines.length) lines[i] = _edCutClose(lines[i], f.closeCut);
-  }
-  _edApplyView(ta, out.join('\n'), Math.max(1, edRealToView(caretReal || 1) || 1));
+  lines.forEach((line, i) => {
+    if (parked.has(i + 1)) return;
+    out.push(cuts[i + 1] ? _edCutClose(line, cuts[i + 1]) : line);
+  });
+  _edApplyView(ta, out.join('\n'), _edViewNear(caretReal || 1));
+}
+
+/** The row showing real line `real`, or, when it is parked, the row just
+    under where it went (the last row when nothing is under it). */
+function _edViewNear(real) {
+  const v = edRealToView(real);
+  if (v > 0) return v;
+  let row = 0;
+  _edFoldRows().forEach(r => { if (real > r.fold.real && real <= r.fold.real + r.fold.lines) row = r.view + 1; });
+  return Math.max(1, row);
+}
+
+/** The real line the caret is on. */
+function _edCaretReal(ta) {
+  return edViewToReal(ta.value.slice(0, ta.selectionStart || 0).split('\n').length);
 }
 
 /** Put `text` on screen, keeping the caret on a sensible line. */
@@ -290,10 +327,15 @@ function edToggleFold(view) {
   if (!ta || !(v > 0)) return;
   const full = edFullSource(ta);
   const real = edViewToReal(v);
-  const open = _edFoldRows().find(r => r.view === v);
+  // A hidden comment can be anchored on this row too; it is not this chevron's.
+  const open = _edFoldRows().find(r => r.view === v && !r.fold.comment);
 
   if (open) {
-    _edSetFolds(edFoldsFor().filter(f => f !== open.fold));
+    // Comments that were hidden inside the block stay hidden once it opens.
+    const fullLines = full.split('\n');
+    const back = (open.fold.inner || []).map(x => _edCommentFold(open.fold.real + x.off, x.lines, x.text))
+      .filter(f => fullLines.slice(f.real, f.real + f.lines).join('\n') === f.text);
+    _edSetFolds(edFoldsFor().filter(f => f !== open.fold).concat(back));
     _edRenderView(ta, full, real);
     return;
   }
@@ -351,8 +393,19 @@ function edToggleFold(view) {
   // the slab being parked, so expanding the outer block expands them all.
   // Strictly inside: a fold anchored ON the closing line (the `}else {` case)
   // is not part of the slab any more and must survive.
-  const kept = edFoldsFor().filter(f => !(f.real > real && f.real < range.end));
+  // A hidden comment inside the slab is kept in this fold (`inner`), with any
+  // an absorbed fold was keeping, so expanding hides them again.
+  const absorbed = f => f.comment ? (f.real >= real && f.real + f.lines <= real + hidden)
+    : (f.real > real && f.real < range.end);
+  const inner = [];
+  edFoldsFor().forEach(f => {
+    if (!absorbed(f)) return;
+    if (f.comment) inner.push({ off: f.real - real, lines: f.lines, text: f.text });
+    (f.inner || []).forEach(x => inner.push({ off: f.real - real + x.off, lines: x.lines, text: x.text }));
+  });
+  const kept = edFoldsFor().filter(f => !absorbed(f));
   kept.push({
+    ...(inner.length ? { inner: inner } : {}),
     real: real,
     lines: hidden,
     // Where the block closes, kept so a reload can tell this fold still
@@ -398,7 +451,13 @@ function edFoldReapply(ta) {
      — matched nothing, and every fold was silently dropped on a file switch
      or a restore. */
   const ranges = edFoldScan(ta.value);
-  const live = folds.filter(f => ranges.some(r => r.start === f.real && r.end === f.end));
+  const reText = ta.value.split('\n');
+  const comments = edCommentScan(ta.value);
+  const live = folds.filter(f => f.comment
+    // A hidden comment comes back only as the same lines, still a comment.
+    ? reText.slice(f.real, f.real + f.lines).join('\n') === f.text
+      && comments.some(b => b.start <= f.real + 1 && b.end >= f.real + f.lines)
+    : ranges.some(r => r.start === f.real && r.end === f.end));
   // Re-derive the split from the text actually in the buffer, rather than
   // trusting a prefix recorded against a version of the file that may since
   // have been edited elsewhere. Only a fold that left its closing line on
@@ -440,7 +499,7 @@ function edFoldOnInput(ta) {
     const caret = ta.value.slice(0, ta.selectionStart).split('\n').length;
     const from = caret - Math.max(delta, 0);
     _edFoldRows().forEach(r => {
-      if (r.view >= from) { r.fold.real += delta; r.fold.end += delta; }
+      if (r.view >= from) { r.fold.real += delta; r.fold.end = (r.fold.end || 0) + delta; }
     });
   }
 
@@ -448,6 +507,10 @@ function edFoldOnInput(ta) {
   // — you edited it, or it's gone. Give the text back where it stood rather
   // than holding code the user can neither see nor reach.
   const stale = _edFoldRows().filter(r => {
+    /* A hidden comment needs no anchor that means anything: it only has to
+       still be inside the file. One whose lines above were deleted out from
+       under it, or that slid past the end, is given back. */
+    if (r.fold.comment) return r.fold.real < 0 || r.view > lines.length;
     const anchor = lines[r.view - 1];
     if (anchor == null || !/\{$/.test(anchor.replace(/\/\/.*$/, '').trimEnd())) return true;
     const cut = r.fold.closeCut;
@@ -533,7 +596,7 @@ function edFoldPaintBadges(ta) {
   const pre = document.getElementById('editor-pre');
   if (!pre) return;
   pre.querySelectorAll('.ed-fold-badge, .ed-fold-band').forEach(el => el.remove());
-  const rows = _edFoldRows();
+  const rows = _edFoldRows().filter(r => !r.fold.comment);   // a hidden comment has no badge
   if (!rows.length || (typeof edGetWrap === 'function' && edGetWrap())) return;
 
   const cs = getComputedStyle(pre);
@@ -606,6 +669,162 @@ function edFoldMarkers(viewText) {
     const v = edRealToView(r.start);
     if (v > 0) map[v] = 'open';
   });
-  _edFoldRows().forEach(r => { map[r.view] = 'folded'; });
+  _edFoldRows().forEach(r => { if (!r.fold.comment) map[r.view] = 'folded'; });
   return map;
+}
+
+/* ── Hidden comments ──────────────────────────────────────────
+   The gutter arrow on a whole-line comment hides it completely: its lines
+   leave the view, the numbers skip them, and a green arrow on the seam where
+   it was brings it back (js/editor.js draws both). Shift+click hides or shows
+   every comment in the file. Stored as folds, `comment: true`; see the top of
+   this file. */
+
+/**
+ * Whole-line comments, as 1-based { start, end } line ranges over `text`. A run
+ * of consecutive comment-only lines is one comment, whatever mix of // and
+ * block comments it holds; a blank line inside a block comment belongs to it.
+ * A block comment that starts or ends on a line with code is not a line of its
+ * own, so none of its lines are offered -- hiding half of it would leave the
+ * view an open `/*` (or a stray `*\/`) that colours everything after it.
+ */
+function edCommentScan(text) {
+  const lines = String(text == null ? '' : text).split('\n');
+  const info = [];
+  let inBlock = false;
+  lines.forEach(line => {
+    const startsIn = inBlock;
+    let code = false, comment = inBlock, inStr = null, j = 0;
+    while (j < line.length) {
+      const c = line[j], d = line[j + 1];
+      if (inBlock) {
+        if (c === '*' && d === '/') { inBlock = false; j += 2; continue; }
+        j++; continue;
+      }
+      if (inStr) {
+        if (c === '\\') { j += 2; continue; }
+        if (c === inStr) inStr = null;
+        j++; continue;
+      }
+      if (c === '/' && d === '/') { comment = true; break; }
+      if (c === '/' && d === '*') { comment = true; inBlock = true; j += 2; continue; }
+      if (c !== ' ' && c !== '\t' && c !== '\r') {
+        code = true;
+        if (c === '"' || c === "'") inStr = c;
+      }
+      j++;
+    }
+    info.push({ only: comment && !code, startsIn, endsIn: inBlock });
+  });
+  const out = [];
+  let i = 0;
+  while (i < info.length) {
+    if (!info[i].only) { i++; continue; }
+    let a = i, b = i;
+    while (b + 1 < info.length && info[b + 1].only) b++;
+    i = b + 1;
+    // Opened on a line of code above: skip to where that comment closes.
+    while (a <= b && info[a].startsIn) { while (a <= b && info[a].endsIn) a++; a++; }
+    // Closes on a line of code below: drop back to where it opened.
+    while (a <= b && info[b].endsIn) { while (a <= b && info[b].startsIn) b--; b--; }
+    if (a <= b) out.push({ start: a + 1, end: b + 1 });
+  }
+  return out;
+}
+
+/** A hidden-comment fold: lines real+1 .. real+lines. */
+function _edCommentFold(real, lines, text) {
+  return { comment: true, real: real, lines: lines, end: real + lines + 1, text: text, closeCut: '', tail: '' };
+}
+
+/**
+ * Hide the comment whose first line is on view row `view`; with `all`, every
+ * comment in the file (those inside a folded block too, which stay hidden once
+ * it opens).
+ */
+function edToggleComment(view, all) {
+  const ta = document.getElementById('editor-textarea');
+  const v = parseInt(view, 10);
+  if (!ta || !(v > 0)) return;
+  const full = edFullSource(ta);
+  const real = edViewToReal(v);
+  const blocks = edCommentScan(full);
+  const picked = all ? blocks.filter(b => edRealToView(b.start) > 0) : blocks.filter(b => b.start === real);
+  if (!picked.length) return;
+  const caret = _edCaretReal(ta);
+  const lines = full.split('\n');
+  let folds = edFoldsFor().slice();
+  picked.forEach(b => {
+    // A hidden comment inside this one (you wrote a line next to it) is taken in.
+    const rest = folds.filter(f => !(f.comment && f.real + 1 >= b.start && f.real + f.lines <= b.end));
+    // Never every line: one has to stay on screen to hold the caret, and an
+    // empty view could not tell the file ended in a newline or not.
+    const hidden = rest.reduce((s, f) => s + f.lines, 0) + (b.end - b.start + 1);
+    if (hidden >= lines.length) return;
+    rest.push(_edCommentFold(b.start - 1, b.end - b.start + 1, lines.slice(b.start - 1, b.end).join('\n')));
+    folds = rest;
+  });
+  if (all) {
+    folds.forEach(f => {
+      if (f.comment) return;
+      const inner = edCommentScan(f.text).map(b => {
+        const body = f.text.split('\n').slice(b.start - 1, b.end).join('\n');
+        return { off: b.start - 1, lines: b.end - b.start + 1, text: body };
+      });
+      if (inner.length) f.inner = inner; else delete f.inner;
+    });
+  }
+  _edSetFolds(folds);
+  _edRenderView(ta, full, caret);
+}
+
+/** Show the hidden comment after real line `anchorReal`; with `all`, every one. */
+function edShowComment(anchorReal, all) {
+  const ta = document.getElementById('editor-textarea');
+  if (!ta) return;
+  const a = parseInt(anchorReal, 10);
+  const folds = edFoldsFor();
+  const gone = folds.filter(f => f.comment && (all || f.real === a));
+  if (!gone.length && !all) return;
+  const full = edFullSource(ta);
+  const caret = _edCaretReal(ta);
+  const kept = folds.filter(f => gone.indexOf(f) === -1);
+  // Show all means all: a folded block opens with its comments, too.
+  if (all) kept.forEach(f => { delete f.inner; });
+  _edSetFolds(kept);
+  _edRenderView(ta, full, caret);
+}
+
+/**
+ * The gutter's comment arrows. open: view rows that start a visible comment.
+ * seams: one per hidden comment -- the row its green arrow sits on (on the
+ * row's top edge, where the comment was), or `below` the last row when nothing
+ * is under it.
+ */
+function edCommentMarkers() {
+  const out = { open: {}, seams: [] };
+  const ta = document.getElementById('editor-textarea');
+  if (!ta) return out;
+  edCommentScan(edFullSource(ta)).forEach(b => {
+    const v = edRealToView(b.start);
+    if (v > 0) out.open[v] = true;
+  });
+  const n = ta.value.split('\n').length;
+  _edFoldRows().forEach(r => {
+    if (!r.fold.comment) return;
+    const below = r.view >= n;
+    out.seams.push({ view: below ? n : Math.max(1, r.view + 1), below: below, real: r.fold.real, lines: r.fold.lines });
+  });
+  return out;
+}
+
+/** Real lines (1-based, ascending) hidden as comments, inside folded blocks too. */
+function edHiddenCommentLines() {
+  const out = [];
+  const add = (real, lines) => { for (let r = real + 1; r <= real + lines; r++) out.push(r); };
+  edFoldsFor().forEach(f => {
+    if (f.comment) add(f.real, f.lines);
+    (f.inner || []).forEach(x => add(f.real + x.off, x.lines));
+  });
+  return out.sort((a, b) => a - b);
 }
