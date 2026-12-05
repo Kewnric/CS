@@ -135,4 +135,39 @@ typedef struct studNode {
   }
 };
 
-module.exports = { nums: NUMS, students: STUDENTS };
+/* A record sorted by an int field: a leaderboard, highest score first. */
+const BOARD = {
+  hdr: 'leaderboard',
+  types: String.raw`typedef struct {
+    char name[21];
+    int score;
+} Entry;
+
+typedef struct entryNode {
+    Entry data;
+    struct entryNode* next;
+} entryNode, *Board;`,
+  lib: {
+    displayBoard: String.raw`void displayBoard(Board head) {
+    printf("Board: ");
+    if(head == NULL){
+        printf("(empty)\n");
+    }else{
+        for(; head != NULL; head = head->next){
+            printf("%s %d%s", head->data.name, head->data.score, (head->next != NULL) ? ", " : "\n");
+        }
+    }
+}`,
+    freeBoard: String.raw`void freeBoard(Board* head) {
+    Board temp;
+
+    while(*head != NULL){
+        temp = *head;
+        *head = temp->next;
+        free(temp);
+    }
+}`
+  }
+};
+
+module.exports = { nums: NUMS, students: STUDENTS, board: BOARD };

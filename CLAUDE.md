@@ -466,7 +466,7 @@ A mistake pattern must not be a run of tokens inside the right line (`head = tem
 `*head = temp;`; write `; head = temp;`). Tests: `node tools/test-tasks.js`,
 `node tools/test-guided-tasks-ui.js`, `node tools/test-admin-tasks.js`.
 
-The pack is 58 folders / 272 programs plus 12 practice sets. Every program has a reference solution in
+The pack is 61 folders / 314 programs plus 12 practice sets. Every program has a reference solution in
 `coding-starter-solutions.js` (or `-advanced-solutions.js`) that has been
 **compiled and run against its own tests** by `tools/verify-pack.js`, which also
 checks every minimum requirement against that same reference. Run it after any

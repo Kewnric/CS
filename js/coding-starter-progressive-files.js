@@ -2960,5 +2960,6309 @@ const CSPG_LEVELS = [
    "recheck": true,
    "showAnswerAfter": 3
   }
+ },
+ {
+  "id": "pg-021",
+  "n": 21,
+  "title": "Lv 021 · trav: start at head",
+  "name": "trav: start at head",
+  "world": 3,
+  "notes": "To visit every node you need a pointer that MOVES: from the first node to the next,\nand on until there are none. Moving head itself would lose the start of the list, so the\nteacher's code walks with a second pointer, trav (traverse).\n\nThe walk is a for with three parts: the start, the stop, the step. This level: the start.\ntrav begins where head points.",
+  "boss": false,
+  "memcount": false,
+  "write": [
+   "printAll"
+  ],
+  "header": "linkedList.h",
+  "reqs": null,
+  "files": [
+   {
+    "name": "main",
+    "ext": ".c",
+    "starterCode": "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n#include \"linkedList.h\"\n\n/* LEVEL NOTES -- Lv 021 -- trav: start at head\n   To visit every node you need a pointer that MOVES: from the first node to the next,\n   and on until there are none. Moving head itself would lose the start of the list, so the\n   teacher's code walks with a second pointer, trav (traverse).\n\n   The walk is a for with three parts: the start, the stop, the step. This level: the start.\n   trav begins where head points.\n*/\n\nint main(void) {\n    LinkedList head;\n\n    readList(&head);\n    displayList(head);\n    printAll(head);\n    freeList(&head);\n    return 0;\n}\n\n/* ==========================================\n   --- STUDENT IMPLEMENTATION AREA ---\n   ========================================== */\n\nvoid printAll(LinkedList head) {\n    /*Step 1: Declare trav, a LinkedList: the walker.*/\n\n    /*Step 2: Walk the list with a for. Its START (the first part) puts trav where head points.*/\n\n    /*Step 3: head never moved. If the list is not empty, print \"head still holds 4\".*/\n}\n\n/* ==========================================\n   --- PROVIDED FUNCTIONS ---\n   ========================================== */\n\nvoid readList(LinkedList* head) {\n    /*Reads a count, then that many numbers, and puts them in the list in that order.*/\n    LinkedList temp;\n    LinkedList* trav;\n    int count, i, value;\n\n    *head = NULL;\n    trav = head;\n    if(scanf(\"%d\", &count) == 1){\n        for(i = 0; i < count; i++){\n            if(scanf(\"%d\", &value) == 1){\n                temp = malloc(sizeof(node));\n                if(temp != NULL){\n                    temp->data = value;\n                    temp->next = NULL;\n                    *trav = temp;\n                    trav = &temp->next;\n                }\n            }\n        }\n    }\n}\n\nvoid displayList(LinkedList head) {\n    /*SESE: an if-else for the empty list instead of an early return.*/\n    printf(\"List: \");\n    if(head == NULL){\n        printf(\"(empty)\\n\");\n    }else{\n        for(; head != NULL; head = head->next){\n            printf(\"%d%s\", head->data, (head->next != NULL) ? \", \" : \"\\n\");\n        }\n    }\n}\n\nvoid freeList(LinkedList* head) {\n    /*Deletes every node, one at a time from the front. When done, *head is NULL.*/\n    LinkedList temp;\n\n    while(*head != NULL){\n        temp = *head;\n        *head = temp->next;\n        free(temp);\n    }\n}\n",
+    "code": "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n#include \"linkedList.h\"\n\n/* LEVEL NOTES -- Lv 021 -- trav: start at head\n   To visit every node you need a pointer that MOVES: from the first node to the next,\n   and on until there are none. Moving head itself would lose the start of the list, so the\n   teacher's code walks with a second pointer, trav (traverse).\n\n   The walk is a for with three parts: the start, the stop, the step. This level: the start.\n   trav begins where head points.\n*/\n\nint main(void) {\n    LinkedList head;\n\n    readList(&head);\n    displayList(head);\n    printAll(head);\n    freeList(&head);\n    return 0;\n}\n\n/* ==========================================\n   --- STUDENT IMPLEMENTATION AREA ---\n   ========================================== */\n\nvoid printAll(LinkedList head) {\n    /*Step 1: Declare trav, a LinkedList: the walker.*/\n    LinkedList trav;\n\n    /*Step 2: Walk the list with a for. Its START (the first part) puts trav where head points.*/\n    for(trav = head; trav != NULL; trav = trav->next){\n        printf(\"node: %d\\n\", trav->data);\n    }\n\n    /*Step 3: head never moved. If the list is not empty, print \"head still holds 4\".*/\n    if(head != NULL){\n        printf(\"head still holds %d\\n\", head->data);\n    }\n}\n\n/* ==========================================\n   --- PROVIDED FUNCTIONS ---\n   ========================================== */\n\nvoid readList(LinkedList* head) {\n    /*Reads a count, then that many numbers, and puts them in the list in that order.*/\n    LinkedList temp;\n    LinkedList* trav;\n    int count, i, value;\n\n    *head = NULL;\n    trav = head;\n    if(scanf(\"%d\", &count) == 1){\n        for(i = 0; i < count; i++){\n            if(scanf(\"%d\", &value) == 1){\n                temp = malloc(sizeof(node));\n                if(temp != NULL){\n                    temp->data = value;\n                    temp->next = NULL;\n                    *trav = temp;\n                    trav = &temp->next;\n                }\n            }\n        }\n    }\n}\n\nvoid displayList(LinkedList head) {\n    /*SESE: an if-else for the empty list instead of an early return.*/\n    printf(\"List: \");\n    if(head == NULL){\n        printf(\"(empty)\\n\");\n    }else{\n        for(; head != NULL; head = head->next){\n            printf(\"%d%s\", head->data, (head->next != NULL) ? \", \" : \"\\n\");\n        }\n    }\n}\n\nvoid freeList(LinkedList* head) {\n    /*Deletes every node, one at a time from the front. When done, *head is NULL.*/\n    LinkedList temp;\n\n    while(*head != NULL){\n        temp = *head;\n        *head = temp->next;\n        free(temp);\n    }\n}\n"
+   },
+   {
+    "name": "linkedList",
+    "ext": ".h",
+    "starterCode": "#ifndef LINKEDLIST_H\n#define LINKEDLIST_H\n\ntypedef struct node {\n    int data;\n    struct node* next;\n} node, *LinkedList;\n\n/* --- PROTOTYPES --- */\nvoid printAll(LinkedList head);\nvoid readList(LinkedList* head);\nvoid displayList(LinkedList head);\nvoid freeList(LinkedList* head);\n\n#endif\n",
+    "code": "#ifndef LINKEDLIST_H\n#define LINKEDLIST_H\n\ntypedef struct node {\n    int data;\n    struct node* next;\n} node, *LinkedList;\n\n/* --- PROTOTYPES --- */\nvoid printAll(LinkedList head);\nvoid readList(LinkedList* head);\nvoid displayList(LinkedList head);\nvoid freeList(LinkedList* head);\n\n#endif\n"
+   }
+  ],
+  "tests": [
+   {
+    "name": "Test 1",
+    "stdin": "3\n4 8 15\n",
+    "expected": "List: 4, 8, 15\nnode: 4\nnode: 8\nnode: 15\nhead still holds 4"
+   },
+   {
+    "name": "Test 2",
+    "stdin": "1\n42\n",
+    "expected": "List: 42\nnode: 42\nhead still holds 42"
+   },
+   {
+    "name": "Test 3",
+    "stdin": "0\n",
+    "expected": "List: (empty)"
+   }
+  ],
+  "tasks": [
+   {
+    "id": "t1",
+    "title": "The walker",
+    "instruction": "Under Step 1, declare <code>trav</code> as a <code>LinkedList</code>.",
+    "why": "trav moves from node to node. head stays on the first node, so the list is never lost.",
+    "file": "main.c",
+    "scope": "printAll",
+    "checks": [
+     {
+      "kind": "has",
+      "text": "LinkedList trav;"
+     }
+    ],
+    "order": "after-previous",
+    "run": null,
+    "pass": "Good: a second pointer, free to move. Still incomplete: where does it start?",
+    "hints": [
+     "Same type as head.",
+     "LinkedList trav;",
+     null
+    ]
+   },
+   {
+    "id": "t2",
+    "title": "The start",
+    "instruction": "Under Step 2, open the for with its start only: <code>for(trav = head;</code>",
+    "why": "The first node is where head points, so that is where the walk begins.",
+    "file": "main.c",
+    "scope": "printAll",
+    "checks": [
+     {
+      "kind": "has",
+      "text": "for(trav = head;"
+     },
+     {
+      "kind": "mistake",
+      "text": "trav = head->next",
+      "say": "<code>head-&gt;next</code> is the SECOND node: the walk would skip the first. Start at <code>head</code>."
+     }
+    ],
+    "order": "after-previous",
+    "run": null,
+    "pass": "trav starts on the first node. Still incomplete: the line needs its stop and its step.",
+    "hints": [
+     "trav gets head.",
+     "for(trav = head;",
+     null
+    ]
+   },
+   {
+    "id": "t3",
+    "title": "Finish the walk",
+    "instruction": "Finish the line: the stop <code>trav != NULL</code> and the step <code>trav = trav-&gt;next</code> (levels 22 and 23 take them apart). In the body print <code>node: 4</code> with <code>trav-&gt;data</code>, then close the loop.",
+    "why": "Each pass of the body has trav ON one node, so <code>trav-&gt;data</code> is that node's number.",
+    "file": "main.c",
+    "scope": "printAll",
+    "checks": [
+     {
+      "kind": "has",
+      "text": "for(trav = head; trav != NULL; trav = trav->next){ printf(\"node: %d\\n\", trav->data);"
+     }
+    ],
+    "order": "after-previous",
+    "same": true,
+    "run": null,
+    "pass": "Every node printed. Still incomplete: show that head stayed put.",
+    "hints": [
+     "for(trav = head; trav != NULL; trav = trav-&gt;next){",
+     "printf(\"node: %d\\n\", trav-&gt;data); then }",
+     null
+    ]
+   },
+   {
+    "id": "t4",
+    "title": "head stayed put",
+    "instruction": "Under Step 3, if the list is not empty, print <code>head still holds 4</code>.",
+    "why": "trav did the moving, so head still points at the first node, ready for the next job.",
+    "file": "main.c",
+    "scope": "printAll",
+    "checks": [
+     {
+      "kind": "has",
+      "text": "if(head != NULL){ printf(\"head still holds %d\\n\", head->data);"
+     }
+    ],
+    "order": "after-previous",
+    "run": null,
+    "pass": "That is why trav exists. Next: the stop condition.",
+    "hints": [
+     "if(head != NULL){ ... }",
+     "head-&gt;data",
+     null
+    ]
+   }
+  ],
+  "taskSettings": {
+   "intro": "",
+   "runChecks": true,
+   "recheck": true,
+   "showAnswerAfter": 3
+  }
+ },
+ {
+  "id": "pg-022",
+  "n": 22,
+  "title": "Lv 022 · The stop: trav != NULL",
+  "name": "The stop: trav != NULL",
+  "world": 3,
+  "notes": "The middle part of the for is the STOP condition, checked before every pass: the loop\nruns WHILE it is true. After the last node, trav = trav->next makes trav NULL, and\ntrav != NULL turns false: the walk ends.\n\nSo trav != NULL means \"trav is on a node\". Every pass of the body can use trav->data.",
+  "boss": false,
+  "memcount": false,
+  "write": [
+   "printArrows"
+  ],
+  "header": "linkedList.h",
+  "reqs": null,
+  "files": [
+   {
+    "name": "main",
+    "ext": ".c",
+    "starterCode": "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n#include \"linkedList.h\"\n\n/* LEVEL NOTES -- Lv 022 -- The stop: trav != NULL\n   The middle part of the for is the STOP condition, checked before every pass: the loop\n   runs WHILE it is true. After the last node, trav = trav->next makes trav NULL, and\n   trav != NULL turns false: the walk ends.\n\n   So trav != NULL means \"trav is on a node\". Every pass of the body can use trav->data.\n*/\n\nint main(void) {\n    LinkedList head;\n\n    readList(&head);\n    printArrows(head);\n    freeList(&head);\n    return 0;\n}\n\n/* ==========================================\n   --- STUDENT IMPLEMENTATION AREA ---\n   ========================================== */\n\nvoid printArrows(LinkedList head) {\n    LinkedList trav;\n\n    /*Step 1: Print every node as \"4 -> \". The start you know. The STOP must keep the loop going\n              while trav is on a node, and end it once trav has walked off the last one.*/\n\n    /*Step 2: After the loop print \"NULL\".*/\n}\n\n/* ==========================================\n   --- PROVIDED FUNCTIONS ---\n   ========================================== */\n\nvoid readList(LinkedList* head) {\n    /*Reads a count, then that many numbers, and puts them in the list in that order.*/\n    LinkedList temp;\n    LinkedList* trav;\n    int count, i, value;\n\n    *head = NULL;\n    trav = head;\n    if(scanf(\"%d\", &count) == 1){\n        for(i = 0; i < count; i++){\n            if(scanf(\"%d\", &value) == 1){\n                temp = malloc(sizeof(node));\n                if(temp != NULL){\n                    temp->data = value;\n                    temp->next = NULL;\n                    *trav = temp;\n                    trav = &temp->next;\n                }\n            }\n        }\n    }\n}\n\nvoid freeList(LinkedList* head) {\n    /*Deletes every node, one at a time from the front. When done, *head is NULL.*/\n    LinkedList temp;\n\n    while(*head != NULL){\n        temp = *head;\n        *head = temp->next;\n        free(temp);\n    }\n}\n",
+    "code": "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n#include \"linkedList.h\"\n\n/* LEVEL NOTES -- Lv 022 -- The stop: trav != NULL\n   The middle part of the for is the STOP condition, checked before every pass: the loop\n   runs WHILE it is true. After the last node, trav = trav->next makes trav NULL, and\n   trav != NULL turns false: the walk ends.\n\n   So trav != NULL means \"trav is on a node\". Every pass of the body can use trav->data.\n*/\n\nint main(void) {\n    LinkedList head;\n\n    readList(&head);\n    printArrows(head);\n    freeList(&head);\n    return 0;\n}\n\n/* ==========================================\n   --- STUDENT IMPLEMENTATION AREA ---\n   ========================================== */\n\nvoid printArrows(LinkedList head) {\n    LinkedList trav;\n\n    /*Step 1: Print every node as \"4 -> \". The start you know. The STOP must keep the loop going\n              while trav is on a node, and end it once trav has walked off the last one.*/\n    for(trav = head; trav != NULL; trav = trav->next){\n        printf(\"%d -> \", trav->data);\n    }\n\n    /*Step 2: After the loop print \"NULL\".*/\n    printf(\"NULL\\n\");\n}\n\n/* ==========================================\n   --- PROVIDED FUNCTIONS ---\n   ========================================== */\n\nvoid readList(LinkedList* head) {\n    /*Reads a count, then that many numbers, and puts them in the list in that order.*/\n    LinkedList temp;\n    LinkedList* trav;\n    int count, i, value;\n\n    *head = NULL;\n    trav = head;\n    if(scanf(\"%d\", &count) == 1){\n        for(i = 0; i < count; i++){\n            if(scanf(\"%d\", &value) == 1){\n                temp = malloc(sizeof(node));\n                if(temp != NULL){\n                    temp->data = value;\n                    temp->next = NULL;\n                    *trav = temp;\n                    trav = &temp->next;\n                }\n            }\n        }\n    }\n}\n\nvoid freeList(LinkedList* head) {\n    /*Deletes every node, one at a time from the front. When done, *head is NULL.*/\n    LinkedList temp;\n\n    while(*head != NULL){\n        temp = *head;\n        *head = temp->next;\n        free(temp);\n    }\n}\n"
+   },
+   {
+    "name": "linkedList",
+    "ext": ".h",
+    "starterCode": "#ifndef LINKEDLIST_H\n#define LINKEDLIST_H\n\ntypedef struct node {\n    int data;\n    struct node* next;\n} node, *LinkedList;\n\n/* --- PROTOTYPES --- */\nvoid printArrows(LinkedList head);\nvoid readList(LinkedList* head);\nvoid freeList(LinkedList* head);\n\n#endif\n",
+    "code": "#ifndef LINKEDLIST_H\n#define LINKEDLIST_H\n\ntypedef struct node {\n    int data;\n    struct node* next;\n} node, *LinkedList;\n\n/* --- PROTOTYPES --- */\nvoid printArrows(LinkedList head);\nvoid readList(LinkedList* head);\nvoid freeList(LinkedList* head);\n\n#endif\n"
+   }
+  ],
+  "tests": [
+   {
+    "name": "Test 1",
+    "stdin": "3\n4 8 15\n",
+    "expected": "4 -> 8 -> 15 -> NULL"
+   },
+   {
+    "name": "Test 2",
+    "stdin": "0\n",
+    "expected": "NULL"
+   },
+   {
+    "name": "Test 3",
+    "stdin": "1\n42\n",
+    "expected": "42 -> NULL"
+   }
+  ],
+  "tasks": [
+   {
+    "id": "t1",
+    "title": "The start",
+    "instruction": "Under Step 1, open the for with its start: <code>for(trav = head;</code>",
+    "why": "The walk begins on the first node.",
+    "file": "main.c",
+    "scope": "printArrows",
+    "checks": [
+     {
+      "kind": "has",
+      "text": "for(trav = head;"
+     }
+    ],
+    "order": "after-previous",
+    "run": null,
+    "pass": "Still incomplete: the stop.",
+    "hints": [
+     "for(trav = head;",
+     "Start where head points.",
+     null
+    ]
+   },
+   {
+    "id": "t2",
+    "title": "The stop",
+    "instruction": "Add the stop to the same line: <code>trav != NULL;</code>",
+    "why": "The loop runs while the stop is true. trav is NULL only after it has passed the last node.",
+    "file": "main.c",
+    "scope": "printArrows",
+    "checks": [
+     {
+      "kind": "has",
+      "text": "for(trav = head; trav != NULL;"
+     },
+     {
+      "kind": "mistake",
+      "text": "trav->next != NULL",
+      "say": "That stops while trav is ON the last node, before printing it (15 never prints), and on an empty list it reads through NULL. Stop when trav itself is NULL: <code>trav != NULL</code>."
+     },
+     {
+      "kind": "mistake",
+      "text": "trav == NULL",
+      "say": "The loop runs WHILE the condition is true, and on a list with nodes <code>trav == NULL</code> is false at once: nothing prints. Keep going while <code>trav != NULL</code>."
+     }
+    ],
+    "order": "after-previous",
+    "same": true,
+    "run": null,
+    "pass": "The walk stops right after the last node. Still incomplete: the step.",
+    "hints": [
+     "Keep going while trav is on a node.",
+     "for(trav = head; trav != NULL;",
+     null
+    ]
+   },
+   {
+    "id": "t3",
+    "title": "Step and body",
+    "instruction": "Finish the line with the step <code>trav = trav-&gt;next</code> (level 23), print <code>4 -&gt; </code> in the body, and close the loop.",
+    "why": "The body runs once for each node the stop lets through.",
+    "file": "main.c",
+    "scope": "printArrows",
+    "checks": [
+     {
+      "kind": "has",
+      "text": "for(trav = head; trav != NULL; trav = trav->next){ printf(\"%d -> \", trav->data);"
+     }
+    ],
+    "order": "after-previous",
+    "same": true,
+    "run": null,
+    "pass": "Still incomplete: the end of the line.",
+    "hints": [
+     "trav = trav-&gt;next){",
+     "printf(\"%d -&gt; \", trav-&gt;data); then }",
+     null
+    ]
+   },
+   {
+    "id": "t4",
+    "title": "The end",
+    "instruction": "Under Step 2, after the loop, print <code>NULL</code>.",
+    "why": "The loop ended because trav reached NULL: the end of every list.",
+    "file": "main.c",
+    "scope": "printArrows",
+    "checks": [
+     {
+      "kind": "has",
+      "text": "printf(\"NULL\\n\");"
+     }
+    ],
+    "order": "after-previous",
+    "run": null,
+    "pass": "4 -&gt; 8 -&gt; 15 -&gt; NULL: the list as it is in memory. Next: the step.",
+    "hints": [
+     "After the closing brace.",
+     "printf(\"NULL\\n\");",
+     null
+    ]
+   }
+  ],
+  "taskSettings": {
+   "intro": "",
+   "runChecks": true,
+   "recheck": true,
+   "showAnswerAfter": 3
+  }
+ },
+ {
+  "id": "pg-023",
+  "n": 23,
+  "title": "Lv 023 · The step: trav = trav->next",
+  "name": "The step: trav = trav->next",
+  "world": 3,
+  "notes": "The last part of the for runs after every pass: the STEP. trav->next is where the node\nafter trav is, so trav = trav->next moves trav one node on.\n\nA list is not an array: its nodes are wherever malloc put them, not side by side. trav++\nwould step to the next address in memory, which is not a node. Only next knows.",
+  "boss": false,
+  "memcount": false,
+  "write": [
+   "sumList"
+  ],
+  "header": "linkedList.h",
+  "reqs": null,
+  "files": [
+   {
+    "name": "main",
+    "ext": ".c",
+    "starterCode": "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n#include \"linkedList.h\"\n\n/* LEVEL NOTES -- Lv 023 -- The step: trav = trav->next\n   The last part of the for runs after every pass: the STEP. trav->next is where the node\n   after trav is, so trav = trav->next moves trav one node on.\n\n   A list is not an array: its nodes are wherever malloc put them, not side by side. trav++\n   would step to the next address in memory, which is not a node. Only next knows.\n*/\n\nint main(void) {\n    LinkedList head;\n\n    readList(&head);\n    displayList(head);\n    printf(\"Sum: %d\\n\", sumList(head));\n    freeList(&head);\n    return 0;\n}\n\n/* ==========================================\n   --- STUDENT IMPLEMENTATION AREA ---\n   ========================================== */\n\nint sumList(LinkedList head) {\n    LinkedList trav;\n    int sum;\n\n    sum = 0;\n    /*Step 1: Walk the list (start and stop as before). The STEP moves trav to the node after it.*/\n\n        /*Step 2: Add the node's data to sum, and close the loop.*/\n\n    return sum;\n}\n\n/* ==========================================\n   --- PROVIDED FUNCTIONS ---\n   ========================================== */\n\nvoid readList(LinkedList* head) {\n    /*Reads a count, then that many numbers, and puts them in the list in that order.*/\n    LinkedList temp;\n    LinkedList* trav;\n    int count, i, value;\n\n    *head = NULL;\n    trav = head;\n    if(scanf(\"%d\", &count) == 1){\n        for(i = 0; i < count; i++){\n            if(scanf(\"%d\", &value) == 1){\n                temp = malloc(sizeof(node));\n                if(temp != NULL){\n                    temp->data = value;\n                    temp->next = NULL;\n                    *trav = temp;\n                    trav = &temp->next;\n                }\n            }\n        }\n    }\n}\n\nvoid displayList(LinkedList head) {\n    /*SESE: an if-else for the empty list instead of an early return.*/\n    printf(\"List: \");\n    if(head == NULL){\n        printf(\"(empty)\\n\");\n    }else{\n        for(; head != NULL; head = head->next){\n            printf(\"%d%s\", head->data, (head->next != NULL) ? \", \" : \"\\n\");\n        }\n    }\n}\n\nvoid freeList(LinkedList* head) {\n    /*Deletes every node, one at a time from the front. When done, *head is NULL.*/\n    LinkedList temp;\n\n    while(*head != NULL){\n        temp = *head;\n        *head = temp->next;\n        free(temp);\n    }\n}\n",
+    "code": "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n#include \"linkedList.h\"\n\n/* LEVEL NOTES -- Lv 023 -- The step: trav = trav->next\n   The last part of the for runs after every pass: the STEP. trav->next is where the node\n   after trav is, so trav = trav->next moves trav one node on.\n\n   A list is not an array: its nodes are wherever malloc put them, not side by side. trav++\n   would step to the next address in memory, which is not a node. Only next knows.\n*/\n\nint main(void) {\n    LinkedList head;\n\n    readList(&head);\n    displayList(head);\n    printf(\"Sum: %d\\n\", sumList(head));\n    freeList(&head);\n    return 0;\n}\n\n/* ==========================================\n   --- STUDENT IMPLEMENTATION AREA ---\n   ========================================== */\n\nint sumList(LinkedList head) {\n    LinkedList trav;\n    int sum;\n\n    sum = 0;\n    /*Step 1: Walk the list (start and stop as before). The STEP moves trav to the node after it.*/\n    for(trav = head; trav != NULL; trav = trav->next){\n\n        /*Step 2: Add the node's data to sum, and close the loop.*/\n        sum = sum + trav->data;\n    }\n\n    return sum;\n}\n\n/* ==========================================\n   --- PROVIDED FUNCTIONS ---\n   ========================================== */\n\nvoid readList(LinkedList* head) {\n    /*Reads a count, then that many numbers, and puts them in the list in that order.*/\n    LinkedList temp;\n    LinkedList* trav;\n    int count, i, value;\n\n    *head = NULL;\n    trav = head;\n    if(scanf(\"%d\", &count) == 1){\n        for(i = 0; i < count; i++){\n            if(scanf(\"%d\", &value) == 1){\n                temp = malloc(sizeof(node));\n                if(temp != NULL){\n                    temp->data = value;\n                    temp->next = NULL;\n                    *trav = temp;\n                    trav = &temp->next;\n                }\n            }\n        }\n    }\n}\n\nvoid displayList(LinkedList head) {\n    /*SESE: an if-else for the empty list instead of an early return.*/\n    printf(\"List: \");\n    if(head == NULL){\n        printf(\"(empty)\\n\");\n    }else{\n        for(; head != NULL; head = head->next){\n            printf(\"%d%s\", head->data, (head->next != NULL) ? \", \" : \"\\n\");\n        }\n    }\n}\n\nvoid freeList(LinkedList* head) {\n    /*Deletes every node, one at a time from the front. When done, *head is NULL.*/\n    LinkedList temp;\n\n    while(*head != NULL){\n        temp = *head;\n        *head = temp->next;\n        free(temp);\n    }\n}\n"
+   },
+   {
+    "name": "linkedList",
+    "ext": ".h",
+    "starterCode": "#ifndef LINKEDLIST_H\n#define LINKEDLIST_H\n\ntypedef struct node {\n    int data;\n    struct node* next;\n} node, *LinkedList;\n\n/* --- PROTOTYPES --- */\nint sumList(LinkedList head);\nvoid readList(LinkedList* head);\nvoid displayList(LinkedList head);\nvoid freeList(LinkedList* head);\n\n#endif\n",
+    "code": "#ifndef LINKEDLIST_H\n#define LINKEDLIST_H\n\ntypedef struct node {\n    int data;\n    struct node* next;\n} node, *LinkedList;\n\n/* --- PROTOTYPES --- */\nint sumList(LinkedList head);\nvoid readList(LinkedList* head);\nvoid displayList(LinkedList head);\nvoid freeList(LinkedList* head);\n\n#endif\n"
+   }
+  ],
+  "tests": [
+   {
+    "name": "Test 1",
+    "stdin": "3\n4 8 15\n",
+    "expected": "List: 4, 8, 15\nSum: 27"
+   },
+   {
+    "name": "Test 2",
+    "stdin": "0\n",
+    "expected": "List: (empty)\nSum: 0"
+   },
+   {
+    "name": "Test 3",
+    "stdin": "4\n-1 -2 10 3\n",
+    "expected": "List: -1, -2, 10, 3\nSum: 10"
+   }
+  ],
+  "tasks": [
+   {
+    "id": "t1",
+    "title": "Start and stop",
+    "instruction": "Under Step 1, write the start and the stop: <code>for(trav = head; trav != NULL;</code>",
+    "why": "Both as in level 22.",
+    "file": "main.c",
+    "scope": "sumList",
+    "checks": [
+     {
+      "kind": "has",
+      "text": "for(trav = head; trav != NULL;"
+     }
+    ],
+    "order": "after-previous",
+    "run": null,
+    "pass": "Still incomplete: the step.",
+    "hints": [
+     "for(trav = head; trav != NULL;",
+     "Start at head; stop past the last node.",
+     null
+    ]
+   },
+   {
+    "id": "t2",
+    "title": "The step",
+    "instruction": "Add the step to the same line, <code>trav = trav-&gt;next</code>, and open the body with <code>){</code>.",
+    "why": "<code>trav-&gt;next</code> is the address of the node after trav. Assigning it to trav moves trav there.",
+    "file": "main.c",
+    "scope": "sumList",
+    "checks": [
+     {
+      "kind": "has",
+      "text": "for(trav = head; trav != NULL; trav = trav->next){"
+     },
+     {
+      "kind": "mistake",
+      "text": "trav++",
+      "say": "A list is not an array: the next node is not the next address in memory. It is wherever <code>trav-&gt;next</code> says."
+     },
+     {
+      "kind": "mistake",
+      "text": "trav = head->next",
+      "say": "<code>head-&gt;next</code> is always the SECOND node: trav would go there and stay, and the loop never ends."
+     },
+     {
+      "kind": "mistake",
+      "text": "; trav->next)",
+      "say": "That reads <code>trav-&gt;next</code> and throws it away: trav never moves and the loop never ends. Assign it: <code>trav = trav-&gt;next</code>."
+     }
+    ],
+    "order": "after-previous",
+    "same": true,
+    "run": null,
+    "pass": "A full walk. Still incomplete: the body.",
+    "hints": [
+     "trav takes the address in its own next field.",
+     "trav = trav-&gt;next){",
+     null
+    ]
+   },
+   {
+    "id": "t3",
+    "title": "Add it up",
+    "instruction": "Under Step 2, add the node's data to <code>sum</code>, then close the loop.",
+    "why": "One pass per node, so every number is added once.",
+    "file": "main.c",
+    "scope": "sumList",
+    "checks": [
+     {
+      "kind": "has",
+      "text": "sum = sum + trav->data;",
+      "alts": [
+       "sum += trav->data;",
+       "sum = trav->data + sum;"
+      ]
+     }
+    ],
+    "order": "after-previous",
+    "run": null,
+    "pass": "Start, stop, step: the whole walk is yours now.",
+    "hints": [
+     "sum gets sum plus trav-&gt;data.",
+     "sum = sum + trav-&gt;data; then }",
+     null
+    ]
+   }
+  ],
+  "taskSettings": {
+   "intro": "",
+   "runChecks": true,
+   "recheck": true,
+   "showAnswerAfter": 3
+  }
+ },
+ {
+  "id": "pg-024",
+  "n": 24,
+  "title": "Lv 024 · The body: one node at a time",
+  "name": "The body: one node at a time",
+  "world": 3,
+  "notes": "The body of the walk runs once per node, with trav ON that node. Anything you want to do\nto \"each node\" goes there: print it, test it, count it, add it.\n\nThis level: test each node and print only the ones at least min.",
+  "boss": false,
+  "memcount": false,
+  "write": [
+   "printAtLeast"
+  ],
+  "header": "linkedList.h",
+  "reqs": null,
+  "files": [
+   {
+    "name": "main",
+    "ext": ".c",
+    "starterCode": "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n#include \"linkedList.h\"\n\n/* LEVEL NOTES -- Lv 024 -- The body: one node at a time\n   The body of the walk runs once per node, with trav ON that node. Anything you want to do\n   to \"each node\" goes there: print it, test it, count it, add it.\n\n   This level: test each node and print only the ones at least min.\n*/\n\nint main(void) {\n    LinkedList head;\n    int min;\n\n    readList(&head);\n    scanf(\"%d\", &min);\n    displayList(head);\n    printf(\"At least %d:\\n\", min);\n    printAtLeast(head, min);\n    freeList(&head);\n    return 0;\n}\n\n/* ==========================================\n   --- STUDENT IMPLEMENTATION AREA ---\n   ========================================== */\n\nvoid printAtLeast(LinkedList head, int min) {\n    LinkedList trav;\n\n    /*Step 1: Walk the whole list: start, stop and step are all yours now.*/\n\n        /*Step 2: Print the node's data on its own line, but only when it is at least min. Close the\n                  loop.*/\n}\n\n/* ==========================================\n   --- PROVIDED FUNCTIONS ---\n   ========================================== */\n\nvoid readList(LinkedList* head) {\n    /*Reads a count, then that many numbers, and puts them in the list in that order.*/\n    LinkedList temp;\n    LinkedList* trav;\n    int count, i, value;\n\n    *head = NULL;\n    trav = head;\n    if(scanf(\"%d\", &count) == 1){\n        for(i = 0; i < count; i++){\n            if(scanf(\"%d\", &value) == 1){\n                temp = malloc(sizeof(node));\n                if(temp != NULL){\n                    temp->data = value;\n                    temp->next = NULL;\n                    *trav = temp;\n                    trav = &temp->next;\n                }\n            }\n        }\n    }\n}\n\nvoid displayList(LinkedList head) {\n    /*SESE: an if-else for the empty list instead of an early return.*/\n    printf(\"List: \");\n    if(head == NULL){\n        printf(\"(empty)\\n\");\n    }else{\n        for(; head != NULL; head = head->next){\n            printf(\"%d%s\", head->data, (head->next != NULL) ? \", \" : \"\\n\");\n        }\n    }\n}\n\nvoid freeList(LinkedList* head) {\n    /*Deletes every node, one at a time from the front. When done, *head is NULL.*/\n    LinkedList temp;\n\n    while(*head != NULL){\n        temp = *head;\n        *head = temp->next;\n        free(temp);\n    }\n}\n",
+    "code": "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n#include \"linkedList.h\"\n\n/* LEVEL NOTES -- Lv 024 -- The body: one node at a time\n   The body of the walk runs once per node, with trav ON that node. Anything you want to do\n   to \"each node\" goes there: print it, test it, count it, add it.\n\n   This level: test each node and print only the ones at least min.\n*/\n\nint main(void) {\n    LinkedList head;\n    int min;\n\n    readList(&head);\n    scanf(\"%d\", &min);\n    displayList(head);\n    printf(\"At least %d:\\n\", min);\n    printAtLeast(head, min);\n    freeList(&head);\n    return 0;\n}\n\n/* ==========================================\n   --- STUDENT IMPLEMENTATION AREA ---\n   ========================================== */\n\nvoid printAtLeast(LinkedList head, int min) {\n    LinkedList trav;\n\n    /*Step 1: Walk the whole list: start, stop and step are all yours now.*/\n    for(trav = head; trav != NULL; trav = trav->next){\n\n        /*Step 2: Print the node's data on its own line, but only when it is at least min. Close the\n                  loop.*/\n        if(trav->data >= min){\n            printf(\"%d\\n\", trav->data);\n        }\n    }\n}\n\n/* ==========================================\n   --- PROVIDED FUNCTIONS ---\n   ========================================== */\n\nvoid readList(LinkedList* head) {\n    /*Reads a count, then that many numbers, and puts them in the list in that order.*/\n    LinkedList temp;\n    LinkedList* trav;\n    int count, i, value;\n\n    *head = NULL;\n    trav = head;\n    if(scanf(\"%d\", &count) == 1){\n        for(i = 0; i < count; i++){\n            if(scanf(\"%d\", &value) == 1){\n                temp = malloc(sizeof(node));\n                if(temp != NULL){\n                    temp->data = value;\n                    temp->next = NULL;\n                    *trav = temp;\n                    trav = &temp->next;\n                }\n            }\n        }\n    }\n}\n\nvoid displayList(LinkedList head) {\n    /*SESE: an if-else for the empty list instead of an early return.*/\n    printf(\"List: \");\n    if(head == NULL){\n        printf(\"(empty)\\n\");\n    }else{\n        for(; head != NULL; head = head->next){\n            printf(\"%d%s\", head->data, (head->next != NULL) ? \", \" : \"\\n\");\n        }\n    }\n}\n\nvoid freeList(LinkedList* head) {\n    /*Deletes every node, one at a time from the front. When done, *head is NULL.*/\n    LinkedList temp;\n\n    while(*head != NULL){\n        temp = *head;\n        *head = temp->next;\n        free(temp);\n    }\n}\n"
+   },
+   {
+    "name": "linkedList",
+    "ext": ".h",
+    "starterCode": "#ifndef LINKEDLIST_H\n#define LINKEDLIST_H\n\ntypedef struct node {\n    int data;\n    struct node* next;\n} node, *LinkedList;\n\n/* --- PROTOTYPES --- */\nvoid printAtLeast(LinkedList head, int min);\nvoid readList(LinkedList* head);\nvoid displayList(LinkedList head);\nvoid freeList(LinkedList* head);\n\n#endif\n",
+    "code": "#ifndef LINKEDLIST_H\n#define LINKEDLIST_H\n\ntypedef struct node {\n    int data;\n    struct node* next;\n} node, *LinkedList;\n\n/* --- PROTOTYPES --- */\nvoid printAtLeast(LinkedList head, int min);\nvoid readList(LinkedList* head);\nvoid displayList(LinkedList head);\nvoid freeList(LinkedList* head);\n\n#endif\n"
+   }
+  ],
+  "tests": [
+   {
+    "name": "Test 1",
+    "stdin": "4\n4 8 15 16\n10\n",
+    "expected": "List: 4, 8, 15, 16\nAt least 10:\n15\n16"
+   },
+   {
+    "name": "Test 2",
+    "stdin": "3\n1 2 3\n5\n",
+    "expected": "List: 1, 2, 3\nAt least 5:"
+   },
+   {
+    "name": "Test 3",
+    "stdin": "2\n7 7\n7\n",
+    "expected": "List: 7, 7\nAt least 7:\n7\n7"
+   }
+  ],
+  "tasks": [
+   {
+    "id": "t1",
+    "title": "The walk",
+    "instruction": "Under Step 1, write the whole for line: start, stop, step, and <code>{</code>.",
+    "why": "The same three parts every walk uses.",
+    "file": "main.c",
+    "scope": "printAtLeast",
+    "checks": [
+     {
+      "kind": "has",
+      "text": "for(trav = head; trav != NULL; trav = trav->next){"
+     }
+    ],
+    "order": "after-previous",
+    "run": null,
+    "pass": "Still incomplete: the body.",
+    "hints": [
+     "Start at head, stop at NULL, step to next.",
+     "for(trav = head; trav != NULL; trav = trav-&gt;next){",
+     null
+    ]
+   },
+   {
+    "id": "t2",
+    "title": "Test each node",
+    "instruction": "Under Step 2, print <code>trav-&gt;data</code> only when it is at least <code>min</code>, then close the loop.",
+    "why": "In the body trav is on one node, so <code>trav-&gt;data</code> is that node's number, a different one each pass.",
+    "file": "main.c",
+    "scope": "printAtLeast",
+    "checks": [
+     {
+      "kind": "has",
+      "text": "if(trav->data >= min){ printf(\"%d\\n\", trav->data);"
+     },
+     {
+      "kind": "mistake",
+      "text": "head->data >= min",
+      "say": "head stays on the first node; the node this pass is on is trav: <code>trav-&gt;data</code>."
+     }
+    ],
+    "order": "after-previous",
+    "run": null,
+    "pass": "A walk with work in it. Next: counting.",
+    "hints": [
+     "if(trav-&gt;data &gt;= min){ ... }",
+     "Close the if, then the loop.",
+     null
+    ]
+   }
+  ],
+  "taskSettings": {
+   "intro": "",
+   "runChecks": true,
+   "recheck": true,
+   "showAnswerAfter": 3
+  }
+ },
+ {
+  "id": "pg-025",
+  "n": 25,
+  "title": "Lv 025 · Counting the nodes",
+  "name": "Counting the nodes",
+  "world": 3,
+  "notes": "A list does not know its own length. To find it, walk it and count: a counter that\nstarts at 0 and goes up by one in the body.\n\nA local variable starts with whatever was in that memory before. A counter that is not\nset to 0 first counts up from garbage.",
+  "boss": false,
+  "memcount": false,
+  "write": [
+   "countNodes"
+  ],
+  "header": "linkedList.h",
+  "reqs": null,
+  "files": [
+   {
+    "name": "main",
+    "ext": ".c",
+    "starterCode": "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n#include \"linkedList.h\"\n\n/* LEVEL NOTES -- Lv 025 -- Counting the nodes\n   A list does not know its own length. To find it, walk it and count: a counter that\n   starts at 0 and goes up by one in the body.\n\n   A local variable starts with whatever was in that memory before. A counter that is not\n   set to 0 first counts up from garbage.\n*/\n\nint main(void) {\n    LinkedList head;\n\n    readList(&head);\n    displayList(head);\n    printf(\"Count: %d\\n\", countNodes(head));\n    freeList(&head);\n    return 0;\n}\n\n/* ==========================================\n   --- STUDENT IMPLEMENTATION AREA ---\n   ========================================== */\n\nint countNodes(LinkedList head) {\n    LinkedList trav;\n    int count;\n\n    /*Step 1: Set count to 0 before the loop.*/\n\n    /*Step 2: Walk the list.*/\n\n        /*Step 3: One more node: add 1 to count, and close the loop.*/\n\n    /*Step 4: Return count (SESE: the one return, at the end).*/\n}\n\n/* ==========================================\n   --- PROVIDED FUNCTIONS ---\n   ========================================== */\n\nvoid readList(LinkedList* head) {\n    /*Reads a count, then that many numbers, and puts them in the list in that order.*/\n    LinkedList temp;\n    LinkedList* trav;\n    int count, i, value;\n\n    *head = NULL;\n    trav = head;\n    if(scanf(\"%d\", &count) == 1){\n        for(i = 0; i < count; i++){\n            if(scanf(\"%d\", &value) == 1){\n                temp = malloc(sizeof(node));\n                if(temp != NULL){\n                    temp->data = value;\n                    temp->next = NULL;\n                    *trav = temp;\n                    trav = &temp->next;\n                }\n            }\n        }\n    }\n}\n\nvoid displayList(LinkedList head) {\n    /*SESE: an if-else for the empty list instead of an early return.*/\n    printf(\"List: \");\n    if(head == NULL){\n        printf(\"(empty)\\n\");\n    }else{\n        for(; head != NULL; head = head->next){\n            printf(\"%d%s\", head->data, (head->next != NULL) ? \", \" : \"\\n\");\n        }\n    }\n}\n\nvoid freeList(LinkedList* head) {\n    /*Deletes every node, one at a time from the front. When done, *head is NULL.*/\n    LinkedList temp;\n\n    while(*head != NULL){\n        temp = *head;\n        *head = temp->next;\n        free(temp);\n    }\n}\n",
+    "code": "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n#include \"linkedList.h\"\n\n/* LEVEL NOTES -- Lv 025 -- Counting the nodes\n   A list does not know its own length. To find it, walk it and count: a counter that\n   starts at 0 and goes up by one in the body.\n\n   A local variable starts with whatever was in that memory before. A counter that is not\n   set to 0 first counts up from garbage.\n*/\n\nint main(void) {\n    LinkedList head;\n\n    readList(&head);\n    displayList(head);\n    printf(\"Count: %d\\n\", countNodes(head));\n    freeList(&head);\n    return 0;\n}\n\n/* ==========================================\n   --- STUDENT IMPLEMENTATION AREA ---\n   ========================================== */\n\nint countNodes(LinkedList head) {\n    LinkedList trav;\n    int count;\n\n    /*Step 1: Set count to 0 before the loop.*/\n    count = 0;\n\n    /*Step 2: Walk the list.*/\n    for(trav = head; trav != NULL; trav = trav->next){\n\n        /*Step 3: One more node: add 1 to count, and close the loop.*/\n        count++;\n    }\n\n    /*Step 4: Return count (SESE: the one return, at the end).*/\n    return count;\n}\n\n/* ==========================================\n   --- PROVIDED FUNCTIONS ---\n   ========================================== */\n\nvoid readList(LinkedList* head) {\n    /*Reads a count, then that many numbers, and puts them in the list in that order.*/\n    LinkedList temp;\n    LinkedList* trav;\n    int count, i, value;\n\n    *head = NULL;\n    trav = head;\n    if(scanf(\"%d\", &count) == 1){\n        for(i = 0; i < count; i++){\n            if(scanf(\"%d\", &value) == 1){\n                temp = malloc(sizeof(node));\n                if(temp != NULL){\n                    temp->data = value;\n                    temp->next = NULL;\n                    *trav = temp;\n                    trav = &temp->next;\n                }\n            }\n        }\n    }\n}\n\nvoid displayList(LinkedList head) {\n    /*SESE: an if-else for the empty list instead of an early return.*/\n    printf(\"List: \");\n    if(head == NULL){\n        printf(\"(empty)\\n\");\n    }else{\n        for(; head != NULL; head = head->next){\n            printf(\"%d%s\", head->data, (head->next != NULL) ? \", \" : \"\\n\");\n        }\n    }\n}\n\nvoid freeList(LinkedList* head) {\n    /*Deletes every node, one at a time from the front. When done, *head is NULL.*/\n    LinkedList temp;\n\n    while(*head != NULL){\n        temp = *head;\n        *head = temp->next;\n        free(temp);\n    }\n}\n"
+   },
+   {
+    "name": "linkedList",
+    "ext": ".h",
+    "starterCode": "#ifndef LINKEDLIST_H\n#define LINKEDLIST_H\n\ntypedef struct node {\n    int data;\n    struct node* next;\n} node, *LinkedList;\n\n/* --- PROTOTYPES --- */\nint countNodes(LinkedList head);\nvoid readList(LinkedList* head);\nvoid displayList(LinkedList head);\nvoid freeList(LinkedList* head);\n\n#endif\n",
+    "code": "#ifndef LINKEDLIST_H\n#define LINKEDLIST_H\n\ntypedef struct node {\n    int data;\n    struct node* next;\n} node, *LinkedList;\n\n/* --- PROTOTYPES --- */\nint countNodes(LinkedList head);\nvoid readList(LinkedList* head);\nvoid displayList(LinkedList head);\nvoid freeList(LinkedList* head);\n\n#endif\n"
+   }
+  ],
+  "tests": [
+   {
+    "name": "Test 1",
+    "stdin": "3\n4 8 15\n",
+    "expected": "List: 4, 8, 15\nCount: 3"
+   },
+   {
+    "name": "Test 2",
+    "stdin": "0\n",
+    "expected": "List: (empty)\nCount: 0"
+   },
+   {
+    "name": "Test 3",
+    "stdin": "6\n1 1 2 3 5 8\n",
+    "expected": "List: 1, 1, 2, 3, 5, 8\nCount: 6"
+   }
+  ],
+  "tasks": [
+   {
+    "id": "t1",
+    "title": "Start at 0",
+    "instruction": "Under Step 1, set <code>count</code> to <code>0</code>.",
+    "why": "Without it, count starts from whatever bytes were there: a different wrong answer each run.",
+    "file": "main.c",
+    "scope": "countNodes",
+    "checks": [
+     {
+      "kind": "has",
+      "text": "count = 0;"
+     }
+    ],
+    "order": "after-previous",
+    "run": null,
+    "pass": "Still incomplete: the walk.",
+    "hints": [
+     "An assignment before the loop.",
+     "count = 0;",
+     null
+    ]
+   },
+   {
+    "id": "t2",
+    "title": "The walk",
+    "instruction": "Under Step 2, write the for line.",
+    "why": "One pass per node.",
+    "file": "main.c",
+    "scope": "countNodes",
+    "checks": [
+     {
+      "kind": "has",
+      "text": "for(trav = head; trav != NULL; trav = trav->next){"
+     }
+    ],
+    "order": "after-previous",
+    "run": null,
+    "pass": "Still incomplete: count each pass.",
+    "hints": [
+     "Start, stop, step.",
+     "for(trav = head; trav != NULL; trav = trav-&gt;next){",
+     null
+    ]
+   },
+   {
+    "id": "t3",
+    "title": "Count",
+    "instruction": "Under Step 3, add 1 to <code>count</code>, then close the loop.",
+    "why": "The body runs once per node, so count ends as the number of nodes.",
+    "file": "main.c",
+    "scope": "countNodes",
+    "checks": [
+     {
+      "kind": "has",
+      "text": "count++;",
+      "alts": [
+       "count = count + 1;",
+       "count += 1;",
+       "++count;"
+      ]
+     }
+    ],
+    "order": "after-previous",
+    "run": null,
+    "pass": "Still incomplete: hand the count back.",
+    "hints": [
+     "count++;",
+     "Then } to close the loop.",
+     null
+    ]
+   },
+   {
+    "id": "t4",
+    "title": "Return it",
+    "instruction": "Under Step 4, return <code>count</code>.",
+    "why": "One return, at the very end: the exam's SESE rule.",
+    "file": "main.c",
+    "scope": "countNodes",
+    "checks": [
+     {
+      "kind": "has",
+      "text": "return count;"
+     }
+    ],
+    "order": "after-previous",
+    "run": null,
+    "pass": "A list's length, counted. Next: a walk that stops early.",
+    "hints": [
+     "return count;",
+     "After the loop, at the end.",
+     null
+    ]
+   }
+  ],
+  "taskSettings": {
+   "intro": "",
+   "runChecks": true,
+   "recheck": true,
+   "showAnswerAfter": 3
+  }
+ },
+ {
+  "id": "pg-026",
+  "n": 26,
+  "title": "Lv 026 · Stop early: && trav->data != data",
+  "name": "Stop early: && trav->data != data",
+  "world": 3,
+  "notes": "A search does not need the whole list: it can stop at the first node that matches. So\nthe stop condition gets a second part: keep going while trav is on a node AND that node is\nnot the one you want.\n\nWhen the loop ends, trav is the node found, or NULL if the walk fell off the end.",
+  "boss": false,
+  "memcount": false,
+  "write": [
+   "walkTo"
+  ],
+  "header": "linkedList.h",
+  "reqs": null,
+  "files": [
+   {
+    "name": "main",
+    "ext": ".c",
+    "starterCode": "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n#include \"linkedList.h\"\n\n/* LEVEL NOTES -- Lv 026 -- Stop early: && trav->data != data\n   A search does not need the whole list: it can stop at the first node that matches. So\n   the stop condition gets a second part: keep going while trav is on a node AND that node is\n   not the one you want.\n\n   When the loop ends, trav is the node found, or NULL if the walk fell off the end.\n*/\n\nint main(void) {\n    LinkedList head;\n    int data;\n\n    readList(&head);\n    scanf(\"%d\", &data);\n    displayList(head);\n    walkTo(head, data);\n    freeList(&head);\n    return 0;\n}\n\n/* ==========================================\n   --- STUDENT IMPLEMENTATION AREA ---\n   ========================================== */\n\nvoid walkTo(LinkedList head, int data) {\n    LinkedList trav;\n\n    /*Step 1: Walk from head, printing \"passing 4\" for each node, but stop AT the first node that\n              holds data: keep going while trav is not NULL and its data is not data.*/\n\n    /*Given: after the loop, trav is the node found, or NULL.*/\n    if(trav != NULL){\n        printf(\"stopped at %d\\n\", trav->data);\n    }else{\n        printf(\"%d is not in the list\\n\", data);\n    }\n}\n\n/* ==========================================\n   --- PROVIDED FUNCTIONS ---\n   ========================================== */\n\nvoid readList(LinkedList* head) {\n    /*Reads a count, then that many numbers, and puts them in the list in that order.*/\n    LinkedList temp;\n    LinkedList* trav;\n    int count, i, value;\n\n    *head = NULL;\n    trav = head;\n    if(scanf(\"%d\", &count) == 1){\n        for(i = 0; i < count; i++){\n            if(scanf(\"%d\", &value) == 1){\n                temp = malloc(sizeof(node));\n                if(temp != NULL){\n                    temp->data = value;\n                    temp->next = NULL;\n                    *trav = temp;\n                    trav = &temp->next;\n                }\n            }\n        }\n    }\n}\n\nvoid displayList(LinkedList head) {\n    /*SESE: an if-else for the empty list instead of an early return.*/\n    printf(\"List: \");\n    if(head == NULL){\n        printf(\"(empty)\\n\");\n    }else{\n        for(; head != NULL; head = head->next){\n            printf(\"%d%s\", head->data, (head->next != NULL) ? \", \" : \"\\n\");\n        }\n    }\n}\n\nvoid freeList(LinkedList* head) {\n    /*Deletes every node, one at a time from the front. When done, *head is NULL.*/\n    LinkedList temp;\n\n    while(*head != NULL){\n        temp = *head;\n        *head = temp->next;\n        free(temp);\n    }\n}\n",
+    "code": "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n#include \"linkedList.h\"\n\n/* LEVEL NOTES -- Lv 026 -- Stop early: && trav->data != data\n   A search does not need the whole list: it can stop at the first node that matches. So\n   the stop condition gets a second part: keep going while trav is on a node AND that node is\n   not the one you want.\n\n   When the loop ends, trav is the node found, or NULL if the walk fell off the end.\n*/\n\nint main(void) {\n    LinkedList head;\n    int data;\n\n    readList(&head);\n    scanf(\"%d\", &data);\n    displayList(head);\n    walkTo(head, data);\n    freeList(&head);\n    return 0;\n}\n\n/* ==========================================\n   --- STUDENT IMPLEMENTATION AREA ---\n   ========================================== */\n\nvoid walkTo(LinkedList head, int data) {\n    LinkedList trav;\n\n    /*Step 1: Walk from head, printing \"passing 4\" for each node, but stop AT the first node that\n              holds data: keep going while trav is not NULL and its data is not data.*/\n    for(trav = head; trav != NULL && trav->data != data; trav = trav->next){\n        printf(\"passing %d\\n\", trav->data);\n    }\n\n    /*Given: after the loop, trav is the node found, or NULL.*/\n    if(trav != NULL){\n        printf(\"stopped at %d\\n\", trav->data);\n    }else{\n        printf(\"%d is not in the list\\n\", data);\n    }\n}\n\n/* ==========================================\n   --- PROVIDED FUNCTIONS ---\n   ========================================== */\n\nvoid readList(LinkedList* head) {\n    /*Reads a count, then that many numbers, and puts them in the list in that order.*/\n    LinkedList temp;\n    LinkedList* trav;\n    int count, i, value;\n\n    *head = NULL;\n    trav = head;\n    if(scanf(\"%d\", &count) == 1){\n        for(i = 0; i < count; i++){\n            if(scanf(\"%d\", &value) == 1){\n                temp = malloc(sizeof(node));\n                if(temp != NULL){\n                    temp->data = value;\n                    temp->next = NULL;\n                    *trav = temp;\n                    trav = &temp->next;\n                }\n            }\n        }\n    }\n}\n\nvoid displayList(LinkedList head) {\n    /*SESE: an if-else for the empty list instead of an early return.*/\n    printf(\"List: \");\n    if(head == NULL){\n        printf(\"(empty)\\n\");\n    }else{\n        for(; head != NULL; head = head->next){\n            printf(\"%d%s\", head->data, (head->next != NULL) ? \", \" : \"\\n\");\n        }\n    }\n}\n\nvoid freeList(LinkedList* head) {\n    /*Deletes every node, one at a time from the front. When done, *head is NULL.*/\n    LinkedList temp;\n\n    while(*head != NULL){\n        temp = *head;\n        *head = temp->next;\n        free(temp);\n    }\n}\n"
+   },
+   {
+    "name": "linkedList",
+    "ext": ".h",
+    "starterCode": "#ifndef LINKEDLIST_H\n#define LINKEDLIST_H\n\ntypedef struct node {\n    int data;\n    struct node* next;\n} node, *LinkedList;\n\n/* --- PROTOTYPES --- */\nvoid walkTo(LinkedList head, int data);\nvoid readList(LinkedList* head);\nvoid displayList(LinkedList head);\nvoid freeList(LinkedList* head);\n\n#endif\n",
+    "code": "#ifndef LINKEDLIST_H\n#define LINKEDLIST_H\n\ntypedef struct node {\n    int data;\n    struct node* next;\n} node, *LinkedList;\n\n/* --- PROTOTYPES --- */\nvoid walkTo(LinkedList head, int data);\nvoid readList(LinkedList* head);\nvoid displayList(LinkedList head);\nvoid freeList(LinkedList* head);\n\n#endif\n"
+   }
+  ],
+  "tests": [
+   {
+    "name": "Test 1",
+    "stdin": "3\n4 8 15\n8\n",
+    "expected": "List: 4, 8, 15\npassing 4\nstopped at 8"
+   },
+   {
+    "name": "Test 2",
+    "stdin": "3\n4 8 15\n99\n",
+    "expected": "List: 4, 8, 15\npassing 4\npassing 8\npassing 15\n99 is not in the list"
+   },
+   {
+    "name": "Test 3",
+    "stdin": "0\n5\n",
+    "expected": "List: (empty)\n5 is not in the list"
+   },
+   {
+    "name": "Test 4",
+    "stdin": "3\n4 8 15\n4\n",
+    "expected": "List: 4, 8, 15\nstopped at 4"
+   }
+  ],
+  "tasks": [
+   {
+    "id": "t1",
+    "title": "A stop with two parts",
+    "instruction": "Under Step 1, write the start and a stop with two parts: <code>trav != NULL &amp;&amp; trav-&gt;data != data;</code>",
+    "why": "Both must hold to go on. The NULL check comes first, so <code>trav-&gt;data</code> is only read when trav is on a node.",
+    "file": "main.c",
+    "scope": "walkTo",
+    "checks": [
+     {
+      "kind": "has",
+      "text": "for(trav = head; trav != NULL && trav->data != data;"
+     },
+     {
+      "kind": "mistake",
+      "text": "trav->data != data && trav != NULL",
+      "say": "<code>&amp;&amp;</code> tests left to right, so this reads through trav before checking it: past the last node trav is <code>NULL</code>, and that read crashes. NULL check first: <code>trav != NULL &amp;&amp; ...</code>"
+     },
+     {
+      "kind": "mistake",
+      "text": "trav != NULL || trav->data != data",
+      "say": "<code>||</code> keeps going while EITHER is true: past the end trav is NULL, and <code>trav-&gt;data</code> crashes. Both must hold: <code>&amp;&amp;</code>."
+     }
+    ],
+    "order": "after-previous",
+    "run": null,
+    "pass": "The walk stops at a match or at the end. Still incomplete: the step and the body.",
+    "hints": [
+     "trav != NULL &amp;&amp; trav-&gt;data != data",
+     "NULL check first.",
+     null
+    ]
+   },
+   {
+    "id": "t2",
+    "title": "Step and body",
+    "instruction": "Finish the line with the step, print <code>passing 4</code> in the body, and close the loop.",
+    "why": "The body only runs for nodes that are NOT the match: the match ends the loop before its pass.",
+    "file": "main.c",
+    "scope": "walkTo",
+    "checks": [
+     {
+      "kind": "has",
+      "text": "for(trav = head; trav != NULL && trav->data != data; trav = trav->next){ printf(\"passing %d\\n\", trav->data);"
+     }
+    ],
+    "order": "after-previous",
+    "same": true,
+    "run": null,
+    "pass": "A search that stops where it finds. Next: the same loop with nothing in the body.",
+    "hints": [
+     "trav = trav-&gt;next){",
+     "printf(\"passing %d\\n\", trav-&gt;data); then }",
+     null
+    ]
+   }
+  ],
+  "taskSettings": {
+   "intro": "",
+   "runChecks": true,
+   "recheck": true,
+   "showAnswerAfter": 3
+  }
+ },
+ {
+  "id": "pg-027",
+  "n": 27,
+  "title": "Lv 027 · The empty body {}",
+  "name": "The empty body {}",
+  "world": 3,
+  "notes": "In level 26 the body only printed. Take that away and the loop still works: the stop\ncondition does the searching, and the body is EMPTY. The teacher writes it {} at the end\nof the line.\n\nAfter the loop, look at trav: not NULL means found. That is member() and deleteElem's\nsearch in one line.",
+  "boss": false,
+  "memcount": false,
+  "write": [
+   "find"
+  ],
+  "header": "linkedList.h",
+  "reqs": null,
+  "files": [
+   {
+    "name": "main",
+    "ext": ".c",
+    "starterCode": "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n#include \"linkedList.h\"\n\n/* LEVEL NOTES -- Lv 027 -- The empty body {}\n   In level 26 the body only printed. Take that away and the loop still works: the stop\n   condition does the searching, and the body is EMPTY. The teacher writes it {} at the end\n   of the line.\n\n   After the loop, look at trav: not NULL means found. That is member() and deleteElem's\n   search in one line.\n*/\n\nint main(void) {\n    LinkedList head;\n    int q, i, x;\n\n    readList(&head);\n    displayList(head);\n    scanf(\"%d\", &q);\n    for(i = 0; i < q; i++){\n        scanf(\"%d\", &x);\n        find(head, x);\n    }\n    freeList(&head);\n    return 0;\n}\n\n/* ==========================================\n   --- STUDENT IMPLEMENTATION AREA ---\n   ========================================== */\n\nvoid find(LinkedList head, int data) {\n    LinkedList trav;\n\n    /*Step 1: Search for data. All the work is in the stop condition, so the body is empty: {}.*/\n\n    /*Step 2: If trav is not NULL print \"found 8\", else print \"8 is not in the list\".*/\n}\n\n/* ==========================================\n   --- PROVIDED FUNCTIONS ---\n   ========================================== */\n\nvoid readList(LinkedList* head) {\n    /*Reads a count, then that many numbers, and puts them in the list in that order.*/\n    LinkedList temp;\n    LinkedList* trav;\n    int count, i, value;\n\n    *head = NULL;\n    trav = head;\n    if(scanf(\"%d\", &count) == 1){\n        for(i = 0; i < count; i++){\n            if(scanf(\"%d\", &value) == 1){\n                temp = malloc(sizeof(node));\n                if(temp != NULL){\n                    temp->data = value;\n                    temp->next = NULL;\n                    *trav = temp;\n                    trav = &temp->next;\n                }\n            }\n        }\n    }\n}\n\nvoid displayList(LinkedList head) {\n    /*SESE: an if-else for the empty list instead of an early return.*/\n    printf(\"List: \");\n    if(head == NULL){\n        printf(\"(empty)\\n\");\n    }else{\n        for(; head != NULL; head = head->next){\n            printf(\"%d%s\", head->data, (head->next != NULL) ? \", \" : \"\\n\");\n        }\n    }\n}\n\nvoid freeList(LinkedList* head) {\n    /*Deletes every node, one at a time from the front. When done, *head is NULL.*/\n    LinkedList temp;\n\n    while(*head != NULL){\n        temp = *head;\n        *head = temp->next;\n        free(temp);\n    }\n}\n",
+    "code": "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n#include \"linkedList.h\"\n\n/* LEVEL NOTES -- Lv 027 -- The empty body {}\n   In level 26 the body only printed. Take that away and the loop still works: the stop\n   condition does the searching, and the body is EMPTY. The teacher writes it {} at the end\n   of the line.\n\n   After the loop, look at trav: not NULL means found. That is member() and deleteElem's\n   search in one line.\n*/\n\nint main(void) {\n    LinkedList head;\n    int q, i, x;\n\n    readList(&head);\n    displayList(head);\n    scanf(\"%d\", &q);\n    for(i = 0; i < q; i++){\n        scanf(\"%d\", &x);\n        find(head, x);\n    }\n    freeList(&head);\n    return 0;\n}\n\n/* ==========================================\n   --- STUDENT IMPLEMENTATION AREA ---\n   ========================================== */\n\nvoid find(LinkedList head, int data) {\n    LinkedList trav;\n\n    /*Step 1: Search for data. All the work is in the stop condition, so the body is empty: {}.*/\n    for(trav = head; trav != NULL && trav->data != data; trav = trav->next){}\n\n    /*Step 2: If trav is not NULL print \"found 8\", else print \"8 is not in the list\".*/\n    if(trav != NULL){\n        printf(\"found %d\\n\", trav->data);\n    }else{\n        printf(\"%d is not in the list\\n\", data);\n    }\n}\n\n/* ==========================================\n   --- PROVIDED FUNCTIONS ---\n   ========================================== */\n\nvoid readList(LinkedList* head) {\n    /*Reads a count, then that many numbers, and puts them in the list in that order.*/\n    LinkedList temp;\n    LinkedList* trav;\n    int count, i, value;\n\n    *head = NULL;\n    trav = head;\n    if(scanf(\"%d\", &count) == 1){\n        for(i = 0; i < count; i++){\n            if(scanf(\"%d\", &value) == 1){\n                temp = malloc(sizeof(node));\n                if(temp != NULL){\n                    temp->data = value;\n                    temp->next = NULL;\n                    *trav = temp;\n                    trav = &temp->next;\n                }\n            }\n        }\n    }\n}\n\nvoid displayList(LinkedList head) {\n    /*SESE: an if-else for the empty list instead of an early return.*/\n    printf(\"List: \");\n    if(head == NULL){\n        printf(\"(empty)\\n\");\n    }else{\n        for(; head != NULL; head = head->next){\n            printf(\"%d%s\", head->data, (head->next != NULL) ? \", \" : \"\\n\");\n        }\n    }\n}\n\nvoid freeList(LinkedList* head) {\n    /*Deletes every node, one at a time from the front. When done, *head is NULL.*/\n    LinkedList temp;\n\n    while(*head != NULL){\n        temp = *head;\n        *head = temp->next;\n        free(temp);\n    }\n}\n"
+   },
+   {
+    "name": "linkedList",
+    "ext": ".h",
+    "starterCode": "#ifndef LINKEDLIST_H\n#define LINKEDLIST_H\n\ntypedef struct node {\n    int data;\n    struct node* next;\n} node, *LinkedList;\n\n/* --- PROTOTYPES --- */\nvoid find(LinkedList head, int data);\nvoid readList(LinkedList* head);\nvoid displayList(LinkedList head);\nvoid freeList(LinkedList* head);\n\n#endif\n",
+    "code": "#ifndef LINKEDLIST_H\n#define LINKEDLIST_H\n\ntypedef struct node {\n    int data;\n    struct node* next;\n} node, *LinkedList;\n\n/* --- PROTOTYPES --- */\nvoid find(LinkedList head, int data);\nvoid readList(LinkedList* head);\nvoid displayList(LinkedList head);\nvoid freeList(LinkedList* head);\n\n#endif\n"
+   }
+  ],
+  "tests": [
+   {
+    "name": "Test 1",
+    "stdin": "3\n4 8 15\n3\n8 5 15\n",
+    "expected": "List: 4, 8, 15\nfound 8\n5 is not in the list\nfound 15"
+   },
+   {
+    "name": "Test 2",
+    "stdin": "0\n1\n3\n",
+    "expected": "List: (empty)\n3 is not in the list"
+   },
+   {
+    "name": "Test 3",
+    "stdin": "2\n1 2\n2\n2 1\n",
+    "expected": "List: 1, 2\nfound 2\nfound 1"
+   }
+  ],
+  "tasks": [
+   {
+    "id": "t1",
+    "title": "The search line",
+    "instruction": "Under Step 1, write the whole search: the start, the two-part stop, the step, and an empty body <code>{}</code>.",
+    "why": "Nothing needs doing at the nodes that do not match; the loop only has to get past them.",
+    "file": "main.c",
+    "scope": "find",
+    "checks": [
+     {
+      "kind": "has",
+      "text": "for(trav = head; trav != NULL && trav->data != data; trav = trav->next){}",
+      "alts": [
+       "for(trav = head; trav != NULL && trav->data != data; trav = trav->next);"
+      ]
+     },
+     {
+      "kind": "mistake",
+      "text": "trav->data != data && trav != NULL",
+      "say": "<code>&amp;&amp;</code> tests left to right, so this reads through trav before checking it: past the last node trav is <code>NULL</code>, and that read crashes. NULL check first: <code>trav != NULL &amp;&amp; ...</code>"
+     }
+    ],
+    "order": "after-previous",
+    "run": null,
+    "pass": "One line that searches. Still incomplete: say what it found.",
+    "hints": [
+     "Level 26's loop, with {} as the body.",
+     "for(trav = head; trav != NULL &amp;&amp; trav-&gt;data != data; trav = trav-&gt;next){}",
+     null
+    ]
+   },
+   {
+    "id": "t2",
+    "title": "Found or not",
+    "instruction": "Under Step 2, print <code>found 8</code> if trav is not <code>NULL</code>, else <code>8 is not in the list</code>.",
+    "why": "The loop left trav on the match, or NULL when there was none. Asking about trav is asking \"found?\".",
+    "file": "main.c",
+    "scope": "find",
+    "checks": [
+     {
+      "kind": "has",
+      "text": "if(trav != NULL){ printf(\"found %d\\n\", trav->data); }else{ printf(\"%d is not in the list\\n\", data);"
+     },
+     {
+      "kind": "mistake",
+      "text": "if(trav->data == data)",
+      "say": "When the search fell off the end trav is NULL, and <code>trav-&gt;data</code> crashes. Ask about trav itself: found means <code>trav != NULL</code>."
+     }
+    ],
+    "order": "after-previous",
+    "run": null,
+    "pass": "Search, then decide. Next: the same answer as 1 or 0.",
+    "hints": [
+     "if(trav != NULL){ ... }else{ ... }",
+     "The match is trav-&gt;data.",
+     null
+    ]
+   }
+  ],
+  "taskSettings": {
+   "intro": "",
+   "runChecks": true,
+   "recheck": true,
+   "showAnswerAfter": 3
+  }
+ },
+ {
+  "id": "pg-028",
+  "n": 28,
+  "title": "Lv 028 · member: trav == NULL ? 0 : 1",
+  "name": "member: trav == NULL ? 0 : 1",
+  "world": 3,
+  "notes": "member() answers yes or no: 1 or 0. After the search loop the answer is already in\ntrav: NULL means no.\n\nc ? a : b is an if/else that gives a value: a when c is true, b when it is false. With it\nthe function needs only one return, at the end, as SESE asks.",
+  "boss": false,
+  "memcount": false,
+  "write": [
+   "member"
+  ],
+  "header": "linkedList.h",
+  "reqs": null,
+  "files": [
+   {
+    "name": "main",
+    "ext": ".c",
+    "starterCode": "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n#include \"linkedList.h\"\n\n/* LEVEL NOTES -- Lv 028 -- member: trav == NULL ? 0 : 1\n   member() answers yes or no: 1 or 0. After the search loop the answer is already in\n   trav: NULL means no.\n\n   c ? a : b is an if/else that gives a value: a when c is true, b when it is false. With it\n   the function needs only one return, at the end, as SESE asks.\n*/\n\nint main(void) {\n    LinkedList head;\n    int q, i, x;\n\n    readList(&head);\n    displayList(head);\n    scanf(\"%d\", &q);\n    for(i = 0; i < q; i++){\n        scanf(\"%d\", &x);\n        printf(\"%d: %s\\n\", x, member(head, x) ? \"yes\" : \"no\");\n    }\n    freeList(&head);\n    return 0;\n}\n\n/* ==========================================\n   --- STUDENT IMPLEMENTATION AREA ---\n   ========================================== */\n\nint member(LinkedList head, int data) {\n    LinkedList trav;\n\n    /*Step 1: The search line from level 27.*/\n\n    /*Step 2: One return, at the end: 0 when trav fell off the end (NULL), else 1.*/\n}\n\n/* ==========================================\n   --- PROVIDED FUNCTIONS ---\n   ========================================== */\n\nvoid readList(LinkedList* head) {\n    /*Reads a count, then that many numbers, and puts them in the list in that order.*/\n    LinkedList temp;\n    LinkedList* trav;\n    int count, i, value;\n\n    *head = NULL;\n    trav = head;\n    if(scanf(\"%d\", &count) == 1){\n        for(i = 0; i < count; i++){\n            if(scanf(\"%d\", &value) == 1){\n                temp = malloc(sizeof(node));\n                if(temp != NULL){\n                    temp->data = value;\n                    temp->next = NULL;\n                    *trav = temp;\n                    trav = &temp->next;\n                }\n            }\n        }\n    }\n}\n\nvoid displayList(LinkedList head) {\n    /*SESE: an if-else for the empty list instead of an early return.*/\n    printf(\"List: \");\n    if(head == NULL){\n        printf(\"(empty)\\n\");\n    }else{\n        for(; head != NULL; head = head->next){\n            printf(\"%d%s\", head->data, (head->next != NULL) ? \", \" : \"\\n\");\n        }\n    }\n}\n\nvoid freeList(LinkedList* head) {\n    /*Deletes every node, one at a time from the front. When done, *head is NULL.*/\n    LinkedList temp;\n\n    while(*head != NULL){\n        temp = *head;\n        *head = temp->next;\n        free(temp);\n    }\n}\n",
+    "code": "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n#include \"linkedList.h\"\n\n/* LEVEL NOTES -- Lv 028 -- member: trav == NULL ? 0 : 1\n   member() answers yes or no: 1 or 0. After the search loop the answer is already in\n   trav: NULL means no.\n\n   c ? a : b is an if/else that gives a value: a when c is true, b when it is false. With it\n   the function needs only one return, at the end, as SESE asks.\n*/\n\nint main(void) {\n    LinkedList head;\n    int q, i, x;\n\n    readList(&head);\n    displayList(head);\n    scanf(\"%d\", &q);\n    for(i = 0; i < q; i++){\n        scanf(\"%d\", &x);\n        printf(\"%d: %s\\n\", x, member(head, x) ? \"yes\" : \"no\");\n    }\n    freeList(&head);\n    return 0;\n}\n\n/* ==========================================\n   --- STUDENT IMPLEMENTATION AREA ---\n   ========================================== */\n\nint member(LinkedList head, int data) {\n    LinkedList trav;\n\n    /*Step 1: The search line from level 27.*/\n    for(trav = head; trav != NULL && trav->data != data; trav = trav->next){}\n\n    /*Step 2: One return, at the end: 0 when trav fell off the end (NULL), else 1.*/\n    return (trav == NULL) ? 0 : 1;\n}\n\n/* ==========================================\n   --- PROVIDED FUNCTIONS ---\n   ========================================== */\n\nvoid readList(LinkedList* head) {\n    /*Reads a count, then that many numbers, and puts them in the list in that order.*/\n    LinkedList temp;\n    LinkedList* trav;\n    int count, i, value;\n\n    *head = NULL;\n    trav = head;\n    if(scanf(\"%d\", &count) == 1){\n        for(i = 0; i < count; i++){\n            if(scanf(\"%d\", &value) == 1){\n                temp = malloc(sizeof(node));\n                if(temp != NULL){\n                    temp->data = value;\n                    temp->next = NULL;\n                    *trav = temp;\n                    trav = &temp->next;\n                }\n            }\n        }\n    }\n}\n\nvoid displayList(LinkedList head) {\n    /*SESE: an if-else for the empty list instead of an early return.*/\n    printf(\"List: \");\n    if(head == NULL){\n        printf(\"(empty)\\n\");\n    }else{\n        for(; head != NULL; head = head->next){\n            printf(\"%d%s\", head->data, (head->next != NULL) ? \", \" : \"\\n\");\n        }\n    }\n}\n\nvoid freeList(LinkedList* head) {\n    /*Deletes every node, one at a time from the front. When done, *head is NULL.*/\n    LinkedList temp;\n\n    while(*head != NULL){\n        temp = *head;\n        *head = temp->next;\n        free(temp);\n    }\n}\n"
+   },
+   {
+    "name": "linkedList",
+    "ext": ".h",
+    "starterCode": "#ifndef LINKEDLIST_H\n#define LINKEDLIST_H\n\ntypedef struct node {\n    int data;\n    struct node* next;\n} node, *LinkedList;\n\n/* --- PROTOTYPES --- */\nint member(LinkedList head, int data);\nvoid readList(LinkedList* head);\nvoid displayList(LinkedList head);\nvoid freeList(LinkedList* head);\n\n#endif\n",
+    "code": "#ifndef LINKEDLIST_H\n#define LINKEDLIST_H\n\ntypedef struct node {\n    int data;\n    struct node* next;\n} node, *LinkedList;\n\n/* --- PROTOTYPES --- */\nint member(LinkedList head, int data);\nvoid readList(LinkedList* head);\nvoid displayList(LinkedList head);\nvoid freeList(LinkedList* head);\n\n#endif\n"
+   }
+  ],
+  "tests": [
+   {
+    "name": "Test 1",
+    "stdin": "3\n4 8 15\n3\n8 5 15\n",
+    "expected": "List: 4, 8, 15\n8: yes\n5: no\n15: yes"
+   },
+   {
+    "name": "Test 2",
+    "stdin": "0\n1\n3\n",
+    "expected": "List: (empty)\n3: no"
+   },
+   {
+    "name": "Test 3",
+    "stdin": "2\n1 2\n2\n2 1\n",
+    "expected": "List: 1, 2\n2: yes\n1: yes"
+   }
+  ],
+  "tasks": [
+   {
+    "id": "t1",
+    "title": "The search line",
+    "instruction": "Under Step 1, write the search line with its empty body.",
+    "why": "It leaves trav on the match or NULL.",
+    "file": "main.c",
+    "scope": "member",
+    "checks": [
+     {
+      "kind": "has",
+      "text": "for(trav = head; trav != NULL && trav->data != data; trav = trav->next){}",
+      "alts": [
+       "for(trav = head; trav != NULL && trav->data != data; trav = trav->next);"
+      ]
+     },
+     {
+      "kind": "mistake",
+      "text": "trav->data != data && trav != NULL",
+      "say": "<code>&amp;&amp;</code> tests left to right, so this reads through trav before checking it: past the last node trav is <code>NULL</code>, and that read crashes. NULL check first: <code>trav != NULL &amp;&amp; ...</code>"
+     }
+    ],
+    "order": "after-previous",
+    "run": null,
+    "pass": "Still incomplete: the answer.",
+    "hints": [
+     "Start, the two-part stop, step, {}.",
+     "for(trav = head; trav != NULL &amp;&amp; trav-&gt;data != data; trav = trav-&gt;next){}",
+     null
+    ]
+   },
+   {
+    "id": "t2",
+    "title": "The answer",
+    "instruction": "Under Step 2, return <code>0</code> when trav is <code>NULL</code>, else <code>1</code>, with <code>?:</code>.",
+    "why": "One expression, one return at the end: no <code>return 1;</code> in the middle of a loop.",
+    "file": "main.c",
+    "scope": "member",
+    "checks": [
+     {
+      "kind": "has",
+      "text": "return (trav == NULL) ? 0 : 1;",
+      "alts": [
+       "return trav == NULL ? 0 : 1;",
+       "return (trav != NULL) ? 1 : 0;",
+       "return trav != NULL ? 1 : 0;"
+      ]
+     },
+     {
+      "kind": "mistake",
+      "text": "(trav == NULL) ? 1 : 0",
+      "say": "Backwards: trav is NULL when the search found NOTHING. NULL gives 0."
+     }
+    ],
+    "order": "after-previous",
+    "run": null,
+    "pass": "That is the exam's member(). Next: searching by a string.",
+    "hints": [
+     "(trav == NULL) ? 0 : 1",
+     "return (trav == NULL) ? 0 : 1;",
+     null
+    ]
+   }
+  ],
+  "taskSettings": {
+   "intro": "",
+   "runChecks": true,
+   "recheck": true,
+   "showAnswerAfter": 3
+  }
+ },
+ {
+  "id": "pg-029",
+  "n": 29,
+  "title": "Lv 029 · Searching a string: strcmp != 0",
+  "name": "Searching a string: strcmp != 0",
+  "world": 3,
+  "notes": "Searching by ID is the same loop with a different test. An ID is a char array, and != on\ntwo arrays compares where they are in memory, never their letters: it is always true.\n\nstrcmp(a, b) != 0 means \"the letters differ\". So: keep walking while trav is on a node\nAND its studID differs from the one you want.",
+  "boss": false,
+  "memcount": false,
+  "write": [
+   "findID"
+  ],
+  "header": "students.h",
+  "reqs": null,
+  "files": [
+   {
+    "name": "main",
+    "ext": ".c",
+    "starterCode": "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n#include \"students.h\"\n\n/* LEVEL NOTES -- Lv 029 -- Searching a string: strcmp != 0\n   Searching by ID is the same loop with a different test. An ID is a char array, and != on\n   two arrays compares where they are in memory, never their letters: it is always true.\n\n   strcmp(a, b) != 0 means \"the letters differ\". So: keep walking while trav is on a node\n   AND its studID differs from the one you want.\n*/\n\nint main(void) {\n    StudentList head;\n    char id[9];\n    int q, i;\n\n    readStudents(&head);\n    displayStudents(head);\n    scanf(\"%d\", &q);\n    for(i = 0; i < q; i++){\n        scanf(\"%8s\", id);\n        findID(head, id);\n    }\n    freeStudents(&head);\n    return 0;\n}\n\n/* ==========================================\n   --- STUDENT IMPLEMENTATION AREA ---\n   ========================================== */\n\nvoid findID(StudentList head, char id[]) {\n    StudentList trav;\n\n    /*Step 1: Walk while trav is not NULL and its studID is not id (compare with strcmp). Empty\n              body.*/\n\n    /*Step 2: If found print \"S2399: Ben\", else print \"S9999: not found\".*/\n}\n\n/* ==========================================\n   --- PROVIDED FUNCTIONS ---\n   ========================================== */\n\nvoid readStudents(StudentList* head) {\n    /*Reads a count, then one \"studID name hasPaid\" per line, in that order.*/\n    StudentList temp;\n    StudentList* trav;\n    Student s;\n    int count, i;\n\n    *head = NULL;\n    trav = head;\n    if(scanf(\"%d\", &count) == 1){\n        for(i = 0; i < count; i++){\n            if(scanf(\"%8s %32s %d\", s.studID, s.name, &s.hasPaid) == 3){\n                temp = malloc(sizeof(studNode));\n                if(temp != NULL){\n                    temp->data = s;\n                    temp->next = NULL;\n                    *trav = temp;\n                    trav = &temp->next;\n                }\n            }\n        }\n    }\n}\n\nvoid displayStudents(StudentList head) {\n    printf(\"Students: \");\n    if(head == NULL){\n        printf(\"(empty)\\n\");\n    }else{\n        for(; head != NULL; head = head->next){\n            printf(\"%s %s%s\", head->data.studID, head->data.name, (head->next != NULL) ? \", \" : \"\\n\");\n        }\n    }\n}\n\nvoid freeStudents(StudentList* head) {\n    StudentList temp;\n\n    while(*head != NULL){\n        temp = *head;\n        *head = temp->next;\n        free(temp);\n    }\n}\n",
+    "code": "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n#include \"students.h\"\n\n/* LEVEL NOTES -- Lv 029 -- Searching a string: strcmp != 0\n   Searching by ID is the same loop with a different test. An ID is a char array, and != on\n   two arrays compares where they are in memory, never their letters: it is always true.\n\n   strcmp(a, b) != 0 means \"the letters differ\". So: keep walking while trav is on a node\n   AND its studID differs from the one you want.\n*/\n\nint main(void) {\n    StudentList head;\n    char id[9];\n    int q, i;\n\n    readStudents(&head);\n    displayStudents(head);\n    scanf(\"%d\", &q);\n    for(i = 0; i < q; i++){\n        scanf(\"%8s\", id);\n        findID(head, id);\n    }\n    freeStudents(&head);\n    return 0;\n}\n\n/* ==========================================\n   --- STUDENT IMPLEMENTATION AREA ---\n   ========================================== */\n\nvoid findID(StudentList head, char id[]) {\n    StudentList trav;\n\n    /*Step 1: Walk while trav is not NULL and its studID is not id (compare with strcmp). Empty\n              body.*/\n    for(trav = head; trav != NULL && strcmp(trav->data.studID, id) != 0; trav = trav->next){}\n\n    /*Step 2: If found print \"S2399: Ben\", else print \"S9999: not found\".*/\n    if(trav != NULL){\n        printf(\"%s: %s\\n\", trav->data.studID, trav->data.name);\n    }else{\n        printf(\"%s: not found\\n\", id);\n    }\n}\n\n/* ==========================================\n   --- PROVIDED FUNCTIONS ---\n   ========================================== */\n\nvoid readStudents(StudentList* head) {\n    /*Reads a count, then one \"studID name hasPaid\" per line, in that order.*/\n    StudentList temp;\n    StudentList* trav;\n    Student s;\n    int count, i;\n\n    *head = NULL;\n    trav = head;\n    if(scanf(\"%d\", &count) == 1){\n        for(i = 0; i < count; i++){\n            if(scanf(\"%8s %32s %d\", s.studID, s.name, &s.hasPaid) == 3){\n                temp = malloc(sizeof(studNode));\n                if(temp != NULL){\n                    temp->data = s;\n                    temp->next = NULL;\n                    *trav = temp;\n                    trav = &temp->next;\n                }\n            }\n        }\n    }\n}\n\nvoid displayStudents(StudentList head) {\n    printf(\"Students: \");\n    if(head == NULL){\n        printf(\"(empty)\\n\");\n    }else{\n        for(; head != NULL; head = head->next){\n            printf(\"%s %s%s\", head->data.studID, head->data.name, (head->next != NULL) ? \", \" : \"\\n\");\n        }\n    }\n}\n\nvoid freeStudents(StudentList* head) {\n    StudentList temp;\n\n    while(*head != NULL){\n        temp = *head;\n        *head = temp->next;\n        free(temp);\n    }\n}\n"
+   },
+   {
+    "name": "students",
+    "ext": ".h",
+    "starterCode": "#ifndef STUDENTS_H\n#define STUDENTS_H\n\ntypedef struct {\n    char studID[9];\n    char name[33];\n    int hasPaid; /* 1 if paid, 0 if unpaid */\n} Student;\n\ntypedef struct studNode {\n    Student data;\n    struct studNode* next;\n} studNode, *StudentList;\n\n/* --- PROTOTYPES --- */\nvoid findID(StudentList head, char id[]);\nvoid readStudents(StudentList* head);\nvoid displayStudents(StudentList head);\nvoid freeStudents(StudentList* head);\n\n#endif\n",
+    "code": "#ifndef STUDENTS_H\n#define STUDENTS_H\n\ntypedef struct {\n    char studID[9];\n    char name[33];\n    int hasPaid; /* 1 if paid, 0 if unpaid */\n} Student;\n\ntypedef struct studNode {\n    Student data;\n    struct studNode* next;\n} studNode, *StudentList;\n\n/* --- PROTOTYPES --- */\nvoid findID(StudentList head, char id[]);\nvoid readStudents(StudentList* head);\nvoid displayStudents(StudentList head);\nvoid freeStudents(StudentList* head);\n\n#endif\n"
+   }
+  ],
+  "tests": [
+   {
+    "name": "Test 1",
+    "stdin": "3\nS2401 Ana 1\nS2399 Ben 0\nS2410 Carla 1\n2\nS2399\nS9999\n",
+    "expected": "Students: S2401 Ana, S2399 Ben, S2410 Carla\nS2399: Ben\nS9999: not found"
+   },
+   {
+    "name": "Test 2",
+    "stdin": "0\n1\nS1000\n",
+    "expected": "Students: (empty)\nS1000: not found"
+   },
+   {
+    "name": "Test 3",
+    "stdin": "4\nS2401 Ana 1\nS2399 Ben 0\nS2410 Carla 0\nS2405 Dan 1\n3\nS2405\nS2401\nS2410\n",
+    "expected": "Students: S2401 Ana, S2399 Ben, S2410 Carla, S2405 Dan\nS2405: Dan\nS2401: Ana\nS2410: Carla"
+   }
+  ],
+  "tasks": [
+   {
+    "id": "t1",
+    "title": "Search by ID",
+    "instruction": "Under Step 1, write the search line: stop at the node whose <code>studID</code> matches <code>id</code> (with <code>strcmp</code>), empty body.",
+    "why": "<code>strcmp</code> gives 0 for the same letters, so <code>!= 0</code> keeps walking past every ID that differs.",
+    "file": "main.c",
+    "scope": "findID",
+    "checks": [
+     {
+      "kind": "has",
+      "text": "for(trav = head; trav != NULL && strcmp(trav->data.studID, id) != 0; trav = trav->next){}",
+      "alts": [
+       "for(trav = head; trav != NULL && strcmp(trav->data.studID, id) != 0; trav = trav->next);"
+      ]
+     },
+     {
+      "kind": "mistake",
+      "text": "trav->data.studID != id",
+      "say": "<code>!=</code> on two char arrays compares their ADDRESSES, which always differ: the loop would never stop early. Compare the letters: <code>strcmp(trav-&gt;data.studID, id) != 0</code>."
+     },
+     {
+      "kind": "mistake",
+      "text": "strcmp(trav->data.studID, id) != 0 && trav != NULL",
+      "say": "<code>&amp;&amp;</code> tests left to right, so this reads through trav before checking it: past the last node trav is <code>NULL</code>, and that read crashes. NULL check first: <code>trav != NULL &amp;&amp; ...</code>"
+     },
+     {
+      "kind": "mistake",
+      "text": "strcmp(trav->data.studID, id) == 0;",
+      "say": "That keeps walking while the IDs are the SAME: it stops at the first node that is NOT a match. Keep going while they differ: <code>!= 0</code>."
+     }
+    ],
+    "order": "after-previous",
+    "run": null,
+    "pass": "Good: a string search, the exam's kind. Still incomplete: report it.",
+    "hints": [
+     "strcmp(trav-&gt;data.studID, id) != 0",
+     "for(trav = head; trav != NULL &amp;&amp; strcmp(trav-&gt;data.studID, id) != 0; trav = trav-&gt;next){}",
+     null
+    ]
+   },
+   {
+    "id": "t2",
+    "title": "Report",
+    "instruction": "Under Step 2, print <code>S2399: Ben</code> if found, else <code>S9999: not found</code>.",
+    "why": "As before, trav itself says found (not NULL) or not.",
+    "file": "main.c",
+    "scope": "findID",
+    "checks": [
+     {
+      "kind": "has",
+      "text": "if(trav != NULL){ printf(\"%s: %s\\n\", trav->data.studID, trav->data.name); }else{ printf(\"%s: not found\\n\", id);"
+     }
+    ],
+    "order": "after-previous",
+    "run": null,
+    "pass": "The exam's enqueueStudent starts with exactly this search.",
+    "hints": [
+     "if(trav != NULL){ ... }else{ ... }",
+     "trav-&gt;data.studID and trav-&gt;data.name",
+     null
+    ]
+   }
+  ],
+  "taskSettings": {
+   "intro": "",
+   "runChecks": true,
+   "recheck": true,
+   "showAnswerAfter": 3
+  }
+ },
+ {
+  "id": "pg-030",
+  "n": 30,
+  "title": "Lv 030 · Counting by a flag",
+  "name": "Counting by a flag",
+  "world": 3,
+  "notes": "A flag is an int field that is 1 or 0: hasPaid says whether a student paid. A walk with\nan if in its body can count only the nodes whose flag says something: here, who has not\npaid.",
+  "boss": false,
+  "memcount": false,
+  "write": [
+   "countUnpaid"
+  ],
+  "header": "students.h",
+  "reqs": null,
+  "files": [
+   {
+    "name": "main",
+    "ext": ".c",
+    "starterCode": "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n#include \"students.h\"\n\n/* LEVEL NOTES -- Lv 030 -- Counting by a flag\n   A flag is an int field that is 1 or 0: hasPaid says whether a student paid. A walk with\n   an if in its body can count only the nodes whose flag says something: here, who has not\n   paid.\n*/\n\nint main(void) {\n    StudentList head;\n\n    readStudents(&head);\n    displayStudents(head);\n    printf(\"Unpaid: %d\\n\", countUnpaid(head));\n    freeStudents(&head);\n    return 0;\n}\n\n/* ==========================================\n   --- STUDENT IMPLEMENTATION AREA ---\n   ========================================== */\n\nint countUnpaid(StudentList head) {\n    StudentList trav;\n    int count;\n\n    count = 0;\n    /*Step 1: Walk the whole list.*/\n\n        /*Step 2: If this student has not paid (hasPaid is 0), add 1 to count. Close the loop.*/\n\n    return count;\n}\n\n/* ==========================================\n   --- PROVIDED FUNCTIONS ---\n   ========================================== */\n\nvoid readStudents(StudentList* head) {\n    /*Reads a count, then one \"studID name hasPaid\" per line, in that order.*/\n    StudentList temp;\n    StudentList* trav;\n    Student s;\n    int count, i;\n\n    *head = NULL;\n    trav = head;\n    if(scanf(\"%d\", &count) == 1){\n        for(i = 0; i < count; i++){\n            if(scanf(\"%8s %32s %d\", s.studID, s.name, &s.hasPaid) == 3){\n                temp = malloc(sizeof(studNode));\n                if(temp != NULL){\n                    temp->data = s;\n                    temp->next = NULL;\n                    *trav = temp;\n                    trav = &temp->next;\n                }\n            }\n        }\n    }\n}\n\nvoid displayStudents(StudentList head) {\n    printf(\"Students: \");\n    if(head == NULL){\n        printf(\"(empty)\\n\");\n    }else{\n        for(; head != NULL; head = head->next){\n            printf(\"%s %s%s\", head->data.studID, head->data.name, (head->next != NULL) ? \", \" : \"\\n\");\n        }\n    }\n}\n\nvoid freeStudents(StudentList* head) {\n    StudentList temp;\n\n    while(*head != NULL){\n        temp = *head;\n        *head = temp->next;\n        free(temp);\n    }\n}\n",
+    "code": "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n#include \"students.h\"\n\n/* LEVEL NOTES -- Lv 030 -- Counting by a flag\n   A flag is an int field that is 1 or 0: hasPaid says whether a student paid. A walk with\n   an if in its body can count only the nodes whose flag says something: here, who has not\n   paid.\n*/\n\nint main(void) {\n    StudentList head;\n\n    readStudents(&head);\n    displayStudents(head);\n    printf(\"Unpaid: %d\\n\", countUnpaid(head));\n    freeStudents(&head);\n    return 0;\n}\n\n/* ==========================================\n   --- STUDENT IMPLEMENTATION AREA ---\n   ========================================== */\n\nint countUnpaid(StudentList head) {\n    StudentList trav;\n    int count;\n\n    count = 0;\n    /*Step 1: Walk the whole list.*/\n    for(trav = head; trav != NULL; trav = trav->next){\n\n        /*Step 2: If this student has not paid (hasPaid is 0), add 1 to count. Close the loop.*/\n        if(trav->data.hasPaid == 0){\n            count++;\n        }\n    }\n\n    return count;\n}\n\n/* ==========================================\n   --- PROVIDED FUNCTIONS ---\n   ========================================== */\n\nvoid readStudents(StudentList* head) {\n    /*Reads a count, then one \"studID name hasPaid\" per line, in that order.*/\n    StudentList temp;\n    StudentList* trav;\n    Student s;\n    int count, i;\n\n    *head = NULL;\n    trav = head;\n    if(scanf(\"%d\", &count) == 1){\n        for(i = 0; i < count; i++){\n            if(scanf(\"%8s %32s %d\", s.studID, s.name, &s.hasPaid) == 3){\n                temp = malloc(sizeof(studNode));\n                if(temp != NULL){\n                    temp->data = s;\n                    temp->next = NULL;\n                    *trav = temp;\n                    trav = &temp->next;\n                }\n            }\n        }\n    }\n}\n\nvoid displayStudents(StudentList head) {\n    printf(\"Students: \");\n    if(head == NULL){\n        printf(\"(empty)\\n\");\n    }else{\n        for(; head != NULL; head = head->next){\n            printf(\"%s %s%s\", head->data.studID, head->data.name, (head->next != NULL) ? \", \" : \"\\n\");\n        }\n    }\n}\n\nvoid freeStudents(StudentList* head) {\n    StudentList temp;\n\n    while(*head != NULL){\n        temp = *head;\n        *head = temp->next;\n        free(temp);\n    }\n}\n"
+   },
+   {
+    "name": "students",
+    "ext": ".h",
+    "starterCode": "#ifndef STUDENTS_H\n#define STUDENTS_H\n\ntypedef struct {\n    char studID[9];\n    char name[33];\n    int hasPaid; /* 1 if paid, 0 if unpaid */\n} Student;\n\ntypedef struct studNode {\n    Student data;\n    struct studNode* next;\n} studNode, *StudentList;\n\n/* --- PROTOTYPES --- */\nint countUnpaid(StudentList head);\nvoid readStudents(StudentList* head);\nvoid displayStudents(StudentList head);\nvoid freeStudents(StudentList* head);\n\n#endif\n",
+    "code": "#ifndef STUDENTS_H\n#define STUDENTS_H\n\ntypedef struct {\n    char studID[9];\n    char name[33];\n    int hasPaid; /* 1 if paid, 0 if unpaid */\n} Student;\n\ntypedef struct studNode {\n    Student data;\n    struct studNode* next;\n} studNode, *StudentList;\n\n/* --- PROTOTYPES --- */\nint countUnpaid(StudentList head);\nvoid readStudents(StudentList* head);\nvoid displayStudents(StudentList head);\nvoid freeStudents(StudentList* head);\n\n#endif\n"
+   }
+  ],
+  "tests": [
+   {
+    "name": "Test 1",
+    "stdin": "3\nS2401 Ana 1\nS2399 Ben 0\nS2410 Carla 1\n",
+    "expected": "Students: S2401 Ana, S2399 Ben, S2410 Carla\nUnpaid: 1"
+   },
+   {
+    "name": "Test 2",
+    "stdin": "0\n",
+    "expected": "Students: (empty)\nUnpaid: 0"
+   },
+   {
+    "name": "Test 3",
+    "stdin": "4\nS2401 Ana 1\nS2399 Ben 0\nS2410 Carla 0\nS2405 Dan 1\n",
+    "expected": "Students: S2401 Ana, S2399 Ben, S2410 Carla, S2405 Dan\nUnpaid: 2"
+   }
+  ],
+  "tasks": [
+   {
+    "id": "t1",
+    "title": "The walk",
+    "instruction": "Under Step 1, write the for line.",
+    "why": "Every student has to be looked at once.",
+    "file": "main.c",
+    "scope": "countUnpaid",
+    "checks": [
+     {
+      "kind": "has",
+      "text": "for(trav = head; trav != NULL; trav = trav->next){"
+     }
+    ],
+    "order": "after-previous",
+    "run": null,
+    "pass": "Still incomplete: the test in the body.",
+    "hints": [
+     "Same walk, StudentList this time.",
+     "for(trav = head; trav != NULL; trav = trav-&gt;next){",
+     null
+    ]
+   },
+   {
+    "id": "t2",
+    "title": "Count the unpaid",
+    "instruction": "Under Step 2, add 1 to <code>count</code> when <code>hasPaid</code> is <code>0</code>, then close the loop.",
+    "why": "The flag is a field of the record: <code>trav-&gt;data.hasPaid</code>.",
+    "file": "main.c",
+    "scope": "countUnpaid",
+    "checks": [
+     {
+      "kind": "has",
+      "text": "if(trav->data.hasPaid == 0){",
+      "alts": [
+       "if(!trav->data.hasPaid){",
+       "if(trav->data.hasPaid != 1){"
+      ]
+     },
+     {
+      "kind": "has",
+      "text": "count++;",
+      "alts": [
+       "count = count + 1;",
+       "count += 1;",
+       "++count;"
+      ]
+     },
+     {
+      "kind": "mistake",
+      "text": "trav->hasPaid",
+      "say": "<code>hasPaid</code> is inside the record: <code>trav-&gt;data.hasPaid</code>."
+     }
+    ],
+    "order": "after-previous",
+    "run": null,
+    "pass": "Counted by a flag. Next: find the first one instead.",
+    "hints": [
+     "if(trav-&gt;data.hasPaid == 0){ count++; }",
+     "Close the if, then the loop.",
+     null
+    ]
+   }
+  ],
+  "taskSettings": {
+   "intro": "",
+   "runChecks": true,
+   "recheck": true,
+   "showAnswerAfter": 3
+  }
+ },
+ {
+  "id": "pg-031",
+  "n": 31,
+  "title": "Lv 031 · Finding by a flag",
+  "name": "Finding by a flag",
+  "world": 3,
+  "notes": "The search loop works with any test in its stop condition. Here: walk past every student\nwho HAS paid; the loop stops on the first who has not, or falls off the end.",
+  "boss": false,
+  "memcount": false,
+  "write": [
+   "firstUnpaid"
+  ],
+  "header": "students.h",
+  "reqs": null,
+  "files": [
+   {
+    "name": "main",
+    "ext": ".c",
+    "starterCode": "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n#include \"students.h\"\n\n/* LEVEL NOTES -- Lv 031 -- Finding by a flag\n   The search loop works with any test in its stop condition. Here: walk past every student\n   who HAS paid; the loop stops on the first who has not, or falls off the end.\n*/\n\nint main(void) {\n    StudentList head;\n\n    readStudents(&head);\n    displayStudents(head);\n    firstUnpaid(head);\n    freeStudents(&head);\n    return 0;\n}\n\n/* ==========================================\n   --- STUDENT IMPLEMENTATION AREA ---\n   ========================================== */\n\nvoid firstUnpaid(StudentList head) {\n    StudentList trav;\n\n    /*Step 1: Walk while trav is not NULL and this student has paid (hasPaid is not 0). Empty body.*/\n\n    /*Step 2: If found print \"First unpaid: S2399 Ben\", else print \"Everyone has paid\".*/\n}\n\n/* ==========================================\n   --- PROVIDED FUNCTIONS ---\n   ========================================== */\n\nvoid readStudents(StudentList* head) {\n    /*Reads a count, then one \"studID name hasPaid\" per line, in that order.*/\n    StudentList temp;\n    StudentList* trav;\n    Student s;\n    int count, i;\n\n    *head = NULL;\n    trav = head;\n    if(scanf(\"%d\", &count) == 1){\n        for(i = 0; i < count; i++){\n            if(scanf(\"%8s %32s %d\", s.studID, s.name, &s.hasPaid) == 3){\n                temp = malloc(sizeof(studNode));\n                if(temp != NULL){\n                    temp->data = s;\n                    temp->next = NULL;\n                    *trav = temp;\n                    trav = &temp->next;\n                }\n            }\n        }\n    }\n}\n\nvoid displayStudents(StudentList head) {\n    printf(\"Students: \");\n    if(head == NULL){\n        printf(\"(empty)\\n\");\n    }else{\n        for(; head != NULL; head = head->next){\n            printf(\"%s %s%s\", head->data.studID, head->data.name, (head->next != NULL) ? \", \" : \"\\n\");\n        }\n    }\n}\n\nvoid freeStudents(StudentList* head) {\n    StudentList temp;\n\n    while(*head != NULL){\n        temp = *head;\n        *head = temp->next;\n        free(temp);\n    }\n}\n",
+    "code": "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n#include \"students.h\"\n\n/* LEVEL NOTES -- Lv 031 -- Finding by a flag\n   The search loop works with any test in its stop condition. Here: walk past every student\n   who HAS paid; the loop stops on the first who has not, or falls off the end.\n*/\n\nint main(void) {\n    StudentList head;\n\n    readStudents(&head);\n    displayStudents(head);\n    firstUnpaid(head);\n    freeStudents(&head);\n    return 0;\n}\n\n/* ==========================================\n   --- STUDENT IMPLEMENTATION AREA ---\n   ========================================== */\n\nvoid firstUnpaid(StudentList head) {\n    StudentList trav;\n\n    /*Step 1: Walk while trav is not NULL and this student has paid (hasPaid is not 0). Empty body.*/\n    for(trav = head; trav != NULL && trav->data.hasPaid != 0; trav = trav->next){}\n\n    /*Step 2: If found print \"First unpaid: S2399 Ben\", else print \"Everyone has paid\".*/\n    if(trav != NULL){\n        printf(\"First unpaid: %s %s\\n\", trav->data.studID, trav->data.name);\n    }else{\n        printf(\"Everyone has paid\\n\");\n    }\n}\n\n/* ==========================================\n   --- PROVIDED FUNCTIONS ---\n   ========================================== */\n\nvoid readStudents(StudentList* head) {\n    /*Reads a count, then one \"studID name hasPaid\" per line, in that order.*/\n    StudentList temp;\n    StudentList* trav;\n    Student s;\n    int count, i;\n\n    *head = NULL;\n    trav = head;\n    if(scanf(\"%d\", &count) == 1){\n        for(i = 0; i < count; i++){\n            if(scanf(\"%8s %32s %d\", s.studID, s.name, &s.hasPaid) == 3){\n                temp = malloc(sizeof(studNode));\n                if(temp != NULL){\n                    temp->data = s;\n                    temp->next = NULL;\n                    *trav = temp;\n                    trav = &temp->next;\n                }\n            }\n        }\n    }\n}\n\nvoid displayStudents(StudentList head) {\n    printf(\"Students: \");\n    if(head == NULL){\n        printf(\"(empty)\\n\");\n    }else{\n        for(; head != NULL; head = head->next){\n            printf(\"%s %s%s\", head->data.studID, head->data.name, (head->next != NULL) ? \", \" : \"\\n\");\n        }\n    }\n}\n\nvoid freeStudents(StudentList* head) {\n    StudentList temp;\n\n    while(*head != NULL){\n        temp = *head;\n        *head = temp->next;\n        free(temp);\n    }\n}\n"
+   },
+   {
+    "name": "students",
+    "ext": ".h",
+    "starterCode": "#ifndef STUDENTS_H\n#define STUDENTS_H\n\ntypedef struct {\n    char studID[9];\n    char name[33];\n    int hasPaid; /* 1 if paid, 0 if unpaid */\n} Student;\n\ntypedef struct studNode {\n    Student data;\n    struct studNode* next;\n} studNode, *StudentList;\n\n/* --- PROTOTYPES --- */\nvoid firstUnpaid(StudentList head);\nvoid readStudents(StudentList* head);\nvoid displayStudents(StudentList head);\nvoid freeStudents(StudentList* head);\n\n#endif\n",
+    "code": "#ifndef STUDENTS_H\n#define STUDENTS_H\n\ntypedef struct {\n    char studID[9];\n    char name[33];\n    int hasPaid; /* 1 if paid, 0 if unpaid */\n} Student;\n\ntypedef struct studNode {\n    Student data;\n    struct studNode* next;\n} studNode, *StudentList;\n\n/* --- PROTOTYPES --- */\nvoid firstUnpaid(StudentList head);\nvoid readStudents(StudentList* head);\nvoid displayStudents(StudentList head);\nvoid freeStudents(StudentList* head);\n\n#endif\n"
+   }
+  ],
+  "tests": [
+   {
+    "name": "Test 1",
+    "stdin": "3\nS2401 Ana 1\nS2399 Ben 0\nS2410 Carla 1\n",
+    "expected": "Students: S2401 Ana, S2399 Ben, S2410 Carla\nFirst unpaid: S2399 Ben"
+   },
+   {
+    "name": "Test 2",
+    "stdin": "2\nS1 Al 1\nS2 Bo 1\n",
+    "expected": "Students: S1 Al, S2 Bo\nEveryone has paid"
+   },
+   {
+    "name": "Test 3",
+    "stdin": "4\nS2401 Ana 1\nS2399 Ben 0\nS2410 Carla 0\nS2405 Dan 1\n",
+    "expected": "Students: S2401 Ana, S2399 Ben, S2410 Carla, S2405 Dan\nFirst unpaid: S2399 Ben"
+   },
+   {
+    "name": "Test 4",
+    "stdin": "0\n",
+    "expected": "Students: (empty)\nEveryone has paid"
+   }
+  ],
+  "tasks": [
+   {
+    "id": "t1",
+    "title": "Search by the flag",
+    "instruction": "Under Step 1, write the search line: walk past every student who has paid.",
+    "why": "The stop condition says what to walk PAST. The loop ends on the first node it does not hold for.",
+    "file": "main.c",
+    "scope": "firstUnpaid",
+    "checks": [
+     {
+      "kind": "has",
+      "text": "for(trav = head; trav != NULL && trav->data.hasPaid != 0; trav = trav->next){}",
+      "alts": [
+       "for(trav = head; trav != NULL && trav->data.hasPaid != 0; trav = trav->next);",
+       "for(trav = head; trav != NULL && trav->data.hasPaid == 1; trav = trav->next){}",
+       "for(trav = head; trav != NULL && trav->data.hasPaid; trav = trav->next){}"
+      ]
+     },
+     {
+      "kind": "mistake",
+      "text": "trav->data.hasPaid != 0 && trav != NULL",
+      "say": "<code>&amp;&amp;</code> tests left to right, so this reads through trav before checking it: past the last node trav is <code>NULL</code>, and that read crashes. NULL check first: <code>trav != NULL &amp;&amp; ...</code>"
+     }
+    ],
+    "order": "after-previous",
+    "run": null,
+    "pass": "Still incomplete: report it.",
+    "hints": [
+     "trav-&gt;data.hasPaid != 0",
+     "for(trav = head; trav != NULL &amp;&amp; trav-&gt;data.hasPaid != 0; trav = trav-&gt;next){}",
+     null
+    ]
+   },
+   {
+    "id": "t2",
+    "title": "Report",
+    "instruction": "Under Step 2, print <code>First unpaid: S2399 Ben</code> if found, else <code>Everyone has paid</code>.",
+    "why": "trav is the unpaid student, or NULL if there was none.",
+    "file": "main.c",
+    "scope": "firstUnpaid",
+    "checks": [
+     {
+      "kind": "has",
+      "text": "if(trav != NULL){ printf(\"First unpaid: %s %s\\n\", trav->data.studID, trav->data.name); }else{ printf(\"Everyone has paid\\n\");"
+     }
+    ],
+    "order": "after-previous",
+    "run": null,
+    "pass": "Any test fits the search loop. Boss next.",
+    "hints": [
+     "if(trav != NULL){ ... }else{ ... }",
+     "trav-&gt;data.studID, trav-&gt;data.name",
+     null
+    ]
+   }
+  ],
+  "taskSettings": {
+   "intro": "",
+   "runChecks": true,
+   "recheck": true,
+   "showAnswerAfter": 3
+  }
+ },
+ {
+  "id": "pg-032",
+  "n": 32,
+  "title": "Lv 032 · BOSS: Find and show a record",
+  "name": "BOSS: Find and show a record",
+  "world": 3,
+  "notes": "Boss of World 3: a lookup desk. For each ID asked, find the student and show the whole\nrecord, or say there is no such student.\n\nEverything from this world: the walker, a string search with an empty body, and the\nfound-or-not check.",
+  "boss": true,
+  "memcount": false,
+  "write": [
+   "showStudent"
+  ],
+  "header": "students.h",
+  "reqs": null,
+  "files": [
+   {
+    "name": "main",
+    "ext": ".c",
+    "starterCode": "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n#include \"students.h\"\n\n/* LEVEL NOTES -- Lv 032 -- BOSS: Find and show a record\n   Boss of World 3: a lookup desk. For each ID asked, find the student and show the whole\n   record, or say there is no such student.\n\n   Everything from this world: the walker, a string search with an empty body, and the\n   found-or-not check.\n*/\n\nint main(void) {\n    StudentList head;\n    char id[9];\n    int q, i;\n\n    readStudents(&head);\n    displayStudents(head);\n    scanf(\"%d\", &q);\n    for(i = 0; i < q; i++){\n        scanf(\"%8s\", id);\n        showStudent(head, id);\n    }\n    freeStudents(&head);\n    return 0;\n}\n\n/* ==========================================\n   --- STUDENT IMPLEMENTATION AREA ---\n   ========================================== */\n\nvoid showStudent(StudentList head, char id[]) {\n    /*Step 1: Declare trav.*/\n\n    /*Step 2: Search for id.*/\n\n    /*Step 3: If found, print three lines: \"ID: S2399\", \"Name: Ben\", \"Paid: no\" (yes when\n              hasPaid is 1).*/\n\n    /*Step 4: Otherwise print \"No student S9999\".*/\n}\n\n/* ==========================================\n   --- PROVIDED FUNCTIONS ---\n   ========================================== */\n\nvoid readStudents(StudentList* head) {\n    /*Reads a count, then one \"studID name hasPaid\" per line, in that order.*/\n    StudentList temp;\n    StudentList* trav;\n    Student s;\n    int count, i;\n\n    *head = NULL;\n    trav = head;\n    if(scanf(\"%d\", &count) == 1){\n        for(i = 0; i < count; i++){\n            if(scanf(\"%8s %32s %d\", s.studID, s.name, &s.hasPaid) == 3){\n                temp = malloc(sizeof(studNode));\n                if(temp != NULL){\n                    temp->data = s;\n                    temp->next = NULL;\n                    *trav = temp;\n                    trav = &temp->next;\n                }\n            }\n        }\n    }\n}\n\nvoid displayStudents(StudentList head) {\n    printf(\"Students: \");\n    if(head == NULL){\n        printf(\"(empty)\\n\");\n    }else{\n        for(; head != NULL; head = head->next){\n            printf(\"%s %s%s\", head->data.studID, head->data.name, (head->next != NULL) ? \", \" : \"\\n\");\n        }\n    }\n}\n\nvoid freeStudents(StudentList* head) {\n    StudentList temp;\n\n    while(*head != NULL){\n        temp = *head;\n        *head = temp->next;\n        free(temp);\n    }\n}\n",
+    "code": "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n#include \"students.h\"\n\n/* LEVEL NOTES -- Lv 032 -- BOSS: Find and show a record\n   Boss of World 3: a lookup desk. For each ID asked, find the student and show the whole\n   record, or say there is no such student.\n\n   Everything from this world: the walker, a string search with an empty body, and the\n   found-or-not check.\n*/\n\nint main(void) {\n    StudentList head;\n    char id[9];\n    int q, i;\n\n    readStudents(&head);\n    displayStudents(head);\n    scanf(\"%d\", &q);\n    for(i = 0; i < q; i++){\n        scanf(\"%8s\", id);\n        showStudent(head, id);\n    }\n    freeStudents(&head);\n    return 0;\n}\n\n/* ==========================================\n   --- STUDENT IMPLEMENTATION AREA ---\n   ========================================== */\n\nvoid showStudent(StudentList head, char id[]) {\n    /*Step 1: Declare trav.*/\n    StudentList trav;\n\n    /*Step 2: Search for id.*/\n    for(trav = head; trav != NULL && strcmp(trav->data.studID, id) != 0; trav = trav->next){}\n\n    /*Step 3: If found, print three lines: \"ID: S2399\", \"Name: Ben\", \"Paid: no\" (yes when\n              hasPaid is 1).*/\n    if(trav != NULL){\n        printf(\"ID: %s\\n\", trav->data.studID);\n        printf(\"Name: %s\\n\", trav->data.name);\n        printf(\"Paid: %s\\n\", (trav->data.hasPaid == 1) ? \"yes\" : \"no\");\n\n    /*Step 4: Otherwise print \"No student S9999\".*/\n    }else{\n        printf(\"No student %s\\n\", id);\n    }\n}\n\n/* ==========================================\n   --- PROVIDED FUNCTIONS ---\n   ========================================== */\n\nvoid readStudents(StudentList* head) {\n    /*Reads a count, then one \"studID name hasPaid\" per line, in that order.*/\n    StudentList temp;\n    StudentList* trav;\n    Student s;\n    int count, i;\n\n    *head = NULL;\n    trav = head;\n    if(scanf(\"%d\", &count) == 1){\n        for(i = 0; i < count; i++){\n            if(scanf(\"%8s %32s %d\", s.studID, s.name, &s.hasPaid) == 3){\n                temp = malloc(sizeof(studNode));\n                if(temp != NULL){\n                    temp->data = s;\n                    temp->next = NULL;\n                    *trav = temp;\n                    trav = &temp->next;\n                }\n            }\n        }\n    }\n}\n\nvoid displayStudents(StudentList head) {\n    printf(\"Students: \");\n    if(head == NULL){\n        printf(\"(empty)\\n\");\n    }else{\n        for(; head != NULL; head = head->next){\n            printf(\"%s %s%s\", head->data.studID, head->data.name, (head->next != NULL) ? \", \" : \"\\n\");\n        }\n    }\n}\n\nvoid freeStudents(StudentList* head) {\n    StudentList temp;\n\n    while(*head != NULL){\n        temp = *head;\n        *head = temp->next;\n        free(temp);\n    }\n}\n"
+   },
+   {
+    "name": "students",
+    "ext": ".h",
+    "starterCode": "#ifndef STUDENTS_H\n#define STUDENTS_H\n\ntypedef struct {\n    char studID[9];\n    char name[33];\n    int hasPaid; /* 1 if paid, 0 if unpaid */\n} Student;\n\ntypedef struct studNode {\n    Student data;\n    struct studNode* next;\n} studNode, *StudentList;\n\n/* --- PROTOTYPES --- */\nvoid showStudent(StudentList head, char id[]);\nvoid readStudents(StudentList* head);\nvoid displayStudents(StudentList head);\nvoid freeStudents(StudentList* head);\n\n#endif\n",
+    "code": "#ifndef STUDENTS_H\n#define STUDENTS_H\n\ntypedef struct {\n    char studID[9];\n    char name[33];\n    int hasPaid; /* 1 if paid, 0 if unpaid */\n} Student;\n\ntypedef struct studNode {\n    Student data;\n    struct studNode* next;\n} studNode, *StudentList;\n\n/* --- PROTOTYPES --- */\nvoid showStudent(StudentList head, char id[]);\nvoid readStudents(StudentList* head);\nvoid displayStudents(StudentList head);\nvoid freeStudents(StudentList* head);\n\n#endif\n"
+   }
+  ],
+  "tests": [
+   {
+    "name": "Test 1",
+    "stdin": "3\nS2401 Ana 1\nS2399 Ben 0\nS2410 Carla 1\n3\nS2399\nS2401\nS9999\n",
+    "expected": "Students: S2401 Ana, S2399 Ben, S2410 Carla\nID: S2399\nName: Ben\nPaid: no\nID: S2401\nName: Ana\nPaid: yes\nNo student S9999"
+   },
+   {
+    "name": "Test 2",
+    "stdin": "4\nS2401 Ana 1\nS2399 Ben 0\nS2410 Carla 0\nS2405 Dan 1\n2\nS2410\nS2405\n",
+    "expected": "Students: S2401 Ana, S2399 Ben, S2410 Carla, S2405 Dan\nID: S2410\nName: Carla\nPaid: no\nID: S2405\nName: Dan\nPaid: yes"
+   },
+   {
+    "name": "Test 3",
+    "stdin": "0\n1\nS1000\n",
+    "expected": "Students: (empty)\nNo student S1000"
+   }
+  ],
+  "tasks": [
+   {
+    "id": "t1",
+    "title": "trav",
+    "instruction": "Under Step 1, declare <code>trav</code>.",
+    "why": "The walker.",
+    "file": "main.c",
+    "scope": "showStudent",
+    "checks": [
+     {
+      "kind": "has",
+      "text": "StudentList trav;"
+     }
+    ],
+    "order": "after-previous",
+    "run": null,
+    "pass": "Still incomplete: the search.",
+    "hints": [
+     "The list's pointer type.",
+     "StudentList trav;",
+     null
+    ]
+   },
+   {
+    "id": "t2",
+    "title": "The search",
+    "instruction": "Under Step 2, search for <code>id</code>.",
+    "why": "strcmp, NULL check first, empty body.",
+    "file": "main.c",
+    "scope": "showStudent",
+    "checks": [
+     {
+      "kind": "has",
+      "text": "for(trav = head; trav != NULL && strcmp(trav->data.studID, id) != 0; trav = trav->next){}",
+      "alts": [
+       "for(trav = head; trav != NULL && strcmp(trav->data.studID, id) != 0; trav = trav->next);"
+      ]
+     },
+     {
+      "kind": "mistake",
+      "text": "trav->data.studID != id",
+      "say": "<code>!=</code> compares addresses. <code>strcmp(...) != 0</code> compares letters."
+     },
+     {
+      "kind": "mistake",
+      "text": "strcmp(trav->data.studID, id) != 0 && trav != NULL",
+      "say": "<code>&amp;&amp;</code> tests left to right, so this reads through trav before checking it: past the last node trav is <code>NULL</code>, and that read crashes. NULL check first: <code>trav != NULL &amp;&amp; ...</code>"
+     }
+    ],
+    "order": "after-previous",
+    "run": null,
+    "pass": "Still incomplete: show what it found.",
+    "hints": [
+     "for(trav = head; trav != NULL &amp;&amp; strcmp(...) != 0; trav = trav-&gt;next){}",
+     "strcmp(trav-&gt;data.studID, id) != 0",
+     null
+    ]
+   },
+   {
+    "id": "t3",
+    "title": "Show the record",
+    "instruction": "Under Step 3, if found, print the three lines <code>ID: S2399</code>, <code>Name: Ben</code>, <code>Paid: no</code>.",
+    "why": "Every field is <code>trav-&gt;data.&lt;field&gt;</code>. <code>?:</code> picks \"yes\" or \"no\" from the flag.",
+    "file": "main.c",
+    "scope": "showStudent",
+    "checks": [
+     {
+      "kind": "has",
+      "text": "if(trav != NULL){"
+     },
+     {
+      "kind": "has",
+      "text": "printf(\"ID: %s\\n\", trav->data.studID);"
+     },
+     {
+      "kind": "has",
+      "text": "printf(\"Name: %s\\n\", trav->data.name);"
+     },
+     {
+      "kind": "has",
+      "text": "printf(\"Paid: %s\\n\", (trav->data.hasPaid == 1) ? \"yes\" : \"no\");",
+      "alts": [
+       "printf(\"Paid: %s\\n\", trav->data.hasPaid == 1 ? \"yes\" : \"no\");",
+       "printf(\"Paid: %s\\n\", (trav->data.hasPaid != 0) ? \"yes\" : \"no\");",
+       "printf(\"Paid: %s\\n\", trav->data.hasPaid ? \"yes\" : \"no\");"
+      ]
+     }
+    ],
+    "order": "after-previous",
+    "run": null,
+    "pass": "Still incomplete: the student who is not there.",
+    "hints": [
+     "if(trav != NULL){ and three printf lines.",
+     "(trav-&gt;data.hasPaid == 1) ? \"yes\" : \"no\"",
+     null
+    ]
+   },
+   {
+    "id": "t4",
+    "title": "No such student",
+    "instruction": "Under Step 4, <code>else</code> print <code>No student S9999</code>.",
+    "why": "Every ID asked gets an answer.",
+    "file": "main.c",
+    "scope": "showStudent",
+    "checks": [
+     {
+      "kind": "has",
+      "text": "}else{ printf(\"No student %s\\n\", id);"
+     }
+    ],
+    "order": "after-previous",
+    "run": null,
+    "pass": "World 3 cleared: you can walk and search any list. World 4: trav becomes a pointer to the link.",
+    "hints": [
+     "}else{ ... }",
+     "printf(\"No student %s\\n\", id);",
+     null
+    ]
+   }
+  ],
+  "taskSettings": {
+   "intro": "",
+   "runChecks": true,
+   "recheck": true,
+   "showAnswerAfter": 3
+  }
+ },
+ {
+  "id": "pg-033",
+  "n": 33,
+  "title": "Lv 033 · LinkedList* trav: why the star",
+  "name": "LinkedList* trav: why the star",
+  "world": 4,
+  "notes": "World 3's trav held a NODE's address. World 4's holds the address of a POINTER: of head,\nor of some node's next field. That is LinkedList*, one star more.\n\nWhy: to put a node in or take one out you must CHANGE a pointer (head, or a next). To\nchange a pointer from where you stand, you need its address. trav² carries it.",
+  "boss": false,
+  "memcount": false,
+  "write": [
+   "peek"
+  ],
+  "header": "linkedList.h",
+  "reqs": null,
+  "files": [
+   {
+    "name": "main",
+    "ext": ".c",
+    "starterCode": "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n#include \"linkedList.h\"\n\n/* LEVEL NOTES -- Lv 033 -- LinkedList* trav: why the star\n   World 3's trav held a NODE's address. World 4's holds the address of a POINTER: of head,\n   or of some node's next field. That is LinkedList*, one star more.\n\n   Why: to put a node in or take one out you must CHANGE a pointer (head, or a next). To\n   change a pointer from where you stand, you need its address. trav² carries it.\n*/\n\nint main(void) {\n    LinkedList head;\n\n    readList(&head);\n    displayList(head);\n    peek(head);\n    freeList(&head);\n    return 0;\n}\n\n/* ==========================================\n   --- STUDENT IMPLEMENTATION AREA ---\n   ========================================== */\n\nvoid peek(LinkedList head) {\n    /*Step 1: Declare trav as a LinkedList*: it holds the ADDRESS OF A POINTER, not of a node.*/\n\n    /*Step 2: head is a pointer. Store ITS address in trav.*/\n\n    /*Step 3: *trav is now head itself. If it is NULL print \"*trav is NULL: empty list\", else\n              print \"*trav leads to 4\".*/\n}\n\n/* ==========================================\n   --- PROVIDED FUNCTIONS ---\n   ========================================== */\n\nvoid readList(LinkedList* head) {\n    /*Reads a count, then that many numbers, and puts them in the list in that order.*/\n    LinkedList temp;\n    LinkedList* trav;\n    int count, i, value;\n\n    *head = NULL;\n    trav = head;\n    if(scanf(\"%d\", &count) == 1){\n        for(i = 0; i < count; i++){\n            if(scanf(\"%d\", &value) == 1){\n                temp = malloc(sizeof(node));\n                if(temp != NULL){\n                    temp->data = value;\n                    temp->next = NULL;\n                    *trav = temp;\n                    trav = &temp->next;\n                }\n            }\n        }\n    }\n}\n\nvoid displayList(LinkedList head) {\n    /*SESE: an if-else for the empty list instead of an early return.*/\n    printf(\"List: \");\n    if(head == NULL){\n        printf(\"(empty)\\n\");\n    }else{\n        for(; head != NULL; head = head->next){\n            printf(\"%d%s\", head->data, (head->next != NULL) ? \", \" : \"\\n\");\n        }\n    }\n}\n\nvoid freeList(LinkedList* head) {\n    /*Deletes every node, one at a time from the front. When done, *head is NULL.*/\n    LinkedList temp;\n\n    while(*head != NULL){\n        temp = *head;\n        *head = temp->next;\n        free(temp);\n    }\n}\n",
+    "code": "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n#include \"linkedList.h\"\n\n/* LEVEL NOTES -- Lv 033 -- LinkedList* trav: why the star\n   World 3's trav held a NODE's address. World 4's holds the address of a POINTER: of head,\n   or of some node's next field. That is LinkedList*, one star more.\n\n   Why: to put a node in or take one out you must CHANGE a pointer (head, or a next). To\n   change a pointer from where you stand, you need its address. trav² carries it.\n*/\n\nint main(void) {\n    LinkedList head;\n\n    readList(&head);\n    displayList(head);\n    peek(head);\n    freeList(&head);\n    return 0;\n}\n\n/* ==========================================\n   --- STUDENT IMPLEMENTATION AREA ---\n   ========================================== */\n\nvoid peek(LinkedList head) {\n    /*Step 1: Declare trav as a LinkedList*: it holds the ADDRESS OF A POINTER, not of a node.*/\n    LinkedList* trav;\n\n    /*Step 2: head is a pointer. Store ITS address in trav.*/\n    trav = &head;\n\n    /*Step 3: *trav is now head itself. If it is NULL print \"*trav is NULL: empty list\", else\n              print \"*trav leads to 4\".*/\n    if(*trav == NULL){\n        printf(\"*trav is NULL: empty list\\n\");\n    }else{\n        printf(\"*trav leads to %d\\n\", (*trav)->data);\n    }\n}\n\n/* ==========================================\n   --- PROVIDED FUNCTIONS ---\n   ========================================== */\n\nvoid readList(LinkedList* head) {\n    /*Reads a count, then that many numbers, and puts them in the list in that order.*/\n    LinkedList temp;\n    LinkedList* trav;\n    int count, i, value;\n\n    *head = NULL;\n    trav = head;\n    if(scanf(\"%d\", &count) == 1){\n        for(i = 0; i < count; i++){\n            if(scanf(\"%d\", &value) == 1){\n                temp = malloc(sizeof(node));\n                if(temp != NULL){\n                    temp->data = value;\n                    temp->next = NULL;\n                    *trav = temp;\n                    trav = &temp->next;\n                }\n            }\n        }\n    }\n}\n\nvoid displayList(LinkedList head) {\n    /*SESE: an if-else for the empty list instead of an early return.*/\n    printf(\"List: \");\n    if(head == NULL){\n        printf(\"(empty)\\n\");\n    }else{\n        for(; head != NULL; head = head->next){\n            printf(\"%d%s\", head->data, (head->next != NULL) ? \", \" : \"\\n\");\n        }\n    }\n}\n\nvoid freeList(LinkedList* head) {\n    /*Deletes every node, one at a time from the front. When done, *head is NULL.*/\n    LinkedList temp;\n\n    while(*head != NULL){\n        temp = *head;\n        *head = temp->next;\n        free(temp);\n    }\n}\n"
+   },
+   {
+    "name": "linkedList",
+    "ext": ".h",
+    "starterCode": "#ifndef LINKEDLIST_H\n#define LINKEDLIST_H\n\ntypedef struct node {\n    int data;\n    struct node* next;\n} node, *LinkedList;\n\n/* --- PROTOTYPES --- */\nvoid peek(LinkedList head);\nvoid readList(LinkedList* head);\nvoid displayList(LinkedList head);\nvoid freeList(LinkedList* head);\n\n#endif\n",
+    "code": "#ifndef LINKEDLIST_H\n#define LINKEDLIST_H\n\ntypedef struct node {\n    int data;\n    struct node* next;\n} node, *LinkedList;\n\n/* --- PROTOTYPES --- */\nvoid peek(LinkedList head);\nvoid readList(LinkedList* head);\nvoid displayList(LinkedList head);\nvoid freeList(LinkedList* head);\n\n#endif\n"
+   }
+  ],
+  "tests": [
+   {
+    "name": "Test 1",
+    "stdin": "3\n4 8 15\n",
+    "expected": "List: 4, 8, 15\n*trav leads to 4"
+   },
+   {
+    "name": "Test 2",
+    "stdin": "0\n",
+    "expected": "List: (empty)\n*trav is NULL: empty list"
+   },
+   {
+    "name": "Test 3",
+    "stdin": "1\n42\n",
+    "expected": "List: 42\n*trav leads to 42"
+   }
+  ],
+  "tasks": [
+   {
+    "id": "t1",
+    "title": "One star more",
+    "instruction": "Under Step 1, declare <code>trav</code> as a <code>LinkedList*</code>.",
+    "why": "A <code>LinkedList</code> holds a node's address. A <code>LinkedList*</code> holds the address of a LinkedList: of a pointer.",
+    "file": "main.c",
+    "scope": "peek",
+    "checks": [
+     {
+      "kind": "has",
+      "text": "LinkedList* trav;"
+     },
+     {
+      "kind": "mistake",
+      "text": "LinkedList trav;",
+      "say": "<code>LinkedList trav</code> holds a NODE's address. This trav holds the address of a POINTER: <code>LinkedList* trav;</code>"
+     }
+    ],
+    "order": "after-previous",
+    "run": null,
+    "pass": "Good: trav can hold the address of a pointer. Still incomplete: which pointer?",
+    "hints": [
+     "LinkedList, then a star.",
+     "LinkedList* trav;",
+     null
+    ]
+   },
+   {
+    "id": "t2",
+    "title": "The address of head",
+    "instruction": "Under Step 2, store the address of <code>head</code> in <code>trav</code>.",
+    "why": "<code>&amp;head</code> is where the pointer head lives. Through it, code could change head itself.",
+    "file": "main.c",
+    "scope": "peek",
+    "checks": [
+     {
+      "kind": "has",
+      "text": "trav = &head;"
+     },
+     {
+      "kind": "mistake",
+      "text": "trav = head;",
+      "say": "Here head is a LinkedList, a node's address. trav wants the address of the POINTER head: <code>&amp;head</code>."
+     }
+    ],
+    "order": "after-previous",
+    "run": null,
+    "pass": "trav leads to head. Still incomplete: follow it.",
+    "hints": [
+     "&amp; gives an address.",
+     "trav = &amp;head;",
+     null
+    ]
+   },
+   {
+    "id": "t3",
+    "title": "Follow it",
+    "instruction": "Under Step 3, print <code>*trav is NULL: empty list</code> when <code>*trav</code> is <code>NULL</code>, else <code>*trav leads to 4</code>.",
+    "why": "One star takes you from trav to the pointer it holds the address of: <code>*trav</code> is head. Then the arrow reads the node.",
+    "file": "main.c",
+    "scope": "peek",
+    "checks": [
+     {
+      "kind": "has",
+      "text": "if(*trav == NULL){ printf(\"*trav is NULL: empty list\\n\"); }else{ printf(\"*trav leads to %d\\n\", (*trav)->data);"
+     },
+     {
+      "kind": "mistake",
+      "text": "*trav->data",
+      "say": "<code>-&gt;</code> is done before <code>*</code>. Bracket the star: <code>(*trav)-&gt;data</code>."
+     }
+    ],
+    "order": "after-previous",
+    "run": null,
+    "pass": "<code>*trav</code> is a pointer, <code>(*trav)-&gt;data</code> is its node's data. Next: trav = head.",
+    "hints": [
+     "if(*trav == NULL){ ... }else{ ... }",
+     "(*trav)-&gt;data",
+     null
+    ]
+   }
+  ],
+  "taskSettings": {
+   "intro": "",
+   "runChecks": true,
+   "recheck": true,
+   "showAnswerAfter": 3
+  }
+ },
+ {
+  "id": "pg-034",
+  "n": 34,
+  "title": "Lv 034 · trav = head (no &)",
+  "name": "trav = head (no &)",
+  "world": 4,
+  "notes": "List functions that change the list take LinkedList* head: the address of main's head.\nThat is already what trav² holds, so the walk starts with trav = head, with no &.\n\n&head here would be the address of this function's own parameter: one star too many.",
+  "boss": false,
+  "memcount": false,
+  "write": [
+   "walkVia"
+  ],
+  "header": "linkedList.h",
+  "reqs": null,
+  "files": [
+   {
+    "name": "main",
+    "ext": ".c",
+    "starterCode": "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n#include \"linkedList.h\"\n\n/* LEVEL NOTES -- Lv 034 -- trav = head (no &)\n   List functions that change the list take LinkedList* head: the address of main's head.\n   That is already what trav² holds, so the walk starts with trav = head, with no &.\n\n   &head here would be the address of this function's own parameter: one star too many.\n*/\n\nint main(void) {\n    LinkedList head;\n\n    readList(&head);\n    walkVia(&head);\n    freeList(&head);\n    return 0;\n}\n\n/* ==========================================\n   --- STUDENT IMPLEMENTATION AREA ---\n   ========================================== */\n\nvoid walkVia(LinkedList* head) {\n    LinkedList* trav;\n\n    /*Step 1: head is ALREADY the address of main's head pointer. Start trav there.*/\n\n    /*Given: walk the list through trav (levels 35-38 take this loop apart).*/\n    while(*trav != NULL){\n        printf(\"%d \", (*trav)->data);\n        trav = &(*trav)->next;\n    }\n    printf(\"\\n\");\n\n    /*Step 2: The walk is over: trav holds the address of the LAST next field (or of main's head\n              when the list is empty), and that pointer is NULL. Check it: if *trav is NULL,\n              print \"trav ends on a NULL link\".*/\n}\n\n/* ==========================================\n   --- PROVIDED FUNCTIONS ---\n   ========================================== */\n\nvoid readList(LinkedList* head) {\n    /*Reads a count, then that many numbers, and puts them in the list in that order.*/\n    LinkedList temp;\n    LinkedList* trav;\n    int count, i, value;\n\n    *head = NULL;\n    trav = head;\n    if(scanf(\"%d\", &count) == 1){\n        for(i = 0; i < count; i++){\n            if(scanf(\"%d\", &value) == 1){\n                temp = malloc(sizeof(node));\n                if(temp != NULL){\n                    temp->data = value;\n                    temp->next = NULL;\n                    *trav = temp;\n                    trav = &temp->next;\n                }\n            }\n        }\n    }\n}\n\nvoid freeList(LinkedList* head) {\n    /*Deletes every node, one at a time from the front. When done, *head is NULL.*/\n    LinkedList temp;\n\n    while(*head != NULL){\n        temp = *head;\n        *head = temp->next;\n        free(temp);\n    }\n}\n",
+    "code": "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n#include \"linkedList.h\"\n\n/* LEVEL NOTES -- Lv 034 -- trav = head (no &)\n   List functions that change the list take LinkedList* head: the address of main's head.\n   That is already what trav² holds, so the walk starts with trav = head, with no &.\n\n   &head here would be the address of this function's own parameter: one star too many.\n*/\n\nint main(void) {\n    LinkedList head;\n\n    readList(&head);\n    walkVia(&head);\n    freeList(&head);\n    return 0;\n}\n\n/* ==========================================\n   --- STUDENT IMPLEMENTATION AREA ---\n   ========================================== */\n\nvoid walkVia(LinkedList* head) {\n    LinkedList* trav;\n\n    /*Step 1: head is ALREADY the address of main's head pointer. Start trav there.*/\n    trav = head;\n\n    /*Given: walk the list through trav (levels 35-38 take this loop apart).*/\n    while(*trav != NULL){\n        printf(\"%d \", (*trav)->data);\n        trav = &(*trav)->next;\n    }\n    printf(\"\\n\");\n\n    /*Step 2: The walk is over: trav holds the address of the LAST next field (or of main's head\n              when the list is empty), and that pointer is NULL. Check it: if *trav is NULL,\n              print \"trav ends on a NULL link\".*/\n    if(*trav == NULL){\n        printf(\"trav ends on a NULL link\\n\");\n    }\n}\n\n/* ==========================================\n   --- PROVIDED FUNCTIONS ---\n   ========================================== */\n\nvoid readList(LinkedList* head) {\n    /*Reads a count, then that many numbers, and puts them in the list in that order.*/\n    LinkedList temp;\n    LinkedList* trav;\n    int count, i, value;\n\n    *head = NULL;\n    trav = head;\n    if(scanf(\"%d\", &count) == 1){\n        for(i = 0; i < count; i++){\n            if(scanf(\"%d\", &value) == 1){\n                temp = malloc(sizeof(node));\n                if(temp != NULL){\n                    temp->data = value;\n                    temp->next = NULL;\n                    *trav = temp;\n                    trav = &temp->next;\n                }\n            }\n        }\n    }\n}\n\nvoid freeList(LinkedList* head) {\n    /*Deletes every node, one at a time from the front. When done, *head is NULL.*/\n    LinkedList temp;\n\n    while(*head != NULL){\n        temp = *head;\n        *head = temp->next;\n        free(temp);\n    }\n}\n"
+   },
+   {
+    "name": "linkedList",
+    "ext": ".h",
+    "starterCode": "#ifndef LINKEDLIST_H\n#define LINKEDLIST_H\n\ntypedef struct node {\n    int data;\n    struct node* next;\n} node, *LinkedList;\n\n/* --- PROTOTYPES --- */\nvoid walkVia(LinkedList* head);\nvoid readList(LinkedList* head);\nvoid freeList(LinkedList* head);\n\n#endif\n",
+    "code": "#ifndef LINKEDLIST_H\n#define LINKEDLIST_H\n\ntypedef struct node {\n    int data;\n    struct node* next;\n} node, *LinkedList;\n\n/* --- PROTOTYPES --- */\nvoid walkVia(LinkedList* head);\nvoid readList(LinkedList* head);\nvoid freeList(LinkedList* head);\n\n#endif\n"
+   }
+  ],
+  "tests": [
+   {
+    "name": "Test 1",
+    "stdin": "3\n4 8 15\n",
+    "expected": "4 8 15\ntrav ends on a NULL link"
+   },
+   {
+    "name": "Test 2",
+    "stdin": "0\n",
+    "expected": "\ntrav ends on a NULL link"
+   },
+   {
+    "name": "Test 3",
+    "stdin": "1\n42\n",
+    "expected": "42\ntrav ends on a NULL link"
+   }
+  ],
+  "tasks": [
+   {
+    "id": "t1",
+    "title": "Start at head",
+    "instruction": "Under Step 1, start <code>trav</code> at <code>head</code>.",
+    "why": "head is a LinkedList*, the same type as trav: it already holds the address of main's pointer.",
+    "file": "main.c",
+    "scope": "walkVia",
+    "checks": [
+     {
+      "kind": "has",
+      "text": "trav = head;"
+     },
+     {
+      "kind": "mistake",
+      "text": "trav = &head;",
+      "say": "head is already a LinkedList*. <code>&amp;head</code> is the address of this function's own parameter (a LinkedList**): one star too many."
+     }
+    ],
+    "order": "after-previous",
+    "run": null,
+    "pass": "trav starts on main's head pointer. Still incomplete: see where the walk ends.",
+    "hints": [
+     "No &amp; this time.",
+     "trav = head;",
+     null
+    ]
+   },
+   {
+    "id": "t2",
+    "title": "A NULL link",
+    "instruction": "Under Step 2, print <code>trav ends on a NULL link</code> when <code>*trav</code> is <code>NULL</code>.",
+    "why": "The walk ends with trav on the link that is NULL: the end of the list. A new last node goes exactly there (level 40).",
+    "file": "main.c",
+    "scope": "walkVia",
+    "checks": [
+     {
+      "kind": "has",
+      "text": "if(*trav == NULL){ printf(\"trav ends on a NULL link\\n\");"
+     }
+    ],
+    "order": "after-previous",
+    "run": null,
+    "pass": "trav stops ON the NULL link, not on a node. That is the whole idea of insertLast.",
+    "hints": [
+     "if(*trav == NULL){ ... }",
+     "printf(\"trav ends on a NULL link\\n\");",
+     null
+    ]
+   }
+  ],
+  "taskSettings": {
+   "intro": "",
+   "runChecks": true,
+   "recheck": true,
+   "showAnswerAfter": 3
+  }
+ },
+ {
+  "id": "pg-035",
+  "n": 35,
+  "title": "Lv 035 · The stop: *trav != NULL",
+  "name": "The stop: *trav != NULL",
+  "world": 4,
+  "notes": "trav² is never NULL: it always holds the address of some pointer. What becomes NULL is\nthe pointer it leads to, at the end of the list. So the stop is *trav != NULL.\n\nRead it as \"the link trav is on leads to a node\".",
+  "boss": false,
+  "memcount": false,
+  "write": [
+   "countVia"
+  ],
+  "header": "linkedList.h",
+  "reqs": null,
+  "files": [
+   {
+    "name": "main",
+    "ext": ".c",
+    "starterCode": "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n#include \"linkedList.h\"\n\n/* LEVEL NOTES -- Lv 035 -- The stop: *trav != NULL\n   trav² is never NULL: it always holds the address of some pointer. What becomes NULL is\n   the pointer it leads to, at the end of the list. So the stop is *trav != NULL.\n\n   Read it as \"the link trav is on leads to a node\".\n*/\n\nint main(void) {\n    LinkedList head;\n\n    readList(&head);\n    displayList(head);\n    printf(\"Count: %d\\n\", countVia(&head));\n    freeList(&head);\n    return 0;\n}\n\n/* ==========================================\n   --- STUDENT IMPLEMENTATION AREA ---\n   ========================================== */\n\nint countVia(LinkedList* head) {\n    LinkedList* trav;\n    int count;\n\n    count = 0;\n    /*Step 1: Count the nodes, walking with trav². Start at head; stop when the link trav is on\n              is NULL.*/\n\n    return count;\n}\n\n/* ==========================================\n   --- PROVIDED FUNCTIONS ---\n   ========================================== */\n\nvoid readList(LinkedList* head) {\n    /*Reads a count, then that many numbers, and puts them in the list in that order.*/\n    LinkedList temp;\n    LinkedList* trav;\n    int count, i, value;\n\n    *head = NULL;\n    trav = head;\n    if(scanf(\"%d\", &count) == 1){\n        for(i = 0; i < count; i++){\n            if(scanf(\"%d\", &value) == 1){\n                temp = malloc(sizeof(node));\n                if(temp != NULL){\n                    temp->data = value;\n                    temp->next = NULL;\n                    *trav = temp;\n                    trav = &temp->next;\n                }\n            }\n        }\n    }\n}\n\nvoid displayList(LinkedList head) {\n    /*SESE: an if-else for the empty list instead of an early return.*/\n    printf(\"List: \");\n    if(head == NULL){\n        printf(\"(empty)\\n\");\n    }else{\n        for(; head != NULL; head = head->next){\n            printf(\"%d%s\", head->data, (head->next != NULL) ? \", \" : \"\\n\");\n        }\n    }\n}\n\nvoid freeList(LinkedList* head) {\n    /*Deletes every node, one at a time from the front. When done, *head is NULL.*/\n    LinkedList temp;\n\n    while(*head != NULL){\n        temp = *head;\n        *head = temp->next;\n        free(temp);\n    }\n}\n",
+    "code": "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n#include \"linkedList.h\"\n\n/* LEVEL NOTES -- Lv 035 -- The stop: *trav != NULL\n   trav² is never NULL: it always holds the address of some pointer. What becomes NULL is\n   the pointer it leads to, at the end of the list. So the stop is *trav != NULL.\n\n   Read it as \"the link trav is on leads to a node\".\n*/\n\nint main(void) {\n    LinkedList head;\n\n    readList(&head);\n    displayList(head);\n    printf(\"Count: %d\\n\", countVia(&head));\n    freeList(&head);\n    return 0;\n}\n\n/* ==========================================\n   --- STUDENT IMPLEMENTATION AREA ---\n   ========================================== */\n\nint countVia(LinkedList* head) {\n    LinkedList* trav;\n    int count;\n\n    count = 0;\n    /*Step 1: Count the nodes, walking with trav². Start at head; stop when the link trav is on\n              is NULL.*/\n    for(trav = head; *trav != NULL; trav = &(*trav)->next){\n        count++;\n    }\n\n    return count;\n}\n\n/* ==========================================\n   --- PROVIDED FUNCTIONS ---\n   ========================================== */\n\nvoid readList(LinkedList* head) {\n    /*Reads a count, then that many numbers, and puts them in the list in that order.*/\n    LinkedList temp;\n    LinkedList* trav;\n    int count, i, value;\n\n    *head = NULL;\n    trav = head;\n    if(scanf(\"%d\", &count) == 1){\n        for(i = 0; i < count; i++){\n            if(scanf(\"%d\", &value) == 1){\n                temp = malloc(sizeof(node));\n                if(temp != NULL){\n                    temp->data = value;\n                    temp->next = NULL;\n                    *trav = temp;\n                    trav = &temp->next;\n                }\n            }\n        }\n    }\n}\n\nvoid displayList(LinkedList head) {\n    /*SESE: an if-else for the empty list instead of an early return.*/\n    printf(\"List: \");\n    if(head == NULL){\n        printf(\"(empty)\\n\");\n    }else{\n        for(; head != NULL; head = head->next){\n            printf(\"%d%s\", head->data, (head->next != NULL) ? \", \" : \"\\n\");\n        }\n    }\n}\n\nvoid freeList(LinkedList* head) {\n    /*Deletes every node, one at a time from the front. When done, *head is NULL.*/\n    LinkedList temp;\n\n    while(*head != NULL){\n        temp = *head;\n        *head = temp->next;\n        free(temp);\n    }\n}\n"
+   },
+   {
+    "name": "linkedList",
+    "ext": ".h",
+    "starterCode": "#ifndef LINKEDLIST_H\n#define LINKEDLIST_H\n\ntypedef struct node {\n    int data;\n    struct node* next;\n} node, *LinkedList;\n\n/* --- PROTOTYPES --- */\nint countVia(LinkedList* head);\nvoid readList(LinkedList* head);\nvoid displayList(LinkedList head);\nvoid freeList(LinkedList* head);\n\n#endif\n",
+    "code": "#ifndef LINKEDLIST_H\n#define LINKEDLIST_H\n\ntypedef struct node {\n    int data;\n    struct node* next;\n} node, *LinkedList;\n\n/* --- PROTOTYPES --- */\nint countVia(LinkedList* head);\nvoid readList(LinkedList* head);\nvoid displayList(LinkedList head);\nvoid freeList(LinkedList* head);\n\n#endif\n"
+   }
+  ],
+  "tests": [
+   {
+    "name": "Test 1",
+    "stdin": "3\n4 8 15\n",
+    "expected": "List: 4, 8, 15\nCount: 3"
+   },
+   {
+    "name": "Test 2",
+    "stdin": "0\n",
+    "expected": "List: (empty)\nCount: 0"
+   },
+   {
+    "name": "Test 3",
+    "stdin": "5\n1 2 3 4 5\n",
+    "expected": "List: 1, 2, 3, 4, 5\nCount: 5"
+   }
+  ],
+  "tasks": [
+   {
+    "id": "t1",
+    "title": "The start",
+    "instruction": "Under Step 1, open the for with its start: <code>for(trav = head;</code>",
+    "why": "As in level 34: head is already a LinkedList*.",
+    "file": "main.c",
+    "scope": "countVia",
+    "checks": [
+     {
+      "kind": "has",
+      "text": "for(trav = head;"
+     },
+     {
+      "kind": "mistake",
+      "text": "trav = &head",
+      "say": "head is already a LinkedList*: <code>trav = head</code>."
+     }
+    ],
+    "order": "after-previous",
+    "run": null,
+    "pass": "Still incomplete: the stop.",
+    "hints": [
+     "No &amp;.",
+     "for(trav = head;",
+     null
+    ]
+   },
+   {
+    "id": "t2",
+    "title": "The stop",
+    "instruction": "Add the stop: <code>*trav != NULL;</code>",
+    "why": "The pointer trav leads to is NULL only at the end of the list.",
+    "file": "main.c",
+    "scope": "countVia",
+    "checks": [
+     {
+      "kind": "has",
+      "text": "for(trav = head; *trav != NULL;"
+     },
+     {
+      "kind": "mistake",
+      "text": "; trav != NULL",
+      "say": "trav is never NULL: it always holds the address of SOME pointer (head, or a next field). The question is whether that pointer is NULL: <code>*trav != NULL</code>."
+     },
+     {
+      "kind": "mistake",
+      "text": "(trav != NULL",
+      "say": "trav is never NULL: it always holds the address of SOME pointer (head, or a next field). The question is whether that pointer is NULL: <code>*trav != NULL</code>."
+     }
+    ],
+    "order": "after-previous",
+    "same": true,
+    "run": null,
+    "pass": "Still incomplete: the step and the counting.",
+    "hints": [
+     "Ask about the pointer trav leads to.",
+     "for(trav = head; *trav != NULL;",
+     null
+    ]
+   },
+   {
+    "id": "t3",
+    "title": "Step and count",
+    "instruction": "Finish the line with the step <code>trav = &amp;(*trav)-&gt;next</code> (levels 36-38 take it apart), add 1 to <code>count</code> in the body, and close the loop.",
+    "why": "One pass per node, as before; only the walker changed.",
+    "file": "main.c",
+    "scope": "countVia",
+    "checks": [
+     {
+      "kind": "has",
+      "text": "for(trav = head; *trav != NULL; trav = &(*trav)->next){"
+     },
+     {
+      "kind": "has",
+      "text": "count++;",
+      "alts": [
+       "count = count + 1;",
+       "count += 1;",
+       "++count;"
+      ]
+     },
+     {
+      "kind": "mistake",
+      "text": "trav = (*trav)->next",
+      "say": "<code>(*trav)-&gt;next</code> is a NODE pointer (a LinkedList), but trav holds the ADDRESS of a pointer (a LinkedList*). Take the address of that next field: <code>&amp;(*trav)-&gt;next</code>."
+     }
+    ],
+    "order": "after-previous",
+    "same": true,
+    "run": null,
+    "pass": "A trav² walk. Next: what <code>(*trav)</code> is.",
+    "hints": [
+     "trav = &amp;(*trav)-&gt;next){",
+     "count++; then }",
+     null
+    ]
+   }
+  ],
+  "taskSettings": {
+   "intro": "",
+   "runChecks": true,
+   "recheck": true,
+   "showAnswerAfter": 3
+  }
+ },
+ {
+  "id": "pg-036",
+  "n": 36,
+  "title": "Lv 036 · (*trav)->data.studID",
+  "name": "(*trav)->data.studID",
+  "world": 4,
+  "notes": "*trav is the pointer trav leads to: a node pointer. So (*trav)->data is that node's\nrecord, and (*trav)->data.studID one of its fields. The brackets matter: -> is done before *.\n\nThis is the exact shape of the exam's search: strcmp((*trav)->data.studID, id).\nThe loop is given; this level builds one line of its body, piece by piece.",
+  "boss": false,
+  "memcount": false,
+  "write": [
+   "listIDs"
+  ],
+  "header": "students.h",
+  "reqs": null,
+  "files": [
+   {
+    "name": "main",
+    "ext": ".c",
+    "starterCode": "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n#include \"students.h\"\n\n/* LEVEL NOTES -- Lv 036 -- (*trav)->data.studID\n   *trav is the pointer trav leads to: a node pointer. So (*trav)->data is that node's\n   record, and (*trav)->data.studID one of its fields. The brackets matter: -> is done before *.\n\n   This is the exact shape of the exam's search: strcmp((*trav)->data.studID, id).\n   The loop is given; this level builds one line of its body, piece by piece.\n*/\n\nint main(void) {\n    StudentList head;\n\n    readStudents(&head);\n    listIDs(&head);\n    freeStudents(&head);\n    return 0;\n}\n\n/* ==========================================\n   --- STUDENT IMPLEMENTATION AREA ---\n   ========================================== */\n\nvoid listIDs(StudentList* head) {\n    StudentList* trav;\n\n    for(trav = head; *trav != NULL; trav = &(*trav)->next){\n        /*Step 1: Print each student as \"S2401 Ana\" with printf(\"%s %s\\n\", ...). The node\n                  pointer is (*trav); its record is (*trav)->data.*/\n    }\n}\n\n/* ==========================================\n   --- PROVIDED FUNCTIONS ---\n   ========================================== */\n\nvoid readStudents(StudentList* head) {\n    /*Reads a count, then one \"studID name hasPaid\" per line, in that order.*/\n    StudentList temp;\n    StudentList* trav;\n    Student s;\n    int count, i;\n\n    *head = NULL;\n    trav = head;\n    if(scanf(\"%d\", &count) == 1){\n        for(i = 0; i < count; i++){\n            if(scanf(\"%8s %32s %d\", s.studID, s.name, &s.hasPaid) == 3){\n                temp = malloc(sizeof(studNode));\n                if(temp != NULL){\n                    temp->data = s;\n                    temp->next = NULL;\n                    *trav = temp;\n                    trav = &temp->next;\n                }\n            }\n        }\n    }\n}\n\nvoid freeStudents(StudentList* head) {\n    StudentList temp;\n\n    while(*head != NULL){\n        temp = *head;\n        *head = temp->next;\n        free(temp);\n    }\n}\n",
+    "code": "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n#include \"students.h\"\n\n/* LEVEL NOTES -- Lv 036 -- (*trav)->data.studID\n   *trav is the pointer trav leads to: a node pointer. So (*trav)->data is that node's\n   record, and (*trav)->data.studID one of its fields. The brackets matter: -> is done before *.\n\n   This is the exact shape of the exam's search: strcmp((*trav)->data.studID, id).\n   The loop is given; this level builds one line of its body, piece by piece.\n*/\n\nint main(void) {\n    StudentList head;\n\n    readStudents(&head);\n    listIDs(&head);\n    freeStudents(&head);\n    return 0;\n}\n\n/* ==========================================\n   --- STUDENT IMPLEMENTATION AREA ---\n   ========================================== */\n\nvoid listIDs(StudentList* head) {\n    StudentList* trav;\n\n    for(trav = head; *trav != NULL; trav = &(*trav)->next){\n        /*Step 1: Print each student as \"S2401 Ana\" with printf(\"%s %s\\n\", ...). The node\n                  pointer is (*trav); its record is (*trav)->data.*/\n        printf(\"%s %s\\n\", (*trav)->data.studID, (*trav)->data.name);\n    }\n}\n\n/* ==========================================\n   --- PROVIDED FUNCTIONS ---\n   ========================================== */\n\nvoid readStudents(StudentList* head) {\n    /*Reads a count, then one \"studID name hasPaid\" per line, in that order.*/\n    StudentList temp;\n    StudentList* trav;\n    Student s;\n    int count, i;\n\n    *head = NULL;\n    trav = head;\n    if(scanf(\"%d\", &count) == 1){\n        for(i = 0; i < count; i++){\n            if(scanf(\"%8s %32s %d\", s.studID, s.name, &s.hasPaid) == 3){\n                temp = malloc(sizeof(studNode));\n                if(temp != NULL){\n                    temp->data = s;\n                    temp->next = NULL;\n                    *trav = temp;\n                    trav = &temp->next;\n                }\n            }\n        }\n    }\n}\n\nvoid freeStudents(StudentList* head) {\n    StudentList temp;\n\n    while(*head != NULL){\n        temp = *head;\n        *head = temp->next;\n        free(temp);\n    }\n}\n"
+   },
+   {
+    "name": "students",
+    "ext": ".h",
+    "starterCode": "#ifndef STUDENTS_H\n#define STUDENTS_H\n\ntypedef struct {\n    char studID[9];\n    char name[33];\n    int hasPaid; /* 1 if paid, 0 if unpaid */\n} Student;\n\ntypedef struct studNode {\n    Student data;\n    struct studNode* next;\n} studNode, *StudentList;\n\n/* --- PROTOTYPES --- */\nvoid listIDs(StudentList* head);\nvoid readStudents(StudentList* head);\nvoid freeStudents(StudentList* head);\n\n#endif\n",
+    "code": "#ifndef STUDENTS_H\n#define STUDENTS_H\n\ntypedef struct {\n    char studID[9];\n    char name[33];\n    int hasPaid; /* 1 if paid, 0 if unpaid */\n} Student;\n\ntypedef struct studNode {\n    Student data;\n    struct studNode* next;\n} studNode, *StudentList;\n\n/* --- PROTOTYPES --- */\nvoid listIDs(StudentList* head);\nvoid readStudents(StudentList* head);\nvoid freeStudents(StudentList* head);\n\n#endif\n"
+   }
+  ],
+  "tests": [
+   {
+    "name": "Test 1",
+    "stdin": "3\nS2401 Ana 1\nS2399 Ben 0\nS2410 Carla 1\n",
+    "expected": "S2401 Ana\nS2399 Ben\nS2410 Carla"
+   },
+   {
+    "name": "Test 2",
+    "stdin": "1\nS1000 Dino 0\n",
+    "expected": "S1000 Dino"
+   },
+   {
+    "name": "Test 3",
+    "stdin": "0\n",
+    "expected": ""
+   }
+  ],
+  "tasks": [
+   {
+    "id": "t1",
+    "title": "The node pointer",
+    "instruction": "Under Step 1, start the line: <code>printf(\"%s %s\n\", (*trav)</code> -- just the node pointer so far.",
+    "why": "<code>*trav</code> is the pointer trav leads to, a StudentList. The brackets keep the star with trav.",
+    "file": "main.c",
+    "scope": "listIDs",
+    "checks": [
+     {
+      "kind": "has",
+      "text": "printf(\"%s %s\\n\", (*trav)"
+     }
+    ],
+    "order": "after-previous",
+    "run": null,
+    "pass": "That is the node pointer. Still incomplete: get to its record.",
+    "hints": [
+     "One star, in brackets.",
+     "printf(\"%s %s\\n\", (*trav)",
+     null
+    ]
+   },
+   {
+    "id": "t2",
+    "title": "Its record's ID",
+    "instruction": "Grow the first argument: <code>(*trav)-&gt;data.studID</code>",
+    "why": "Arrow after the pointer (into the node), dot after the struct (into the record).",
+    "file": "main.c",
+    "scope": "listIDs",
+    "checks": [
+     {
+      "kind": "has",
+      "text": "printf(\"%s %s\\n\", (*trav)->data.studID"
+     },
+     {
+      "kind": "mistake",
+      "text": "*trav->data",
+      "say": "<code>-&gt;</code> is done before <code>*</code>, so <code>*trav-&gt;data</code> means <code>*(trav-&gt;data)</code>, and trav has no data: it is the address of a pointer. Bracket the star: <code>(*trav)-&gt;data</code>."
+     },
+     {
+      "kind": "mistake",
+      "text": "trav->data",
+      "say": "trav holds the address of a POINTER, not of a node. One star first: <code>(*trav)-&gt;data</code>."
+     }
+    ],
+    "order": "after-previous",
+    "same": true,
+    "run": null,
+    "pass": "The ID. Still incomplete: the name.",
+    "hints": [
+     "-&gt;data, then .studID",
+     "printf(\"%s %s\\n\", (*trav)-&gt;data.studID",
+     null
+    ]
+   },
+   {
+    "id": "t3",
+    "title": "And the name",
+    "instruction": "Finish the line: a second argument <code>(*trav)-&gt;data.name</code>, then <code>);</code>",
+    "why": "Same path, another field.",
+    "file": "main.c",
+    "scope": "listIDs",
+    "checks": [
+     {
+      "kind": "has",
+      "text": "printf(\"%s %s\\n\", (*trav)->data.studID, (*trav)->data.name);"
+     }
+    ],
+    "order": "after-previous",
+    "same": true,
+    "run": null,
+    "pass": "<code>(*trav)-&gt;data.&lt;field&gt;</code>: you will write it in every exam function.",
+    "hints": [
+     "(*trav)-&gt;data.name",
+     "printf(\"%s %s\\n\", (*trav)-&gt;data.studID, (*trav)-&gt;data.name);",
+     null
+    ]
+   }
+  ],
+  "taskSettings": {
+   "intro": "",
+   "runChecks": true,
+   "recheck": true,
+   "showAnswerAfter": 3
+  }
+ },
+ {
+  "id": "pg-037",
+  "n": 37,
+  "title": "Lv 037 · (*trav)->next",
+  "name": "(*trav)->next",
+  "world": 4,
+  "notes": "(*trav)->next is the next field of the node *trav leads to: the pointer to the FOLLOWING\nnode. It is NULL on the last node.\n\nLevel 38 takes its address to make the step. Here, read it: which node comes after\nwhich.",
+  "boss": false,
+  "memcount": false,
+  "write": [
+   "showPairs"
+  ],
+  "header": "linkedList.h",
+  "reqs": null,
+  "files": [
+   {
+    "name": "main",
+    "ext": ".c",
+    "starterCode": "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n#include \"linkedList.h\"\n\n/* LEVEL NOTES -- Lv 037 -- (*trav)->next\n   (*trav)->next is the next field of the node *trav leads to: the pointer to the FOLLOWING\n   node. It is NULL on the last node.\n\n   Level 38 takes its address to make the step. Here, read it: which node comes after\n   which.\n*/\n\nint main(void) {\n    LinkedList head;\n\n    readList(&head);\n    displayList(head);\n    showPairs(&head);\n    freeList(&head);\n    return 0;\n}\n\n/* ==========================================\n   --- STUDENT IMPLEMENTATION AREA ---\n   ========================================== */\n\nvoid showPairs(LinkedList* head) {\n    LinkedList* trav;\n\n    for(trav = head; *trav != NULL; trav = &(*trav)->next){\n        /*Step 1: If this node has a node after it, print \"4 comes before 8\", else print\n                  \"15 is the last\".*/\n    }\n}\n\n/* ==========================================\n   --- PROVIDED FUNCTIONS ---\n   ========================================== */\n\nvoid readList(LinkedList* head) {\n    /*Reads a count, then that many numbers, and puts them in the list in that order.*/\n    LinkedList temp;\n    LinkedList* trav;\n    int count, i, value;\n\n    *head = NULL;\n    trav = head;\n    if(scanf(\"%d\", &count) == 1){\n        for(i = 0; i < count; i++){\n            if(scanf(\"%d\", &value) == 1){\n                temp = malloc(sizeof(node));\n                if(temp != NULL){\n                    temp->data = value;\n                    temp->next = NULL;\n                    *trav = temp;\n                    trav = &temp->next;\n                }\n            }\n        }\n    }\n}\n\nvoid displayList(LinkedList head) {\n    /*SESE: an if-else for the empty list instead of an early return.*/\n    printf(\"List: \");\n    if(head == NULL){\n        printf(\"(empty)\\n\");\n    }else{\n        for(; head != NULL; head = head->next){\n            printf(\"%d%s\", head->data, (head->next != NULL) ? \", \" : \"\\n\");\n        }\n    }\n}\n\nvoid freeList(LinkedList* head) {\n    /*Deletes every node, one at a time from the front. When done, *head is NULL.*/\n    LinkedList temp;\n\n    while(*head != NULL){\n        temp = *head;\n        *head = temp->next;\n        free(temp);\n    }\n}\n",
+    "code": "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n#include \"linkedList.h\"\n\n/* LEVEL NOTES -- Lv 037 -- (*trav)->next\n   (*trav)->next is the next field of the node *trav leads to: the pointer to the FOLLOWING\n   node. It is NULL on the last node.\n\n   Level 38 takes its address to make the step. Here, read it: which node comes after\n   which.\n*/\n\nint main(void) {\n    LinkedList head;\n\n    readList(&head);\n    displayList(head);\n    showPairs(&head);\n    freeList(&head);\n    return 0;\n}\n\n/* ==========================================\n   --- STUDENT IMPLEMENTATION AREA ---\n   ========================================== */\n\nvoid showPairs(LinkedList* head) {\n    LinkedList* trav;\n\n    for(trav = head; *trav != NULL; trav = &(*trav)->next){\n        /*Step 1: If this node has a node after it, print \"4 comes before 8\", else print\n                  \"15 is the last\".*/\n        if((*trav)->next != NULL){\n            printf(\"%d comes before %d\\n\", (*trav)->data, (*trav)->next->data);\n        }else{\n            printf(\"%d is the last\\n\", (*trav)->data);\n        }\n    }\n}\n\n/* ==========================================\n   --- PROVIDED FUNCTIONS ---\n   ========================================== */\n\nvoid readList(LinkedList* head) {\n    /*Reads a count, then that many numbers, and puts them in the list in that order.*/\n    LinkedList temp;\n    LinkedList* trav;\n    int count, i, value;\n\n    *head = NULL;\n    trav = head;\n    if(scanf(\"%d\", &count) == 1){\n        for(i = 0; i < count; i++){\n            if(scanf(\"%d\", &value) == 1){\n                temp = malloc(sizeof(node));\n                if(temp != NULL){\n                    temp->data = value;\n                    temp->next = NULL;\n                    *trav = temp;\n                    trav = &temp->next;\n                }\n            }\n        }\n    }\n}\n\nvoid displayList(LinkedList head) {\n    /*SESE: an if-else for the empty list instead of an early return.*/\n    printf(\"List: \");\n    if(head == NULL){\n        printf(\"(empty)\\n\");\n    }else{\n        for(; head != NULL; head = head->next){\n            printf(\"%d%s\", head->data, (head->next != NULL) ? \", \" : \"\\n\");\n        }\n    }\n}\n\nvoid freeList(LinkedList* head) {\n    /*Deletes every node, one at a time from the front. When done, *head is NULL.*/\n    LinkedList temp;\n\n    while(*head != NULL){\n        temp = *head;\n        *head = temp->next;\n        free(temp);\n    }\n}\n"
+   },
+   {
+    "name": "linkedList",
+    "ext": ".h",
+    "starterCode": "#ifndef LINKEDLIST_H\n#define LINKEDLIST_H\n\ntypedef struct node {\n    int data;\n    struct node* next;\n} node, *LinkedList;\n\n/* --- PROTOTYPES --- */\nvoid showPairs(LinkedList* head);\nvoid readList(LinkedList* head);\nvoid displayList(LinkedList head);\nvoid freeList(LinkedList* head);\n\n#endif\n",
+    "code": "#ifndef LINKEDLIST_H\n#define LINKEDLIST_H\n\ntypedef struct node {\n    int data;\n    struct node* next;\n} node, *LinkedList;\n\n/* --- PROTOTYPES --- */\nvoid showPairs(LinkedList* head);\nvoid readList(LinkedList* head);\nvoid displayList(LinkedList head);\nvoid freeList(LinkedList* head);\n\n#endif\n"
+   }
+  ],
+  "tests": [
+   {
+    "name": "Test 1",
+    "stdin": "3\n4 8 15\n",
+    "expected": "List: 4, 8, 15\n4 comes before 8\n8 comes before 15\n15 is the last"
+   },
+   {
+    "name": "Test 2",
+    "stdin": "1\n42\n",
+    "expected": "List: 42\n42 is the last"
+   },
+   {
+    "name": "Test 3",
+    "stdin": "0\n",
+    "expected": "List: (empty)"
+   }
+  ],
+  "tasks": [
+   {
+    "id": "t1",
+    "title": "The node pointer",
+    "instruction": "Under Step 1, start the if with the node pointer: <code>if((*trav)</code>",
+    "why": "<code>(*trav)</code> is the node trav's link leads to.",
+    "file": "main.c",
+    "scope": "showPairs",
+    "checks": [
+     {
+      "kind": "has",
+      "text": "if((*trav)"
+     }
+    ],
+    "order": "after-previous",
+    "run": null,
+    "pass": "Still incomplete: its next field.",
+    "hints": [
+     "if((*trav)",
+     "One star, in brackets.",
+     null
+    ]
+   },
+   {
+    "id": "t2",
+    "title": "Its next",
+    "instruction": "Grow it: <code>if((*trav)-&gt;next != NULL){</code>",
+    "why": "<code>(*trav)-&gt;next</code> points at the node after this one, or is NULL on the last node.",
+    "file": "main.c",
+    "scope": "showPairs",
+    "checks": [
+     {
+      "kind": "has",
+      "text": "if((*trav)->next != NULL){"
+     },
+     {
+      "kind": "mistake",
+      "text": "*trav->next",
+      "say": "<code>-&gt;</code> is done before <code>*</code>. Bracket the star: <code>(*trav)-&gt;next</code>."
+     }
+    ],
+    "order": "after-previous",
+    "same": true,
+    "run": null,
+    "pass": "Still incomplete: what to print.",
+    "hints": [
+     "-&gt;next, then != NULL",
+     "if((*trav)-&gt;next != NULL){",
+     null
+    ]
+   },
+   {
+    "id": "t3",
+    "title": "Print the pair",
+    "instruction": "Print <code>4 comes before 8</code> (the second number is <code>(*trav)-&gt;next-&gt;data</code>), else <code>15 is the last</code>.",
+    "why": "<code>(*trav)-&gt;next-&gt;data</code> is the data one node ahead, safe because the if checked that next is not NULL.",
+    "file": "main.c",
+    "scope": "showPairs",
+    "checks": [
+     {
+      "kind": "has",
+      "text": "printf(\"%d comes before %d\\n\", (*trav)->data, (*trav)->next->data); }else{ printf(\"%d is the last\\n\", (*trav)->data);"
+     }
+    ],
+    "order": "after-previous",
+    "run": null,
+    "pass": "You can read the next field through trav². Next: take its address.",
+    "hints": [
+     "(*trav)-&gt;next-&gt;data",
+     "}else{ printf(\"%d is the last\\n\", (*trav)-&gt;data); }",
+     null
+    ]
+   }
+  ],
+  "taskSettings": {
+   "intro": "",
+   "runChecks": true,
+   "recheck": true,
+   "showAnswerAfter": 3
+  }
+ },
+ {
+  "id": "pg-038",
+  "n": 38,
+  "title": "Lv 038 · The step: &(*trav)->next",
+  "name": "The step: &(*trav)->next",
+  "world": 4,
+  "notes": "trav must move to the NEXT LINK: the next field inside the node it leads to. That field\nis (*trav)->next, and its address is &(*trav)->next. The -> is done before the &, so &\ntakes the address of the whole (*trav)->next.\n\nWithout the &, you get the next NODE's address: a LinkedList, the wrong kind for trav.",
+  "boss": false,
+  "memcount": false,
+  "write": [
+   "sumVia"
+  ],
+  "header": "linkedList.h",
+  "reqs": null,
+  "files": [
+   {
+    "name": "main",
+    "ext": ".c",
+    "starterCode": "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n#include \"linkedList.h\"\n\n/* LEVEL NOTES -- Lv 038 -- The step: &(*trav)->next\n   trav must move to the NEXT LINK: the next field inside the node it leads to. That field\n   is (*trav)->next, and its address is &(*trav)->next. The -> is done before the &, so &\n   takes the address of the whole (*trav)->next.\n\n   Without the &, you get the next NODE's address: a LinkedList, the wrong kind for trav.\n*/\n\nint main(void) {\n    LinkedList head;\n\n    readList(&head);\n    displayList(head);\n    printf(\"Sum: %d\\n\", sumVia(&head));\n    freeList(&head);\n    return 0;\n}\n\n/* ==========================================\n   --- STUDENT IMPLEMENTATION AREA ---\n   ========================================== */\n\nint sumVia(LinkedList* head) {\n    LinkedList* trav;\n    int sum;\n\n    sum = 0;\n    /*Step 1: Add up the nodes, walking with trav². Build the step a piece at a time.*/\n\n    return sum;\n}\n\n/* ==========================================\n   --- PROVIDED FUNCTIONS ---\n   ========================================== */\n\nvoid readList(LinkedList* head) {\n    /*Reads a count, then that many numbers, and puts them in the list in that order.*/\n    LinkedList temp;\n    LinkedList* trav;\n    int count, i, value;\n\n    *head = NULL;\n    trav = head;\n    if(scanf(\"%d\", &count) == 1){\n        for(i = 0; i < count; i++){\n            if(scanf(\"%d\", &value) == 1){\n                temp = malloc(sizeof(node));\n                if(temp != NULL){\n                    temp->data = value;\n                    temp->next = NULL;\n                    *trav = temp;\n                    trav = &temp->next;\n                }\n            }\n        }\n    }\n}\n\nvoid displayList(LinkedList head) {\n    /*SESE: an if-else for the empty list instead of an early return.*/\n    printf(\"List: \");\n    if(head == NULL){\n        printf(\"(empty)\\n\");\n    }else{\n        for(; head != NULL; head = head->next){\n            printf(\"%d%s\", head->data, (head->next != NULL) ? \", \" : \"\\n\");\n        }\n    }\n}\n\nvoid freeList(LinkedList* head) {\n    /*Deletes every node, one at a time from the front. When done, *head is NULL.*/\n    LinkedList temp;\n\n    while(*head != NULL){\n        temp = *head;\n        *head = temp->next;\n        free(temp);\n    }\n}\n",
+    "code": "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n#include \"linkedList.h\"\n\n/* LEVEL NOTES -- Lv 038 -- The step: &(*trav)->next\n   trav must move to the NEXT LINK: the next field inside the node it leads to. That field\n   is (*trav)->next, and its address is &(*trav)->next. The -> is done before the &, so &\n   takes the address of the whole (*trav)->next.\n\n   Without the &, you get the next NODE's address: a LinkedList, the wrong kind for trav.\n*/\n\nint main(void) {\n    LinkedList head;\n\n    readList(&head);\n    displayList(head);\n    printf(\"Sum: %d\\n\", sumVia(&head));\n    freeList(&head);\n    return 0;\n}\n\n/* ==========================================\n   --- STUDENT IMPLEMENTATION AREA ---\n   ========================================== */\n\nint sumVia(LinkedList* head) {\n    LinkedList* trav;\n    int sum;\n\n    sum = 0;\n    /*Step 1: Add up the nodes, walking with trav². Build the step a piece at a time.*/\n    for(trav = head; *trav != NULL; trav = &(*trav)->next){\n        sum = sum + (*trav)->data;\n    }\n\n    return sum;\n}\n\n/* ==========================================\n   --- PROVIDED FUNCTIONS ---\n   ========================================== */\n\nvoid readList(LinkedList* head) {\n    /*Reads a count, then that many numbers, and puts them in the list in that order.*/\n    LinkedList temp;\n    LinkedList* trav;\n    int count, i, value;\n\n    *head = NULL;\n    trav = head;\n    if(scanf(\"%d\", &count) == 1){\n        for(i = 0; i < count; i++){\n            if(scanf(\"%d\", &value) == 1){\n                temp = malloc(sizeof(node));\n                if(temp != NULL){\n                    temp->data = value;\n                    temp->next = NULL;\n                    *trav = temp;\n                    trav = &temp->next;\n                }\n            }\n        }\n    }\n}\n\nvoid displayList(LinkedList head) {\n    /*SESE: an if-else for the empty list instead of an early return.*/\n    printf(\"List: \");\n    if(head == NULL){\n        printf(\"(empty)\\n\");\n    }else{\n        for(; head != NULL; head = head->next){\n            printf(\"%d%s\", head->data, (head->next != NULL) ? \", \" : \"\\n\");\n        }\n    }\n}\n\nvoid freeList(LinkedList* head) {\n    /*Deletes every node, one at a time from the front. When done, *head is NULL.*/\n    LinkedList temp;\n\n    while(*head != NULL){\n        temp = *head;\n        *head = temp->next;\n        free(temp);\n    }\n}\n"
+   },
+   {
+    "name": "linkedList",
+    "ext": ".h",
+    "starterCode": "#ifndef LINKEDLIST_H\n#define LINKEDLIST_H\n\ntypedef struct node {\n    int data;\n    struct node* next;\n} node, *LinkedList;\n\n/* --- PROTOTYPES --- */\nint sumVia(LinkedList* head);\nvoid readList(LinkedList* head);\nvoid displayList(LinkedList head);\nvoid freeList(LinkedList* head);\n\n#endif\n",
+    "code": "#ifndef LINKEDLIST_H\n#define LINKEDLIST_H\n\ntypedef struct node {\n    int data;\n    struct node* next;\n} node, *LinkedList;\n\n/* --- PROTOTYPES --- */\nint sumVia(LinkedList* head);\nvoid readList(LinkedList* head);\nvoid displayList(LinkedList head);\nvoid freeList(LinkedList* head);\n\n#endif\n"
+   }
+  ],
+  "tests": [
+   {
+    "name": "Test 1",
+    "stdin": "3\n4 8 15\n",
+    "expected": "List: 4, 8, 15\nSum: 27"
+   },
+   {
+    "name": "Test 2",
+    "stdin": "0\n",
+    "expected": "List: (empty)\nSum: 0"
+   },
+   {
+    "name": "Test 3",
+    "stdin": "4\n-1 -2 10 3\n",
+    "expected": "List: -1, -2, 10, 3\nSum: 10"
+   }
+  ],
+  "tasks": [
+   {
+    "id": "t1",
+    "title": "Start and stop",
+    "instruction": "Under Step 1, write the start and the stop: <code>for(trav = head; *trav != NULL;</code>",
+    "why": "As in level 35.",
+    "file": "main.c",
+    "scope": "sumVia",
+    "checks": [
+     {
+      "kind": "has",
+      "text": "for(trav = head; *trav != NULL;"
+     },
+     {
+      "kind": "mistake",
+      "text": "; trav != NULL",
+      "say": "trav is never NULL: it always holds the address of SOME pointer (head, or a next field). The question is whether that pointer is NULL: <code>*trav != NULL</code>."
+     },
+     {
+      "kind": "mistake",
+      "text": "(trav != NULL",
+      "say": "trav is never NULL: it always holds the address of SOME pointer (head, or a next field). The question is whether that pointer is NULL: <code>*trav != NULL</code>."
+     }
+    ],
+    "order": "after-previous",
+    "run": null,
+    "pass": "Still incomplete: the step.",
+    "hints": [
+     "for(trav = head; *trav != NULL;",
+     "The stop asks about *trav.",
+     null
+    ]
+   },
+   {
+    "id": "t2",
+    "title": "The & of a link",
+    "instruction": "Start the step: <code>trav = &amp;(*trav)</code> -- on its own that is just trav again, since &amp; undoes *.",
+    "why": "trav must always hold the address of a pointer. &amp; makes an address; next you choose WHICH pointer.",
+    "file": "main.c",
+    "scope": "sumVia",
+    "checks": [
+     {
+      "kind": "has",
+      "text": "for(trav = head; *trav != NULL; trav = &(*trav)"
+     },
+     {
+      "kind": "mistake",
+      "text": "trav = (*trav)->next",
+      "say": "<code>(*trav)-&gt;next</code> is a NODE pointer (a LinkedList), but trav holds the ADDRESS of a pointer (a LinkedList*). Take the address of that next field: <code>&amp;(*trav)-&gt;next</code>."
+     }
+    ],
+    "order": "after-previous",
+    "same": true,
+    "run": null,
+    "pass": "Still incomplete: point it one link on.",
+    "hints": [
+     "trav = &amp;(*trav)",
+     "The &amp; comes first.",
+     null
+    ]
+   },
+   {
+    "id": "t3",
+    "title": "The next link",
+    "instruction": "Add <code>-&gt;next</code> inside the step: <code>trav = &amp;(*trav)-&gt;next){</code>. In the body add <code>(*trav)-&gt;data</code> to <code>sum</code>, and close the loop.",
+    "why": "<code>&amp;(*trav)-&gt;next</code> is the address of the next field of the node trav leads to: the next link.",
+    "file": "main.c",
+    "scope": "sumVia",
+    "checks": [
+     {
+      "kind": "has",
+      "text": "for(trav = head; *trav != NULL; trav = &(*trav)->next){"
+     },
+     {
+      "kind": "has",
+      "text": "sum = sum + (*trav)->data;",
+      "alts": [
+       "sum += (*trav)->data;"
+      ]
+     },
+     {
+      "kind": "mistake",
+      "text": "trav = (*trav)->next",
+      "say": "<code>(*trav)-&gt;next</code> is a NODE pointer (a LinkedList), but trav holds the ADDRESS of a pointer (a LinkedList*). Take the address of that next field: <code>&amp;(*trav)-&gt;next</code>."
+     }
+    ],
+    "order": "after-previous",
+    "same": true,
+    "run": null,
+    "pass": "The step that every exam loop uses. Next: insertLast.",
+    "hints": [
+     "&amp;(*trav)-&gt;next",
+     "sum = sum + (*trav)-&gt;data; then }",
+     null
+    ]
+   }
+  ],
+  "taskSettings": {
+   "intro": "",
+   "runChecks": true,
+   "recheck": true,
+   "showAnswerAfter": 3
+  }
+ },
+ {
+  "id": "pg-039",
+  "n": 39,
+  "title": "Lv 039 · insertLast: walk to the end",
+  "name": "insertLast: walk to the end",
+  "world": 4,
+  "notes": "To add at the end, walk trav² until the link it is on is NULL: that NULL is the end of\nthe list, and the new node goes exactly there. The loop has nothing to do on the way, so\nits body is empty.\n\nThen *trav = temp hangs the node on that link (given here; level 40 is about it).",
+  "boss": false,
+  "memcount": false,
+  "write": [
+   "insertLast"
+  ],
+  "header": "linkedList.h",
+  "reqs": null,
+  "files": [
+   {
+    "name": "main",
+    "ext": ".c",
+    "starterCode": "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n#include \"linkedList.h\"\n\n/* LEVEL NOTES -- Lv 039 -- insertLast: walk to the end\n   To add at the end, walk trav² until the link it is on is NULL: that NULL is the end of\n   the list, and the new node goes exactly there. The loop has nothing to do on the way, so\n   its body is empty.\n\n   Then *trav = temp hangs the node on that link (given here; level 40 is about it).\n*/\n\nint main(void) {\n    LinkedList head;\n    int count, i, value;\n\n    head = NULL;\n    scanf(\"%d\", &count);\n    for(i = 0; i < count; i++){\n        scanf(\"%d\", &value);\n        insertLast(&head, value);\n    }\n    displayList(head);\n    freeList(&head);\n    return 0;\n}\n\n/* ==========================================\n   --- STUDENT IMPLEMENTATION AREA ---\n   ========================================== */\n\nvoid insertLast(LinkedList* head, int data) {\n    LinkedList temp;\n    LinkedList* trav;\n\n    /*Step 1: Walk trav to the NULL link at the end of the list. Empty body.*/\n\n    /*Given: make the node and hang it on that link.*/\n    temp = malloc(sizeof(node));\n    if(temp != NULL){\n        temp->data = data;\n        temp->next = NULL;\n        *trav = temp;\n    }\n}\n\n/* ==========================================\n   --- PROVIDED FUNCTIONS ---\n   ========================================== */\n\nvoid displayList(LinkedList head) {\n    /*SESE: an if-else for the empty list instead of an early return.*/\n    printf(\"List: \");\n    if(head == NULL){\n        printf(\"(empty)\\n\");\n    }else{\n        for(; head != NULL; head = head->next){\n            printf(\"%d%s\", head->data, (head->next != NULL) ? \", \" : \"\\n\");\n        }\n    }\n}\n\nvoid freeList(LinkedList* head) {\n    /*Deletes every node, one at a time from the front. When done, *head is NULL.*/\n    LinkedList temp;\n\n    while(*head != NULL){\n        temp = *head;\n        *head = temp->next;\n        free(temp);\n    }\n}\n",
+    "code": "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n#include \"linkedList.h\"\n\n/* LEVEL NOTES -- Lv 039 -- insertLast: walk to the end\n   To add at the end, walk trav² until the link it is on is NULL: that NULL is the end of\n   the list, and the new node goes exactly there. The loop has nothing to do on the way, so\n   its body is empty.\n\n   Then *trav = temp hangs the node on that link (given here; level 40 is about it).\n*/\n\nint main(void) {\n    LinkedList head;\n    int count, i, value;\n\n    head = NULL;\n    scanf(\"%d\", &count);\n    for(i = 0; i < count; i++){\n        scanf(\"%d\", &value);\n        insertLast(&head, value);\n    }\n    displayList(head);\n    freeList(&head);\n    return 0;\n}\n\n/* ==========================================\n   --- STUDENT IMPLEMENTATION AREA ---\n   ========================================== */\n\nvoid insertLast(LinkedList* head, int data) {\n    LinkedList temp;\n    LinkedList* trav;\n\n    /*Step 1: Walk trav to the NULL link at the end of the list. Empty body.*/\n    for(trav = head; *trav != NULL; trav = &(*trav)->next){}\n\n    /*Given: make the node and hang it on that link.*/\n    temp = malloc(sizeof(node));\n    if(temp != NULL){\n        temp->data = data;\n        temp->next = NULL;\n        *trav = temp;\n    }\n}\n\n/* ==========================================\n   --- PROVIDED FUNCTIONS ---\n   ========================================== */\n\nvoid displayList(LinkedList head) {\n    /*SESE: an if-else for the empty list instead of an early return.*/\n    printf(\"List: \");\n    if(head == NULL){\n        printf(\"(empty)\\n\");\n    }else{\n        for(; head != NULL; head = head->next){\n            printf(\"%d%s\", head->data, (head->next != NULL) ? \", \" : \"\\n\");\n        }\n    }\n}\n\nvoid freeList(LinkedList* head) {\n    /*Deletes every node, one at a time from the front. When done, *head is NULL.*/\n    LinkedList temp;\n\n    while(*head != NULL){\n        temp = *head;\n        *head = temp->next;\n        free(temp);\n    }\n}\n"
+   },
+   {
+    "name": "linkedList",
+    "ext": ".h",
+    "starterCode": "#ifndef LINKEDLIST_H\n#define LINKEDLIST_H\n\ntypedef struct node {\n    int data;\n    struct node* next;\n} node, *LinkedList;\n\n/* --- PROTOTYPES --- */\nvoid insertLast(LinkedList* head, int data);\nvoid displayList(LinkedList head);\nvoid freeList(LinkedList* head);\n\n#endif\n",
+    "code": "#ifndef LINKEDLIST_H\n#define LINKEDLIST_H\n\ntypedef struct node {\n    int data;\n    struct node* next;\n} node, *LinkedList;\n\n/* --- PROTOTYPES --- */\nvoid insertLast(LinkedList* head, int data);\nvoid displayList(LinkedList head);\nvoid freeList(LinkedList* head);\n\n#endif\n"
+   }
+  ],
+  "tests": [
+   {
+    "name": "Test 1",
+    "stdin": "3\n4 8 15\n",
+    "expected": "List: 4, 8, 15"
+   },
+   {
+    "name": "Test 2",
+    "stdin": "0\n",
+    "expected": "List: (empty)"
+   },
+   {
+    "name": "Test 3",
+    "stdin": "1\n42\n",
+    "expected": "List: 42"
+   }
+  ],
+  "tasks": [
+   {
+    "id": "t1",
+    "title": "Start and stop",
+    "instruction": "Under Step 1, write the start and the stop.",
+    "why": "Stop when the link trav is on is NULL: the end.",
+    "file": "main.c",
+    "scope": "insertLast",
+    "checks": [
+     {
+      "kind": "has",
+      "text": "for(trav = head; *trav != NULL;"
+     },
+     {
+      "kind": "mistake",
+      "text": "; trav != NULL",
+      "say": "trav is never NULL: it always holds the address of SOME pointer (head, or a next field). The question is whether that pointer is NULL: <code>*trav != NULL</code>."
+     },
+     {
+      "kind": "mistake",
+      "text": "(trav != NULL",
+      "say": "trav is never NULL: it always holds the address of SOME pointer (head, or a next field). The question is whether that pointer is NULL: <code>*trav != NULL</code>."
+     },
+     {
+      "kind": "mistake",
+      "text": "(*trav)->next != NULL",
+      "say": "That stops ON the last node, and on an empty list <code>(*trav)-&gt;next</code> reads through NULL. For insertLast, walk all the way to the NULL link: <code>*trav != NULL</code>."
+     }
+    ],
+    "order": "after-previous",
+    "run": null,
+    "pass": "Still incomplete: the step and the empty body.",
+    "hints": [
+     "for(trav = head; *trav != NULL;",
+     "No &amp; before head.",
+     null
+    ]
+   },
+   {
+    "id": "t2",
+    "title": "Step, empty body",
+    "instruction": "Finish with the step and an empty body: <code>trav = &amp;(*trav)-&gt;next){}</code>",
+    "why": "Nothing to do at each node: the loop only has to get trav to the end.",
+    "file": "main.c",
+    "scope": "insertLast",
+    "checks": [
+     {
+      "kind": "has",
+      "text": "for(trav = head; *trav != NULL; trav = &(*trav)->next){}",
+      "alts": [
+       "for(trav = head; *trav != NULL; trav = &(*trav)->next);"
+      ]
+     },
+     {
+      "kind": "mistake",
+      "text": "trav = (*trav)->next",
+      "say": "<code>(*trav)-&gt;next</code> is a NODE pointer (a LinkedList), but trav holds the ADDRESS of a pointer (a LinkedList*). Take the address of that next field: <code>&amp;(*trav)-&gt;next</code>."
+     }
+    ],
+    "order": "after-previous",
+    "same": true,
+    "run": null,
+    "pass": "trav ends on the NULL link and the given lines hang the node there. Next: that line.",
+    "hints": [
+     "trav = &amp;(*trav)-&gt;next){}",
+     "The body is {}.",
+     null
+    ]
+   }
+  ],
+  "taskSettings": {
+   "intro": "",
+   "runChecks": true,
+   "recheck": true,
+   "showAnswerAfter": 3
+  }
+ },
+ {
+  "id": "pg-040",
+  "n": 40,
+  "title": "Lv 040 · Linking at *trav",
+  "name": "Linking at *trav",
+  "world": 4,
+  "notes": "After the walk, *trav is the NULL pointer at the end: the last node's next, or main's\nhead on an empty list. Assigning to it hangs the new node there: *trav = temp.\n\nThere is no node at the end to call ->next on. The link itself is what changes.",
+  "boss": false,
+  "memcount": false,
+  "write": [
+   "insertLast"
+  ],
+  "header": "linkedList.h",
+  "reqs": null,
+  "files": [
+   {
+    "name": "main",
+    "ext": ".c",
+    "starterCode": "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n#include \"linkedList.h\"\n\n/* LEVEL NOTES -- Lv 040 -- Linking at *trav\n   After the walk, *trav is the NULL pointer at the end: the last node's next, or main's\n   head on an empty list. Assigning to it hangs the new node there: *trav = temp.\n\n   There is no node at the end to call ->next on. The link itself is what changes.\n*/\n\nint main(void) {\n    LinkedList head;\n    int count, i, value;\n\n    head = NULL;\n    scanf(\"%d\", &count);\n    for(i = 0; i < count; i++){\n        scanf(\"%d\", &value);\n        insertLast(&head, value);\n    }\n    displayList(head);\n    freeList(&head);\n    return 0;\n}\n\n/* ==========================================\n   --- STUDENT IMPLEMENTATION AREA ---\n   ========================================== */\n\nvoid insertLast(LinkedList* head, int data) {\n    LinkedList temp;\n    LinkedList* trav;\n\n    for(trav = head; *trav != NULL; trav = &(*trav)->next){}\n    temp = malloc(sizeof(node));\n    if(temp != NULL){\n        temp->data = data;\n        /*Step 1: The new node will be the last: nothing after it.*/\n\n        /*Step 2: Hang it on the NULL link trav is on.*/\n    }\n}\n\n/* ==========================================\n   --- PROVIDED FUNCTIONS ---\n   ========================================== */\n\nvoid displayList(LinkedList head) {\n    /*SESE: an if-else for the empty list instead of an early return.*/\n    printf(\"List: \");\n    if(head == NULL){\n        printf(\"(empty)\\n\");\n    }else{\n        for(; head != NULL; head = head->next){\n            printf(\"%d%s\", head->data, (head->next != NULL) ? \", \" : \"\\n\");\n        }\n    }\n}\n\nvoid freeList(LinkedList* head) {\n    /*Deletes every node, one at a time from the front. When done, *head is NULL.*/\n    LinkedList temp;\n\n    while(*head != NULL){\n        temp = *head;\n        *head = temp->next;\n        free(temp);\n    }\n}\n",
+    "code": "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n#include \"linkedList.h\"\n\n/* LEVEL NOTES -- Lv 040 -- Linking at *trav\n   After the walk, *trav is the NULL pointer at the end: the last node's next, or main's\n   head on an empty list. Assigning to it hangs the new node there: *trav = temp.\n\n   There is no node at the end to call ->next on. The link itself is what changes.\n*/\n\nint main(void) {\n    LinkedList head;\n    int count, i, value;\n\n    head = NULL;\n    scanf(\"%d\", &count);\n    for(i = 0; i < count; i++){\n        scanf(\"%d\", &value);\n        insertLast(&head, value);\n    }\n    displayList(head);\n    freeList(&head);\n    return 0;\n}\n\n/* ==========================================\n   --- STUDENT IMPLEMENTATION AREA ---\n   ========================================== */\n\nvoid insertLast(LinkedList* head, int data) {\n    LinkedList temp;\n    LinkedList* trav;\n\n    for(trav = head; *trav != NULL; trav = &(*trav)->next){}\n    temp = malloc(sizeof(node));\n    if(temp != NULL){\n        temp->data = data;\n        /*Step 1: The new node will be the last: nothing after it.*/\n            temp->next = NULL;\n\n        /*Step 2: Hang it on the NULL link trav is on.*/\n            *trav = temp;\n    }\n}\n\n/* ==========================================\n   --- PROVIDED FUNCTIONS ---\n   ========================================== */\n\nvoid displayList(LinkedList head) {\n    /*SESE: an if-else for the empty list instead of an early return.*/\n    printf(\"List: \");\n    if(head == NULL){\n        printf(\"(empty)\\n\");\n    }else{\n        for(; head != NULL; head = head->next){\n            printf(\"%d%s\", head->data, (head->next != NULL) ? \", \" : \"\\n\");\n        }\n    }\n}\n\nvoid freeList(LinkedList* head) {\n    /*Deletes every node, one at a time from the front. When done, *head is NULL.*/\n    LinkedList temp;\n\n    while(*head != NULL){\n        temp = *head;\n        *head = temp->next;\n        free(temp);\n    }\n}\n"
+   },
+   {
+    "name": "linkedList",
+    "ext": ".h",
+    "starterCode": "#ifndef LINKEDLIST_H\n#define LINKEDLIST_H\n\ntypedef struct node {\n    int data;\n    struct node* next;\n} node, *LinkedList;\n\n/* --- PROTOTYPES --- */\nvoid insertLast(LinkedList* head, int data);\nvoid displayList(LinkedList head);\nvoid freeList(LinkedList* head);\n\n#endif\n",
+    "code": "#ifndef LINKEDLIST_H\n#define LINKEDLIST_H\n\ntypedef struct node {\n    int data;\n    struct node* next;\n} node, *LinkedList;\n\n/* --- PROTOTYPES --- */\nvoid insertLast(LinkedList* head, int data);\nvoid displayList(LinkedList head);\nvoid freeList(LinkedList* head);\n\n#endif\n"
+   }
+  ],
+  "tests": [
+   {
+    "name": "Test 1",
+    "stdin": "3\n4 8 15\n",
+    "expected": "List: 4, 8, 15"
+   },
+   {
+    "name": "Test 2",
+    "stdin": "0\n",
+    "expected": "List: (empty)"
+   },
+   {
+    "name": "Test 3",
+    "stdin": "2\n9 1\n",
+    "expected": "List: 9, 1"
+   }
+  ],
+  "tasks": [
+   {
+    "id": "t1",
+    "title": "Nothing after it",
+    "instruction": "Under Step 1, set the new node's <code>next</code> to <code>NULL</code>.",
+    "why": "It goes at the end. (<code>*trav</code> is NULL here too, so <code>temp-&gt;next = *trav;</code> is the same thing.)",
+    "file": "main.c",
+    "scope": "insertLast",
+    "checks": [
+     {
+      "kind": "has",
+      "text": "temp->next = NULL;",
+      "alts": [
+       "temp->next = *trav;"
+      ]
+     }
+    ],
+    "order": "after-previous",
+    "run": null,
+    "pass": "Still incomplete: hang it on.",
+    "hints": [
+     "temp-&gt;next = NULL;",
+     "The last node's next is NULL.",
+     null
+    ]
+   },
+   {
+    "id": "t2",
+    "title": "Hang it on the link",
+    "instruction": "Under Step 2, make the link trav is on point at <code>temp</code>.",
+    "why": "<code>*trav</code> is the NULL pointer at the end of the list. Giving it temp's address joins temp to the list.",
+    "file": "main.c",
+    "scope": "insertLast",
+    "checks": [
+     {
+      "kind": "has",
+      "text": "*trav = temp;"
+     },
+     {
+      "kind": "mistake",
+      "text": "(*trav)->next = temp;",
+      "say": "<code>*trav</code> is NULL at the end of the walk: there is no node there to have a next. The NULL link itself takes temp: <code>*trav = temp;</code>"
+     },
+     {
+      "kind": "mistake",
+      "text": "; trav = temp;",
+      "say": "trav is the walker (a LinkedList*); changing it changes nothing in the list. Write through it: <code>*trav = temp;</code>"
+     }
+    ],
+    "order": "after-previous",
+    "run": null,
+    "pass": "insertLast is whole. Try it on an empty list (test 2): no special case needed. Level 41 says why.",
+    "hints": [
+     "Assign through trav.",
+     "*trav = temp;",
+     null
+    ]
+   }
+  ],
+  "taskSettings": {
+   "intro": "",
+   "runChecks": true,
+   "recheck": true,
+   "showAnswerAfter": 3
+  }
+ },
+ {
+  "id": "pg-041",
+  "n": 41,
+  "title": "Lv 041 · Why it works on an empty list",
+  "name": "Why it works on an empty list",
+  "world": 4,
+  "notes": "On an empty list, trav = head makes trav the address of main's head, and *head is NULL.\nThe loop runs zero times, and *trav = temp sets main's head to the new node.\n\nSo one function covers both cases: the first node and every node after it. That is what\ntrav² buys you, and why the exam code has no \"if the list is empty\" branch.",
+  "boss": false,
+  "memcount": false,
+  "write": [
+   "insertLast"
+  ],
+  "header": "linkedList.h",
+  "reqs": null,
+  "files": [
+   {
+    "name": "main",
+    "ext": ".c",
+    "starterCode": "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n#include \"linkedList.h\"\n\n/* LEVEL NOTES -- Lv 041 -- Why it works on an empty list\n   On an empty list, trav = head makes trav the address of main's head, and *head is NULL.\n   The loop runs zero times, and *trav = temp sets main's head to the new node.\n\n   So one function covers both cases: the first node and every node after it. That is what\n   trav² buys you, and why the exam code has no \"if the list is empty\" branch.\n*/\n\nint main(void) {\n    LinkedList head;\n    int count, i, value;\n\n    head = NULL;\n    displayList(head);\n    scanf(\"%d\", &count);\n    for(i = 0; i < count; i++){\n        scanf(\"%d\", &value);\n        insertLast(&head, value);\n        displayList(head);\n    }\n    freeList(&head);\n    return 0;\n}\n\n/* ==========================================\n   --- STUDENT IMPLEMENTATION AREA ---\n   ========================================== */\n\nvoid insertLast(LinkedList* head, int data) {\n    /*Step 1: Declare temp and trav.*/\n\n    /*Step 2: Walk trav to the NULL link.*/\n\n    /*Step 3: Make a node and check it.*/\n\n        /*Step 4: Fill it, hang it on the link, and close the if.*/\n}\n\n/* ==========================================\n   --- PROVIDED FUNCTIONS ---\n   ========================================== */\n\nvoid displayList(LinkedList head) {\n    /*SESE: an if-else for the empty list instead of an early return.*/\n    printf(\"List: \");\n    if(head == NULL){\n        printf(\"(empty)\\n\");\n    }else{\n        for(; head != NULL; head = head->next){\n            printf(\"%d%s\", head->data, (head->next != NULL) ? \", \" : \"\\n\");\n        }\n    }\n}\n\nvoid freeList(LinkedList* head) {\n    /*Deletes every node, one at a time from the front. When done, *head is NULL.*/\n    LinkedList temp;\n\n    while(*head != NULL){\n        temp = *head;\n        *head = temp->next;\n        free(temp);\n    }\n}\n",
+    "code": "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n#include \"linkedList.h\"\n\n/* LEVEL NOTES -- Lv 041 -- Why it works on an empty list\n   On an empty list, trav = head makes trav the address of main's head, and *head is NULL.\n   The loop runs zero times, and *trav = temp sets main's head to the new node.\n\n   So one function covers both cases: the first node and every node after it. That is what\n   trav² buys you, and why the exam code has no \"if the list is empty\" branch.\n*/\n\nint main(void) {\n    LinkedList head;\n    int count, i, value;\n\n    head = NULL;\n    displayList(head);\n    scanf(\"%d\", &count);\n    for(i = 0; i < count; i++){\n        scanf(\"%d\", &value);\n        insertLast(&head, value);\n        displayList(head);\n    }\n    freeList(&head);\n    return 0;\n}\n\n/* ==========================================\n   --- STUDENT IMPLEMENTATION AREA ---\n   ========================================== */\n\nvoid insertLast(LinkedList* head, int data) {\n    /*Step 1: Declare temp and trav.*/\n    LinkedList temp;\n    LinkedList* trav;\n\n    /*Step 2: Walk trav to the NULL link.*/\n    for(trav = head; *trav != NULL; trav = &(*trav)->next){}\n\n    /*Step 3: Make a node and check it.*/\n    temp = malloc(sizeof(node));\n    if(temp != NULL){\n\n        /*Step 4: Fill it, hang it on the link, and close the if.*/\n        temp->data = data;\n        temp->next = NULL;\n        *trav = temp;\n    }\n}\n\n/* ==========================================\n   --- PROVIDED FUNCTIONS ---\n   ========================================== */\n\nvoid displayList(LinkedList head) {\n    /*SESE: an if-else for the empty list instead of an early return.*/\n    printf(\"List: \");\n    if(head == NULL){\n        printf(\"(empty)\\n\");\n    }else{\n        for(; head != NULL; head = head->next){\n            printf(\"%d%s\", head->data, (head->next != NULL) ? \", \" : \"\\n\");\n        }\n    }\n}\n\nvoid freeList(LinkedList* head) {\n    /*Deletes every node, one at a time from the front. When done, *head is NULL.*/\n    LinkedList temp;\n\n    while(*head != NULL){\n        temp = *head;\n        *head = temp->next;\n        free(temp);\n    }\n}\n"
+   },
+   {
+    "name": "linkedList",
+    "ext": ".h",
+    "starterCode": "#ifndef LINKEDLIST_H\n#define LINKEDLIST_H\n\ntypedef struct node {\n    int data;\n    struct node* next;\n} node, *LinkedList;\n\n/* --- PROTOTYPES --- */\nvoid insertLast(LinkedList* head, int data);\nvoid displayList(LinkedList head);\nvoid freeList(LinkedList* head);\n\n#endif\n",
+    "code": "#ifndef LINKEDLIST_H\n#define LINKEDLIST_H\n\ntypedef struct node {\n    int data;\n    struct node* next;\n} node, *LinkedList;\n\n/* --- PROTOTYPES --- */\nvoid insertLast(LinkedList* head, int data);\nvoid displayList(LinkedList head);\nvoid freeList(LinkedList* head);\n\n#endif\n"
+   }
+  ],
+  "tests": [
+   {
+    "name": "Test 1",
+    "stdin": "3\n4 8 15\n",
+    "expected": "List: (empty)\nList: 4\nList: 4, 8\nList: 4, 8, 15"
+   },
+   {
+    "name": "Test 2",
+    "stdin": "1\n42\n",
+    "expected": "List: (empty)\nList: 42"
+   },
+   {
+    "name": "Test 3",
+    "stdin": "0\n",
+    "expected": "List: (empty)"
+   }
+  ],
+  "tasks": [
+   {
+    "id": "t1",
+    "title": "temp and trav",
+    "instruction": "Under Step 1, declare <code>temp</code> (the new node) and then <code>trav</code> (the walker, a pointer to a link).",
+    "why": "Two pointers, two jobs: temp holds the node, trav finds where it goes.",
+    "file": "main.c",
+    "scope": "insertLast",
+    "checks": [
+     {
+      "kind": "has",
+      "text": "LinkedList temp; LinkedList* trav;"
+     }
+    ],
+    "order": "after-previous",
+    "run": null,
+    "pass": "Still incomplete: the walk.",
+    "hints": [
+     "LinkedList temp; then LinkedList* trav;",
+     "One star on trav only.",
+     null
+    ]
+   },
+   {
+    "id": "t2",
+    "title": "Walk to the end",
+    "instruction": "Under Step 2, walk trav to the NULL link, empty body.",
+    "why": "On an empty list this loop runs zero times, and trav stays on main's head.",
+    "file": "main.c",
+    "scope": "insertLast",
+    "checks": [
+     {
+      "kind": "has",
+      "text": "for(trav = head; *trav != NULL; trav = &(*trav)->next){}",
+      "alts": [
+       "for(trav = head; *trav != NULL; trav = &(*trav)->next);"
+      ]
+     },
+     {
+      "kind": "mistake",
+      "text": "; trav != NULL",
+      "say": "trav is never NULL: it always holds the address of SOME pointer (head, or a next field). The question is whether that pointer is NULL: <code>*trav != NULL</code>."
+     },
+     {
+      "kind": "mistake",
+      "text": "(trav != NULL",
+      "say": "trav is never NULL: it always holds the address of SOME pointer (head, or a next field). The question is whether that pointer is NULL: <code>*trav != NULL</code>."
+     },
+     {
+      "kind": "mistake",
+      "text": "trav = (*trav)->next",
+      "say": "<code>(*trav)-&gt;next</code> is a NODE pointer (a LinkedList), but trav holds the ADDRESS of a pointer (a LinkedList*). Take the address of that next field: <code>&amp;(*trav)-&gt;next</code>."
+     }
+    ],
+    "order": "after-previous",
+    "run": null,
+    "pass": "Still incomplete: the node.",
+    "hints": [
+     "for(trav = head; *trav != NULL; trav = &amp;(*trav)-&gt;next){}",
+     "Empty body.",
+     null
+    ]
+   },
+   {
+    "id": "t3",
+    "title": "A node",
+    "instruction": "Under Step 3, malloc a node into <code>temp</code> and open <code>if(temp != NULL){</code>.",
+    "why": "As in World 2.",
+    "file": "main.c",
+    "scope": "insertLast",
+    "checks": [
+     {
+      "kind": "has",
+      "text": "temp = malloc(sizeof(node));",
+      "alts": [
+       "temp = (LinkedList)malloc(sizeof(node));",
+       "temp = (node*)malloc(sizeof(node));",
+       "temp = malloc(sizeof(*temp));"
+      ]
+     },
+     {
+      "kind": "has",
+      "text": "if(temp != NULL){"
+     }
+    ],
+    "order": "after-previous",
+    "run": null,
+    "pass": "Still incomplete: fill it and hang it on.",
+    "hints": [
+     "temp = malloc(sizeof(node));",
+     "if(temp != NULL){",
+     null
+    ]
+   },
+   {
+    "id": "t4",
+    "title": "Fill and hang",
+    "instruction": "Under Step 4: store <code>data</code>, set <code>next</code> to <code>NULL</code>, hang it with <code>*trav = temp;</code>, and close the <code>if</code>.",
+    "why": "On the first call <code>*trav</code> IS main's head: the first node lands in the same line as every other.",
+    "file": "main.c",
+    "scope": "insertLast",
+    "checks": [
+     {
+      "kind": "has",
+      "text": "temp->data = data;"
+     },
+     {
+      "kind": "has",
+      "text": "temp->next = NULL;",
+      "alts": [
+       "temp->next = *trav;"
+      ]
+     },
+     {
+      "kind": "has",
+      "text": "*trav = temp;"
+     }
+    ],
+    "order": "after-previous",
+    "run": null,
+    "pass": "One function, no special case. Next: inserting in the middle, in order.",
+    "hints": [
+     "data, next, then *trav = temp;",
+     "Close the if with }",
+     null
+    ]
+   }
+  ],
+  "taskSettings": {
+   "intro": "",
+   "runChecks": true,
+   "recheck": true,
+   "showAnswerAfter": 3
+  }
+ },
+ {
+  "id": "pg-042",
+  "n": 42,
+  "title": "Lv 042 · insertSorted: <=, not <",
+  "name": "insertSorted: <=, not <",
+  "world": 4,
+  "notes": "A sorted insert walks past every node that should stay IN FRONT of the new one, and\nputs the new node on the link where it stops: before the first bigger node, or at the end.\n\nWalk past the nodes whose data is <= data, not just <: equal values then keep the order\nthey came in, first come first served. With plain numbers you cannot see the difference;\nwith records (level 43) you can.",
+  "boss": false,
+  "memcount": false,
+  "write": [
+   "insertSorted"
+  ],
+  "header": "linkedList.h",
+  "reqs": null,
+  "files": [
+   {
+    "name": "main",
+    "ext": ".c",
+    "starterCode": "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n#include \"linkedList.h\"\n\n/* LEVEL NOTES -- Lv 042 -- insertSorted: <=, not <\n   A sorted insert walks past every node that should stay IN FRONT of the new one, and\n   puts the new node on the link where it stops: before the first bigger node, or at the end.\n\n   Walk past the nodes whose data is <= data, not just <: equal values then keep the order\n   they came in, first come first served. With plain numbers you cannot see the difference;\n   with records (level 43) you can.\n*/\n\nint main(void) {\n    LinkedList head;\n    int count, i, value;\n\n    head = NULL;\n    scanf(\"%d\", &count);\n    for(i = 0; i < count; i++){\n        scanf(\"%d\", &value);\n        insertSorted(&head, value);\n    }\n    displayList(head);\n    freeList(&head);\n    return 0;\n}\n\n/* ==========================================\n   --- STUDENT IMPLEMENTATION AREA ---\n   ========================================== */\n\nvoid insertSorted(LinkedList* head, int data) {\n    LinkedList temp;\n    LinkedList* trav;\n\n    /*Step 1: Walk past every node whose data is <= data. The walk stops at the first bigger node\n              (or at the end).*/\n\n    temp = malloc(sizeof(node));\n    if(temp != NULL){\n        temp->data = data;\n        /*Step 2: Link it in at *trav: its next takes the rest of the list (*trav), then *trav\n                  takes temp.*/\n    }\n}\n\n/* ==========================================\n   --- PROVIDED FUNCTIONS ---\n   ========================================== */\n\nvoid displayList(LinkedList head) {\n    /*SESE: an if-else for the empty list instead of an early return.*/\n    printf(\"List: \");\n    if(head == NULL){\n        printf(\"(empty)\\n\");\n    }else{\n        for(; head != NULL; head = head->next){\n            printf(\"%d%s\", head->data, (head->next != NULL) ? \", \" : \"\\n\");\n        }\n    }\n}\n\nvoid freeList(LinkedList* head) {\n    /*Deletes every node, one at a time from the front. When done, *head is NULL.*/\n    LinkedList temp;\n\n    while(*head != NULL){\n        temp = *head;\n        *head = temp->next;\n        free(temp);\n    }\n}\n",
+    "code": "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n#include \"linkedList.h\"\n\n/* LEVEL NOTES -- Lv 042 -- insertSorted: <=, not <\n   A sorted insert walks past every node that should stay IN FRONT of the new one, and\n   puts the new node on the link where it stops: before the first bigger node, or at the end.\n\n   Walk past the nodes whose data is <= data, not just <: equal values then keep the order\n   they came in, first come first served. With plain numbers you cannot see the difference;\n   with records (level 43) you can.\n*/\n\nint main(void) {\n    LinkedList head;\n    int count, i, value;\n\n    head = NULL;\n    scanf(\"%d\", &count);\n    for(i = 0; i < count; i++){\n        scanf(\"%d\", &value);\n        insertSorted(&head, value);\n    }\n    displayList(head);\n    freeList(&head);\n    return 0;\n}\n\n/* ==========================================\n   --- STUDENT IMPLEMENTATION AREA ---\n   ========================================== */\n\nvoid insertSorted(LinkedList* head, int data) {\n    LinkedList temp;\n    LinkedList* trav;\n\n    /*Step 1: Walk past every node whose data is <= data. The walk stops at the first bigger node\n              (or at the end).*/\n    for(trav = head; *trav != NULL && (*trav)->data <= data; trav = &(*trav)->next){}\n\n    temp = malloc(sizeof(node));\n    if(temp != NULL){\n        temp->data = data;\n        /*Step 2: Link it in at *trav: its next takes the rest of the list (*trav), then *trav\n                  takes temp.*/\n        temp->next = *trav;\n        *trav = temp;\n    }\n}\n\n/* ==========================================\n   --- PROVIDED FUNCTIONS ---\n   ========================================== */\n\nvoid displayList(LinkedList head) {\n    /*SESE: an if-else for the empty list instead of an early return.*/\n    printf(\"List: \");\n    if(head == NULL){\n        printf(\"(empty)\\n\");\n    }else{\n        for(; head != NULL; head = head->next){\n            printf(\"%d%s\", head->data, (head->next != NULL) ? \", \" : \"\\n\");\n        }\n    }\n}\n\nvoid freeList(LinkedList* head) {\n    /*Deletes every node, one at a time from the front. When done, *head is NULL.*/\n    LinkedList temp;\n\n    while(*head != NULL){\n        temp = *head;\n        *head = temp->next;\n        free(temp);\n    }\n}\n"
+   },
+   {
+    "name": "linkedList",
+    "ext": ".h",
+    "starterCode": "#ifndef LINKEDLIST_H\n#define LINKEDLIST_H\n\ntypedef struct node {\n    int data;\n    struct node* next;\n} node, *LinkedList;\n\n/* --- PROTOTYPES --- */\nvoid insertSorted(LinkedList* head, int data);\nvoid displayList(LinkedList head);\nvoid freeList(LinkedList* head);\n\n#endif\n",
+    "code": "#ifndef LINKEDLIST_H\n#define LINKEDLIST_H\n\ntypedef struct node {\n    int data;\n    struct node* next;\n} node, *LinkedList;\n\n/* --- PROTOTYPES --- */\nvoid insertSorted(LinkedList* head, int data);\nvoid displayList(LinkedList head);\nvoid freeList(LinkedList* head);\n\n#endif\n"
+   }
+  ],
+  "tests": [
+   {
+    "name": "Test 1",
+    "stdin": "5\n8 3 15 4 8\n",
+    "expected": "List: 3, 4, 8, 8, 15"
+   },
+   {
+    "name": "Test 2",
+    "stdin": "0\n",
+    "expected": "List: (empty)"
+   },
+   {
+    "name": "Test 3",
+    "stdin": "4\n4 3 2 1\n",
+    "expected": "List: 1, 2, 3, 4"
+   },
+   {
+    "name": "Test 4",
+    "stdin": "3\n1 2 3\n",
+    "expected": "List: 1, 2, 3"
+   }
+  ],
+  "tasks": [
+   {
+    "id": "t1",
+    "title": "Start and the NULL check",
+    "instruction": "Under Step 1, start the line: <code>for(trav = head; *trav != NULL</code>",
+    "why": "The first part of the stop: there is a node to look at.",
+    "file": "main.c",
+    "scope": "insertSorted",
+    "checks": [
+     {
+      "kind": "has",
+      "text": "for(trav = head; *trav != NULL"
+     },
+     {
+      "kind": "mistake",
+      "text": "; trav != NULL",
+      "say": "trav is never NULL: it always holds the address of SOME pointer (head, or a next field). The question is whether that pointer is NULL: <code>*trav != NULL</code>."
+     },
+     {
+      "kind": "mistake",
+      "text": "(trav != NULL",
+      "say": "trav is never NULL: it always holds the address of SOME pointer (head, or a next field). The question is whether that pointer is NULL: <code>*trav != NULL</code>."
+     }
+    ],
+    "order": "after-previous",
+    "run": null,
+    "pass": "Still incomplete: the comparison.",
+    "hints": [
+     "for(trav = head; *trav != NULL",
+     "No semicolon yet: the stop has a second part.",
+     null
+    ]
+   },
+   {
+    "id": "t2",
+    "title": "Walk past the smaller and the equal",
+    "instruction": "Add the second part: <code>&amp;&amp; (*trav)-&gt;data &lt;= data;</code>",
+    "why": "Every node that is smaller or equal stays in front of the new one, so the walk goes past it.",
+    "file": "main.c",
+    "scope": "insertSorted",
+    "checks": [
+     {
+      "kind": "has",
+      "text": "for(trav = head; *trav != NULL && (*trav)->data <= data;"
+     },
+     {
+      "kind": "mistake",
+      "text": "(*trav)->data < data",
+      "say": "With <code>&lt;</code>, a new 8 goes IN FRONT of the 8s already there. With <code>&lt;=</code> it goes after them: first come, first served, the order a waitlist keeps."
+     },
+     {
+      "kind": "mistake",
+      "text": "(*trav)->data <= data && *trav != NULL",
+      "say": "<code>&amp;&amp;</code> goes left to right: at the end of the list <code>(*trav)-&gt;data</code> reads through NULL before the check. NULL check first."
+     },
+     {
+      "kind": "mistake",
+      "text": "(*trav)->data >= data",
+      "say": "That walks past the BIGGER nodes: the list comes out largest first. Smallest first walks past <code>&lt;= data</code>."
+     }
+    ],
+    "order": "after-previous",
+    "same": true,
+    "run": null,
+    "pass": "Still incomplete: the step.",
+    "hints": [
+     "&amp;&amp; (*trav)-&gt;data &lt;= data;",
+     "The NULL check stays first.",
+     null
+    ]
+   },
+   {
+    "id": "t3",
+    "title": "Step, empty body",
+    "instruction": "Finish with the step and an empty body.",
+    "why": "trav ends on the link where the new node belongs.",
+    "file": "main.c",
+    "scope": "insertSorted",
+    "checks": [
+     {
+      "kind": "has",
+      "text": "for(trav = head; *trav != NULL && (*trav)->data <= data; trav = &(*trav)->next){}",
+      "alts": [
+       "for(trav = head; *trav != NULL && (*trav)->data <= data; trav = &(*trav)->next);"
+      ]
+     },
+     {
+      "kind": "mistake",
+      "text": "trav = (*trav)->next",
+      "say": "<code>(*trav)-&gt;next</code> is a NODE pointer (a LinkedList), but trav holds the ADDRESS of a pointer (a LinkedList*). Take the address of that next field: <code>&amp;(*trav)-&gt;next</code>."
+     }
+    ],
+    "order": "after-previous",
+    "same": true,
+    "run": null,
+    "pass": "Still incomplete: link it in.",
+    "hints": [
+     "trav = &amp;(*trav)-&gt;next){}",
+     "Empty body.",
+     null
+    ]
+   },
+   {
+    "id": "t4",
+    "title": "Link it in",
+    "instruction": "Under Step 2: <code>temp-&gt;next = *trav;</code> then <code>*trav = temp;</code>",
+    "why": "<code>*trav</code> is the rest of the list from here on (or NULL at the end). temp takes it, then the link takes temp: the insertFirst pair, at any link.",
+    "file": "main.c",
+    "scope": "insertSorted",
+    "checks": [
+     {
+      "kind": "has",
+      "text": "temp->next = *trav; *trav = temp;"
+     },
+     {
+      "kind": "mistake",
+      "text": "*trav = temp; temp->next = *trav;",
+      "say": "Wrong order: after <code>*trav = temp;</code>, <code>*trav</code> IS temp, so <code>temp-&gt;next = *trav;</code> points the node at itself and the rest of the list is lost. Take the rest first: <code>temp-&gt;next = *trav;</code>, then <code>*trav = temp;</code>."
+     }
+    ],
+    "order": "after-previous",
+    "run": null,
+    "pass": "A sorted insert. With trav² the front, the middle and the end are the same two lines.",
+    "hints": [
+     "The rest first, then the link.",
+     "temp-&gt;next = *trav; *trav = temp;",
+     null
+    ]
+   }
+  ],
+  "taskSettings": {
+   "intro": "",
+   "runChecks": true,
+   "recheck": true,
+   "showAnswerAfter": 3
+  }
+ },
+ {
+  "id": "pg-043",
+  "n": 43,
+  "title": "Lv 043 · Sorted by ID: strcmp(...) <= 0",
+  "name": "Sorted by ID: strcmp(...) <= 0",
+  "world": 4,
+  "notes": "Sorting by a string is the same walk with strcmp: walk past every node whose ID comes\nbefore the new one or is the same: strcmp(theirs, new) <= 0.\n\nTest 1 has two students with the ID S2401. With <= 0, Ana (who came first) stays in front\nof Abe. With < 0 they would swap.",
+  "boss": false,
+  "memcount": false,
+  "write": [
+   "insertSorted"
+  ],
+  "header": "students.h",
+  "reqs": null,
+  "files": [
+   {
+    "name": "main",
+    "ext": ".c",
+    "starterCode": "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n#include \"students.h\"\n\n/* LEVEL NOTES -- Lv 043 -- Sorted by ID: strcmp(...) <= 0\n   Sorting by a string is the same walk with strcmp: walk past every node whose ID comes\n   before the new one or is the same: strcmp(theirs, new) <= 0.\n\n   Test 1 has two students with the ID S2401. With <= 0, Ana (who came first) stays in front\n   of Abe. With < 0 they would swap.\n*/\n\nint main(void) {\n    StudentList head;\n    Student s;\n    int count, i;\n\n    head = NULL;\n    scanf(\"%d\", &count);\n    for(i = 0; i < count; i++){\n        scanf(\"%8s %32s %d\", s.studID, s.name, &s.hasPaid);\n        insertSorted(&head, s);\n    }\n    displayStudents(head);\n    freeStudents(&head);\n    return 0;\n}\n\n/* ==========================================\n   --- STUDENT IMPLEMENTATION AREA ---\n   ========================================== */\n\nvoid insertSorted(StudentList* head, Student s) {\n    StudentList temp;\n    StudentList* trav;\n\n    /*Step 1: Walk past every student whose studID comes before s.studID or is the same.*/\n\n    temp = malloc(sizeof(studNode));\n    if(temp != NULL){\n        temp->data = s;\n        temp->next = *trav;\n        *trav = temp;\n    }\n}\n\n/* ==========================================\n   --- PROVIDED FUNCTIONS ---\n   ========================================== */\n\nvoid displayStudents(StudentList head) {\n    printf(\"Students: \");\n    if(head == NULL){\n        printf(\"(empty)\\n\");\n    }else{\n        for(; head != NULL; head = head->next){\n            printf(\"%s %s%s\", head->data.studID, head->data.name, (head->next != NULL) ? \", \" : \"\\n\");\n        }\n    }\n}\n\nvoid freeStudents(StudentList* head) {\n    StudentList temp;\n\n    while(*head != NULL){\n        temp = *head;\n        *head = temp->next;\n        free(temp);\n    }\n}\n",
+    "code": "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n#include \"students.h\"\n\n/* LEVEL NOTES -- Lv 043 -- Sorted by ID: strcmp(...) <= 0\n   Sorting by a string is the same walk with strcmp: walk past every node whose ID comes\n   before the new one or is the same: strcmp(theirs, new) <= 0.\n\n   Test 1 has two students with the ID S2401. With <= 0, Ana (who came first) stays in front\n   of Abe. With < 0 they would swap.\n*/\n\nint main(void) {\n    StudentList head;\n    Student s;\n    int count, i;\n\n    head = NULL;\n    scanf(\"%d\", &count);\n    for(i = 0; i < count; i++){\n        scanf(\"%8s %32s %d\", s.studID, s.name, &s.hasPaid);\n        insertSorted(&head, s);\n    }\n    displayStudents(head);\n    freeStudents(&head);\n    return 0;\n}\n\n/* ==========================================\n   --- STUDENT IMPLEMENTATION AREA ---\n   ========================================== */\n\nvoid insertSorted(StudentList* head, Student s) {\n    StudentList temp;\n    StudentList* trav;\n\n    /*Step 1: Walk past every student whose studID comes before s.studID or is the same.*/\n    for(trav = head; *trav != NULL && strcmp((*trav)->data.studID, s.studID) <= 0; trav = &(*trav)->next){}\n\n    temp = malloc(sizeof(studNode));\n    if(temp != NULL){\n        temp->data = s;\n        temp->next = *trav;\n        *trav = temp;\n    }\n}\n\n/* ==========================================\n   --- PROVIDED FUNCTIONS ---\n   ========================================== */\n\nvoid displayStudents(StudentList head) {\n    printf(\"Students: \");\n    if(head == NULL){\n        printf(\"(empty)\\n\");\n    }else{\n        for(; head != NULL; head = head->next){\n            printf(\"%s %s%s\", head->data.studID, head->data.name, (head->next != NULL) ? \", \" : \"\\n\");\n        }\n    }\n}\n\nvoid freeStudents(StudentList* head) {\n    StudentList temp;\n\n    while(*head != NULL){\n        temp = *head;\n        *head = temp->next;\n        free(temp);\n    }\n}\n"
+   },
+   {
+    "name": "students",
+    "ext": ".h",
+    "starterCode": "#ifndef STUDENTS_H\n#define STUDENTS_H\n\ntypedef struct {\n    char studID[9];\n    char name[33];\n    int hasPaid; /* 1 if paid, 0 if unpaid */\n} Student;\n\ntypedef struct studNode {\n    Student data;\n    struct studNode* next;\n} studNode, *StudentList;\n\n/* --- PROTOTYPES --- */\nvoid insertSorted(StudentList* head, Student s);\nvoid displayStudents(StudentList head);\nvoid freeStudents(StudentList* head);\n\n#endif\n",
+    "code": "#ifndef STUDENTS_H\n#define STUDENTS_H\n\ntypedef struct {\n    char studID[9];\n    char name[33];\n    int hasPaid; /* 1 if paid, 0 if unpaid */\n} Student;\n\ntypedef struct studNode {\n    Student data;\n    struct studNode* next;\n} studNode, *StudentList;\n\n/* --- PROTOTYPES --- */\nvoid insertSorted(StudentList* head, Student s);\nvoid displayStudents(StudentList head);\nvoid freeStudents(StudentList* head);\n\n#endif\n"
+   }
+  ],
+  "tests": [
+   {
+    "name": "Test 1",
+    "stdin": "5\nS2410 Carla 1\nS2401 Ana 1\nS2399 Ben 0\nS2401 Abe 0\nS2405 Dan 1\n",
+    "expected": "Students: S2399 Ben, S2401 Ana, S2401 Abe, S2405 Dan, S2410 Carla"
+   },
+   {
+    "name": "Test 2",
+    "stdin": "1\nS1000 Dino 0\n",
+    "expected": "Students: S1000 Dino"
+   },
+   {
+    "name": "Test 3",
+    "stdin": "3\nS3 Cy 1\nS2 Bo 1\nS1 Al 0\n",
+    "expected": "Students: S1 Al, S2 Bo, S3 Cy"
+   }
+  ],
+  "tasks": [
+   {
+    "id": "t1",
+    "title": "Start and the NULL check",
+    "instruction": "Under Step 1, start the line: <code>for(trav = head; *trav != NULL</code>",
+    "why": "A node to compare first.",
+    "file": "main.c",
+    "scope": "insertSorted",
+    "checks": [
+     {
+      "kind": "has",
+      "text": "for(trav = head; *trav != NULL"
+     },
+     {
+      "kind": "mistake",
+      "text": "; trav != NULL",
+      "say": "trav is never NULL: it always holds the address of SOME pointer (head, or a next field). The question is whether that pointer is NULL: <code>*trav != NULL</code>."
+     },
+     {
+      "kind": "mistake",
+      "text": "(trav != NULL",
+      "say": "trav is never NULL: it always holds the address of SOME pointer (head, or a next field). The question is whether that pointer is NULL: <code>*trav != NULL</code>."
+     }
+    ],
+    "order": "after-previous",
+    "run": null,
+    "pass": "Still incomplete: the comparison.",
+    "hints": [
+     "for(trav = head; *trav != NULL",
+     "The stop has a second part.",
+     null
+    ]
+   },
+   {
+    "id": "t2",
+    "title": "Compare the IDs",
+    "instruction": "Add <code>&amp;&amp; strcmp((*trav)-&gt;data.studID, s.studID) &lt;= 0;</code>",
+    "why": "strcmp is below 0 when theirs comes first, 0 when equal. <code>&lt;= 0</code> walks past both.",
+    "file": "main.c",
+    "scope": "insertSorted",
+    "checks": [
+     {
+      "kind": "has",
+      "text": "for(trav = head; *trav != NULL && strcmp((*trav)->data.studID, s.studID) <= 0;"
+     },
+     {
+      "kind": "mistake",
+      "text": "strcmp((*trav)->data.studID, s.studID) < 0",
+      "say": "With <code>&lt; 0</code>, the second S2401 goes in FRONT of the first: run test 1 and Ana and Abe swap. <code>&lt;= 0</code> keeps them in the order they came."
+     },
+     {
+      "kind": "mistake",
+      "text": "(*trav)->data.studID <= s.studID",
+      "say": "<code>&lt;=</code> on two char arrays compares their addresses. Compare the letters: <code>strcmp(...) &lt;= 0</code>."
+     },
+     {
+      "kind": "mistake",
+      "text": "strcmp(s.studID, (*trav)->data.studID) <= 0",
+      "say": "The arguments are swapped, which turns the order around. Theirs first, the new one second: <code>strcmp((*trav)-&gt;data.studID, s.studID)</code>."
+     }
+    ],
+    "order": "after-previous",
+    "same": true,
+    "run": null,
+    "pass": "Still incomplete: the step.",
+    "hints": [
+     "strcmp((*trav)-&gt;data.studID, s.studID) &lt;= 0",
+     "Theirs first, the new one second.",
+     null
+    ]
+   },
+   {
+    "id": "t3",
+    "title": "Step, empty body",
+    "instruction": "Finish with the step and an empty body.",
+    "why": "trav ends on the link where s belongs; the given lines link it there.",
+    "file": "main.c",
+    "scope": "insertSorted",
+    "checks": [
+     {
+      "kind": "has",
+      "text": "for(trav = head; *trav != NULL && strcmp((*trav)->data.studID, s.studID) <= 0; trav = &(*trav)->next){}",
+      "alts": [
+       "for(trav = head; *trav != NULL && strcmp((*trav)->data.studID, s.studID) <= 0; trav = &(*trav)->next);"
+      ]
+     },
+     {
+      "kind": "mistake",
+      "text": "trav = (*trav)->next",
+      "say": "<code>(*trav)-&gt;next</code> is a NODE pointer (a LinkedList), but trav holds the ADDRESS of a pointer (a LinkedList*). Take the address of that next field: <code>&amp;(*trav)-&gt;next</code>."
+     }
+    ],
+    "order": "after-previous",
+    "same": true,
+    "run": null,
+    "pass": "The exam sorts the waitlist exactly like this.",
+    "hints": [
+     "trav = &amp;(*trav)-&gt;next){}",
+     "Empty body.",
+     null
+    ]
+   }
+  ],
+  "taskSettings": {
+   "intro": "",
+   "runChecks": true,
+   "recheck": true,
+   "showAnswerAfter": 3
+  }
+ },
+ {
+  "id": "pg-044",
+  "n": 44,
+  "title": "Lv 044 · Sorted by an int field",
+  "name": "Sorted by an int field",
+  "world": 4,
+  "notes": "A leaderboard keeps the highest score first. The walk goes past every entry that should\nstay in front: those with a score >= the new one. Ties keep their order of arrival.\n\nSame loop, a struct's int field, and the comparison turned around for \"highest first\".",
+  "boss": false,
+  "memcount": false,
+  "write": [
+   "insertSorted"
+  ],
+  "header": "leaderboard.h",
+  "reqs": null,
+  "files": [
+   {
+    "name": "main",
+    "ext": ".c",
+    "starterCode": "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n#include \"leaderboard.h\"\n\n/* LEVEL NOTES -- Lv 044 -- Sorted by an int field\n   A leaderboard keeps the highest score first. The walk goes past every entry that should\n   stay in front: those with a score >= the new one. Ties keep their order of arrival.\n\n   Same loop, a struct's int field, and the comparison turned around for \"highest first\".\n*/\n\nint main(void) {\n    Board head;\n    Entry e;\n    int count, i;\n\n    head = NULL;\n    scanf(\"%d\", &count);\n    for(i = 0; i < count; i++){\n        scanf(\"%20s %d\", e.name, &e.score);\n        insertSorted(&head, e);\n    }\n    displayBoard(head);\n    freeBoard(&head);\n    return 0;\n}\n\n/* ==========================================\n   --- STUDENT IMPLEMENTATION AREA ---\n   ========================================== */\n\nvoid insertSorted(Board* head, Entry e) {\n    Board temp;\n    Board* trav;\n\n    /*Step 1: Walk past every entry whose score is >= e.score. Empty body.*/\n\n    temp = malloc(sizeof(entryNode));\n    if(temp != NULL){\n        temp->data = e;\n        /*Step 2: Link it in at *trav.*/\n    }\n}\n\n/* ==========================================\n   --- PROVIDED FUNCTIONS ---\n   ========================================== */\n\nvoid displayBoard(Board head) {\n    printf(\"Board: \");\n    if(head == NULL){\n        printf(\"(empty)\\n\");\n    }else{\n        for(; head != NULL; head = head->next){\n            printf(\"%s %d%s\", head->data.name, head->data.score, (head->next != NULL) ? \", \" : \"\\n\");\n        }\n    }\n}\n\nvoid freeBoard(Board* head) {\n    Board temp;\n\n    while(*head != NULL){\n        temp = *head;\n        *head = temp->next;\n        free(temp);\n    }\n}\n",
+    "code": "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n#include \"leaderboard.h\"\n\n/* LEVEL NOTES -- Lv 044 -- Sorted by an int field\n   A leaderboard keeps the highest score first. The walk goes past every entry that should\n   stay in front: those with a score >= the new one. Ties keep their order of arrival.\n\n   Same loop, a struct's int field, and the comparison turned around for \"highest first\".\n*/\n\nint main(void) {\n    Board head;\n    Entry e;\n    int count, i;\n\n    head = NULL;\n    scanf(\"%d\", &count);\n    for(i = 0; i < count; i++){\n        scanf(\"%20s %d\", e.name, &e.score);\n        insertSorted(&head, e);\n    }\n    displayBoard(head);\n    freeBoard(&head);\n    return 0;\n}\n\n/* ==========================================\n   --- STUDENT IMPLEMENTATION AREA ---\n   ========================================== */\n\nvoid insertSorted(Board* head, Entry e) {\n    Board temp;\n    Board* trav;\n\n    /*Step 1: Walk past every entry whose score is >= e.score. Empty body.*/\n    for(trav = head; *trav != NULL && (*trav)->data.score >= e.score; trav = &(*trav)->next){}\n\n    temp = malloc(sizeof(entryNode));\n    if(temp != NULL){\n        temp->data = e;\n        /*Step 2: Link it in at *trav.*/\n        temp->next = *trav;\n        *trav = temp;\n    }\n}\n\n/* ==========================================\n   --- PROVIDED FUNCTIONS ---\n   ========================================== */\n\nvoid displayBoard(Board head) {\n    printf(\"Board: \");\n    if(head == NULL){\n        printf(\"(empty)\\n\");\n    }else{\n        for(; head != NULL; head = head->next){\n            printf(\"%s %d%s\", head->data.name, head->data.score, (head->next != NULL) ? \", \" : \"\\n\");\n        }\n    }\n}\n\nvoid freeBoard(Board* head) {\n    Board temp;\n\n    while(*head != NULL){\n        temp = *head;\n        *head = temp->next;\n        free(temp);\n    }\n}\n"
+   },
+   {
+    "name": "leaderboard",
+    "ext": ".h",
+    "starterCode": "#ifndef LEADERBOARD_H\n#define LEADERBOARD_H\n\ntypedef struct {\n    char name[21];\n    int score;\n} Entry;\n\ntypedef struct entryNode {\n    Entry data;\n    struct entryNode* next;\n} entryNode, *Board;\n\n/* --- PROTOTYPES --- */\nvoid insertSorted(Board* head, Entry e);\nvoid displayBoard(Board head);\nvoid freeBoard(Board* head);\n\n#endif\n",
+    "code": "#ifndef LEADERBOARD_H\n#define LEADERBOARD_H\n\ntypedef struct {\n    char name[21];\n    int score;\n} Entry;\n\ntypedef struct entryNode {\n    Entry data;\n    struct entryNode* next;\n} entryNode, *Board;\n\n/* --- PROTOTYPES --- */\nvoid insertSorted(Board* head, Entry e);\nvoid displayBoard(Board head);\nvoid freeBoard(Board* head);\n\n#endif\n"
+   }
+  ],
+  "tests": [
+   {
+    "name": "Test 1",
+    "stdin": "4\nAna 90\nBen 75\nCy 90\nDee 100\n",
+    "expected": "Board: Dee 100, Ana 90, Cy 90, Ben 75"
+   },
+   {
+    "name": "Test 2",
+    "stdin": "1\nSolo 5\n",
+    "expected": "Board: Solo 5"
+   },
+   {
+    "name": "Test 3",
+    "stdin": "3\nA 1\nB 2\nC 3\n",
+    "expected": "Board: C 3, B 2, A 1"
+   }
+  ],
+  "tasks": [
+   {
+    "id": "t1",
+    "title": "Highest first",
+    "instruction": "Under Step 1, write the whole walk: past every entry whose <code>score</code> is <code>&gt;= e.score</code>, empty body.",
+    "why": "Higher and equal scores stay in front of the new entry.",
+    "file": "main.c",
+    "scope": "insertSorted",
+    "checks": [
+     {
+      "kind": "has",
+      "text": "for(trav = head; *trav != NULL && (*trav)->data.score >= e.score; trav = &(*trav)->next){}",
+      "alts": [
+       "for(trav = head; *trav != NULL && (*trav)->data.score >= e.score; trav = &(*trav)->next);"
+      ]
+     },
+     {
+      "kind": "mistake",
+      "text": "(*trav)->data.score > e.score",
+      "say": "With <code>&gt;</code>, a new 90 goes in FRONT of the 90s already on the board. <code>&gt;=</code> keeps ties in the order they came."
+     },
+     {
+      "kind": "mistake",
+      "text": "(*trav)->data.score <= e.score",
+      "say": "That sorts LOWEST first. A leaderboard walks past the higher and equal scores: <code>&gt;= e.score</code>."
+     },
+     {
+      "kind": "mistake",
+      "text": "; trav != NULL",
+      "say": "trav is never NULL: it always holds the address of SOME pointer (head, or a next field). The question is whether that pointer is NULL: <code>*trav != NULL</code>."
+     },
+     {
+      "kind": "mistake",
+      "text": "(trav != NULL",
+      "say": "trav is never NULL: it always holds the address of SOME pointer (head, or a next field). The question is whether that pointer is NULL: <code>*trav != NULL</code>."
+     }
+    ],
+    "order": "after-previous",
+    "run": null,
+    "pass": "Still incomplete: link it in.",
+    "hints": [
+     "(*trav)-&gt;data.score &gt;= e.score",
+     "for(trav = head; *trav != NULL &amp;&amp; ...; trav = &amp;(*trav)-&gt;next){}",
+     null
+    ]
+   },
+   {
+    "id": "t2",
+    "title": "Link it in",
+    "instruction": "Under Step 2, link the new entry in at <code>*trav</code>.",
+    "why": "The same two lines as every insert: the rest first, then the link.",
+    "file": "main.c",
+    "scope": "insertSorted",
+    "checks": [
+     {
+      "kind": "has",
+      "text": "temp->next = *trav; *trav = temp;"
+     },
+     {
+      "kind": "mistake",
+      "text": "*trav = temp; temp->next = *trav;",
+      "say": "Wrong order: after <code>*trav = temp;</code>, <code>*trav</code> IS temp, so <code>temp-&gt;next = *trav;</code> points the node at itself and the rest of the list is lost. Take the rest first: <code>temp-&gt;next = *trav;</code>, then <code>*trav = temp;</code>."
+     }
+    ],
+    "order": "after-previous",
+    "run": null,
+    "pass": "Any field, any direction: the walk decides where, the two lines link.",
+    "hints": [
+     "temp-&gt;next = *trav;",
+     "*trav = temp;",
+     null
+    ]
+   }
+  ],
+  "taskSettings": {
+   "intro": "",
+   "runChecks": true,
+   "recheck": true,
+   "showAnswerAfter": 3
+  }
+ },
+ {
+  "id": "pg-045",
+  "n": 45,
+  "title": "Lv 045 · insertSorted from scratch",
+  "name": "insertSorted from scratch",
+  "world": 4,
+  "notes": "Nothing given: the whole sorted insert. Declarations, the walk with its two-part stop,\nthe node, the two linking lines.\n\nSay what each line is for before you write it.",
+  "boss": false,
+  "memcount": false,
+  "write": [
+   "insertSorted"
+  ],
+  "header": "linkedList.h",
+  "reqs": null,
+  "files": [
+   {
+    "name": "main",
+    "ext": ".c",
+    "starterCode": "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n#include \"linkedList.h\"\n\n/* LEVEL NOTES -- Lv 045 -- insertSorted from scratch\n   Nothing given: the whole sorted insert. Declarations, the walk with its two-part stop,\n   the node, the two linking lines.\n\n   Say what each line is for before you write it.\n*/\n\nint main(void) {\n    LinkedList head;\n    int count, i, value;\n\n    head = NULL;\n    scanf(\"%d\", &count);\n    for(i = 0; i < count; i++){\n        scanf(\"%d\", &value);\n        insertSorted(&head, value);\n    }\n    displayList(head);\n    freeList(&head);\n    return 0;\n}\n\n/* ==========================================\n   --- STUDENT IMPLEMENTATION AREA ---\n   ========================================== */\n\nvoid insertSorted(LinkedList* head, int data) {\n    /*Step 1: Declare temp and trav.*/\n\n    /*Step 2: Walk past every node whose data is <= data.*/\n\n    /*Step 3: Make a node and check it.*/\n\n        /*Step 4: Fill it, link it in at *trav, and close the if.*/\n}\n\n/* ==========================================\n   --- PROVIDED FUNCTIONS ---\n   ========================================== */\n\nvoid displayList(LinkedList head) {\n    /*SESE: an if-else for the empty list instead of an early return.*/\n    printf(\"List: \");\n    if(head == NULL){\n        printf(\"(empty)\\n\");\n    }else{\n        for(; head != NULL; head = head->next){\n            printf(\"%d%s\", head->data, (head->next != NULL) ? \", \" : \"\\n\");\n        }\n    }\n}\n\nvoid freeList(LinkedList* head) {\n    /*Deletes every node, one at a time from the front. When done, *head is NULL.*/\n    LinkedList temp;\n\n    while(*head != NULL){\n        temp = *head;\n        *head = temp->next;\n        free(temp);\n    }\n}\n",
+    "code": "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n#include \"linkedList.h\"\n\n/* LEVEL NOTES -- Lv 045 -- insertSorted from scratch\n   Nothing given: the whole sorted insert. Declarations, the walk with its two-part stop,\n   the node, the two linking lines.\n\n   Say what each line is for before you write it.\n*/\n\nint main(void) {\n    LinkedList head;\n    int count, i, value;\n\n    head = NULL;\n    scanf(\"%d\", &count);\n    for(i = 0; i < count; i++){\n        scanf(\"%d\", &value);\n        insertSorted(&head, value);\n    }\n    displayList(head);\n    freeList(&head);\n    return 0;\n}\n\n/* ==========================================\n   --- STUDENT IMPLEMENTATION AREA ---\n   ========================================== */\n\nvoid insertSorted(LinkedList* head, int data) {\n    /*Step 1: Declare temp and trav.*/\n    LinkedList temp;\n    LinkedList* trav;\n\n    /*Step 2: Walk past every node whose data is <= data.*/\n    for(trav = head; *trav != NULL && (*trav)->data <= data; trav = &(*trav)->next){}\n\n    /*Step 3: Make a node and check it.*/\n    temp = malloc(sizeof(node));\n    if(temp != NULL){\n\n        /*Step 4: Fill it, link it in at *trav, and close the if.*/\n        temp->data = data;\n        temp->next = *trav;\n        *trav = temp;\n    }\n}\n\n/* ==========================================\n   --- PROVIDED FUNCTIONS ---\n   ========================================== */\n\nvoid displayList(LinkedList head) {\n    /*SESE: an if-else for the empty list instead of an early return.*/\n    printf(\"List: \");\n    if(head == NULL){\n        printf(\"(empty)\\n\");\n    }else{\n        for(; head != NULL; head = head->next){\n            printf(\"%d%s\", head->data, (head->next != NULL) ? \", \" : \"\\n\");\n        }\n    }\n}\n\nvoid freeList(LinkedList* head) {\n    /*Deletes every node, one at a time from the front. When done, *head is NULL.*/\n    LinkedList temp;\n\n    while(*head != NULL){\n        temp = *head;\n        *head = temp->next;\n        free(temp);\n    }\n}\n"
+   },
+   {
+    "name": "linkedList",
+    "ext": ".h",
+    "starterCode": "#ifndef LINKEDLIST_H\n#define LINKEDLIST_H\n\ntypedef struct node {\n    int data;\n    struct node* next;\n} node, *LinkedList;\n\n/* --- PROTOTYPES --- */\nvoid insertSorted(LinkedList* head, int data);\nvoid displayList(LinkedList head);\nvoid freeList(LinkedList* head);\n\n#endif\n",
+    "code": "#ifndef LINKEDLIST_H\n#define LINKEDLIST_H\n\ntypedef struct node {\n    int data;\n    struct node* next;\n} node, *LinkedList;\n\n/* --- PROTOTYPES --- */\nvoid insertSorted(LinkedList* head, int data);\nvoid displayList(LinkedList head);\nvoid freeList(LinkedList* head);\n\n#endif\n"
+   }
+  ],
+  "tests": [
+   {
+    "name": "Test 1",
+    "stdin": "5\n8 3 15 4 8\n",
+    "expected": "List: 3, 4, 8, 8, 15"
+   },
+   {
+    "name": "Test 2",
+    "stdin": "0\n",
+    "expected": "List: (empty)"
+   },
+   {
+    "name": "Test 3",
+    "stdin": "6\n6 5 4 3 2 1\n",
+    "expected": "List: 1, 2, 3, 4, 5, 6"
+   }
+  ],
+  "tasks": [
+   {
+    "id": "t1",
+    "title": "temp and trav",
+    "instruction": "Under Step 1, declare <code>temp</code>, then <code>trav</code>.",
+    "why": "The node, and the pointer to the link it will hang on.",
+    "file": "main.c",
+    "scope": "insertSorted",
+    "checks": [
+     {
+      "kind": "has",
+      "text": "LinkedList temp; LinkedList* trav;"
+     }
+    ],
+    "order": "after-previous",
+    "run": null,
+    "pass": "Still incomplete: the walk.",
+    "hints": [
+     "LinkedList temp;",
+     "LinkedList* trav;",
+     null
+    ]
+   },
+   {
+    "id": "t2",
+    "title": "The walk",
+    "instruction": "Under Step 2, the sorted walk, empty body.",
+    "why": "It stops on the link where data belongs.",
+    "file": "main.c",
+    "scope": "insertSorted",
+    "checks": [
+     {
+      "kind": "has",
+      "text": "for(trav = head; *trav != NULL && (*trav)->data <= data; trav = &(*trav)->next){}",
+      "alts": [
+       "for(trav = head; *trav != NULL && (*trav)->data <= data; trav = &(*trav)->next);"
+      ]
+     },
+     {
+      "kind": "mistake",
+      "text": "; trav != NULL",
+      "say": "trav is never NULL: it always holds the address of SOME pointer (head, or a next field). The question is whether that pointer is NULL: <code>*trav != NULL</code>."
+     },
+     {
+      "kind": "mistake",
+      "text": "(trav != NULL",
+      "say": "trav is never NULL: it always holds the address of SOME pointer (head, or a next field). The question is whether that pointer is NULL: <code>*trav != NULL</code>."
+     },
+     {
+      "kind": "mistake",
+      "text": "trav = (*trav)->next",
+      "say": "<code>(*trav)-&gt;next</code> is a NODE pointer (a LinkedList), but trav holds the ADDRESS of a pointer (a LinkedList*). Take the address of that next field: <code>&amp;(*trav)-&gt;next</code>."
+     },
+     {
+      "kind": "mistake",
+      "text": "(*trav)->data < data",
+      "say": "<code>&lt;=</code> keeps equal values in the order they came."
+     }
+    ],
+    "order": "after-previous",
+    "run": null,
+    "pass": "Still incomplete: the node.",
+    "hints": [
+     "*trav != NULL &amp;&amp; (*trav)-&gt;data &lt;= data",
+     "Step: trav = &amp;(*trav)-&gt;next",
+     null
+    ]
+   },
+   {
+    "id": "t3",
+    "title": "A node",
+    "instruction": "Under Step 3, malloc a node and open <code>if(temp != NULL){</code>.",
+    "why": "No arrow on NULL.",
+    "file": "main.c",
+    "scope": "insertSorted",
+    "checks": [
+     {
+      "kind": "has",
+      "text": "temp = malloc(sizeof(node));",
+      "alts": [
+       "temp = (LinkedList)malloc(sizeof(node));",
+       "temp = (node*)malloc(sizeof(node));",
+       "temp = malloc(sizeof(*temp));"
+      ]
+     },
+     {
+      "kind": "has",
+      "text": "if(temp != NULL){"
+     }
+    ],
+    "order": "after-previous",
+    "run": null,
+    "pass": "Still incomplete: fill and link.",
+    "hints": [
+     "temp = malloc(sizeof(node));",
+     "if(temp != NULL){",
+     null
+    ]
+   },
+   {
+    "id": "t4",
+    "title": "Fill and link",
+    "instruction": "Under Step 4: store <code>data</code>, then the two linking lines, then close the <code>if</code>.",
+    "why": "The rest first, then the link.",
+    "file": "main.c",
+    "scope": "insertSorted",
+    "checks": [
+     {
+      "kind": "has",
+      "text": "temp->data = data; temp->next = *trav; *trav = temp;"
+     },
+     {
+      "kind": "mistake",
+      "text": "*trav = temp; temp->next = *trav;",
+      "say": "Wrong order: after <code>*trav = temp;</code>, <code>*trav</code> IS temp, so <code>temp-&gt;next = *trav;</code> points the node at itself and the rest of the list is lost. Take the rest first: <code>temp-&gt;next = *trav;</code>, then <code>*trav = temp;</code>."
+     }
+    ],
+    "order": "after-previous",
+    "run": null,
+    "pass": "Sorted insert from nothing. Boss next.",
+    "hints": [
+     "temp-&gt;data = data;",
+     "temp-&gt;next = *trav; *trav = temp; }",
+     null
+    ]
+   }
+  ],
+  "taskSettings": {
+   "intro": "",
+   "runChecks": true,
+   "recheck": true,
+   "showAnswerAfter": 3
+  }
+ },
+ {
+  "id": "pg-046",
+  "n": 46,
+  "title": "Lv 046 · BOSS: The sorted roster",
+  "name": "BOSS: The sorted roster",
+  "world": 4,
+  "notes": "Boss of World 4: keep a class roster sorted by ID as students arrive, and print it. Two\nfunctions, nothing given: insertSorted with trav² and strcmp, and a printing walk.\n\nThe memory counter is on: every student you add must be freed by the end (main does it).",
+  "boss": true,
+  "memcount": true,
+  "write": [
+   "insertSorted",
+   "printRoster"
+  ],
+  "header": "students.h",
+  "reqs": null,
+  "files": [
+   {
+    "name": "main",
+    "ext": ".c",
+    "starterCode": "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n#include \"students.h\"\n\n/* LEVEL NOTES -- Lv 046 -- BOSS: The sorted roster\n   Boss of World 4: keep a class roster sorted by ID as students arrive, and print it. Two\n   functions, nothing given: insertSorted with trav² and strcmp, and a printing walk.\n\n   The memory counter is on: every student you add must be freed by the end (main does it).\n*/\n\n/* The memory counter (read LEVEL NOTES): every malloc adds one node, every free takes one\n   away, and main prints what is left at the end. A node you forget to free shows up there. */\nstatic int nodesInMemory = 0;\nstatic void* countedMalloc(size_t n){ void* p = malloc(n); if(p != NULL){ nodesInMemory++; } return p; }\nstatic void countedFree(void* p){ if(p != NULL){ nodesInMemory--; } free(p); }\n#define malloc(n) countedMalloc(n)\n#define free(p) countedFree(p)\n\nint main(void) {\n    StudentList head;\n    Student s;\n    int count, i;\n\n    head = NULL;\n    scanf(\"%d\", &count);\n    for(i = 0; i < count; i++){\n        scanf(\"%8s %32s %d\", s.studID, s.name, &s.hasPaid);\n        insertSorted(&head, s);\n    }\n    printRoster(head);\n    printf(\"Nodes in memory: %d\\n\", nodesInMemory);\n    freeStudents(&head);\n    printf(\"Nodes still in memory: %d\\n\", nodesInMemory);\n    return 0;\n}\n\n/* ==========================================\n   --- STUDENT IMPLEMENTATION AREA ---\n   ========================================== */\n\nvoid insertSorted(StudentList* head, Student s) {\n    /*Step 1: Declare temp and trav.*/\n\n    /*Step 2: Walk past every student whose ID comes before s's or is the same.*/\n\n    /*Step 3: Make a node and check it.*/\n\n        /*Step 4: Copy the record in, link it at *trav, and close the if.*/\n}\n\nvoid printRoster(StudentList head) {\n    /*Step 1: Declare trav (a plain walker: nothing changes here).*/\n\n    /*Step 2: Print every student as \"S2401 Ana (paid)\" or \"S2399 Ben (unpaid)\".*/\n}\n\n/* ==========================================\n   --- PROVIDED FUNCTIONS ---\n   ========================================== */\n\nvoid freeStudents(StudentList* head) {\n    StudentList temp;\n\n    while(*head != NULL){\n        temp = *head;\n        *head = temp->next;\n        free(temp);\n    }\n}\n",
+    "code": "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n#include \"students.h\"\n\n/* LEVEL NOTES -- Lv 046 -- BOSS: The sorted roster\n   Boss of World 4: keep a class roster sorted by ID as students arrive, and print it. Two\n   functions, nothing given: insertSorted with trav² and strcmp, and a printing walk.\n\n   The memory counter is on: every student you add must be freed by the end (main does it).\n*/\n\n/* The memory counter (read LEVEL NOTES): every malloc adds one node, every free takes one\n   away, and main prints what is left at the end. A node you forget to free shows up there. */\nstatic int nodesInMemory = 0;\nstatic void* countedMalloc(size_t n){ void* p = malloc(n); if(p != NULL){ nodesInMemory++; } return p; }\nstatic void countedFree(void* p){ if(p != NULL){ nodesInMemory--; } free(p); }\n#define malloc(n) countedMalloc(n)\n#define free(p) countedFree(p)\n\nint main(void) {\n    StudentList head;\n    Student s;\n    int count, i;\n\n    head = NULL;\n    scanf(\"%d\", &count);\n    for(i = 0; i < count; i++){\n        scanf(\"%8s %32s %d\", s.studID, s.name, &s.hasPaid);\n        insertSorted(&head, s);\n    }\n    printRoster(head);\n    printf(\"Nodes in memory: %d\\n\", nodesInMemory);\n    freeStudents(&head);\n    printf(\"Nodes still in memory: %d\\n\", nodesInMemory);\n    return 0;\n}\n\n/* ==========================================\n   --- STUDENT IMPLEMENTATION AREA ---\n   ========================================== */\n\nvoid insertSorted(StudentList* head, Student s) {\n    /*Step 1: Declare temp and trav.*/\n    StudentList temp;\n    StudentList* trav;\n\n    /*Step 2: Walk past every student whose ID comes before s's or is the same.*/\n    for(trav = head; *trav != NULL && strcmp((*trav)->data.studID, s.studID) <= 0; trav = &(*trav)->next){}\n\n    /*Step 3: Make a node and check it.*/\n    temp = malloc(sizeof(studNode));\n    if(temp != NULL){\n\n        /*Step 4: Copy the record in, link it at *trav, and close the if.*/\n        temp->data = s;\n        temp->next = *trav;\n        *trav = temp;\n    }\n}\n\nvoid printRoster(StudentList head) {\n    /*Step 1: Declare trav (a plain walker: nothing changes here).*/\n    StudentList trav;\n\n    /*Step 2: Print every student as \"S2401 Ana (paid)\" or \"S2399 Ben (unpaid)\".*/\n    for(trav = head; trav != NULL; trav = trav->next){\n        printf(\"%s %s (%s)\\n\", trav->data.studID, trav->data.name, (trav->data.hasPaid == 1) ? \"paid\" : \"unpaid\");\n    }\n}\n\n/* ==========================================\n   --- PROVIDED FUNCTIONS ---\n   ========================================== */\n\nvoid freeStudents(StudentList* head) {\n    StudentList temp;\n\n    while(*head != NULL){\n        temp = *head;\n        *head = temp->next;\n        free(temp);\n    }\n}\n"
+   },
+   {
+    "name": "students",
+    "ext": ".h",
+    "starterCode": "#ifndef STUDENTS_H\n#define STUDENTS_H\n\ntypedef struct {\n    char studID[9];\n    char name[33];\n    int hasPaid; /* 1 if paid, 0 if unpaid */\n} Student;\n\ntypedef struct studNode {\n    Student data;\n    struct studNode* next;\n} studNode, *StudentList;\n\n/* --- PROTOTYPES --- */\nvoid insertSorted(StudentList* head, Student s);\nvoid printRoster(StudentList head);\nvoid freeStudents(StudentList* head);\n\n#endif\n",
+    "code": "#ifndef STUDENTS_H\n#define STUDENTS_H\n\ntypedef struct {\n    char studID[9];\n    char name[33];\n    int hasPaid; /* 1 if paid, 0 if unpaid */\n} Student;\n\ntypedef struct studNode {\n    Student data;\n    struct studNode* next;\n} studNode, *StudentList;\n\n/* --- PROTOTYPES --- */\nvoid insertSorted(StudentList* head, Student s);\nvoid printRoster(StudentList head);\nvoid freeStudents(StudentList* head);\n\n#endif\n"
+   }
+  ],
+  "tests": [
+   {
+    "name": "Test 1",
+    "stdin": "5\nS2410 Carla 1\nS2401 Ana 1\nS2399 Ben 0\nS2401 Abe 0\nS2405 Dan 1\n",
+    "expected": "S2399 Ben (unpaid)\nS2401 Ana (paid)\nS2401 Abe (unpaid)\nS2405 Dan (paid)\nS2410 Carla (paid)\nNodes in memory: 5\nNodes still in memory: 0"
+   },
+   {
+    "name": "Test 2",
+    "stdin": "0\n",
+    "expected": "Nodes in memory: 0\nNodes still in memory: 0"
+   },
+   {
+    "name": "Test 3",
+    "stdin": "3\nS3 Cy 1\nS2 Bo 1\nS1 Al 0\n",
+    "expected": "S1 Al (unpaid)\nS2 Bo (paid)\nS3 Cy (paid)\nNodes in memory: 3\nNodes still in memory: 0"
+   }
+  ],
+  "tasks": [
+   {
+    "id": "t1",
+    "title": "temp and trav",
+    "instruction": "In <code>insertSorted</code>, under Step 1, declare <code>temp</code> and <code>trav</code>.",
+    "why": "The node, and the pointer to its link.",
+    "file": "main.c",
+    "scope": "insertSorted",
+    "checks": [
+     {
+      "kind": "has",
+      "text": "StudentList temp; StudentList* trav;"
+     }
+    ],
+    "order": "after-previous",
+    "run": null,
+    "pass": "Still incomplete: the walk.",
+    "hints": [
+     "StudentList temp;",
+     "StudentList* trav;",
+     null
+    ]
+   },
+   {
+    "id": "t2",
+    "title": "The sorted walk",
+    "instruction": "Under Step 2, walk past every ID that comes before <code>s.studID</code> or equals it.",
+    "why": "<code>strcmp(...) &lt;= 0</code>, NULL check first, step to the next link.",
+    "file": "main.c",
+    "scope": "insertSorted",
+    "checks": [
+     {
+      "kind": "has",
+      "text": "for(trav = head; *trav != NULL && strcmp((*trav)->data.studID, s.studID) <= 0; trav = &(*trav)->next){}",
+      "alts": [
+       "for(trav = head; *trav != NULL && strcmp((*trav)->data.studID, s.studID) <= 0; trav = &(*trav)->next);"
+      ]
+     },
+     {
+      "kind": "mistake",
+      "text": "; trav != NULL",
+      "say": "trav is never NULL: it always holds the address of SOME pointer (head, or a next field). The question is whether that pointer is NULL: <code>*trav != NULL</code>."
+     },
+     {
+      "kind": "mistake",
+      "text": "(trav != NULL",
+      "say": "trav is never NULL: it always holds the address of SOME pointer (head, or a next field). The question is whether that pointer is NULL: <code>*trav != NULL</code>."
+     },
+     {
+      "kind": "mistake",
+      "text": "trav = (*trav)->next",
+      "say": "<code>(*trav)-&gt;next</code> is a NODE pointer (a LinkedList), but trav holds the ADDRESS of a pointer (a LinkedList*). Take the address of that next field: <code>&amp;(*trav)-&gt;next</code>."
+     },
+     {
+      "kind": "mistake",
+      "text": "strcmp((*trav)->data.studID, s.studID) < 0",
+      "say": "<code>&lt; 0</code> puts a repeated ID in front of the first. <code>&lt;= 0</code> keeps arrival order."
+     }
+    ],
+    "order": "after-previous",
+    "run": null,
+    "pass": "Still incomplete: the node.",
+    "hints": [
+     "strcmp((*trav)-&gt;data.studID, s.studID) &lt;= 0",
+     "for(trav = head; *trav != NULL &amp;&amp; ...; trav = &amp;(*trav)-&gt;next){}",
+     null
+    ]
+   },
+   {
+    "id": "t3",
+    "title": "A node",
+    "instruction": "Under Step 3, malloc a <code>studNode</code> and open <code>if(temp != NULL){</code>.",
+    "why": "A node holds the record and next.",
+    "file": "main.c",
+    "scope": "insertSorted",
+    "checks": [
+     {
+      "kind": "has",
+      "text": "temp = malloc(sizeof(studNode));",
+      "alts": [
+       "temp = (StudentList)malloc(sizeof(studNode));",
+       "temp = (studNode*)malloc(sizeof(studNode));",
+       "temp = malloc(sizeof(*temp));"
+      ]
+     },
+     {
+      "kind": "has",
+      "text": "if(temp != NULL){"
+     },
+     {
+      "kind": "mistake",
+      "text": "sizeof(Student)",
+      "say": "Room for the record only; a node also holds next: <code>sizeof(studNode)</code>."
+     }
+    ],
+    "order": "after-previous",
+    "run": null,
+    "pass": "Still incomplete: fill and link.",
+    "hints": [
+     "temp = malloc(sizeof(studNode));",
+     "if(temp != NULL){",
+     null
+    ]
+   },
+   {
+    "id": "t4",
+    "title": "Copy and link",
+    "instruction": "Under Step 4: <code>temp-&gt;data = s;</code>, the two linking lines, close the <code>if</code>.",
+    "why": "The whole record in one <code>=</code>, then the rest first, then the link.",
+    "file": "main.c",
+    "scope": "insertSorted",
+    "checks": [
+     {
+      "kind": "has",
+      "text": "temp->data = s; temp->next = *trav; *trav = temp;"
+     },
+     {
+      "kind": "mistake",
+      "text": "*trav = temp; temp->next = *trav;",
+      "say": "Wrong order: after <code>*trav = temp;</code>, <code>*trav</code> IS temp, so <code>temp-&gt;next = *trav;</code> points the node at itself and the rest of the list is lost. Take the rest first: <code>temp-&gt;next = *trav;</code>, then <code>*trav = temp;</code>."
+     }
+    ],
+    "order": "after-previous",
+    "run": null,
+    "pass": "insertSorted done. Still incomplete: the roster.",
+    "hints": [
+     "temp-&gt;data = s;",
+     "temp-&gt;next = *trav; *trav = temp; }",
+     null
+    ]
+   },
+   {
+    "id": "t5",
+    "title": "printRoster: trav",
+    "instruction": "In <code>printRoster</code>, under Step 1, declare a plain <code>trav</code>.",
+    "why": "Printing changes no pointer, so World 3's walker is enough.",
+    "file": "main.c",
+    "scope": "printRoster",
+    "checks": [
+     {
+      "kind": "has",
+      "text": "StudentList trav;"
+     }
+    ],
+    "order": "after-previous",
+    "run": null,
+    "pass": "Still incomplete: the walk.",
+    "hints": [
+     "No star this time.",
+     "StudentList trav;",
+     null
+    ]
+   },
+   {
+    "id": "t6",
+    "title": "printRoster: the walk",
+    "instruction": "Under Step 2, print every student as <code>S2401 Ana (paid)</code> or <code>(unpaid)</code>, and close the loop.",
+    "why": "<code>?:</code> picks the word from the flag.",
+    "file": "main.c",
+    "scope": "printRoster",
+    "checks": [
+     {
+      "kind": "has",
+      "text": "for(trav = head; trav != NULL; trav = trav->next){"
+     },
+     {
+      "kind": "has",
+      "text": "printf(\"%s %s (%s)\\n\", trav->data.studID, trav->data.name, (trav->data.hasPaid == 1) ? \"paid\" : \"unpaid\");",
+      "alts": [
+       "printf(\"%s %s (%s)\\n\", trav->data.studID, trav->data.name, trav->data.hasPaid == 1 ? \"paid\" : \"unpaid\");",
+       "printf(\"%s %s (%s)\\n\", trav->data.studID, trav->data.name, trav->data.hasPaid ? \"paid\" : \"unpaid\");"
+      ]
+     }
+    ],
+    "order": "after-previous",
+    "run": null,
+    "pass": "World 4 cleared: you can put a node anywhere. World 5: taking them out.",
+    "hints": [
+     "for(trav = head; trav != NULL; trav = trav-&gt;next){",
+     "(trav-&gt;data.hasPaid == 1) ? \"paid\" : \"unpaid\"",
+     null
+    ]
+   }
+  ],
+  "taskSettings": {
+   "intro": "",
+   "runChecks": true,
+   "recheck": true,
+   "showAnswerAfter": 3
+  }
+ },
+ {
+  "id": "pg-047",
+  "n": 47,
+  "title": "Lv 047 · deleteFirst: the guard and 3 lines",
+  "name": "deleteFirst: the guard and 3 lines",
+  "world": 5,
+  "notes": "Back to deleteFirst (level 19), with records. Every delete in this world is the same three\nmoves: hold the node in temp, unlink it, free temp. Only WHERE the link is changes.\n\nHere the link is main's head: *head. The memory counter is on: main prints how many nodes are still in memory.",
+  "boss": false,
+  "memcount": true,
+  "write": [
+   "deleteFirst"
+  ],
+  "header": "students.h",
+  "reqs": null,
+  "files": [
+   {
+    "name": "main",
+    "ext": ".c",
+    "starterCode": "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n#include \"students.h\"\n\n/* LEVEL NOTES -- Lv 047 -- deleteFirst: the guard and 3 lines\n   Back to deleteFirst (level 19), with records. Every delete in this world is the same three\n   moves: hold the node in temp, unlink it, free temp. Only WHERE the link is changes.\n\n   Here the link is main's head: *head. The memory counter is on: main prints how many nodes are still in memory.\n*/\n\n/* The memory counter (read LEVEL NOTES): every malloc adds one node, every free takes one\n   away, and main prints what is left at the end. A node you forget to free shows up there. */\nstatic int nodesInMemory = 0;\nstatic void* countedMalloc(size_t n){ void* p = malloc(n); if(p != NULL){ nodesInMemory++; } return p; }\nstatic void countedFree(void* p){ if(p != NULL){ nodesInMemory--; } free(p); }\n#define malloc(n) countedMalloc(n)\n#define free(p) countedFree(p)\n\nint main(void) {\n    StudentList head;\n    int times, i;\n\n    readStudents(&head);\n    displayStudents(head);\n    scanf(\"%d\", &times);\n    for(i = 0; i < times; i++){\n        deleteFirst(&head);\n        displayStudents(head);\n    }\n    printf(\"Nodes in memory: %d\\n\", nodesInMemory);\n    freeStudents(&head);\n    printf(\"Nodes still in memory: %d\\n\", nodesInMemory);\n    return 0;\n}\n\n/* ==========================================\n   --- STUDENT IMPLEMENTATION AREA ---\n   ========================================== */\n\nvoid deleteFirst(StudentList* head) {\n    /*Step 1: Declare temp.*/\n\n    /*Step 2: Only delete when the list is not empty.*/\n\n        /*Step 3: Hold the first node in temp, move head past it, free temp. Close the if.*/\n}\n\n/* ==========================================\n   --- PROVIDED FUNCTIONS ---\n   ========================================== */\n\nvoid readStudents(StudentList* head) {\n    /*Reads a count, then one \"studID name hasPaid\" per line, in that order.*/\n    StudentList temp;\n    StudentList* trav;\n    Student s;\n    int count, i;\n\n    *head = NULL;\n    trav = head;\n    if(scanf(\"%d\", &count) == 1){\n        for(i = 0; i < count; i++){\n            if(scanf(\"%8s %32s %d\", s.studID, s.name, &s.hasPaid) == 3){\n                temp = malloc(sizeof(studNode));\n                if(temp != NULL){\n                    temp->data = s;\n                    temp->next = NULL;\n                    *trav = temp;\n                    trav = &temp->next;\n                }\n            }\n        }\n    }\n}\n\nvoid displayStudents(StudentList head) {\n    printf(\"Students: \");\n    if(head == NULL){\n        printf(\"(empty)\\n\");\n    }else{\n        for(; head != NULL; head = head->next){\n            printf(\"%s %s%s\", head->data.studID, head->data.name, (head->next != NULL) ? \", \" : \"\\n\");\n        }\n    }\n}\n\nvoid freeStudents(StudentList* head) {\n    StudentList temp;\n\n    while(*head != NULL){\n        temp = *head;\n        *head = temp->next;\n        free(temp);\n    }\n}\n",
+    "code": "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n#include \"students.h\"\n\n/* LEVEL NOTES -- Lv 047 -- deleteFirst: the guard and 3 lines\n   Back to deleteFirst (level 19), with records. Every delete in this world is the same three\n   moves: hold the node in temp, unlink it, free temp. Only WHERE the link is changes.\n\n   Here the link is main's head: *head. The memory counter is on: main prints how many nodes are still in memory.\n*/\n\n/* The memory counter (read LEVEL NOTES): every malloc adds one node, every free takes one\n   away, and main prints what is left at the end. A node you forget to free shows up there. */\nstatic int nodesInMemory = 0;\nstatic void* countedMalloc(size_t n){ void* p = malloc(n); if(p != NULL){ nodesInMemory++; } return p; }\nstatic void countedFree(void* p){ if(p != NULL){ nodesInMemory--; } free(p); }\n#define malloc(n) countedMalloc(n)\n#define free(p) countedFree(p)\n\nint main(void) {\n    StudentList head;\n    int times, i;\n\n    readStudents(&head);\n    displayStudents(head);\n    scanf(\"%d\", &times);\n    for(i = 0; i < times; i++){\n        deleteFirst(&head);\n        displayStudents(head);\n    }\n    printf(\"Nodes in memory: %d\\n\", nodesInMemory);\n    freeStudents(&head);\n    printf(\"Nodes still in memory: %d\\n\", nodesInMemory);\n    return 0;\n}\n\n/* ==========================================\n   --- STUDENT IMPLEMENTATION AREA ---\n   ========================================== */\n\nvoid deleteFirst(StudentList* head) {\n    /*Step 1: Declare temp.*/\n    StudentList temp;\n\n    /*Step 2: Only delete when the list is not empty.*/\n    if(*head != NULL){\n\n        /*Step 3: Hold the first node in temp, move head past it, free temp. Close the if.*/\n        temp = *head;\n        *head = temp->next;\n        free(temp);\n    }\n}\n\n/* ==========================================\n   --- PROVIDED FUNCTIONS ---\n   ========================================== */\n\nvoid readStudents(StudentList* head) {\n    /*Reads a count, then one \"studID name hasPaid\" per line, in that order.*/\n    StudentList temp;\n    StudentList* trav;\n    Student s;\n    int count, i;\n\n    *head = NULL;\n    trav = head;\n    if(scanf(\"%d\", &count) == 1){\n        for(i = 0; i < count; i++){\n            if(scanf(\"%8s %32s %d\", s.studID, s.name, &s.hasPaid) == 3){\n                temp = malloc(sizeof(studNode));\n                if(temp != NULL){\n                    temp->data = s;\n                    temp->next = NULL;\n                    *trav = temp;\n                    trav = &temp->next;\n                }\n            }\n        }\n    }\n}\n\nvoid displayStudents(StudentList head) {\n    printf(\"Students: \");\n    if(head == NULL){\n        printf(\"(empty)\\n\");\n    }else{\n        for(; head != NULL; head = head->next){\n            printf(\"%s %s%s\", head->data.studID, head->data.name, (head->next != NULL) ? \", \" : \"\\n\");\n        }\n    }\n}\n\nvoid freeStudents(StudentList* head) {\n    StudentList temp;\n\n    while(*head != NULL){\n        temp = *head;\n        *head = temp->next;\n        free(temp);\n    }\n}\n"
+   },
+   {
+    "name": "students",
+    "ext": ".h",
+    "starterCode": "#ifndef STUDENTS_H\n#define STUDENTS_H\n\ntypedef struct {\n    char studID[9];\n    char name[33];\n    int hasPaid; /* 1 if paid, 0 if unpaid */\n} Student;\n\ntypedef struct studNode {\n    Student data;\n    struct studNode* next;\n} studNode, *StudentList;\n\n/* --- PROTOTYPES --- */\nvoid deleteFirst(StudentList* head);\nvoid readStudents(StudentList* head);\nvoid displayStudents(StudentList head);\nvoid freeStudents(StudentList* head);\n\n#endif\n",
+    "code": "#ifndef STUDENTS_H\n#define STUDENTS_H\n\ntypedef struct {\n    char studID[9];\n    char name[33];\n    int hasPaid; /* 1 if paid, 0 if unpaid */\n} Student;\n\ntypedef struct studNode {\n    Student data;\n    struct studNode* next;\n} studNode, *StudentList;\n\n/* --- PROTOTYPES --- */\nvoid deleteFirst(StudentList* head);\nvoid readStudents(StudentList* head);\nvoid displayStudents(StudentList head);\nvoid freeStudents(StudentList* head);\n\n#endif\n"
+   }
+  ],
+  "tests": [
+   {
+    "name": "Test 1",
+    "stdin": "3\nS2401 Ana 1\nS2399 Ben 0\nS2410 Carla 1\n1\n",
+    "expected": "Students: S2401 Ana, S2399 Ben, S2410 Carla\nStudents: S2399 Ben, S2410 Carla\nNodes in memory: 2\nNodes still in memory: 0"
+   },
+   {
+    "name": "Test 2",
+    "stdin": "3\nS2401 Ana 1\nS2399 Ben 0\nS2410 Carla 1\n3\n",
+    "expected": "Students: S2401 Ana, S2399 Ben, S2410 Carla\nStudents: S2399 Ben, S2410 Carla\nStudents: S2410 Carla\nStudents: (empty)\nNodes in memory: 0\nNodes still in memory: 0"
+   },
+   {
+    "name": "Test 3",
+    "stdin": "0\n1\n",
+    "expected": "Students: (empty)\nStudents: (empty)\nNodes in memory: 0\nNodes still in memory: 0"
+   }
+  ],
+  "tasks": [
+   {
+    "id": "t1",
+    "title": "temp",
+    "instruction": "Under Step 1, declare <code>temp</code>.",
+    "why": "Once head moves on, temp is the only thing that still knows where the old first node is.",
+    "file": "main.c",
+    "scope": "deleteFirst",
+    "checks": [
+     {
+      "kind": "has",
+      "text": "StudentList temp;"
+     }
+    ],
+    "order": "after-previous",
+    "run": null,
+    "pass": "Still incomplete: the guard.",
+    "hints": [
+     "StudentList temp;",
+     "The list's pointer type.",
+     null
+    ]
+   },
+   {
+    "id": "t2",
+    "title": "The guard",
+    "instruction": "Under Step 2, open <code>if(*head != NULL){</code>.",
+    "why": "An empty list has no first node, and <code>temp-&gt;next</code> on NULL crashes.",
+    "file": "main.c",
+    "scope": "deleteFirst",
+    "checks": [
+     {
+      "kind": "has",
+      "text": "if(*head != NULL){"
+     },
+     {
+      "kind": "mistake",
+      "text": "(head != NULL",
+      "say": "<code>head</code> is the address of main's pointer, never NULL here. Ask about the pointer: <code>*head</code>."
+     }
+    ],
+    "order": "after-previous",
+    "run": null,
+    "pass": "Still incomplete: the three moves.",
+    "hints": [
+     "*head is the first node.",
+     "if(*head != NULL){",
+     null
+    ]
+   },
+   {
+    "id": "t3",
+    "title": "Hold, unlink, free",
+    "instruction": "Under Step 3: <code>temp = *head;</code>, then <code>*head = temp-&gt;next;</code>, then <code>free(temp);</code>, and close the <code>if</code>.",
+    "why": "Hold it so it can be freed, unlink it while it still exists, free it last.",
+    "file": "main.c",
+    "scope": "deleteFirst",
+    "checks": [
+     {
+      "kind": "has",
+      "text": "temp = *head;"
+     },
+     {
+      "kind": "has",
+      "text": "*head = temp->next;",
+      "alts": [
+       "*head = (*head)->next;"
+      ]
+     },
+     {
+      "kind": "has",
+      "text": "free(temp);"
+     },
+     {
+      "kind": "mistake",
+      "text": "free(temp); *head = temp->next;",
+      "say": "After <code>free(temp)</code> the node is gone, and <code>temp-&gt;next</code> reads freed memory. Unlink first, free last."
+     },
+     {
+      "kind": "mistake",
+      "text": "free(*head);",
+      "say": "By now <code>*head</code> leads to the node AFTER the deleted one: freeing it breaks the list. The node to free is in <code>temp</code>."
+     },
+     {
+      "kind": "mistake",
+      "text": "*head = (*head)->next; temp = *head;",
+      "say": "Moving head first means temp then holds the SECOND node: the first is never freed (the counter shows it), and the second is. Hold it first: <code>temp = *head;</code>."
+     }
+    ],
+    "order": "after-previous",
+    "run": null,
+    "pass": "The three moves. Every delete in this world is these, at a different link.",
+    "hints": [
+     "temp = *head; *head = temp-&gt;next; free(temp);",
+     "Then } to close the if.",
+     null
+    ]
+   }
+  ],
+  "taskSettings": {
+   "intro": "",
+   "runChecks": true,
+   "recheck": true,
+   "showAnswerAfter": 3
+  }
+ },
+ {
+  "id": "pg-048",
+  "n": 48,
+  "title": "Lv 048 · deleteLast: a different stop",
+  "name": "deleteLast: a different stop",
+  "world": 5,
+  "notes": "To delete the last node, trav must stop ON the link that leads to it, not on the NULL\nafter it. So the stop asks about the node ahead: keep going while (*trav)->next is not\nNULL.\n\nNo *trav != NULL check is needed: the guard makes sure the list has a node, and each step\nlands on a link that leads to one. The memory counter is on: main prints how many nodes are still in memory.",
+  "boss": false,
+  "memcount": true,
+  "write": [
+   "deleteLast"
+  ],
+  "header": "linkedList.h",
+  "reqs": null,
+  "files": [
+   {
+    "name": "main",
+    "ext": ".c",
+    "starterCode": "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n#include \"linkedList.h\"\n\n/* LEVEL NOTES -- Lv 048 -- deleteLast: a different stop\n   To delete the last node, trav must stop ON the link that leads to it, not on the NULL\n   after it. So the stop asks about the node ahead: keep going while (*trav)->next is not\n   NULL.\n\n   No *trav != NULL check is needed: the guard makes sure the list has a node, and each step\n   lands on a link that leads to one. The memory counter is on: main prints how many nodes are still in memory.\n*/\n\n/* The memory counter (read LEVEL NOTES): every malloc adds one node, every free takes one\n   away, and main prints what is left at the end. A node you forget to free shows up there. */\nstatic int nodesInMemory = 0;\nstatic void* countedMalloc(size_t n){ void* p = malloc(n); if(p != NULL){ nodesInMemory++; } return p; }\nstatic void countedFree(void* p){ if(p != NULL){ nodesInMemory--; } free(p); }\n#define malloc(n) countedMalloc(n)\n#define free(p) countedFree(p)\n\nint main(void) {\n    LinkedList head;\n    int times, i;\n\n    readList(&head);\n    displayList(head);\n    scanf(\"%d\", &times);\n    for(i = 0; i < times; i++){\n        deleteLast(&head);\n        displayList(head);\n    }\n    printf(\"Nodes in memory: %d\\n\", nodesInMemory);\n    freeList(&head);\n    printf(\"Nodes still in memory: %d\\n\", nodesInMemory);\n    return 0;\n}\n\n/* ==========================================\n   --- STUDENT IMPLEMENTATION AREA ---\n   ========================================== */\n\nvoid deleteLast(LinkedList* head) {\n    LinkedList* trav;\n\n    if(*head != NULL){\n        /*Step 1: Walk trav to the LAST node's link: keep going while the node *trav leads to has a\n                  next. Empty body.*/\n\n        /*Given: free the last node and cut the link that led to it (level 49).*/\n        free(*trav);\n        *trav = NULL;\n    }\n}\n\n/* ==========================================\n   --- PROVIDED FUNCTIONS ---\n   ========================================== */\n\nvoid readList(LinkedList* head) {\n    /*Reads a count, then that many numbers, and puts them in the list in that order.*/\n    LinkedList temp;\n    LinkedList* trav;\n    int count, i, value;\n\n    *head = NULL;\n    trav = head;\n    if(scanf(\"%d\", &count) == 1){\n        for(i = 0; i < count; i++){\n            if(scanf(\"%d\", &value) == 1){\n                temp = malloc(sizeof(node));\n                if(temp != NULL){\n                    temp->data = value;\n                    temp->next = NULL;\n                    *trav = temp;\n                    trav = &temp->next;\n                }\n            }\n        }\n    }\n}\n\nvoid displayList(LinkedList head) {\n    /*SESE: an if-else for the empty list instead of an early return.*/\n    printf(\"List: \");\n    if(head == NULL){\n        printf(\"(empty)\\n\");\n    }else{\n        for(; head != NULL; head = head->next){\n            printf(\"%d%s\", head->data, (head->next != NULL) ? \", \" : \"\\n\");\n        }\n    }\n}\n\nvoid freeList(LinkedList* head) {\n    /*Deletes every node, one at a time from the front. When done, *head is NULL.*/\n    LinkedList temp;\n\n    while(*head != NULL){\n        temp = *head;\n        *head = temp->next;\n        free(temp);\n    }\n}\n",
+    "code": "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n#include \"linkedList.h\"\n\n/* LEVEL NOTES -- Lv 048 -- deleteLast: a different stop\n   To delete the last node, trav must stop ON the link that leads to it, not on the NULL\n   after it. So the stop asks about the node ahead: keep going while (*trav)->next is not\n   NULL.\n\n   No *trav != NULL check is needed: the guard makes sure the list has a node, and each step\n   lands on a link that leads to one. The memory counter is on: main prints how many nodes are still in memory.\n*/\n\n/* The memory counter (read LEVEL NOTES): every malloc adds one node, every free takes one\n   away, and main prints what is left at the end. A node you forget to free shows up there. */\nstatic int nodesInMemory = 0;\nstatic void* countedMalloc(size_t n){ void* p = malloc(n); if(p != NULL){ nodesInMemory++; } return p; }\nstatic void countedFree(void* p){ if(p != NULL){ nodesInMemory--; } free(p); }\n#define malloc(n) countedMalloc(n)\n#define free(p) countedFree(p)\n\nint main(void) {\n    LinkedList head;\n    int times, i;\n\n    readList(&head);\n    displayList(head);\n    scanf(\"%d\", &times);\n    for(i = 0; i < times; i++){\n        deleteLast(&head);\n        displayList(head);\n    }\n    printf(\"Nodes in memory: %d\\n\", nodesInMemory);\n    freeList(&head);\n    printf(\"Nodes still in memory: %d\\n\", nodesInMemory);\n    return 0;\n}\n\n/* ==========================================\n   --- STUDENT IMPLEMENTATION AREA ---\n   ========================================== */\n\nvoid deleteLast(LinkedList* head) {\n    LinkedList* trav;\n\n    if(*head != NULL){\n        /*Step 1: Walk trav to the LAST node's link: keep going while the node *trav leads to has a\n                  next. Empty body.*/\n        for(trav = head; (*trav)->next != NULL; trav = &(*trav)->next){}\n\n        /*Given: free the last node and cut the link that led to it (level 49).*/\n        free(*trav);\n        *trav = NULL;\n    }\n}\n\n/* ==========================================\n   --- PROVIDED FUNCTIONS ---\n   ========================================== */\n\nvoid readList(LinkedList* head) {\n    /*Reads a count, then that many numbers, and puts them in the list in that order.*/\n    LinkedList temp;\n    LinkedList* trav;\n    int count, i, value;\n\n    *head = NULL;\n    trav = head;\n    if(scanf(\"%d\", &count) == 1){\n        for(i = 0; i < count; i++){\n            if(scanf(\"%d\", &value) == 1){\n                temp = malloc(sizeof(node));\n                if(temp != NULL){\n                    temp->data = value;\n                    temp->next = NULL;\n                    *trav = temp;\n                    trav = &temp->next;\n                }\n            }\n        }\n    }\n}\n\nvoid displayList(LinkedList head) {\n    /*SESE: an if-else for the empty list instead of an early return.*/\n    printf(\"List: \");\n    if(head == NULL){\n        printf(\"(empty)\\n\");\n    }else{\n        for(; head != NULL; head = head->next){\n            printf(\"%d%s\", head->data, (head->next != NULL) ? \", \" : \"\\n\");\n        }\n    }\n}\n\nvoid freeList(LinkedList* head) {\n    /*Deletes every node, one at a time from the front. When done, *head is NULL.*/\n    LinkedList temp;\n\n    while(*head != NULL){\n        temp = *head;\n        *head = temp->next;\n        free(temp);\n    }\n}\n"
+   },
+   {
+    "name": "linkedList",
+    "ext": ".h",
+    "starterCode": "#ifndef LINKEDLIST_H\n#define LINKEDLIST_H\n\ntypedef struct node {\n    int data;\n    struct node* next;\n} node, *LinkedList;\n\n/* --- PROTOTYPES --- */\nvoid deleteLast(LinkedList* head);\nvoid readList(LinkedList* head);\nvoid displayList(LinkedList head);\nvoid freeList(LinkedList* head);\n\n#endif\n",
+    "code": "#ifndef LINKEDLIST_H\n#define LINKEDLIST_H\n\ntypedef struct node {\n    int data;\n    struct node* next;\n} node, *LinkedList;\n\n/* --- PROTOTYPES --- */\nvoid deleteLast(LinkedList* head);\nvoid readList(LinkedList* head);\nvoid displayList(LinkedList head);\nvoid freeList(LinkedList* head);\n\n#endif\n"
+   }
+  ],
+  "tests": [
+   {
+    "name": "Test 1",
+    "stdin": "3\n4 8 15\n1\n",
+    "expected": "List: 4, 8, 15\nList: 4, 8\nNodes in memory: 2\nNodes still in memory: 0"
+   },
+   {
+    "name": "Test 2",
+    "stdin": "3\n4 8 15\n3\n",
+    "expected": "List: 4, 8, 15\nList: 4, 8\nList: 4\nList: (empty)\nNodes in memory: 0\nNodes still in memory: 0"
+   },
+   {
+    "name": "Test 3",
+    "stdin": "1\n42\n1\n",
+    "expected": "List: 42\nList: (empty)\nNodes in memory: 0\nNodes still in memory: 0"
+   },
+   {
+    "name": "Test 4",
+    "stdin": "0\n2\n",
+    "expected": "List: (empty)\nList: (empty)\nList: (empty)\nNodes in memory: 0\nNodes still in memory: 0"
+   }
+  ],
+  "tasks": [
+   {
+    "id": "t1",
+    "title": "Start and the stop",
+    "instruction": "Under Step 1, write the start and the stop: <code>for(trav = head; (*trav)-&gt;next != NULL;</code>",
+    "why": "The last node is the one whose next is NULL. Stopping while its next is NULL leaves trav on the link to it.",
+    "file": "main.c",
+    "scope": "deleteLast",
+    "checks": [
+     {
+      "kind": "has",
+      "text": "for(trav = head; (*trav)->next != NULL;"
+     },
+     {
+      "kind": "mistake",
+      "text": "; *trav != NULL;",
+      "say": "That walks past the last node to the NULL link: there would be nothing left to free. Stop one earlier: while <code>(*trav)-&gt;next != NULL</code>."
+     }
+    ],
+    "order": "after-previous",
+    "run": null,
+    "pass": "Still incomplete: the step.",
+    "hints": [
+     "Ask about the node ahead: (*trav)-&gt;next",
+     "for(trav = head; (*trav)-&gt;next != NULL;",
+     null
+    ]
+   },
+   {
+    "id": "t2",
+    "title": "Step, empty body",
+    "instruction": "Finish with the step and an empty body.",
+    "why": "trav ends on the link to the last node; the given lines free it and cut that link.",
+    "file": "main.c",
+    "scope": "deleteLast",
+    "checks": [
+     {
+      "kind": "has",
+      "text": "for(trav = head; (*trav)->next != NULL; trav = &(*trav)->next){}",
+      "alts": [
+       "for(trav = head; (*trav)->next != NULL; trav = &(*trav)->next);"
+      ]
+     },
+     {
+      "kind": "mistake",
+      "text": "trav = (*trav)->next",
+      "say": "<code>(*trav)-&gt;next</code> is a node pointer, but trav holds the address of a POINTER. Take the address of that next field: <code>&amp;(*trav)-&gt;next</code>."
+     }
+    ],
+    "order": "after-previous",
+    "same": true,
+    "run": null,
+    "pass": "deleteLast walks one link shorter than insertLast. Next: the cut itself.",
+    "hints": [
+     "trav = &amp;(*trav)-&gt;next){}",
+     "Empty body.",
+     null
+    ]
+   }
+  ],
+  "taskSettings": {
+   "intro": "",
+   "runChecks": true,
+   "recheck": true,
+   "showAnswerAfter": 3
+  }
+ },
+ {
+  "id": "pg-049",
+  "n": 49,
+  "title": "Lv 049 · Cut the last link",
+  "name": "Cut the last link",
+  "world": 5,
+  "notes": "trav is on the link to the last node. free(*trav) gives that node back. Then the link\nstill holds its old address, so it must become NULL: *trav = NULL. That is the new end.\n\nOrder: free first is fine here, because nothing after the free reads the node.",
+  "boss": false,
+  "memcount": true,
+  "write": [
+   "deleteLast"
+  ],
+  "header": "linkedList.h",
+  "reqs": null,
+  "files": [
+   {
+    "name": "main",
+    "ext": ".c",
+    "starterCode": "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n#include \"linkedList.h\"\n\n/* LEVEL NOTES -- Lv 049 -- Cut the last link\n   trav is on the link to the last node. free(*trav) gives that node back. Then the link\n   still holds its old address, so it must become NULL: *trav = NULL. That is the new end.\n\n   Order: free first is fine here, because nothing after the free reads the node.\n*/\n\n/* The memory counter (read LEVEL NOTES): every malloc adds one node, every free takes one\n   away, and main prints what is left at the end. A node you forget to free shows up there. */\nstatic int nodesInMemory = 0;\nstatic void* countedMalloc(size_t n){ void* p = malloc(n); if(p != NULL){ nodesInMemory++; } return p; }\nstatic void countedFree(void* p){ if(p != NULL){ nodesInMemory--; } free(p); }\n#define malloc(n) countedMalloc(n)\n#define free(p) countedFree(p)\n\nint main(void) {\n    LinkedList head;\n    int times, i;\n\n    readList(&head);\n    displayList(head);\n    scanf(\"%d\", &times);\n    for(i = 0; i < times; i++){\n        deleteLast(&head);\n        displayList(head);\n    }\n    printf(\"Nodes in memory: %d\\n\", nodesInMemory);\n    freeList(&head);\n    printf(\"Nodes still in memory: %d\\n\", nodesInMemory);\n    return 0;\n}\n\n/* ==========================================\n   --- STUDENT IMPLEMENTATION AREA ---\n   ========================================== */\n\nvoid deleteLast(LinkedList* head) {\n    LinkedList* trav;\n\n    if(*head != NULL){\n        for(trav = head; (*trav)->next != NULL; trav = &(*trav)->next){}\n        /*Step 1: Free the last node: the one *trav leads to.*/\n\n        /*Step 2: Cut the link: it must not keep pointing at freed memory.*/\n    }\n}\n\n/* ==========================================\n   --- PROVIDED FUNCTIONS ---\n   ========================================== */\n\nvoid readList(LinkedList* head) {\n    /*Reads a count, then that many numbers, and puts them in the list in that order.*/\n    LinkedList temp;\n    LinkedList* trav;\n    int count, i, value;\n\n    *head = NULL;\n    trav = head;\n    if(scanf(\"%d\", &count) == 1){\n        for(i = 0; i < count; i++){\n            if(scanf(\"%d\", &value) == 1){\n                temp = malloc(sizeof(node));\n                if(temp != NULL){\n                    temp->data = value;\n                    temp->next = NULL;\n                    *trav = temp;\n                    trav = &temp->next;\n                }\n            }\n        }\n    }\n}\n\nvoid displayList(LinkedList head) {\n    /*SESE: an if-else for the empty list instead of an early return.*/\n    printf(\"List: \");\n    if(head == NULL){\n        printf(\"(empty)\\n\");\n    }else{\n        for(; head != NULL; head = head->next){\n            printf(\"%d%s\", head->data, (head->next != NULL) ? \", \" : \"\\n\");\n        }\n    }\n}\n\nvoid freeList(LinkedList* head) {\n    /*Deletes every node, one at a time from the front. When done, *head is NULL.*/\n    LinkedList temp;\n\n    while(*head != NULL){\n        temp = *head;\n        *head = temp->next;\n        free(temp);\n    }\n}\n",
+    "code": "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n#include \"linkedList.h\"\n\n/* LEVEL NOTES -- Lv 049 -- Cut the last link\n   trav is on the link to the last node. free(*trav) gives that node back. Then the link\n   still holds its old address, so it must become NULL: *trav = NULL. That is the new end.\n\n   Order: free first is fine here, because nothing after the free reads the node.\n*/\n\n/* The memory counter (read LEVEL NOTES): every malloc adds one node, every free takes one\n   away, and main prints what is left at the end. A node you forget to free shows up there. */\nstatic int nodesInMemory = 0;\nstatic void* countedMalloc(size_t n){ void* p = malloc(n); if(p != NULL){ nodesInMemory++; } return p; }\nstatic void countedFree(void* p){ if(p != NULL){ nodesInMemory--; } free(p); }\n#define malloc(n) countedMalloc(n)\n#define free(p) countedFree(p)\n\nint main(void) {\n    LinkedList head;\n    int times, i;\n\n    readList(&head);\n    displayList(head);\n    scanf(\"%d\", &times);\n    for(i = 0; i < times; i++){\n        deleteLast(&head);\n        displayList(head);\n    }\n    printf(\"Nodes in memory: %d\\n\", nodesInMemory);\n    freeList(&head);\n    printf(\"Nodes still in memory: %d\\n\", nodesInMemory);\n    return 0;\n}\n\n/* ==========================================\n   --- STUDENT IMPLEMENTATION AREA ---\n   ========================================== */\n\nvoid deleteLast(LinkedList* head) {\n    LinkedList* trav;\n\n    if(*head != NULL){\n        for(trav = head; (*trav)->next != NULL; trav = &(*trav)->next){}\n        /*Step 1: Free the last node: the one *trav leads to.*/\n            free(*trav);\n\n        /*Step 2: Cut the link: it must not keep pointing at freed memory.*/\n            *trav = NULL;\n    }\n}\n\n/* ==========================================\n   --- PROVIDED FUNCTIONS ---\n   ========================================== */\n\nvoid readList(LinkedList* head) {\n    /*Reads a count, then that many numbers, and puts them in the list in that order.*/\n    LinkedList temp;\n    LinkedList* trav;\n    int count, i, value;\n\n    *head = NULL;\n    trav = head;\n    if(scanf(\"%d\", &count) == 1){\n        for(i = 0; i < count; i++){\n            if(scanf(\"%d\", &value) == 1){\n                temp = malloc(sizeof(node));\n                if(temp != NULL){\n                    temp->data = value;\n                    temp->next = NULL;\n                    *trav = temp;\n                    trav = &temp->next;\n                }\n            }\n        }\n    }\n}\n\nvoid displayList(LinkedList head) {\n    /*SESE: an if-else for the empty list instead of an early return.*/\n    printf(\"List: \");\n    if(head == NULL){\n        printf(\"(empty)\\n\");\n    }else{\n        for(; head != NULL; head = head->next){\n            printf(\"%d%s\", head->data, (head->next != NULL) ? \", \" : \"\\n\");\n        }\n    }\n}\n\nvoid freeList(LinkedList* head) {\n    /*Deletes every node, one at a time from the front. When done, *head is NULL.*/\n    LinkedList temp;\n\n    while(*head != NULL){\n        temp = *head;\n        *head = temp->next;\n        free(temp);\n    }\n}\n"
+   },
+   {
+    "name": "linkedList",
+    "ext": ".h",
+    "starterCode": "#ifndef LINKEDLIST_H\n#define LINKEDLIST_H\n\ntypedef struct node {\n    int data;\n    struct node* next;\n} node, *LinkedList;\n\n/* --- PROTOTYPES --- */\nvoid deleteLast(LinkedList* head);\nvoid readList(LinkedList* head);\nvoid displayList(LinkedList head);\nvoid freeList(LinkedList* head);\n\n#endif\n",
+    "code": "#ifndef LINKEDLIST_H\n#define LINKEDLIST_H\n\ntypedef struct node {\n    int data;\n    struct node* next;\n} node, *LinkedList;\n\n/* --- PROTOTYPES --- */\nvoid deleteLast(LinkedList* head);\nvoid readList(LinkedList* head);\nvoid displayList(LinkedList head);\nvoid freeList(LinkedList* head);\n\n#endif\n"
+   }
+  ],
+  "tests": [
+   {
+    "name": "Test 1",
+    "stdin": "3\n4 8 15\n1\n",
+    "expected": "List: 4, 8, 15\nList: 4, 8\nNodes in memory: 2\nNodes still in memory: 0"
+   },
+   {
+    "name": "Test 2",
+    "stdin": "3\n4 8 15\n3\n",
+    "expected": "List: 4, 8, 15\nList: 4, 8\nList: 4\nList: (empty)\nNodes in memory: 0\nNodes still in memory: 0"
+   },
+   {
+    "name": "Test 3",
+    "stdin": "2\n1 2\n1\n",
+    "expected": "List: 1, 2\nList: 1\nNodes in memory: 1\nNodes still in memory: 0"
+   }
+  ],
+  "tasks": [
+   {
+    "id": "t1",
+    "title": "Free the last node",
+    "instruction": "Under Step 1, free the node <code>*trav</code> leads to.",
+    "why": "<code>*trav</code> is the last node's address; free takes exactly what malloc gave.",
+    "file": "main.c",
+    "scope": "deleteLast",
+    "checks": [
+     {
+      "kind": "has",
+      "text": "free(*trav);"
+     },
+     {
+      "kind": "mistake",
+      "text": "*trav = NULL; free(*trav);",
+      "say": "Cutting the link first loses the node: <code>free(*trav)</code> then frees NULL (nothing) and the node leaks. The counter shows it. Free first, then cut."
+     },
+     {
+      "kind": "mistake",
+      "text": "free(trav);",
+      "say": "trav is the address of a next FIELD (or of head), not something malloc gave. Free the node: <code>free(*trav);</code>"
+     }
+    ],
+    "order": "after-previous",
+    "run": null,
+    "pass": "The memory is back. Still incomplete: the link still points at it.",
+    "hints": [
+     "free(*trav);",
+     "The node is *trav.",
+     null
+    ]
+   },
+   {
+    "id": "t2",
+    "title": "Cut the link",
+    "instruction": "Under Step 2, set the link to <code>NULL</code>.",
+    "why": "The link that led to the freed node is now the end of the list. On a one-node list it is main's head: the list is empty.",
+    "file": "main.c",
+    "scope": "deleteLast",
+    "checks": [
+     {
+      "kind": "has",
+      "text": "*trav = NULL;"
+     },
+     {
+      "kind": "mistake",
+      "text": "(*trav)->next = NULL;",
+      "say": "The node is freed: nothing of it may be touched. The LINK that led to it, <code>*trav</code>, is what becomes NULL."
+     }
+    ],
+    "order": "after-previous",
+    "run": null,
+    "pass": "deleteLast is whole: walk, free, cut.",
+    "hints": [
+     "*trav = NULL;",
+     "The link itself.",
+     null
+    ]
+   }
+  ],
+  "taskSettings": {
+   "intro": "",
+   "runChecks": true,
+   "recheck": true,
+   "showAnswerAfter": 3
+  }
+ },
+ {
+  "id": "pg-050",
+  "n": 50,
+  "title": "Lv 050 · deleteElem: the search",
+  "name": "deleteElem: the search",
+  "world": 5,
+  "notes": "deleteElem removes the first node holding data. Step one is the search, with trav²:\nstop on the LINK that leads to the match, because that link is what the delete changes.\n\nWorld 3's search stopped on the node itself; that is too late to unlink it. trav² never\nhas that problem.",
+  "boss": false,
+  "memcount": true,
+  "write": [
+   "deleteElem"
+  ],
+  "header": "linkedList.h",
+  "reqs": null,
+  "files": [
+   {
+    "name": "main",
+    "ext": ".c",
+    "starterCode": "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n#include \"linkedList.h\"\n\n/* LEVEL NOTES -- Lv 050 -- deleteElem: the search\n   deleteElem removes the first node holding data. Step one is the search, with trav²:\n   stop on the LINK that leads to the match, because that link is what the delete changes.\n\n   World 3's search stopped on the node itself; that is too late to unlink it. trav² never\n   has that problem.\n*/\n\n/* The memory counter (read LEVEL NOTES): every malloc adds one node, every free takes one\n   away, and main prints what is left at the end. A node you forget to free shows up there. */\nstatic int nodesInMemory = 0;\nstatic void* countedMalloc(size_t n){ void* p = malloc(n); if(p != NULL){ nodesInMemory++; } return p; }\nstatic void countedFree(void* p){ if(p != NULL){ nodesInMemory--; } free(p); }\n#define malloc(n) countedMalloc(n)\n#define free(p) countedFree(p)\n\nint main(void) {\n    LinkedList head;\n    int x;\n\n    readList(&head);\n    scanf(\"%d\", &x);\n    displayList(head);\n    printf(\"Delete %d\\n\", x);\n    deleteElem(&head, x);\n    displayList(head);\n    printf(\"Nodes in memory: %d\\n\", nodesInMemory);\n    freeList(&head);\n    printf(\"Nodes still in memory: %d\\n\", nodesInMemory);\n    return 0;\n}\n\n/* ==========================================\n   --- STUDENT IMPLEMENTATION AREA ---\n   ========================================== */\n\nvoid deleteElem(LinkedList* head, int data) {\n    LinkedList temp;\n    LinkedList* trav;\n\n    /*Step 1: Walk trav to the link that leads to the node holding data (or to the NULL at the end).*/\n\n    /*Given: if found, unlink and free it (levels 51 and 52).*/\n    if(*trav != NULL){\n        temp = *trav;\n        *trav = temp->next;\n        free(temp);\n    }\n}\n\n/* ==========================================\n   --- PROVIDED FUNCTIONS ---\n   ========================================== */\n\nvoid readList(LinkedList* head) {\n    /*Reads a count, then that many numbers, and puts them in the list in that order.*/\n    LinkedList temp;\n    LinkedList* trav;\n    int count, i, value;\n\n    *head = NULL;\n    trav = head;\n    if(scanf(\"%d\", &count) == 1){\n        for(i = 0; i < count; i++){\n            if(scanf(\"%d\", &value) == 1){\n                temp = malloc(sizeof(node));\n                if(temp != NULL){\n                    temp->data = value;\n                    temp->next = NULL;\n                    *trav = temp;\n                    trav = &temp->next;\n                }\n            }\n        }\n    }\n}\n\nvoid displayList(LinkedList head) {\n    /*SESE: an if-else for the empty list instead of an early return.*/\n    printf(\"List: \");\n    if(head == NULL){\n        printf(\"(empty)\\n\");\n    }else{\n        for(; head != NULL; head = head->next){\n            printf(\"%d%s\", head->data, (head->next != NULL) ? \", \" : \"\\n\");\n        }\n    }\n}\n\nvoid freeList(LinkedList* head) {\n    /*Deletes every node, one at a time from the front. When done, *head is NULL.*/\n    LinkedList temp;\n\n    while(*head != NULL){\n        temp = *head;\n        *head = temp->next;\n        free(temp);\n    }\n}\n",
+    "code": "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n#include \"linkedList.h\"\n\n/* LEVEL NOTES -- Lv 050 -- deleteElem: the search\n   deleteElem removes the first node holding data. Step one is the search, with trav²:\n   stop on the LINK that leads to the match, because that link is what the delete changes.\n\n   World 3's search stopped on the node itself; that is too late to unlink it. trav² never\n   has that problem.\n*/\n\n/* The memory counter (read LEVEL NOTES): every malloc adds one node, every free takes one\n   away, and main prints what is left at the end. A node you forget to free shows up there. */\nstatic int nodesInMemory = 0;\nstatic void* countedMalloc(size_t n){ void* p = malloc(n); if(p != NULL){ nodesInMemory++; } return p; }\nstatic void countedFree(void* p){ if(p != NULL){ nodesInMemory--; } free(p); }\n#define malloc(n) countedMalloc(n)\n#define free(p) countedFree(p)\n\nint main(void) {\n    LinkedList head;\n    int x;\n\n    readList(&head);\n    scanf(\"%d\", &x);\n    displayList(head);\n    printf(\"Delete %d\\n\", x);\n    deleteElem(&head, x);\n    displayList(head);\n    printf(\"Nodes in memory: %d\\n\", nodesInMemory);\n    freeList(&head);\n    printf(\"Nodes still in memory: %d\\n\", nodesInMemory);\n    return 0;\n}\n\n/* ==========================================\n   --- STUDENT IMPLEMENTATION AREA ---\n   ========================================== */\n\nvoid deleteElem(LinkedList* head, int data) {\n    LinkedList temp;\n    LinkedList* trav;\n\n    /*Step 1: Walk trav to the link that leads to the node holding data (or to the NULL at the end).*/\n    for(trav = head; *trav != NULL && (*trav)->data != data; trav = &(*trav)->next){}\n\n    /*Given: if found, unlink and free it (levels 51 and 52).*/\n    if(*trav != NULL){\n        temp = *trav;\n        *trav = temp->next;\n        free(temp);\n    }\n}\n\n/* ==========================================\n   --- PROVIDED FUNCTIONS ---\n   ========================================== */\n\nvoid readList(LinkedList* head) {\n    /*Reads a count, then that many numbers, and puts them in the list in that order.*/\n    LinkedList temp;\n    LinkedList* trav;\n    int count, i, value;\n\n    *head = NULL;\n    trav = head;\n    if(scanf(\"%d\", &count) == 1){\n        for(i = 0; i < count; i++){\n            if(scanf(\"%d\", &value) == 1){\n                temp = malloc(sizeof(node));\n                if(temp != NULL){\n                    temp->data = value;\n                    temp->next = NULL;\n                    *trav = temp;\n                    trav = &temp->next;\n                }\n            }\n        }\n    }\n}\n\nvoid displayList(LinkedList head) {\n    /*SESE: an if-else for the empty list instead of an early return.*/\n    printf(\"List: \");\n    if(head == NULL){\n        printf(\"(empty)\\n\");\n    }else{\n        for(; head != NULL; head = head->next){\n            printf(\"%d%s\", head->data, (head->next != NULL) ? \", \" : \"\\n\");\n        }\n    }\n}\n\nvoid freeList(LinkedList* head) {\n    /*Deletes every node, one at a time from the front. When done, *head is NULL.*/\n    LinkedList temp;\n\n    while(*head != NULL){\n        temp = *head;\n        *head = temp->next;\n        free(temp);\n    }\n}\n"
+   },
+   {
+    "name": "linkedList",
+    "ext": ".h",
+    "starterCode": "#ifndef LINKEDLIST_H\n#define LINKEDLIST_H\n\ntypedef struct node {\n    int data;\n    struct node* next;\n} node, *LinkedList;\n\n/* --- PROTOTYPES --- */\nvoid deleteElem(LinkedList* head, int data);\nvoid readList(LinkedList* head);\nvoid displayList(LinkedList head);\nvoid freeList(LinkedList* head);\n\n#endif\n",
+    "code": "#ifndef LINKEDLIST_H\n#define LINKEDLIST_H\n\ntypedef struct node {\n    int data;\n    struct node* next;\n} node, *LinkedList;\n\n/* --- PROTOTYPES --- */\nvoid deleteElem(LinkedList* head, int data);\nvoid readList(LinkedList* head);\nvoid displayList(LinkedList head);\nvoid freeList(LinkedList* head);\n\n#endif\n"
+   }
+  ],
+  "tests": [
+   {
+    "name": "Test 1",
+    "stdin": "4\n4 8 15 16\n15\n",
+    "expected": "List: 4, 8, 15, 16\nDelete 15\nList: 4, 8, 16\nNodes in memory: 3\nNodes still in memory: 0"
+   },
+   {
+    "name": "Test 2",
+    "stdin": "3\n4 8 15\n99\n",
+    "expected": "List: 4, 8, 15\nDelete 99\nList: 4, 8, 15\nNodes in memory: 3\nNodes still in memory: 0"
+   },
+   {
+    "name": "Test 3",
+    "stdin": "3\n4 8 15\n4\n",
+    "expected": "List: 4, 8, 15\nDelete 4\nList: 8, 15\nNodes in memory: 2\nNodes still in memory: 0"
+   },
+   {
+    "name": "Test 4",
+    "stdin": "0\n1\n",
+    "expected": "List: (empty)\nDelete 1\nList: (empty)\nNodes in memory: 0\nNodes still in memory: 0"
+   }
+  ],
+  "tasks": [
+   {
+    "id": "t1",
+    "title": "The search stop",
+    "instruction": "Under Step 1, write the start and the stop: <code>*trav != NULL &amp;&amp; (*trav)-&gt;data != data;</code>",
+    "why": "Walk while the link leads to a node that is not the one; stop on the link to the match.",
+    "file": "main.c",
+    "scope": "deleteElem",
+    "checks": [
+     {
+      "kind": "has",
+      "text": "for(trav = head; *trav != NULL && (*trav)->data != data;"
+     },
+     {
+      "kind": "mistake",
+      "text": "; trav != NULL",
+      "say": "trav is never NULL: it holds the address of some pointer. Ask whether that pointer is NULL: <code>*trav != NULL</code>."
+     },
+     {
+      "kind": "mistake",
+      "text": "(trav != NULL",
+      "say": "trav is never NULL: it holds the address of some pointer. Ask whether that pointer is NULL: <code>*trav != NULL</code>."
+     },
+     {
+      "kind": "mistake",
+      "text": "(*trav)->data != data && *trav != NULL",
+      "say": "<code>&amp;&amp;</code> goes left to right: at the end <code>(*trav)-&gt;data</code> reads through NULL first. NULL check first."
+     },
+     {
+      "kind": "mistake",
+      "text": "(*trav)->next->data != data",
+      "say": "No need to look one node ahead: trav² stops ON the link to the match, and that link is exactly what the delete changes."
+     }
+    ],
+    "order": "after-previous",
+    "run": null,
+    "pass": "Still incomplete: the step.",
+    "hints": [
+     "*trav != NULL &amp;&amp; (*trav)-&gt;data != data",
+     "for(trav = head; ...;",
+     null
+    ]
+   },
+   {
+    "id": "t2",
+    "title": "Step, empty body",
+    "instruction": "Finish with the step and an empty body.",
+    "why": "The search is all in the stop.",
+    "file": "main.c",
+    "scope": "deleteElem",
+    "checks": [
+     {
+      "kind": "has",
+      "text": "for(trav = head; *trav != NULL && (*trav)->data != data; trav = &(*trav)->next){}",
+      "alts": [
+       "for(trav = head; *trav != NULL && (*trav)->data != data; trav = &(*trav)->next);"
+      ]
+     },
+     {
+      "kind": "mistake",
+      "text": "trav = (*trav)->next",
+      "say": "<code>(*trav)-&gt;next</code> is a node pointer, but trav holds the address of a POINTER. Take the address of that next field: <code>&amp;(*trav)-&gt;next</code>."
+     }
+    ],
+    "order": "after-previous",
+    "same": true,
+    "run": null,
+    "pass": "trav is on the link to the match, or on the NULL at the end. Next: telling which.",
+    "hints": [
+     "trav = &amp;(*trav)-&gt;next){}",
+     "Empty body.",
+     null
+    ]
+   }
+  ],
+  "taskSettings": {
+   "intro": "",
+   "runChecks": true,
+   "recheck": true,
+   "showAnswerAfter": 3
+  }
+ },
+ {
+  "id": "pg-051",
+  "n": 51,
+  "title": "Lv 051 · Found? if(*trav != NULL){",
+  "name": "Found? if(*trav != NULL){",
+  "world": 5,
+  "notes": "After the search, *trav is the matching node, or NULL when there was none. Deleting a\nNULL crashes on temp->next, so the delete goes inside if(*trav != NULL){.\n\nThe loop already did the comparing. Do not compare again.",
+  "boss": false,
+  "memcount": true,
+  "write": [
+   "deleteElem"
+  ],
+  "header": "linkedList.h",
+  "reqs": null,
+  "files": [
+   {
+    "name": "main",
+    "ext": ".c",
+    "starterCode": "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n#include \"linkedList.h\"\n\n/* LEVEL NOTES -- Lv 051 -- Found? if(*trav != NULL){\n   After the search, *trav is the matching node, or NULL when there was none. Deleting a\n   NULL crashes on temp->next, so the delete goes inside if(*trav != NULL){.\n\n   The loop already did the comparing. Do not compare again.\n*/\n\n/* The memory counter (read LEVEL NOTES): every malloc adds one node, every free takes one\n   away, and main prints what is left at the end. A node you forget to free shows up there. */\nstatic int nodesInMemory = 0;\nstatic void* countedMalloc(size_t n){ void* p = malloc(n); if(p != NULL){ nodesInMemory++; } return p; }\nstatic void countedFree(void* p){ if(p != NULL){ nodesInMemory--; } free(p); }\n#define malloc(n) countedMalloc(n)\n#define free(p) countedFree(p)\n\nint main(void) {\n    LinkedList head;\n    int x;\n\n    readList(&head);\n    scanf(\"%d\", &x);\n    displayList(head);\n    printf(\"Delete %d\\n\", x);\n    deleteElem(&head, x);\n    displayList(head);\n    printf(\"Nodes in memory: %d\\n\", nodesInMemory);\n    freeList(&head);\n    printf(\"Nodes still in memory: %d\\n\", nodesInMemory);\n    return 0;\n}\n\n/* ==========================================\n   --- STUDENT IMPLEMENTATION AREA ---\n   ========================================== */\n\nvoid deleteElem(LinkedList* head, int data) {\n    LinkedList temp;\n    LinkedList* trav;\n\n    for(trav = head; *trav != NULL && (*trav)->data != data; trav = &(*trav)->next){}\n    /*Step 1: Only delete if the search found something.*/\n\n        /*Given: unlink and free it (level 52).*/\n        temp = *trav;\n        *trav = temp->next;\n        free(temp);\n    /*Step 2: Close the if with an else that prints \"99 is not in the list\".*/\n}\n\n/* ==========================================\n   --- PROVIDED FUNCTIONS ---\n   ========================================== */\n\nvoid readList(LinkedList* head) {\n    /*Reads a count, then that many numbers, and puts them in the list in that order.*/\n    LinkedList temp;\n    LinkedList* trav;\n    int count, i, value;\n\n    *head = NULL;\n    trav = head;\n    if(scanf(\"%d\", &count) == 1){\n        for(i = 0; i < count; i++){\n            if(scanf(\"%d\", &value) == 1){\n                temp = malloc(sizeof(node));\n                if(temp != NULL){\n                    temp->data = value;\n                    temp->next = NULL;\n                    *trav = temp;\n                    trav = &temp->next;\n                }\n            }\n        }\n    }\n}\n\nvoid displayList(LinkedList head) {\n    /*SESE: an if-else for the empty list instead of an early return.*/\n    printf(\"List: \");\n    if(head == NULL){\n        printf(\"(empty)\\n\");\n    }else{\n        for(; head != NULL; head = head->next){\n            printf(\"%d%s\", head->data, (head->next != NULL) ? \", \" : \"\\n\");\n        }\n    }\n}\n\nvoid freeList(LinkedList* head) {\n    /*Deletes every node, one at a time from the front. When done, *head is NULL.*/\n    LinkedList temp;\n\n    while(*head != NULL){\n        temp = *head;\n        *head = temp->next;\n        free(temp);\n    }\n}\n",
+    "code": "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n#include \"linkedList.h\"\n\n/* LEVEL NOTES -- Lv 051 -- Found? if(*trav != NULL){\n   After the search, *trav is the matching node, or NULL when there was none. Deleting a\n   NULL crashes on temp->next, so the delete goes inside if(*trav != NULL){.\n\n   The loop already did the comparing. Do not compare again.\n*/\n\n/* The memory counter (read LEVEL NOTES): every malloc adds one node, every free takes one\n   away, and main prints what is left at the end. A node you forget to free shows up there. */\nstatic int nodesInMemory = 0;\nstatic void* countedMalloc(size_t n){ void* p = malloc(n); if(p != NULL){ nodesInMemory++; } return p; }\nstatic void countedFree(void* p){ if(p != NULL){ nodesInMemory--; } free(p); }\n#define malloc(n) countedMalloc(n)\n#define free(p) countedFree(p)\n\nint main(void) {\n    LinkedList head;\n    int x;\n\n    readList(&head);\n    scanf(\"%d\", &x);\n    displayList(head);\n    printf(\"Delete %d\\n\", x);\n    deleteElem(&head, x);\n    displayList(head);\n    printf(\"Nodes in memory: %d\\n\", nodesInMemory);\n    freeList(&head);\n    printf(\"Nodes still in memory: %d\\n\", nodesInMemory);\n    return 0;\n}\n\n/* ==========================================\n   --- STUDENT IMPLEMENTATION AREA ---\n   ========================================== */\n\nvoid deleteElem(LinkedList* head, int data) {\n    LinkedList temp;\n    LinkedList* trav;\n\n    for(trav = head; *trav != NULL && (*trav)->data != data; trav = &(*trav)->next){}\n    /*Step 1: Only delete if the search found something.*/\n    if(*trav != NULL){\n\n        /*Given: unlink and free it (level 52).*/\n        temp = *trav;\n        *trav = temp->next;\n        free(temp);\n    /*Step 2: Close the if with an else that prints \"99 is not in the list\".*/\n    }else{\n        printf(\"%d is not in the list\\n\", data);\n    }\n}\n\n/* ==========================================\n   --- PROVIDED FUNCTIONS ---\n   ========================================== */\n\nvoid readList(LinkedList* head) {\n    /*Reads a count, then that many numbers, and puts them in the list in that order.*/\n    LinkedList temp;\n    LinkedList* trav;\n    int count, i, value;\n\n    *head = NULL;\n    trav = head;\n    if(scanf(\"%d\", &count) == 1){\n        for(i = 0; i < count; i++){\n            if(scanf(\"%d\", &value) == 1){\n                temp = malloc(sizeof(node));\n                if(temp != NULL){\n                    temp->data = value;\n                    temp->next = NULL;\n                    *trav = temp;\n                    trav = &temp->next;\n                }\n            }\n        }\n    }\n}\n\nvoid displayList(LinkedList head) {\n    /*SESE: an if-else for the empty list instead of an early return.*/\n    printf(\"List: \");\n    if(head == NULL){\n        printf(\"(empty)\\n\");\n    }else{\n        for(; head != NULL; head = head->next){\n            printf(\"%d%s\", head->data, (head->next != NULL) ? \", \" : \"\\n\");\n        }\n    }\n}\n\nvoid freeList(LinkedList* head) {\n    /*Deletes every node, one at a time from the front. When done, *head is NULL.*/\n    LinkedList temp;\n\n    while(*head != NULL){\n        temp = *head;\n        *head = temp->next;\n        free(temp);\n    }\n}\n"
+   },
+   {
+    "name": "linkedList",
+    "ext": ".h",
+    "starterCode": "#ifndef LINKEDLIST_H\n#define LINKEDLIST_H\n\ntypedef struct node {\n    int data;\n    struct node* next;\n} node, *LinkedList;\n\n/* --- PROTOTYPES --- */\nvoid deleteElem(LinkedList* head, int data);\nvoid readList(LinkedList* head);\nvoid displayList(LinkedList head);\nvoid freeList(LinkedList* head);\n\n#endif\n",
+    "code": "#ifndef LINKEDLIST_H\n#define LINKEDLIST_H\n\ntypedef struct node {\n    int data;\n    struct node* next;\n} node, *LinkedList;\n\n/* --- PROTOTYPES --- */\nvoid deleteElem(LinkedList* head, int data);\nvoid readList(LinkedList* head);\nvoid displayList(LinkedList head);\nvoid freeList(LinkedList* head);\n\n#endif\n"
+   }
+  ],
+  "tests": [
+   {
+    "name": "Test 1",
+    "stdin": "4\n4 8 15 16\n15\n",
+    "expected": "List: 4, 8, 15, 16\nDelete 15\nList: 4, 8, 16\nNodes in memory: 3\nNodes still in memory: 0"
+   },
+   {
+    "name": "Test 2",
+    "stdin": "3\n4 8 15\n99\n",
+    "expected": "List: 4, 8, 15\nDelete 99\n99 is not in the list\nList: 4, 8, 15\nNodes in memory: 3\nNodes still in memory: 0"
+   },
+   {
+    "name": "Test 3",
+    "stdin": "0\n1\n",
+    "expected": "List: (empty)\nDelete 1\n1 is not in the list\nList: (empty)\nNodes in memory: 0\nNodes still in memory: 0"
+   }
+  ],
+  "tasks": [
+   {
+    "id": "t1",
+    "title": "Found?",
+    "instruction": "Under Step 1, open <code>if(*trav != NULL){</code>.",
+    "why": "<code>*trav</code> is NULL exactly when the search fell off the end.",
+    "file": "main.c",
+    "scope": "deleteElem",
+    "checks": [
+     {
+      "kind": "has",
+      "text": "if(*trav != NULL){"
+     },
+     {
+      "kind": "mistake",
+      "text": "(trav != NULL",
+      "say": "trav is never NULL: it holds the address of some pointer. Ask whether that pointer is NULL: <code>*trav != NULL</code>."
+     },
+     {
+      "kind": "mistake",
+      "text": "if((*trav)->data == data)",
+      "say": "If the search fell off the end, <code>*trav</code> is NULL and <code>(*trav)-&gt;data</code> crashes. The loop already compared: found means <code>*trav != NULL</code>."
+     }
+    ],
+    "order": "after-previous",
+    "run": null,
+    "pass": "Still incomplete: close it, and say when nothing was found.",
+    "hints": [
+     "Ask about the link trav is on.",
+     "if(*trav != NULL){",
+     null
+    ]
+   },
+   {
+    "id": "t2",
+    "title": "Not found",
+    "instruction": "Under Step 2, close the <code>if</code> with an <code>else</code> that prints <code>99 is not in the list</code>.",
+    "why": "Test 2 asks for a number that is not there: without the if, the delete would run on NULL.",
+    "file": "main.c",
+    "scope": "deleteElem",
+    "checks": [
+     {
+      "kind": "has",
+      "text": "}else{ printf(\"%d is not in the list\\n\", data);"
+     }
+    ],
+    "order": "after-previous",
+    "run": null,
+    "pass": "Search, check, delete. Next: the three delete lines themselves.",
+    "hints": [
+     "}else{ ... }",
+     "printf(\"%d is not in the list\\n\", data);",
+     null
+    ]
+   }
+  ],
+  "taskSettings": {
+   "intro": "",
+   "runChecks": true,
+   "recheck": true,
+   "showAnswerAfter": 3
+  }
+ },
+ {
+  "id": "pg-052",
+  "n": 52,
+  "title": "Lv 052 · Unlink and free",
+  "name": "Unlink and free",
+  "world": 5,
+  "notes": "The three moves at the link trav found: hold the node in temp, make the link skip it\n(*trav = temp->next), free temp. The link may be main's head or any node's next: the\nsame three lines either way.",
+  "boss": false,
+  "memcount": true,
+  "write": [
+   "deleteElem"
+  ],
+  "header": "linkedList.h",
+  "reqs": null,
+  "files": [
+   {
+    "name": "main",
+    "ext": ".c",
+    "starterCode": "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n#include \"linkedList.h\"\n\n/* LEVEL NOTES -- Lv 052 -- Unlink and free\n   The three moves at the link trav found: hold the node in temp, make the link skip it\n   (*trav = temp->next), free temp. The link may be main's head or any node's next: the\n   same three lines either way.\n*/\n\n/* The memory counter (read LEVEL NOTES): every malloc adds one node, every free takes one\n   away, and main prints what is left at the end. A node you forget to free shows up there. */\nstatic int nodesInMemory = 0;\nstatic void* countedMalloc(size_t n){ void* p = malloc(n); if(p != NULL){ nodesInMemory++; } return p; }\nstatic void countedFree(void* p){ if(p != NULL){ nodesInMemory--; } free(p); }\n#define malloc(n) countedMalloc(n)\n#define free(p) countedFree(p)\n\nint main(void) {\n    LinkedList head;\n    int x;\n\n    readList(&head);\n    scanf(\"%d\", &x);\n    displayList(head);\n    printf(\"Delete %d\\n\", x);\n    deleteElem(&head, x);\n    displayList(head);\n    printf(\"Nodes in memory: %d\\n\", nodesInMemory);\n    freeList(&head);\n    printf(\"Nodes still in memory: %d\\n\", nodesInMemory);\n    return 0;\n}\n\n/* ==========================================\n   --- STUDENT IMPLEMENTATION AREA ---\n   ========================================== */\n\nvoid deleteElem(LinkedList* head, int data) {\n    LinkedList temp;\n    LinkedList* trav;\n\n    for(trav = head; *trav != NULL && (*trav)->data != data; trav = &(*trav)->next){}\n    if(*trav != NULL){\n        /*Step 1: Hold the node in temp.*/\n\n        /*Step 2: Make the link skip it: *trav takes the node after it.*/\n\n        /*Step 3: Free it.*/\n    }\n}\n\n/* ==========================================\n   --- PROVIDED FUNCTIONS ---\n   ========================================== */\n\nvoid readList(LinkedList* head) {\n    /*Reads a count, then that many numbers, and puts them in the list in that order.*/\n    LinkedList temp;\n    LinkedList* trav;\n    int count, i, value;\n\n    *head = NULL;\n    trav = head;\n    if(scanf(\"%d\", &count) == 1){\n        for(i = 0; i < count; i++){\n            if(scanf(\"%d\", &value) == 1){\n                temp = malloc(sizeof(node));\n                if(temp != NULL){\n                    temp->data = value;\n                    temp->next = NULL;\n                    *trav = temp;\n                    trav = &temp->next;\n                }\n            }\n        }\n    }\n}\n\nvoid displayList(LinkedList head) {\n    /*SESE: an if-else for the empty list instead of an early return.*/\n    printf(\"List: \");\n    if(head == NULL){\n        printf(\"(empty)\\n\");\n    }else{\n        for(; head != NULL; head = head->next){\n            printf(\"%d%s\", head->data, (head->next != NULL) ? \", \" : \"\\n\");\n        }\n    }\n}\n\nvoid freeList(LinkedList* head) {\n    /*Deletes every node, one at a time from the front. When done, *head is NULL.*/\n    LinkedList temp;\n\n    while(*head != NULL){\n        temp = *head;\n        *head = temp->next;\n        free(temp);\n    }\n}\n",
+    "code": "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n#include \"linkedList.h\"\n\n/* LEVEL NOTES -- Lv 052 -- Unlink and free\n   The three moves at the link trav found: hold the node in temp, make the link skip it\n   (*trav = temp->next), free temp. The link may be main's head or any node's next: the\n   same three lines either way.\n*/\n\n/* The memory counter (read LEVEL NOTES): every malloc adds one node, every free takes one\n   away, and main prints what is left at the end. A node you forget to free shows up there. */\nstatic int nodesInMemory = 0;\nstatic void* countedMalloc(size_t n){ void* p = malloc(n); if(p != NULL){ nodesInMemory++; } return p; }\nstatic void countedFree(void* p){ if(p != NULL){ nodesInMemory--; } free(p); }\n#define malloc(n) countedMalloc(n)\n#define free(p) countedFree(p)\n\nint main(void) {\n    LinkedList head;\n    int x;\n\n    readList(&head);\n    scanf(\"%d\", &x);\n    displayList(head);\n    printf(\"Delete %d\\n\", x);\n    deleteElem(&head, x);\n    displayList(head);\n    printf(\"Nodes in memory: %d\\n\", nodesInMemory);\n    freeList(&head);\n    printf(\"Nodes still in memory: %d\\n\", nodesInMemory);\n    return 0;\n}\n\n/* ==========================================\n   --- STUDENT IMPLEMENTATION AREA ---\n   ========================================== */\n\nvoid deleteElem(LinkedList* head, int data) {\n    LinkedList temp;\n    LinkedList* trav;\n\n    for(trav = head; *trav != NULL && (*trav)->data != data; trav = &(*trav)->next){}\n    if(*trav != NULL){\n        /*Step 1: Hold the node in temp.*/\n            temp = *trav;\n\n        /*Step 2: Make the link skip it: *trav takes the node after it.*/\n            *trav = temp->next;\n\n        /*Step 3: Free it.*/\n            free(temp);\n    }\n}\n\n/* ==========================================\n   --- PROVIDED FUNCTIONS ---\n   ========================================== */\n\nvoid readList(LinkedList* head) {\n    /*Reads a count, then that many numbers, and puts them in the list in that order.*/\n    LinkedList temp;\n    LinkedList* trav;\n    int count, i, value;\n\n    *head = NULL;\n    trav = head;\n    if(scanf(\"%d\", &count) == 1){\n        for(i = 0; i < count; i++){\n            if(scanf(\"%d\", &value) == 1){\n                temp = malloc(sizeof(node));\n                if(temp != NULL){\n                    temp->data = value;\n                    temp->next = NULL;\n                    *trav = temp;\n                    trav = &temp->next;\n                }\n            }\n        }\n    }\n}\n\nvoid displayList(LinkedList head) {\n    /*SESE: an if-else for the empty list instead of an early return.*/\n    printf(\"List: \");\n    if(head == NULL){\n        printf(\"(empty)\\n\");\n    }else{\n        for(; head != NULL; head = head->next){\n            printf(\"%d%s\", head->data, (head->next != NULL) ? \", \" : \"\\n\");\n        }\n    }\n}\n\nvoid freeList(LinkedList* head) {\n    /*Deletes every node, one at a time from the front. When done, *head is NULL.*/\n    LinkedList temp;\n\n    while(*head != NULL){\n        temp = *head;\n        *head = temp->next;\n        free(temp);\n    }\n}\n"
+   },
+   {
+    "name": "linkedList",
+    "ext": ".h",
+    "starterCode": "#ifndef LINKEDLIST_H\n#define LINKEDLIST_H\n\ntypedef struct node {\n    int data;\n    struct node* next;\n} node, *LinkedList;\n\n/* --- PROTOTYPES --- */\nvoid deleteElem(LinkedList* head, int data);\nvoid readList(LinkedList* head);\nvoid displayList(LinkedList head);\nvoid freeList(LinkedList* head);\n\n#endif\n",
+    "code": "#ifndef LINKEDLIST_H\n#define LINKEDLIST_H\n\ntypedef struct node {\n    int data;\n    struct node* next;\n} node, *LinkedList;\n\n/* --- PROTOTYPES --- */\nvoid deleteElem(LinkedList* head, int data);\nvoid readList(LinkedList* head);\nvoid displayList(LinkedList head);\nvoid freeList(LinkedList* head);\n\n#endif\n"
+   }
+  ],
+  "tests": [
+   {
+    "name": "Test 1",
+    "stdin": "4\n4 8 15 16\n15\n",
+    "expected": "List: 4, 8, 15, 16\nDelete 15\nList: 4, 8, 16\nNodes in memory: 3\nNodes still in memory: 0"
+   },
+   {
+    "name": "Test 2",
+    "stdin": "3\n4 8 15\n4\n",
+    "expected": "List: 4, 8, 15\nDelete 4\nList: 8, 15\nNodes in memory: 2\nNodes still in memory: 0"
+   },
+   {
+    "name": "Test 3",
+    "stdin": "3\n4 8 15\n99\n",
+    "expected": "List: 4, 8, 15\nDelete 99\nList: 4, 8, 15\nNodes in memory: 3\nNodes still in memory: 0"
+   }
+  ],
+  "tasks": [
+   {
+    "id": "t1",
+    "title": "Hold it",
+    "instruction": "Under Step 1, hold the node in <code>temp</code>.",
+    "why": "The next line changes the link; after that only temp knows where the node is.",
+    "file": "main.c",
+    "scope": "deleteElem",
+    "checks": [
+     {
+      "kind": "has",
+      "text": "temp = *trav;"
+     },
+     {
+      "kind": "mistake",
+      "text": "temp = trav;",
+      "say": "trav is the address of a link, not a node. The node is <code>*trav</code>."
+     }
+    ],
+    "order": "after-previous",
+    "run": null,
+    "pass": "Still incomplete: unlink it.",
+    "hints": [
+     "temp = *trav;",
+     "The node is *trav.",
+     null
+    ]
+   },
+   {
+    "id": "t2",
+    "title": "Unlink it",
+    "instruction": "Under Step 2, make the link skip the node: <code>*trav = temp-&gt;next;</code>",
+    "why": "The link now leads to the node after the deleted one: the list closes over the gap.",
+    "file": "main.c",
+    "scope": "deleteElem",
+    "checks": [
+     {
+      "kind": "has",
+      "text": "*trav = temp->next;",
+      "alts": [
+       "*trav = (*trav)->next;"
+      ]
+     },
+     {
+      "kind": "mistake",
+      "text": "free(temp); *trav = temp->next;",
+      "say": "After <code>free(temp)</code> the node is gone, and <code>temp-&gt;next</code> reads freed memory. Unlink first, free last."
+     }
+    ],
+    "order": "after-previous",
+    "run": null,
+    "pass": "The node is out of the list. Still incomplete: it still takes memory.",
+    "hints": [
+     "*trav = temp-&gt;next;",
+     "The node after it is temp-&gt;next.",
+     null
+    ]
+   },
+   {
+    "id": "t3",
+    "title": "Free it",
+    "instruction": "Under Step 3, free <code>temp</code>.",
+    "why": "Every malloc gets one free: the counter drops by one.",
+    "file": "main.c",
+    "scope": "deleteElem",
+    "checks": [
+     {
+      "kind": "has",
+      "text": "free(temp);"
+     },
+     {
+      "kind": "mistake",
+      "text": "free(*trav);",
+      "say": "By now <code>*trav</code> leads to the node AFTER the deleted one: freeing it breaks the list. The node to free is in <code>temp</code>."
+     }
+    ],
+    "order": "after-previous",
+    "run": null,
+    "pass": "deleteElem is whole. Next: the same with a string ID.",
+    "hints": [
+     "free(temp);",
+     "temp holds the deleted node.",
+     null
+    ]
+   }
+  ],
+  "taskSettings": {
+   "intro": "",
+   "runChecks": true,
+   "recheck": true,
+   "showAnswerAfter": 3
+  }
+ },
+ {
+  "id": "pg-053",
+  "n": 53,
+  "title": "Lv 053 · deleteElem by ID",
+  "name": "deleteElem by ID",
+  "world": 5,
+  "notes": "The whole deleteElem, on records, by studID: the trav² search with strcmp, the found\ncheck, the three moves. This is the exam's delete, start to finish.",
+  "boss": false,
+  "memcount": true,
+  "write": [
+   "deleteStudent"
+  ],
+  "header": "students.h",
+  "reqs": null,
+  "files": [
+   {
+    "name": "main",
+    "ext": ".c",
+    "starterCode": "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n#include \"students.h\"\n\n/* LEVEL NOTES -- Lv 053 -- deleteElem by ID\n   The whole deleteElem, on records, by studID: the trav² search with strcmp, the found\n   check, the three moves. This is the exam's delete, start to finish.\n*/\n\n/* The memory counter (read LEVEL NOTES): every malloc adds one node, every free takes one\n   away, and main prints what is left at the end. A node you forget to free shows up there. */\nstatic int nodesInMemory = 0;\nstatic void* countedMalloc(size_t n){ void* p = malloc(n); if(p != NULL){ nodesInMemory++; } return p; }\nstatic void countedFree(void* p){ if(p != NULL){ nodesInMemory--; } free(p); }\n#define malloc(n) countedMalloc(n)\n#define free(p) countedFree(p)\n\nint main(void) {\n    StudentList head;\n    char id[9];\n\n    readStudents(&head);\n    scanf(\"%8s\", id);\n    displayStudents(head);\n    printf(\"Delete %s\\n\", id);\n    deleteStudent(&head, id);\n    displayStudents(head);\n    printf(\"Nodes in memory: %d\\n\", nodesInMemory);\n    freeStudents(&head);\n    printf(\"Nodes still in memory: %d\\n\", nodesInMemory);\n    return 0;\n}\n\n/* ==========================================\n   --- STUDENT IMPLEMENTATION AREA ---\n   ========================================== */\n\nvoid deleteStudent(StudentList* head, char id[]) {\n    /*Step 1: Declare temp and trav.*/\n\n    /*Step 2: Walk trav to the link that leads to the student with this id.*/\n\n    /*Step 3: Only delete if found.*/\n\n        /*Step 4: Hold, unlink, free. Close the if.*/\n}\n\n/* ==========================================\n   --- PROVIDED FUNCTIONS ---\n   ========================================== */\n\nvoid readStudents(StudentList* head) {\n    /*Reads a count, then one \"studID name hasPaid\" per line, in that order.*/\n    StudentList temp;\n    StudentList* trav;\n    Student s;\n    int count, i;\n\n    *head = NULL;\n    trav = head;\n    if(scanf(\"%d\", &count) == 1){\n        for(i = 0; i < count; i++){\n            if(scanf(\"%8s %32s %d\", s.studID, s.name, &s.hasPaid) == 3){\n                temp = malloc(sizeof(studNode));\n                if(temp != NULL){\n                    temp->data = s;\n                    temp->next = NULL;\n                    *trav = temp;\n                    trav = &temp->next;\n                }\n            }\n        }\n    }\n}\n\nvoid displayStudents(StudentList head) {\n    printf(\"Students: \");\n    if(head == NULL){\n        printf(\"(empty)\\n\");\n    }else{\n        for(; head != NULL; head = head->next){\n            printf(\"%s %s%s\", head->data.studID, head->data.name, (head->next != NULL) ? \", \" : \"\\n\");\n        }\n    }\n}\n\nvoid freeStudents(StudentList* head) {\n    StudentList temp;\n\n    while(*head != NULL){\n        temp = *head;\n        *head = temp->next;\n        free(temp);\n    }\n}\n",
+    "code": "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n#include \"students.h\"\n\n/* LEVEL NOTES -- Lv 053 -- deleteElem by ID\n   The whole deleteElem, on records, by studID: the trav² search with strcmp, the found\n   check, the three moves. This is the exam's delete, start to finish.\n*/\n\n/* The memory counter (read LEVEL NOTES): every malloc adds one node, every free takes one\n   away, and main prints what is left at the end. A node you forget to free shows up there. */\nstatic int nodesInMemory = 0;\nstatic void* countedMalloc(size_t n){ void* p = malloc(n); if(p != NULL){ nodesInMemory++; } return p; }\nstatic void countedFree(void* p){ if(p != NULL){ nodesInMemory--; } free(p); }\n#define malloc(n) countedMalloc(n)\n#define free(p) countedFree(p)\n\nint main(void) {\n    StudentList head;\n    char id[9];\n\n    readStudents(&head);\n    scanf(\"%8s\", id);\n    displayStudents(head);\n    printf(\"Delete %s\\n\", id);\n    deleteStudent(&head, id);\n    displayStudents(head);\n    printf(\"Nodes in memory: %d\\n\", nodesInMemory);\n    freeStudents(&head);\n    printf(\"Nodes still in memory: %d\\n\", nodesInMemory);\n    return 0;\n}\n\n/* ==========================================\n   --- STUDENT IMPLEMENTATION AREA ---\n   ========================================== */\n\nvoid deleteStudent(StudentList* head, char id[]) {\n    /*Step 1: Declare temp and trav.*/\n    StudentList temp;\n    StudentList* trav;\n\n    /*Step 2: Walk trav to the link that leads to the student with this id.*/\n    for(trav = head; *trav != NULL && strcmp((*trav)->data.studID, id) != 0; trav = &(*trav)->next){}\n\n    /*Step 3: Only delete if found.*/\n    if(*trav != NULL){\n\n        /*Step 4: Hold, unlink, free. Close the if.*/\n        temp = *trav;\n        *trav = temp->next;\n        free(temp);\n    }\n}\n\n/* ==========================================\n   --- PROVIDED FUNCTIONS ---\n   ========================================== */\n\nvoid readStudents(StudentList* head) {\n    /*Reads a count, then one \"studID name hasPaid\" per line, in that order.*/\n    StudentList temp;\n    StudentList* trav;\n    Student s;\n    int count, i;\n\n    *head = NULL;\n    trav = head;\n    if(scanf(\"%d\", &count) == 1){\n        for(i = 0; i < count; i++){\n            if(scanf(\"%8s %32s %d\", s.studID, s.name, &s.hasPaid) == 3){\n                temp = malloc(sizeof(studNode));\n                if(temp != NULL){\n                    temp->data = s;\n                    temp->next = NULL;\n                    *trav = temp;\n                    trav = &temp->next;\n                }\n            }\n        }\n    }\n}\n\nvoid displayStudents(StudentList head) {\n    printf(\"Students: \");\n    if(head == NULL){\n        printf(\"(empty)\\n\");\n    }else{\n        for(; head != NULL; head = head->next){\n            printf(\"%s %s%s\", head->data.studID, head->data.name, (head->next != NULL) ? \", \" : \"\\n\");\n        }\n    }\n}\n\nvoid freeStudents(StudentList* head) {\n    StudentList temp;\n\n    while(*head != NULL){\n        temp = *head;\n        *head = temp->next;\n        free(temp);\n    }\n}\n"
+   },
+   {
+    "name": "students",
+    "ext": ".h",
+    "starterCode": "#ifndef STUDENTS_H\n#define STUDENTS_H\n\ntypedef struct {\n    char studID[9];\n    char name[33];\n    int hasPaid; /* 1 if paid, 0 if unpaid */\n} Student;\n\ntypedef struct studNode {\n    Student data;\n    struct studNode* next;\n} studNode, *StudentList;\n\n/* --- PROTOTYPES --- */\nvoid deleteStudent(StudentList* head, char id[]);\nvoid readStudents(StudentList* head);\nvoid displayStudents(StudentList head);\nvoid freeStudents(StudentList* head);\n\n#endif\n",
+    "code": "#ifndef STUDENTS_H\n#define STUDENTS_H\n\ntypedef struct {\n    char studID[9];\n    char name[33];\n    int hasPaid; /* 1 if paid, 0 if unpaid */\n} Student;\n\ntypedef struct studNode {\n    Student data;\n    struct studNode* next;\n} studNode, *StudentList;\n\n/* --- PROTOTYPES --- */\nvoid deleteStudent(StudentList* head, char id[]);\nvoid readStudents(StudentList* head);\nvoid displayStudents(StudentList head);\nvoid freeStudents(StudentList* head);\n\n#endif\n"
+   }
+  ],
+  "tests": [
+   {
+    "name": "Test 1",
+    "stdin": "3\nS2401 Ana 1\nS2399 Ben 0\nS2410 Carla 1\nS2399\n",
+    "expected": "Students: S2401 Ana, S2399 Ben, S2410 Carla\nDelete S2399\nStudents: S2401 Ana, S2410 Carla\nNodes in memory: 2\nNodes still in memory: 0"
+   },
+   {
+    "name": "Test 2",
+    "stdin": "3\nS2401 Ana 1\nS2399 Ben 0\nS2410 Carla 1\nS9999\n",
+    "expected": "Students: S2401 Ana, S2399 Ben, S2410 Carla\nDelete S9999\nStudents: S2401 Ana, S2399 Ben, S2410 Carla\nNodes in memory: 3\nNodes still in memory: 0"
+   },
+   {
+    "name": "Test 3",
+    "stdin": "3\nS2401 Ana 1\nS2399 Ben 0\nS2410 Carla 1\nS2401\n",
+    "expected": "Students: S2401 Ana, S2399 Ben, S2410 Carla\nDelete S2401\nStudents: S2399 Ben, S2410 Carla\nNodes in memory: 2\nNodes still in memory: 0"
+   }
+  ],
+  "tasks": [
+   {
+    "id": "t1",
+    "title": "temp and trav",
+    "instruction": "Under Step 1, declare <code>temp</code>, then <code>trav</code>.",
+    "why": "The node to free, and the pointer to the link to change.",
+    "file": "main.c",
+    "scope": "deleteStudent",
+    "checks": [
+     {
+      "kind": "has",
+      "text": "StudentList temp; StudentList* trav;"
+     }
+    ],
+    "order": "after-previous",
+    "run": null,
+    "pass": "Still incomplete: the search.",
+    "hints": [
+     "StudentList temp;",
+     "StudentList* trav;",
+     null
+    ]
+   },
+   {
+    "id": "t2",
+    "title": "Search by ID",
+    "instruction": "Under Step 2, walk past every student whose <code>studID</code> is not <code>id</code>.",
+    "why": "strcmp compares letters; <code>!= 0</code> walks past the ones that differ.",
+    "file": "main.c",
+    "scope": "deleteStudent",
+    "checks": [
+     {
+      "kind": "has",
+      "text": "for(trav = head; *trav != NULL && strcmp((*trav)->data.studID, id) != 0; trav = &(*trav)->next){}",
+      "alts": [
+       "for(trav = head; *trav != NULL && strcmp((*trav)->data.studID, id) != 0; trav = &(*trav)->next);"
+      ]
+     },
+     {
+      "kind": "mistake",
+      "text": "; trav != NULL",
+      "say": "trav is never NULL: it holds the address of some pointer. Ask whether that pointer is NULL: <code>*trav != NULL</code>."
+     },
+     {
+      "kind": "mistake",
+      "text": "(trav != NULL",
+      "say": "trav is never NULL: it holds the address of some pointer. Ask whether that pointer is NULL: <code>*trav != NULL</code>."
+     },
+     {
+      "kind": "mistake",
+      "text": "trav = (*trav)->next",
+      "say": "<code>(*trav)-&gt;next</code> is a node pointer, but trav holds the address of a POINTER. Take the address of that next field: <code>&amp;(*trav)-&gt;next</code>."
+     },
+     {
+      "kind": "mistake",
+      "text": "(*trav)->data.studID != id",
+      "say": "<code>!=</code> on char arrays compares addresses. <code>strcmp((*trav)-&gt;data.studID, id) != 0</code>."
+     }
+    ],
+    "order": "after-previous",
+    "run": null,
+    "pass": "Still incomplete: the found check.",
+    "hints": [
+     "strcmp((*trav)-&gt;data.studID, id) != 0",
+     "for(trav = head; *trav != NULL &amp;&amp; ...; trav = &amp;(*trav)-&gt;next){}",
+     null
+    ]
+   },
+   {
+    "id": "t3",
+    "title": "Found?",
+    "instruction": "Under Step 3, open <code>if(*trav != NULL){</code>.",
+    "why": "Only delete what the search found.",
+    "file": "main.c",
+    "scope": "deleteStudent",
+    "checks": [
+     {
+      "kind": "has",
+      "text": "if(*trav != NULL){"
+     },
+     {
+      "kind": "mistake",
+      "text": "(trav != NULL",
+      "say": "trav is never NULL: it holds the address of some pointer. Ask whether that pointer is NULL: <code>*trav != NULL</code>."
+     }
+    ],
+    "order": "after-previous",
+    "run": null,
+    "pass": "Still incomplete: the delete.",
+    "hints": [
+     "if(*trav != NULL){",
+     "Ask about *trav.",
+     null
+    ]
+   },
+   {
+    "id": "t4",
+    "title": "Hold, unlink, free",
+    "instruction": "Under Step 4: hold, unlink, free, and close the <code>if</code>.",
+    "why": "The three moves at the link the search found.",
+    "file": "main.c",
+    "scope": "deleteStudent",
+    "checks": [
+     {
+      "kind": "has",
+      "text": "temp = *trav;"
+     },
+     {
+      "kind": "has",
+      "text": "*trav = temp->next;",
+      "alts": [
+       "*trav = (*trav)->next;"
+      ]
+     },
+     {
+      "kind": "has",
+      "text": "free(temp);"
+     },
+     {
+      "kind": "mistake",
+      "text": "free(temp); *trav = temp->next;",
+      "say": "After <code>free(temp)</code> the node is gone, and <code>temp-&gt;next</code> reads freed memory. Unlink first, free last."
+     },
+     {
+      "kind": "mistake",
+      "text": "free(*trav);",
+      "say": "By now <code>*trav</code> leads to the node AFTER the deleted one: freeing it breaks the list. The node to free is in <code>temp</code>."
+     }
+    ],
+    "order": "after-previous",
+    "run": null,
+    "pass": "The exam's delete, whole. Next: deleting EVERY match.",
+    "hints": [
+     "temp = *trav; *trav = temp-&gt;next; free(temp);",
+     "Then } to close the if.",
+     null
+    ]
+   }
+  ],
+  "taskSettings": {
+   "intro": "",
+   "runChecks": true,
+   "recheck": true,
+   "showAnswerAfter": 3
+  }
+ },
+ {
+  "id": "pg-054",
+  "n": 54,
+  "title": "Lv 054 · deleteAll: a loop with no step",
+  "name": "deleteAll: a loop with no step",
+  "world": 5,
+  "notes": "deleteAll removes EVERY node holding data. After a delete, *trav already leads to the\nnode that came after the deleted one: trav must NOT move, or that node is skipped. Only\nwhen the node stays does trav step past it.\n\nSo the step leaves the for line and goes into the body: for(trav = head; *trav != NULL;){",
+  "boss": false,
+  "memcount": true,
+  "write": [
+   "deleteAll"
+  ],
+  "header": "linkedList.h",
+  "reqs": null,
+  "files": [
+   {
+    "name": "main",
+    "ext": ".c",
+    "starterCode": "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n#include \"linkedList.h\"\n\n/* LEVEL NOTES -- Lv 054 -- deleteAll: a loop with no step\n   deleteAll removes EVERY node holding data. After a delete, *trav already leads to the\n   node that came after the deleted one: trav must NOT move, or that node is skipped. Only\n   when the node stays does trav step past it.\n\n   So the step leaves the for line and goes into the body: for(trav = head; *trav != NULL;){\n*/\n\n/* The memory counter (read LEVEL NOTES): every malloc adds one node, every free takes one\n   away, and main prints what is left at the end. A node you forget to free shows up there. */\nstatic int nodesInMemory = 0;\nstatic void* countedMalloc(size_t n){ void* p = malloc(n); if(p != NULL){ nodesInMemory++; } return p; }\nstatic void countedFree(void* p){ if(p != NULL){ nodesInMemory--; } free(p); }\n#define malloc(n) countedMalloc(n)\n#define free(p) countedFree(p)\n\nint main(void) {\n    LinkedList head;\n    int x;\n\n    readList(&head);\n    scanf(\"%d\", &x);\n    displayList(head);\n    printf(\"Delete all %d\\n\", x);\n    deleteAll(&head, x);\n    displayList(head);\n    printf(\"Nodes in memory: %d\\n\", nodesInMemory);\n    freeList(&head);\n    printf(\"Nodes still in memory: %d\\n\", nodesInMemory);\n    return 0;\n}\n\n/* ==========================================\n   --- STUDENT IMPLEMENTATION AREA ---\n   ========================================== */\n\nvoid deleteAll(LinkedList* head, int data) {\n    LinkedList temp;\n    LinkedList* trav;\n\n    /*Step 1: The loop line: a start, a stop, and NO step.*/\n\n        /*Step 2: The body (levels 55 and 56 take it apart): if the node holds data, hold it in temp,\n                  unlink it, free it; else step past it. Close the loop.*/\n}\n\n/* ==========================================\n   --- PROVIDED FUNCTIONS ---\n   ========================================== */\n\nvoid readList(LinkedList* head) {\n    /*Reads a count, then that many numbers, and puts them in the list in that order.*/\n    LinkedList temp;\n    LinkedList* trav;\n    int count, i, value;\n\n    *head = NULL;\n    trav = head;\n    if(scanf(\"%d\", &count) == 1){\n        for(i = 0; i < count; i++){\n            if(scanf(\"%d\", &value) == 1){\n                temp = malloc(sizeof(node));\n                if(temp != NULL){\n                    temp->data = value;\n                    temp->next = NULL;\n                    *trav = temp;\n                    trav = &temp->next;\n                }\n            }\n        }\n    }\n}\n\nvoid displayList(LinkedList head) {\n    /*SESE: an if-else for the empty list instead of an early return.*/\n    printf(\"List: \");\n    if(head == NULL){\n        printf(\"(empty)\\n\");\n    }else{\n        for(; head != NULL; head = head->next){\n            printf(\"%d%s\", head->data, (head->next != NULL) ? \", \" : \"\\n\");\n        }\n    }\n}\n\nvoid freeList(LinkedList* head) {\n    /*Deletes every node, one at a time from the front. When done, *head is NULL.*/\n    LinkedList temp;\n\n    while(*head != NULL){\n        temp = *head;\n        *head = temp->next;\n        free(temp);\n    }\n}\n",
+    "code": "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n#include \"linkedList.h\"\n\n/* LEVEL NOTES -- Lv 054 -- deleteAll: a loop with no step\n   deleteAll removes EVERY node holding data. After a delete, *trav already leads to the\n   node that came after the deleted one: trav must NOT move, or that node is skipped. Only\n   when the node stays does trav step past it.\n\n   So the step leaves the for line and goes into the body: for(trav = head; *trav != NULL;){\n*/\n\n/* The memory counter (read LEVEL NOTES): every malloc adds one node, every free takes one\n   away, and main prints what is left at the end. A node you forget to free shows up there. */\nstatic int nodesInMemory = 0;\nstatic void* countedMalloc(size_t n){ void* p = malloc(n); if(p != NULL){ nodesInMemory++; } return p; }\nstatic void countedFree(void* p){ if(p != NULL){ nodesInMemory--; } free(p); }\n#define malloc(n) countedMalloc(n)\n#define free(p) countedFree(p)\n\nint main(void) {\n    LinkedList head;\n    int x;\n\n    readList(&head);\n    scanf(\"%d\", &x);\n    displayList(head);\n    printf(\"Delete all %d\\n\", x);\n    deleteAll(&head, x);\n    displayList(head);\n    printf(\"Nodes in memory: %d\\n\", nodesInMemory);\n    freeList(&head);\n    printf(\"Nodes still in memory: %d\\n\", nodesInMemory);\n    return 0;\n}\n\n/* ==========================================\n   --- STUDENT IMPLEMENTATION AREA ---\n   ========================================== */\n\nvoid deleteAll(LinkedList* head, int data) {\n    LinkedList temp;\n    LinkedList* trav;\n\n    /*Step 1: The loop line: a start, a stop, and NO step.*/\n    for(trav = head; *trav != NULL;){\n\n        /*Step 2: The body (levels 55 and 56 take it apart): if the node holds data, hold it in temp,\n                  unlink it, free it; else step past it. Close the loop.*/\n        if((*trav)->data == data){\n            temp = *trav;\n            *trav = temp->next;\n            free(temp);\n        }else{\n            trav = &(*trav)->next;\n        }\n    }\n}\n\n/* ==========================================\n   --- PROVIDED FUNCTIONS ---\n   ========================================== */\n\nvoid readList(LinkedList* head) {\n    /*Reads a count, then that many numbers, and puts them in the list in that order.*/\n    LinkedList temp;\n    LinkedList* trav;\n    int count, i, value;\n\n    *head = NULL;\n    trav = head;\n    if(scanf(\"%d\", &count) == 1){\n        for(i = 0; i < count; i++){\n            if(scanf(\"%d\", &value) == 1){\n                temp = malloc(sizeof(node));\n                if(temp != NULL){\n                    temp->data = value;\n                    temp->next = NULL;\n                    *trav = temp;\n                    trav = &temp->next;\n                }\n            }\n        }\n    }\n}\n\nvoid displayList(LinkedList head) {\n    /*SESE: an if-else for the empty list instead of an early return.*/\n    printf(\"List: \");\n    if(head == NULL){\n        printf(\"(empty)\\n\");\n    }else{\n        for(; head != NULL; head = head->next){\n            printf(\"%d%s\", head->data, (head->next != NULL) ? \", \" : \"\\n\");\n        }\n    }\n}\n\nvoid freeList(LinkedList* head) {\n    /*Deletes every node, one at a time from the front. When done, *head is NULL.*/\n    LinkedList temp;\n\n    while(*head != NULL){\n        temp = *head;\n        *head = temp->next;\n        free(temp);\n    }\n}\n"
+   },
+   {
+    "name": "linkedList",
+    "ext": ".h",
+    "starterCode": "#ifndef LINKEDLIST_H\n#define LINKEDLIST_H\n\ntypedef struct node {\n    int data;\n    struct node* next;\n} node, *LinkedList;\n\n/* --- PROTOTYPES --- */\nvoid deleteAll(LinkedList* head, int data);\nvoid readList(LinkedList* head);\nvoid displayList(LinkedList head);\nvoid freeList(LinkedList* head);\n\n#endif\n",
+    "code": "#ifndef LINKEDLIST_H\n#define LINKEDLIST_H\n\ntypedef struct node {\n    int data;\n    struct node* next;\n} node, *LinkedList;\n\n/* --- PROTOTYPES --- */\nvoid deleteAll(LinkedList* head, int data);\nvoid readList(LinkedList* head);\nvoid displayList(LinkedList head);\nvoid freeList(LinkedList* head);\n\n#endif\n"
+   }
+  ],
+  "tests": [
+   {
+    "name": "Test 1",
+    "stdin": "6\n7 3 7 7 4 7\n7\n",
+    "expected": "List: 7, 3, 7, 7, 4, 7\nDelete all 7\nList: 3, 4\nNodes in memory: 2\nNodes still in memory: 0"
+   },
+   {
+    "name": "Test 2",
+    "stdin": "3\n1 2 3\n9\n",
+    "expected": "List: 1, 2, 3\nDelete all 9\nList: 1, 2, 3\nNodes in memory: 3\nNodes still in memory: 0"
+   },
+   {
+    "name": "Test 3",
+    "stdin": "3\n5 5 5\n5\n",
+    "expected": "List: 5, 5, 5\nDelete all 5\nList: (empty)\nNodes in memory: 0\nNodes still in memory: 0"
+   },
+   {
+    "name": "Test 4",
+    "stdin": "0\n1\n",
+    "expected": "List: (empty)\nDelete all 1\nList: (empty)\nNodes in memory: 0\nNodes still in memory: 0"
+   }
+  ],
+  "tasks": [
+   {
+    "id": "t1",
+    "title": "A loop with no step",
+    "instruction": "Under Step 1, write <code>for(trav = head; *trav != NULL;){</code> -- the step part stays empty.",
+    "why": "Whether trav moves depends on what happens to the node, so the body decides, not the header.",
+    "file": "main.c",
+    "scope": "deleteAll",
+    "checks": [
+     {
+      "kind": "has",
+      "text": "for(trav = head; *trav != NULL;){"
+     },
+     {
+      "kind": "mistake",
+      "text": "; trav != NULL",
+      "say": "trav is never NULL: it holds the address of some pointer. Ask whether that pointer is NULL: <code>*trav != NULL</code>."
+     },
+     {
+      "kind": "mistake",
+      "text": "(trav != NULL",
+      "say": "trav is never NULL: it holds the address of some pointer. Ask whether that pointer is NULL: <code>*trav != NULL</code>."
+     },
+     {
+      "kind": "mistake",
+      "text": "*trav != NULL; trav = &(*trav)->next)",
+      "say": "No step in the header: it would move trav after a delete too, skipping the node that just slid into place. This loop moves trav itself, only past a node it keeps."
+     }
+    ],
+    "order": "after-previous",
+    "run": null,
+    "pass": "Still incomplete: the body.",
+    "hints": [
+     "Two semicolons, nothing after the second.",
+     "for(trav = head; *trav != NULL;){",
+     null
+    ]
+   },
+   {
+    "id": "t2",
+    "title": "Delete or step",
+    "instruction": "Under Step 2: <code>if((*trav)-&gt;data == data){</code> hold, unlink, free; <code>}else{</code> <code>trav = &amp;(*trav)-&gt;next;</code> <code>}</code>, then close the loop.",
+    "why": "Each pass does exactly one of the two: take the node out, or walk past it.",
+    "file": "main.c",
+    "scope": "deleteAll",
+    "checks": [
+     {
+      "kind": "has",
+      "text": "if((*trav)->data == data){"
+     },
+     {
+      "kind": "has",
+      "text": "temp = *trav;"
+     },
+     {
+      "kind": "has",
+      "text": "*trav = temp->next;",
+      "alts": [
+       "*trav = (*trav)->next;"
+      ]
+     },
+     {
+      "kind": "has",
+      "text": "free(temp);"
+     },
+     {
+      "kind": "has",
+      "text": "}else{ trav = &(*trav)->next;"
+     },
+     {
+      "kind": "mistake",
+      "text": "free(temp); *trav = temp->next;",
+      "say": "After <code>free(temp)</code> the node is gone, and <code>temp-&gt;next</code> reads freed memory. Unlink first, free last."
+     },
+     {
+      "kind": "not",
+      "text": "free(temp); trav = &(*trav)->next;",
+      "say": "After a delete, <code>*trav</code> ALREADY leads to the node after the deleted one. Stepping now skips that node: two 7s in a row and the second survives. Step only in the <code>else</code>."
+     },
+     {
+      "kind": "not",
+      "text": "free(temp); } trav = &(*trav)->next;",
+      "say": "A step after the if runs after a delete too, and skips the node that slid into place. Put it in an <code>else</code>: trav moves only past a node it keeps."
+     }
+    ],
+    "order": "after-previous",
+    "run": null,
+    "pass": "Test 1 has 7s in a row: they all go. The next two levels take the body apart.",
+    "hints": [
+     "if((*trav)-&gt;data == data){ ... }else{ trav = &amp;(*trav)-&gt;next; }",
+     "Then } to close the loop.",
+     null
+    ]
+   }
+  ],
+  "taskSettings": {
+   "intro": "",
+   "runChecks": true,
+   "recheck": true,
+   "showAnswerAfter": 3
+  }
+ },
+ {
+  "id": "pg-055",
+  "n": 55,
+  "title": "Lv 055 · deleteAll: the delete branch",
+  "name": "deleteAll: the delete branch",
+  "world": 5,
+  "notes": "The body's first half: when the node trav's link leads to holds data, the same three\nmoves as deleteElem. Afterwards *trav leads to the next node, which still has to be\nlooked at: the loop goes round again without stepping.",
+  "boss": false,
+  "memcount": true,
+  "write": [
+   "deleteAll"
+  ],
+  "header": "linkedList.h",
+  "reqs": null,
+  "files": [
+   {
+    "name": "main",
+    "ext": ".c",
+    "starterCode": "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n#include \"linkedList.h\"\n\n/* LEVEL NOTES -- Lv 055 -- deleteAll: the delete branch\n   The body's first half: when the node trav's link leads to holds data, the same three\n   moves as deleteElem. Afterwards *trav leads to the next node, which still has to be\n   looked at: the loop goes round again without stepping.\n*/\n\n/* The memory counter (read LEVEL NOTES): every malloc adds one node, every free takes one\n   away, and main prints what is left at the end. A node you forget to free shows up there. */\nstatic int nodesInMemory = 0;\nstatic void* countedMalloc(size_t n){ void* p = malloc(n); if(p != NULL){ nodesInMemory++; } return p; }\nstatic void countedFree(void* p){ if(p != NULL){ nodesInMemory--; } free(p); }\n#define malloc(n) countedMalloc(n)\n#define free(p) countedFree(p)\n\nint main(void) {\n    LinkedList head;\n    int x;\n\n    readList(&head);\n    scanf(\"%d\", &x);\n    displayList(head);\n    printf(\"Delete all %d\\n\", x);\n    deleteAll(&head, x);\n    displayList(head);\n    printf(\"Nodes in memory: %d\\n\", nodesInMemory);\n    freeList(&head);\n    printf(\"Nodes still in memory: %d\\n\", nodesInMemory);\n    return 0;\n}\n\n/* ==========================================\n   --- STUDENT IMPLEMENTATION AREA ---\n   ========================================== */\n\nvoid deleteAll(LinkedList* head, int data) {\n    LinkedList temp;\n    LinkedList* trav;\n\n    /*Step 1: The loop line, no step.*/\n\n        /*Step 2: Does the node hold data?*/\n\n            /*Step 3: Hold, unlink, free.*/\n\n        /*Step 4: Else step past it (given in the instruction), and close the loop.*/\n}\n\n/* ==========================================\n   --- PROVIDED FUNCTIONS ---\n   ========================================== */\n\nvoid readList(LinkedList* head) {\n    /*Reads a count, then that many numbers, and puts them in the list in that order.*/\n    LinkedList temp;\n    LinkedList* trav;\n    int count, i, value;\n\n    *head = NULL;\n    trav = head;\n    if(scanf(\"%d\", &count) == 1){\n        for(i = 0; i < count; i++){\n            if(scanf(\"%d\", &value) == 1){\n                temp = malloc(sizeof(node));\n                if(temp != NULL){\n                    temp->data = value;\n                    temp->next = NULL;\n                    *trav = temp;\n                    trav = &temp->next;\n                }\n            }\n        }\n    }\n}\n\nvoid displayList(LinkedList head) {\n    /*SESE: an if-else for the empty list instead of an early return.*/\n    printf(\"List: \");\n    if(head == NULL){\n        printf(\"(empty)\\n\");\n    }else{\n        for(; head != NULL; head = head->next){\n            printf(\"%d%s\", head->data, (head->next != NULL) ? \", \" : \"\\n\");\n        }\n    }\n}\n\nvoid freeList(LinkedList* head) {\n    /*Deletes every node, one at a time from the front. When done, *head is NULL.*/\n    LinkedList temp;\n\n    while(*head != NULL){\n        temp = *head;\n        *head = temp->next;\n        free(temp);\n    }\n}\n",
+    "code": "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n#include \"linkedList.h\"\n\n/* LEVEL NOTES -- Lv 055 -- deleteAll: the delete branch\n   The body's first half: when the node trav's link leads to holds data, the same three\n   moves as deleteElem. Afterwards *trav leads to the next node, which still has to be\n   looked at: the loop goes round again without stepping.\n*/\n\n/* The memory counter (read LEVEL NOTES): every malloc adds one node, every free takes one\n   away, and main prints what is left at the end. A node you forget to free shows up there. */\nstatic int nodesInMemory = 0;\nstatic void* countedMalloc(size_t n){ void* p = malloc(n); if(p != NULL){ nodesInMemory++; } return p; }\nstatic void countedFree(void* p){ if(p != NULL){ nodesInMemory--; } free(p); }\n#define malloc(n) countedMalloc(n)\n#define free(p) countedFree(p)\n\nint main(void) {\n    LinkedList head;\n    int x;\n\n    readList(&head);\n    scanf(\"%d\", &x);\n    displayList(head);\n    printf(\"Delete all %d\\n\", x);\n    deleteAll(&head, x);\n    displayList(head);\n    printf(\"Nodes in memory: %d\\n\", nodesInMemory);\n    freeList(&head);\n    printf(\"Nodes still in memory: %d\\n\", nodesInMemory);\n    return 0;\n}\n\n/* ==========================================\n   --- STUDENT IMPLEMENTATION AREA ---\n   ========================================== */\n\nvoid deleteAll(LinkedList* head, int data) {\n    LinkedList temp;\n    LinkedList* trav;\n\n    /*Step 1: The loop line, no step.*/\n    for(trav = head; *trav != NULL;){\n\n        /*Step 2: Does the node hold data?*/\n        if((*trav)->data == data){\n\n            /*Step 3: Hold, unlink, free.*/\n            temp = *trav;\n            *trav = temp->next;\n            free(temp);\n\n        /*Step 4: Else step past it (given in the instruction), and close the loop.*/\n        }else{\n            trav = &(*trav)->next;\n        }\n    }\n}\n\n/* ==========================================\n   --- PROVIDED FUNCTIONS ---\n   ========================================== */\n\nvoid readList(LinkedList* head) {\n    /*Reads a count, then that many numbers, and puts them in the list in that order.*/\n    LinkedList temp;\n    LinkedList* trav;\n    int count, i, value;\n\n    *head = NULL;\n    trav = head;\n    if(scanf(\"%d\", &count) == 1){\n        for(i = 0; i < count; i++){\n            if(scanf(\"%d\", &value) == 1){\n                temp = malloc(sizeof(node));\n                if(temp != NULL){\n                    temp->data = value;\n                    temp->next = NULL;\n                    *trav = temp;\n                    trav = &temp->next;\n                }\n            }\n        }\n    }\n}\n\nvoid displayList(LinkedList head) {\n    /*SESE: an if-else for the empty list instead of an early return.*/\n    printf(\"List: \");\n    if(head == NULL){\n        printf(\"(empty)\\n\");\n    }else{\n        for(; head != NULL; head = head->next){\n            printf(\"%d%s\", head->data, (head->next != NULL) ? \", \" : \"\\n\");\n        }\n    }\n}\n\nvoid freeList(LinkedList* head) {\n    /*Deletes every node, one at a time from the front. When done, *head is NULL.*/\n    LinkedList temp;\n\n    while(*head != NULL){\n        temp = *head;\n        *head = temp->next;\n        free(temp);\n    }\n}\n"
+   },
+   {
+    "name": "linkedList",
+    "ext": ".h",
+    "starterCode": "#ifndef LINKEDLIST_H\n#define LINKEDLIST_H\n\ntypedef struct node {\n    int data;\n    struct node* next;\n} node, *LinkedList;\n\n/* --- PROTOTYPES --- */\nvoid deleteAll(LinkedList* head, int data);\nvoid readList(LinkedList* head);\nvoid displayList(LinkedList head);\nvoid freeList(LinkedList* head);\n\n#endif\n",
+    "code": "#ifndef LINKEDLIST_H\n#define LINKEDLIST_H\n\ntypedef struct node {\n    int data;\n    struct node* next;\n} node, *LinkedList;\n\n/* --- PROTOTYPES --- */\nvoid deleteAll(LinkedList* head, int data);\nvoid readList(LinkedList* head);\nvoid displayList(LinkedList head);\nvoid freeList(LinkedList* head);\n\n#endif\n"
+   }
+  ],
+  "tests": [
+   {
+    "name": "Test 1",
+    "stdin": "6\n7 3 7 7 4 7\n7\n",
+    "expected": "List: 7, 3, 7, 7, 4, 7\nDelete all 7\nList: 3, 4\nNodes in memory: 2\nNodes still in memory: 0"
+   },
+   {
+    "name": "Test 2",
+    "stdin": "3\n1 2 3\n9\n",
+    "expected": "List: 1, 2, 3\nDelete all 9\nList: 1, 2, 3\nNodes in memory: 3\nNodes still in memory: 0"
+   },
+   {
+    "name": "Test 3",
+    "stdin": "3\n5 5 5\n5\n",
+    "expected": "List: 5, 5, 5\nDelete all 5\nList: (empty)\nNodes in memory: 0\nNodes still in memory: 0"
+   },
+   {
+    "name": "Test 4",
+    "stdin": "0\n1\n",
+    "expected": "List: (empty)\nDelete all 1\nList: (empty)\nNodes in memory: 0\nNodes still in memory: 0"
+   }
+  ],
+  "tasks": [
+   {
+    "id": "t1",
+    "title": "The loop",
+    "instruction": "Under Step 1, write the loop line with no step.",
+    "why": "The body decides when trav moves.",
+    "file": "main.c",
+    "scope": "deleteAll",
+    "checks": [
+     {
+      "kind": "has",
+      "text": "for(trav = head; *trav != NULL;){"
+     },
+     {
+      "kind": "mistake",
+      "text": "; trav != NULL",
+      "say": "trav is never NULL: it holds the address of some pointer. Ask whether that pointer is NULL: <code>*trav != NULL</code>."
+     },
+     {
+      "kind": "mistake",
+      "text": "(trav != NULL",
+      "say": "trav is never NULL: it holds the address of some pointer. Ask whether that pointer is NULL: <code>*trav != NULL</code>."
+     },
+     {
+      "kind": "mistake",
+      "text": "*trav != NULL; trav = &(*trav)->next)",
+      "say": "No step in the header: it would move trav after a delete too, skipping the node that just slid into place. This loop moves trav itself, only past a node it keeps."
+     }
+    ],
+    "order": "after-previous",
+    "run": null,
+    "pass": "Still incomplete: the test.",
+    "hints": [
+     "for(trav = head; *trav != NULL;){",
+     "Nothing after the second semicolon.",
+     null
+    ]
+   },
+   {
+    "id": "t2",
+    "title": "A match?",
+    "instruction": "Under Step 2, open <code>if((*trav)-&gt;data == data){</code>.",
+    "why": "The stop made sure <code>*trav</code> is a node, so reading its data is safe.",
+    "file": "main.c",
+    "scope": "deleteAll",
+    "checks": [
+     {
+      "kind": "has",
+      "text": "if((*trav)->data == data){"
+     },
+     {
+      "kind": "mistake",
+      "text": "*trav->data",
+      "say": "<code>-&gt;</code> is done before <code>*</code>. Bracket the star: <code>(*trav)-&gt;data</code>."
+     }
+    ],
+    "order": "after-previous",
+    "run": null,
+    "pass": "Still incomplete: the delete.",
+    "hints": [
+     "(*trav)-&gt;data == data",
+     "if((*trav)-&gt;data == data){",
+     null
+    ]
+   },
+   {
+    "id": "t3",
+    "title": "Delete it",
+    "instruction": "Under Step 3: hold it in <code>temp</code>, unlink it, free it.",
+    "why": "Unlinked, <code>*trav</code> now leads to the node after it, which the next pass will test.",
+    "file": "main.c",
+    "scope": "deleteAll",
+    "checks": [
+     {
+      "kind": "has",
+      "text": "temp = *trav;"
+     },
+     {
+      "kind": "has",
+      "text": "*trav = temp->next;",
+      "alts": [
+       "*trav = (*trav)->next;"
+      ]
+     },
+     {
+      "kind": "has",
+      "text": "free(temp);"
+     },
+     {
+      "kind": "mistake",
+      "text": "free(temp); *trav = temp->next;",
+      "say": "After <code>free(temp)</code> the node is gone, and <code>temp-&gt;next</code> reads freed memory. Unlink first, free last."
+     },
+     {
+      "kind": "mistake",
+      "text": "free(*trav);",
+      "say": "By now <code>*trav</code> leads to the node AFTER the deleted one: freeing it breaks the list. The node to free is in <code>temp</code>."
+     }
+    ],
+    "order": "after-previous",
+    "run": null,
+    "pass": "Still incomplete: the node that stays.",
+    "hints": [
+     "temp = *trav; *trav = temp-&gt;next; free(temp);",
+     "The same three lines as deleteElem.",
+     null
+    ]
+   },
+   {
+    "id": "t4",
+    "title": "Else step",
+    "instruction": "Under Step 4: <code>}else{</code> <code>trav = &amp;(*trav)-&gt;next;</code> <code>}</code>, then close the loop with <code>}</code>.",
+    "why": "Only a node that stays is stepped past (level 56 is about why).",
+    "file": "main.c",
+    "scope": "deleteAll",
+    "checks": [
+     {
+      "kind": "has",
+      "text": "}else{ trav = &(*trav)->next;"
+     },
+     {
+      "kind": "not",
+      "text": "free(temp); trav = &(*trav)->next;",
+      "say": "After a delete, <code>*trav</code> ALREADY leads to the node after the deleted one. Stepping now skips that node: two 7s in a row and the second survives. Step only in the <code>else</code>."
+     },
+     {
+      "kind": "not",
+      "text": "free(temp); } trav = &(*trav)->next;",
+      "say": "A step after the if runs after a delete too, and skips the node that slid into place. Put it in an <code>else</code>: trav moves only past a node it keeps."
+     }
+    ],
+    "order": "after-previous",
+    "run": null,
+    "pass": "deleteAll works on 7s in a row. Next: why the step lives in the else.",
+    "hints": [
+     "}else{ trav = &amp;(*trav)-&gt;next; }",
+     "Then } for the loop.",
+     null
+    ]
+   }
+  ],
+  "taskSettings": {
+   "intro": "",
+   "runChecks": true,
+   "recheck": true,
+   "showAnswerAfter": 3
+  }
+ },
+ {
+  "id": "pg-056",
+  "n": 56,
+  "title": "Lv 056 · Why trav stays after a delete",
+  "name": "Why trav stays after a delete",
+  "world": 5,
+  "notes": "Picture 7 -> 7 -> 4, deleting 7s. trav is on head. Delete the first 7: head now leads to\nthe second 7. If trav stepped now, it would move to the second 7's next, and the second 7\nwould never be tested: it survives.\n\nSo: after a delete, stay. Step only past a node you keep. That is the else.",
+  "boss": false,
+  "memcount": true,
+  "write": [
+   "deleteAll"
+  ],
+  "header": "linkedList.h",
+  "reqs": null,
+  "files": [
+   {
+    "name": "main",
+    "ext": ".c",
+    "starterCode": "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n#include \"linkedList.h\"\n\n/* LEVEL NOTES -- Lv 056 -- Why trav stays after a delete\n   Picture 7 -> 7 -> 4, deleting 7s. trav is on head. Delete the first 7: head now leads to\n   the second 7. If trav stepped now, it would move to the second 7's next, and the second 7\n   would never be tested: it survives.\n\n   So: after a delete, stay. Step only past a node you keep. That is the else.\n*/\n\n/* The memory counter (read LEVEL NOTES): every malloc adds one node, every free takes one\n   away, and main prints what is left at the end. A node you forget to free shows up there. */\nstatic int nodesInMemory = 0;\nstatic void* countedMalloc(size_t n){ void* p = malloc(n); if(p != NULL){ nodesInMemory++; } return p; }\nstatic void countedFree(void* p){ if(p != NULL){ nodesInMemory--; } free(p); }\n#define malloc(n) countedMalloc(n)\n#define free(p) countedFree(p)\n\nint main(void) {\n    LinkedList head;\n    int x;\n\n    readList(&head);\n    scanf(\"%d\", &x);\n    displayList(head);\n    printf(\"Delete all %d\\n\", x);\n    deleteAll(&head, x);\n    displayList(head);\n    printf(\"Nodes in memory: %d\\n\", nodesInMemory);\n    freeList(&head);\n    printf(\"Nodes still in memory: %d\\n\", nodesInMemory);\n    return 0;\n}\n\n/* ==========================================\n   --- STUDENT IMPLEMENTATION AREA ---\n   ========================================== */\n\nvoid deleteAll(LinkedList* head, int data) {\n    LinkedList temp;\n    LinkedList* trav;\n\n    /*Step 1: The loop line, the test, and the delete.*/\n\n    /*Step 2: The delete branch ends here. Do NOT step after it: open the else.*/\n\n        /*Step 3: In the else, step past the node that stays. Close the else and the loop.*/\n}\n\n/* ==========================================\n   --- PROVIDED FUNCTIONS ---\n   ========================================== */\n\nvoid readList(LinkedList* head) {\n    /*Reads a count, then that many numbers, and puts them in the list in that order.*/\n    LinkedList temp;\n    LinkedList* trav;\n    int count, i, value;\n\n    *head = NULL;\n    trav = head;\n    if(scanf(\"%d\", &count) == 1){\n        for(i = 0; i < count; i++){\n            if(scanf(\"%d\", &value) == 1){\n                temp = malloc(sizeof(node));\n                if(temp != NULL){\n                    temp->data = value;\n                    temp->next = NULL;\n                    *trav = temp;\n                    trav = &temp->next;\n                }\n            }\n        }\n    }\n}\n\nvoid displayList(LinkedList head) {\n    /*SESE: an if-else for the empty list instead of an early return.*/\n    printf(\"List: \");\n    if(head == NULL){\n        printf(\"(empty)\\n\");\n    }else{\n        for(; head != NULL; head = head->next){\n            printf(\"%d%s\", head->data, (head->next != NULL) ? \", \" : \"\\n\");\n        }\n    }\n}\n\nvoid freeList(LinkedList* head) {\n    /*Deletes every node, one at a time from the front. When done, *head is NULL.*/\n    LinkedList temp;\n\n    while(*head != NULL){\n        temp = *head;\n        *head = temp->next;\n        free(temp);\n    }\n}\n",
+    "code": "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n#include \"linkedList.h\"\n\n/* LEVEL NOTES -- Lv 056 -- Why trav stays after a delete\n   Picture 7 -> 7 -> 4, deleting 7s. trav is on head. Delete the first 7: head now leads to\n   the second 7. If trav stepped now, it would move to the second 7's next, and the second 7\n   would never be tested: it survives.\n\n   So: after a delete, stay. Step only past a node you keep. That is the else.\n*/\n\n/* The memory counter (read LEVEL NOTES): every malloc adds one node, every free takes one\n   away, and main prints what is left at the end. A node you forget to free shows up there. */\nstatic int nodesInMemory = 0;\nstatic void* countedMalloc(size_t n){ void* p = malloc(n); if(p != NULL){ nodesInMemory++; } return p; }\nstatic void countedFree(void* p){ if(p != NULL){ nodesInMemory--; } free(p); }\n#define malloc(n) countedMalloc(n)\n#define free(p) countedFree(p)\n\nint main(void) {\n    LinkedList head;\n    int x;\n\n    readList(&head);\n    scanf(\"%d\", &x);\n    displayList(head);\n    printf(\"Delete all %d\\n\", x);\n    deleteAll(&head, x);\n    displayList(head);\n    printf(\"Nodes in memory: %d\\n\", nodesInMemory);\n    freeList(&head);\n    printf(\"Nodes still in memory: %d\\n\", nodesInMemory);\n    return 0;\n}\n\n/* ==========================================\n   --- STUDENT IMPLEMENTATION AREA ---\n   ========================================== */\n\nvoid deleteAll(LinkedList* head, int data) {\n    LinkedList temp;\n    LinkedList* trav;\n\n    /*Step 1: The loop line, the test, and the delete.*/\n    for(trav = head; *trav != NULL;){\n        if((*trav)->data == data){\n            temp = *trav;\n            *trav = temp->next;\n            free(temp);\n\n    /*Step 2: The delete branch ends here. Do NOT step after it: open the else.*/\n        }else{\n\n        /*Step 3: In the else, step past the node that stays. Close the else and the loop.*/\n            trav = &(*trav)->next;\n        }\n    }\n}\n\n/* ==========================================\n   --- PROVIDED FUNCTIONS ---\n   ========================================== */\n\nvoid readList(LinkedList* head) {\n    /*Reads a count, then that many numbers, and puts them in the list in that order.*/\n    LinkedList temp;\n    LinkedList* trav;\n    int count, i, value;\n\n    *head = NULL;\n    trav = head;\n    if(scanf(\"%d\", &count) == 1){\n        for(i = 0; i < count; i++){\n            if(scanf(\"%d\", &value) == 1){\n                temp = malloc(sizeof(node));\n                if(temp != NULL){\n                    temp->data = value;\n                    temp->next = NULL;\n                    *trav = temp;\n                    trav = &temp->next;\n                }\n            }\n        }\n    }\n}\n\nvoid displayList(LinkedList head) {\n    /*SESE: an if-else for the empty list instead of an early return.*/\n    printf(\"List: \");\n    if(head == NULL){\n        printf(\"(empty)\\n\");\n    }else{\n        for(; head != NULL; head = head->next){\n            printf(\"%d%s\", head->data, (head->next != NULL) ? \", \" : \"\\n\");\n        }\n    }\n}\n\nvoid freeList(LinkedList* head) {\n    /*Deletes every node, one at a time from the front. When done, *head is NULL.*/\n    LinkedList temp;\n\n    while(*head != NULL){\n        temp = *head;\n        *head = temp->next;\n        free(temp);\n    }\n}\n"
+   },
+   {
+    "name": "linkedList",
+    "ext": ".h",
+    "starterCode": "#ifndef LINKEDLIST_H\n#define LINKEDLIST_H\n\ntypedef struct node {\n    int data;\n    struct node* next;\n} node, *LinkedList;\n\n/* --- PROTOTYPES --- */\nvoid deleteAll(LinkedList* head, int data);\nvoid readList(LinkedList* head);\nvoid displayList(LinkedList head);\nvoid freeList(LinkedList* head);\n\n#endif\n",
+    "code": "#ifndef LINKEDLIST_H\n#define LINKEDLIST_H\n\ntypedef struct node {\n    int data;\n    struct node* next;\n} node, *LinkedList;\n\n/* --- PROTOTYPES --- */\nvoid deleteAll(LinkedList* head, int data);\nvoid readList(LinkedList* head);\nvoid displayList(LinkedList head);\nvoid freeList(LinkedList* head);\n\n#endif\n"
+   }
+  ],
+  "tests": [
+   {
+    "name": "Test 1",
+    "stdin": "6\n7 3 7 7 4 7\n7\n",
+    "expected": "List: 7, 3, 7, 7, 4, 7\nDelete all 7\nList: 3, 4\nNodes in memory: 2\nNodes still in memory: 0"
+   },
+   {
+    "name": "Test 2",
+    "stdin": "3\n1 2 3\n9\n",
+    "expected": "List: 1, 2, 3\nDelete all 9\nList: 1, 2, 3\nNodes in memory: 3\nNodes still in memory: 0"
+   },
+   {
+    "name": "Test 3",
+    "stdin": "3\n5 5 5\n5\n",
+    "expected": "List: 5, 5, 5\nDelete all 5\nList: (empty)\nNodes in memory: 0\nNodes still in memory: 0"
+   },
+   {
+    "name": "Test 4",
+    "stdin": "0\n1\n",
+    "expected": "List: (empty)\nDelete all 1\nList: (empty)\nNodes in memory: 0\nNodes still in memory: 0"
+   }
+  ],
+  "tasks": [
+   {
+    "id": "t1",
+    "title": "Loop, test, delete",
+    "instruction": "Under Step 1: the loop line with no step, <code>if((*trav)-&gt;data == data){</code>, and the three delete lines.",
+    "why": "All from levels 54 and 55.",
+    "file": "main.c",
+    "scope": "deleteAll",
+    "checks": [
+     {
+      "kind": "has",
+      "text": "for(trav = head; *trav != NULL;){"
+     },
+     {
+      "kind": "has",
+      "text": "if((*trav)->data == data){"
+     },
+     {
+      "kind": "has",
+      "text": "temp = *trav;"
+     },
+     {
+      "kind": "has",
+      "text": "*trav = temp->next;",
+      "alts": [
+       "*trav = (*trav)->next;"
+      ]
+     },
+     {
+      "kind": "has",
+      "text": "free(temp);"
+     },
+     {
+      "kind": "mistake",
+      "text": "; trav != NULL",
+      "say": "trav is never NULL: it holds the address of some pointer. Ask whether that pointer is NULL: <code>*trav != NULL</code>."
+     },
+     {
+      "kind": "mistake",
+      "text": "(trav != NULL",
+      "say": "trav is never NULL: it holds the address of some pointer. Ask whether that pointer is NULL: <code>*trav != NULL</code>."
+     },
+     {
+      "kind": "mistake",
+      "text": "*trav != NULL; trav = &(*trav)->next)",
+      "say": "No step in the header: it would move trav after a delete too, skipping the node that just slid into place. This loop moves trav itself, only past a node it keeps."
+     },
+     {
+      "kind": "mistake",
+      "text": "free(temp); *trav = temp->next;",
+      "say": "After <code>free(temp)</code> the node is gone, and <code>temp-&gt;next</code> reads freed memory. Unlink first, free last."
+     }
+    ],
+    "order": "after-previous",
+    "run": null,
+    "pass": "Still incomplete: what happens after the delete.",
+    "hints": [
+     "for(trav = head; *trav != NULL;){",
+     "if(...){ temp = *trav; *trav = temp-&gt;next; free(temp);",
+     null
+    ]
+   },
+   {
+    "id": "t2",
+    "title": "No step after a delete",
+    "instruction": "Under Step 2, end the delete branch and open the <code>else</code>: <code>}else{</code>",
+    "why": "After a delete, <code>*trav</code> already leads to the next node to test. Stepping would skip it.",
+    "file": "main.c",
+    "scope": "deleteAll",
+    "checks": [
+     {
+      "kind": "has",
+      "text": "}else{"
+     },
+     {
+      "kind": "not",
+      "text": "free(temp); trav = &(*trav)->next;",
+      "say": "After a delete, <code>*trav</code> ALREADY leads to the node after the deleted one. Stepping now skips that node: two 7s in a row and the second survives. Step only in the <code>else</code>."
+     },
+     {
+      "kind": "not",
+      "text": "free(temp); } trav = &(*trav)->next;",
+      "say": "A step after the if runs after a delete too, and skips the node that slid into place. Put it in an <code>else</code>: trav moves only past a node it keeps."
+     }
+    ],
+    "order": "after-previous",
+    "run": null,
+    "pass": "Right: the delete branch ends without moving trav. Still incomplete: the else.",
+    "hints": [
+     "}else{",
+     "No step in the delete branch.",
+     null
+    ]
+   },
+   {
+    "id": "t3",
+    "title": "Step past a node that stays",
+    "instruction": "Under Step 3: <code>trav = &amp;(*trav)-&gt;next;</code>, then close the else and the loop.",
+    "why": "A node that stays is done with; move to its next link.",
+    "file": "main.c",
+    "scope": "deleteAll",
+    "checks": [
+     {
+      "kind": "has",
+      "text": "trav = &(*trav)->next;"
+     },
+     {
+      "kind": "mistake",
+      "text": "trav = (*trav)->next",
+      "say": "<code>(*trav)-&gt;next</code> is a node pointer, but trav holds the address of a POINTER. Take the address of that next field: <code>&amp;(*trav)-&gt;next</code>."
+     }
+    ],
+    "order": "after-previous",
+    "run": null,
+    "pass": "The rule of deleteAll: delete and stay, or keep and step. Never both.",
+    "hints": [
+     "trav = &amp;(*trav)-&gt;next;",
+     "} } to close the else and the loop.",
+     null
+    ]
+   }
+  ],
+  "taskSettings": {
+   "intro": "",
+   "runChecks": true,
+   "recheck": true,
+   "showAnswerAfter": 3
+  }
+ },
+ {
+  "id": "pg-057",
+  "n": 57,
+  "title": "Lv 057 · deleteAll by a flag",
+  "name": "deleteAll by a flag",
+  "world": 5,
+  "notes": "The exam's purgeUnpaid is deleteAll with a flag: remove every student who has not paid.\nSame loop with no step, same delete-or-step body, a different test.",
+  "boss": false,
+  "memcount": true,
+  "write": [
+   "removeUnpaid"
+  ],
+  "header": "students.h",
+  "reqs": null,
+  "files": [
+   {
+    "name": "main",
+    "ext": ".c",
+    "starterCode": "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n#include \"students.h\"\n\n/* LEVEL NOTES -- Lv 057 -- deleteAll by a flag\n   The exam's purgeUnpaid is deleteAll with a flag: remove every student who has not paid.\n   Same loop with no step, same delete-or-step body, a different test.\n*/\n\n/* The memory counter (read LEVEL NOTES): every malloc adds one node, every free takes one\n   away, and main prints what is left at the end. A node you forget to free shows up there. */\nstatic int nodesInMemory = 0;\nstatic void* countedMalloc(size_t n){ void* p = malloc(n); if(p != NULL){ nodesInMemory++; } return p; }\nstatic void countedFree(void* p){ if(p != NULL){ nodesInMemory--; } free(p); }\n#define malloc(n) countedMalloc(n)\n#define free(p) countedFree(p)\n\nint main(void) {\n    StudentList head;\n\n    readStudents(&head);\n    displayStudents(head);\n    removeUnpaid(&head);\n    displayStudents(head);\n    printf(\"Nodes in memory: %d\\n\", nodesInMemory);\n    freeStudents(&head);\n    printf(\"Nodes still in memory: %d\\n\", nodesInMemory);\n    return 0;\n}\n\n/* ==========================================\n   --- STUDENT IMPLEMENTATION AREA ---\n   ========================================== */\n\nvoid removeUnpaid(StudentList* head) {\n    /*Step 1: Declare temp and trav.*/\n\n    /*Step 2: The loop line, no step.*/\n\n        /*Step 3: If this student has not paid: hold, unlink, free.*/\n\n        /*Step 4: Else step past. Close the loop.*/\n}\n\n/* ==========================================\n   --- PROVIDED FUNCTIONS ---\n   ========================================== */\n\nvoid readStudents(StudentList* head) {\n    /*Reads a count, then one \"studID name hasPaid\" per line, in that order.*/\n    StudentList temp;\n    StudentList* trav;\n    Student s;\n    int count, i;\n\n    *head = NULL;\n    trav = head;\n    if(scanf(\"%d\", &count) == 1){\n        for(i = 0; i < count; i++){\n            if(scanf(\"%8s %32s %d\", s.studID, s.name, &s.hasPaid) == 3){\n                temp = malloc(sizeof(studNode));\n                if(temp != NULL){\n                    temp->data = s;\n                    temp->next = NULL;\n                    *trav = temp;\n                    trav = &temp->next;\n                }\n            }\n        }\n    }\n}\n\nvoid displayStudents(StudentList head) {\n    printf(\"Students: \");\n    if(head == NULL){\n        printf(\"(empty)\\n\");\n    }else{\n        for(; head != NULL; head = head->next){\n            printf(\"%s %s%s\", head->data.studID, head->data.name, (head->next != NULL) ? \", \" : \"\\n\");\n        }\n    }\n}\n\nvoid freeStudents(StudentList* head) {\n    StudentList temp;\n\n    while(*head != NULL){\n        temp = *head;\n        *head = temp->next;\n        free(temp);\n    }\n}\n",
+    "code": "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n#include \"students.h\"\n\n/* LEVEL NOTES -- Lv 057 -- deleteAll by a flag\n   The exam's purgeUnpaid is deleteAll with a flag: remove every student who has not paid.\n   Same loop with no step, same delete-or-step body, a different test.\n*/\n\n/* The memory counter (read LEVEL NOTES): every malloc adds one node, every free takes one\n   away, and main prints what is left at the end. A node you forget to free shows up there. */\nstatic int nodesInMemory = 0;\nstatic void* countedMalloc(size_t n){ void* p = malloc(n); if(p != NULL){ nodesInMemory++; } return p; }\nstatic void countedFree(void* p){ if(p != NULL){ nodesInMemory--; } free(p); }\n#define malloc(n) countedMalloc(n)\n#define free(p) countedFree(p)\n\nint main(void) {\n    StudentList head;\n\n    readStudents(&head);\n    displayStudents(head);\n    removeUnpaid(&head);\n    displayStudents(head);\n    printf(\"Nodes in memory: %d\\n\", nodesInMemory);\n    freeStudents(&head);\n    printf(\"Nodes still in memory: %d\\n\", nodesInMemory);\n    return 0;\n}\n\n/* ==========================================\n   --- STUDENT IMPLEMENTATION AREA ---\n   ========================================== */\n\nvoid removeUnpaid(StudentList* head) {\n    /*Step 1: Declare temp and trav.*/\n    StudentList temp;\n    StudentList* trav;\n\n    /*Step 2: The loop line, no step.*/\n    for(trav = head; *trav != NULL;){\n\n        /*Step 3: If this student has not paid: hold, unlink, free.*/\n        if((*trav)->data.hasPaid == 0){\n            temp = *trav;\n            *trav = temp->next;\n            free(temp);\n\n        /*Step 4: Else step past. Close the loop.*/\n        }else{\n            trav = &(*trav)->next;\n        }\n    }\n}\n\n/* ==========================================\n   --- PROVIDED FUNCTIONS ---\n   ========================================== */\n\nvoid readStudents(StudentList* head) {\n    /*Reads a count, then one \"studID name hasPaid\" per line, in that order.*/\n    StudentList temp;\n    StudentList* trav;\n    Student s;\n    int count, i;\n\n    *head = NULL;\n    trav = head;\n    if(scanf(\"%d\", &count) == 1){\n        for(i = 0; i < count; i++){\n            if(scanf(\"%8s %32s %d\", s.studID, s.name, &s.hasPaid) == 3){\n                temp = malloc(sizeof(studNode));\n                if(temp != NULL){\n                    temp->data = s;\n                    temp->next = NULL;\n                    *trav = temp;\n                    trav = &temp->next;\n                }\n            }\n        }\n    }\n}\n\nvoid displayStudents(StudentList head) {\n    printf(\"Students: \");\n    if(head == NULL){\n        printf(\"(empty)\\n\");\n    }else{\n        for(; head != NULL; head = head->next){\n            printf(\"%s %s%s\", head->data.studID, head->data.name, (head->next != NULL) ? \", \" : \"\\n\");\n        }\n    }\n}\n\nvoid freeStudents(StudentList* head) {\n    StudentList temp;\n\n    while(*head != NULL){\n        temp = *head;\n        *head = temp->next;\n        free(temp);\n    }\n}\n"
+   },
+   {
+    "name": "students",
+    "ext": ".h",
+    "starterCode": "#ifndef STUDENTS_H\n#define STUDENTS_H\n\ntypedef struct {\n    char studID[9];\n    char name[33];\n    int hasPaid; /* 1 if paid, 0 if unpaid */\n} Student;\n\ntypedef struct studNode {\n    Student data;\n    struct studNode* next;\n} studNode, *StudentList;\n\n/* --- PROTOTYPES --- */\nvoid removeUnpaid(StudentList* head);\nvoid readStudents(StudentList* head);\nvoid displayStudents(StudentList head);\nvoid freeStudents(StudentList* head);\n\n#endif\n",
+    "code": "#ifndef STUDENTS_H\n#define STUDENTS_H\n\ntypedef struct {\n    char studID[9];\n    char name[33];\n    int hasPaid; /* 1 if paid, 0 if unpaid */\n} Student;\n\ntypedef struct studNode {\n    Student data;\n    struct studNode* next;\n} studNode, *StudentList;\n\n/* --- PROTOTYPES --- */\nvoid removeUnpaid(StudentList* head);\nvoid readStudents(StudentList* head);\nvoid displayStudents(StudentList head);\nvoid freeStudents(StudentList* head);\n\n#endif\n"
+   }
+  ],
+  "tests": [
+   {
+    "name": "Test 1",
+    "stdin": "3\nS2401 Ana 1\nS2399 Ben 0\nS2410 Carla 1\n",
+    "expected": "Students: S2401 Ana, S2399 Ben, S2410 Carla\nStudents: S2401 Ana, S2410 Carla\nNodes in memory: 2\nNodes still in memory: 0"
+   },
+   {
+    "name": "Test 2",
+    "stdin": "5\nS2401 Ana 1\nS2399 Ben 0\nS2410 Carla 0\nS2405 Dan 1\nS2412 Eve 0\n",
+    "expected": "Students: S2401 Ana, S2399 Ben, S2410 Carla, S2405 Dan, S2412 Eve\nStudents: S2401 Ana, S2405 Dan\nNodes in memory: 2\nNodes still in memory: 0"
+   },
+   {
+    "name": "Test 3",
+    "stdin": "2\nS1 Al 0\nS2 Bo 0\n",
+    "expected": "Students: S1 Al, S2 Bo\nStudents: (empty)\nNodes in memory: 0\nNodes still in memory: 0"
+   },
+   {
+    "name": "Test 4",
+    "stdin": "0\n",
+    "expected": "Students: (empty)\nStudents: (empty)\nNodes in memory: 0\nNodes still in memory: 0"
+   }
+  ],
+  "tasks": [
+   {
+    "id": "t1",
+    "title": "temp and trav",
+    "instruction": "Under Step 1, declare <code>temp</code>, then <code>trav</code>.",
+    "why": "As in every delete.",
+    "file": "main.c",
+    "scope": "removeUnpaid",
+    "checks": [
+     {
+      "kind": "has",
+      "text": "StudentList temp; StudentList* trav;"
+     }
+    ],
+    "order": "after-previous",
+    "run": null,
+    "pass": "Still incomplete: the loop.",
+    "hints": [
+     "StudentList temp;",
+     "StudentList* trav;",
+     null
+    ]
+   },
+   {
+    "id": "t2",
+    "title": "The loop",
+    "instruction": "Under Step 2, the loop line with no step.",
+    "why": "The body decides when trav moves.",
+    "file": "main.c",
+    "scope": "removeUnpaid",
+    "checks": [
+     {
+      "kind": "has",
+      "text": "for(trav = head; *trav != NULL;){"
+     },
+     {
+      "kind": "mistake",
+      "text": "; trav != NULL",
+      "say": "trav is never NULL: it holds the address of some pointer. Ask whether that pointer is NULL: <code>*trav != NULL</code>."
+     },
+     {
+      "kind": "mistake",
+      "text": "(trav != NULL",
+      "say": "trav is never NULL: it holds the address of some pointer. Ask whether that pointer is NULL: <code>*trav != NULL</code>."
+     },
+     {
+      "kind": "mistake",
+      "text": "*trav != NULL; trav = &(*trav)->next)",
+      "say": "No step in the header: it would move trav after a delete too, skipping the node that just slid into place. This loop moves trav itself, only past a node it keeps."
+     }
+    ],
+    "order": "after-previous",
+    "run": null,
+    "pass": "Still incomplete: the body.",
+    "hints": [
+     "for(trav = head; *trav != NULL;){",
+     "No step.",
+     null
+    ]
+   },
+   {
+    "id": "t3",
+    "title": "Remove the unpaid",
+    "instruction": "Under Step 3: <code>if((*trav)-&gt;data.hasPaid == 0){</code>, then hold, unlink, free.",
+    "why": "The flag is in the record: <code>(*trav)-&gt;data.hasPaid</code>.",
+    "file": "main.c",
+    "scope": "removeUnpaid",
+    "checks": [
+     {
+      "kind": "has",
+      "text": "if((*trav)->data.hasPaid == 0){",
+      "alts": [
+       "if(!(*trav)->data.hasPaid){",
+       "if((*trav)->data.hasPaid != 1){"
+      ]
+     },
+     {
+      "kind": "has",
+      "text": "temp = *trav;"
+     },
+     {
+      "kind": "has",
+      "text": "*trav = temp->next;",
+      "alts": [
+       "*trav = (*trav)->next;"
+      ]
+     },
+     {
+      "kind": "has",
+      "text": "free(temp);"
+     },
+     {
+      "kind": "mistake",
+      "text": "free(temp); *trav = temp->next;",
+      "say": "After <code>free(temp)</code> the node is gone, and <code>temp-&gt;next</code> reads freed memory. Unlink first, free last."
+     },
+     {
+      "kind": "mistake",
+      "text": "(*trav)->hasPaid",
+      "say": "hasPaid is inside the record: <code>(*trav)-&gt;data.hasPaid</code>."
+     }
+    ],
+    "order": "after-previous",
+    "run": null,
+    "pass": "Still incomplete: the students who stay.",
+    "hints": [
+     "if((*trav)-&gt;data.hasPaid == 0){",
+     "temp = *trav; *trav = temp-&gt;next; free(temp);",
+     null
+    ]
+   },
+   {
+    "id": "t4",
+    "title": "Else step",
+    "instruction": "Under Step 4, <code>}else{</code> step past, <code>}</code>, and close the loop.",
+    "why": "Step only past a student who stays.",
+    "file": "main.c",
+    "scope": "removeUnpaid",
+    "checks": [
+     {
+      "kind": "has",
+      "text": "}else{ trav = &(*trav)->next;"
+     },
+     {
+      "kind": "not",
+      "text": "free(temp); trav = &(*trav)->next;",
+      "say": "After a delete, <code>*trav</code> ALREADY leads to the node after the deleted one. Stepping now skips that node: two 7s in a row and the second survives. Step only in the <code>else</code>."
+     },
+     {
+      "kind": "not",
+      "text": "free(temp); } trav = &(*trav)->next;",
+      "say": "A step after the if runs after a delete too, and skips the node that slid into place. Put it in an <code>else</code>: trav moves only past a node it keeps."
+     }
+    ],
+    "order": "after-previous",
+    "run": null,
+    "pass": "purgeUnpaid's loop, done. Next: saying who was removed.",
+    "hints": [
+     "}else{ trav = &amp;(*trav)-&gt;next; }",
+     "Then }.",
+     null
+    ]
+   }
+  ],
+  "taskSettings": {
+   "intro": "",
+   "runChecks": true,
+   "recheck": true,
+   "showAnswerAfter": 3
+  }
+ },
+ {
+  "id": "pg-058",
+  "n": 58,
+  "title": "Lv 058 · Print before free",
+  "name": "Print before free",
+  "world": 5,
+  "notes": "The exam prints each removed student. The record lives in the node, and free gives the\nnode back: after free(temp), temp->data is memory you no longer own. It might still show\nthe right name by luck, and then one day not.\n\nSo print while the node exists: after unlinking, before free.",
+  "boss": false,
+  "memcount": true,
+  "write": [
+   "removeUnpaid"
+  ],
+  "header": "students.h",
+  "reqs": null,
+  "files": [
+   {
+    "name": "main",
+    "ext": ".c",
+    "starterCode": "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n#include \"students.h\"\n\n/* LEVEL NOTES -- Lv 058 -- Print before free\n   The exam prints each removed student. The record lives in the node, and free gives the\n   node back: after free(temp), temp->data is memory you no longer own. It might still show\n   the right name by luck, and then one day not.\n\n   So print while the node exists: after unlinking, before free.\n*/\n\n/* The memory counter (read LEVEL NOTES): every malloc adds one node, every free takes one\n   away, and main prints what is left at the end. A node you forget to free shows up there. */\nstatic int nodesInMemory = 0;\nstatic void* countedMalloc(size_t n){ void* p = malloc(n); if(p != NULL){ nodesInMemory++; } return p; }\nstatic void countedFree(void* p){ if(p != NULL){ nodesInMemory--; } free(p); }\n#define malloc(n) countedMalloc(n)\n#define free(p) countedFree(p)\n\nint main(void) {\n    StudentList head;\n\n    readStudents(&head);\n    displayStudents(head);\n    removeUnpaid(&head);\n    displayStudents(head);\n    printf(\"Nodes in memory: %d\\n\", nodesInMemory);\n    freeStudents(&head);\n    printf(\"Nodes still in memory: %d\\n\", nodesInMemory);\n    return 0;\n}\n\n/* ==========================================\n   --- STUDENT IMPLEMENTATION AREA ---\n   ========================================== */\n\nvoid removeUnpaid(StudentList* head) {\n    StudentList temp;\n    StudentList* trav;\n\n    /*Step 1: The loop line, and the test for an unpaid student.*/\n\n            /*Step 2: Hold the node and unlink it.*/\n\n            /*Step 3: Print \"Removed S2399 Ben\" while the node still exists.*/\n\n            /*Step 4: Free it; else step past. Close the loop.*/\n}\n\n/* ==========================================\n   --- PROVIDED FUNCTIONS ---\n   ========================================== */\n\nvoid readStudents(StudentList* head) {\n    /*Reads a count, then one \"studID name hasPaid\" per line, in that order.*/\n    StudentList temp;\n    StudentList* trav;\n    Student s;\n    int count, i;\n\n    *head = NULL;\n    trav = head;\n    if(scanf(\"%d\", &count) == 1){\n        for(i = 0; i < count; i++){\n            if(scanf(\"%8s %32s %d\", s.studID, s.name, &s.hasPaid) == 3){\n                temp = malloc(sizeof(studNode));\n                if(temp != NULL){\n                    temp->data = s;\n                    temp->next = NULL;\n                    *trav = temp;\n                    trav = &temp->next;\n                }\n            }\n        }\n    }\n}\n\nvoid displayStudents(StudentList head) {\n    printf(\"Students: \");\n    if(head == NULL){\n        printf(\"(empty)\\n\");\n    }else{\n        for(; head != NULL; head = head->next){\n            printf(\"%s %s%s\", head->data.studID, head->data.name, (head->next != NULL) ? \", \" : \"\\n\");\n        }\n    }\n}\n\nvoid freeStudents(StudentList* head) {\n    StudentList temp;\n\n    while(*head != NULL){\n        temp = *head;\n        *head = temp->next;\n        free(temp);\n    }\n}\n",
+    "code": "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n#include \"students.h\"\n\n/* LEVEL NOTES -- Lv 058 -- Print before free\n   The exam prints each removed student. The record lives in the node, and free gives the\n   node back: after free(temp), temp->data is memory you no longer own. It might still show\n   the right name by luck, and then one day not.\n\n   So print while the node exists: after unlinking, before free.\n*/\n\n/* The memory counter (read LEVEL NOTES): every malloc adds one node, every free takes one\n   away, and main prints what is left at the end. A node you forget to free shows up there. */\nstatic int nodesInMemory = 0;\nstatic void* countedMalloc(size_t n){ void* p = malloc(n); if(p != NULL){ nodesInMemory++; } return p; }\nstatic void countedFree(void* p){ if(p != NULL){ nodesInMemory--; } free(p); }\n#define malloc(n) countedMalloc(n)\n#define free(p) countedFree(p)\n\nint main(void) {\n    StudentList head;\n\n    readStudents(&head);\n    displayStudents(head);\n    removeUnpaid(&head);\n    displayStudents(head);\n    printf(\"Nodes in memory: %d\\n\", nodesInMemory);\n    freeStudents(&head);\n    printf(\"Nodes still in memory: %d\\n\", nodesInMemory);\n    return 0;\n}\n\n/* ==========================================\n   --- STUDENT IMPLEMENTATION AREA ---\n   ========================================== */\n\nvoid removeUnpaid(StudentList* head) {\n    StudentList temp;\n    StudentList* trav;\n\n    /*Step 1: The loop line, and the test for an unpaid student.*/\n    for(trav = head; *trav != NULL;){\n        if((*trav)->data.hasPaid == 0){\n\n            /*Step 2: Hold the node and unlink it.*/\n            temp = *trav;\n            *trav = temp->next;\n\n            /*Step 3: Print \"Removed S2399 Ben\" while the node still exists.*/\n            printf(\"Removed %s %s\\n\", temp->data.studID, temp->data.name);\n\n            /*Step 4: Free it; else step past. Close the loop.*/\n            free(temp);\n        }else{\n            trav = &(*trav)->next;\n        }\n    }\n}\n\n/* ==========================================\n   --- PROVIDED FUNCTIONS ---\n   ========================================== */\n\nvoid readStudents(StudentList* head) {\n    /*Reads a count, then one \"studID name hasPaid\" per line, in that order.*/\n    StudentList temp;\n    StudentList* trav;\n    Student s;\n    int count, i;\n\n    *head = NULL;\n    trav = head;\n    if(scanf(\"%d\", &count) == 1){\n        for(i = 0; i < count; i++){\n            if(scanf(\"%8s %32s %d\", s.studID, s.name, &s.hasPaid) == 3){\n                temp = malloc(sizeof(studNode));\n                if(temp != NULL){\n                    temp->data = s;\n                    temp->next = NULL;\n                    *trav = temp;\n                    trav = &temp->next;\n                }\n            }\n        }\n    }\n}\n\nvoid displayStudents(StudentList head) {\n    printf(\"Students: \");\n    if(head == NULL){\n        printf(\"(empty)\\n\");\n    }else{\n        for(; head != NULL; head = head->next){\n            printf(\"%s %s%s\", head->data.studID, head->data.name, (head->next != NULL) ? \", \" : \"\\n\");\n        }\n    }\n}\n\nvoid freeStudents(StudentList* head) {\n    StudentList temp;\n\n    while(*head != NULL){\n        temp = *head;\n        *head = temp->next;\n        free(temp);\n    }\n}\n"
+   },
+   {
+    "name": "students",
+    "ext": ".h",
+    "starterCode": "#ifndef STUDENTS_H\n#define STUDENTS_H\n\ntypedef struct {\n    char studID[9];\n    char name[33];\n    int hasPaid; /* 1 if paid, 0 if unpaid */\n} Student;\n\ntypedef struct studNode {\n    Student data;\n    struct studNode* next;\n} studNode, *StudentList;\n\n/* --- PROTOTYPES --- */\nvoid removeUnpaid(StudentList* head);\nvoid readStudents(StudentList* head);\nvoid displayStudents(StudentList head);\nvoid freeStudents(StudentList* head);\n\n#endif\n",
+    "code": "#ifndef STUDENTS_H\n#define STUDENTS_H\n\ntypedef struct {\n    char studID[9];\n    char name[33];\n    int hasPaid; /* 1 if paid, 0 if unpaid */\n} Student;\n\ntypedef struct studNode {\n    Student data;\n    struct studNode* next;\n} studNode, *StudentList;\n\n/* --- PROTOTYPES --- */\nvoid removeUnpaid(StudentList* head);\nvoid readStudents(StudentList* head);\nvoid displayStudents(StudentList head);\nvoid freeStudents(StudentList* head);\n\n#endif\n"
+   }
+  ],
+  "tests": [
+   {
+    "name": "Test 1",
+    "stdin": "3\nS2401 Ana 1\nS2399 Ben 0\nS2410 Carla 1\n",
+    "expected": "Students: S2401 Ana, S2399 Ben, S2410 Carla\nRemoved S2399 Ben\nStudents: S2401 Ana, S2410 Carla\nNodes in memory: 2\nNodes still in memory: 0"
+   },
+   {
+    "name": "Test 2",
+    "stdin": "5\nS2401 Ana 1\nS2399 Ben 0\nS2410 Carla 0\nS2405 Dan 1\nS2412 Eve 0\n",
+    "expected": "Students: S2401 Ana, S2399 Ben, S2410 Carla, S2405 Dan, S2412 Eve\nRemoved S2399 Ben\nRemoved S2410 Carla\nRemoved S2412 Eve\nStudents: S2401 Ana, S2405 Dan\nNodes in memory: 2\nNodes still in memory: 0"
+   },
+   {
+    "name": "Test 3",
+    "stdin": "2\nS1 Al 1\nS2 Bo 1\n",
+    "expected": "Students: S1 Al, S2 Bo\nStudents: S1 Al, S2 Bo\nNodes in memory: 2\nNodes still in memory: 0"
+   }
+  ],
+  "tasks": [
+   {
+    "id": "t1",
+    "title": "Loop and test",
+    "instruction": "Under Step 1: the loop line with no step, then <code>if((*trav)-&gt;data.hasPaid == 0){</code>.",
+    "why": "As in level 57.",
+    "file": "main.c",
+    "scope": "removeUnpaid",
+    "checks": [
+     {
+      "kind": "has",
+      "text": "for(trav = head; *trav != NULL;){"
+     },
+     {
+      "kind": "has",
+      "text": "if((*trav)->data.hasPaid == 0){",
+      "alts": [
+       "if(!(*trav)->data.hasPaid){",
+       "if((*trav)->data.hasPaid != 1){"
+      ]
+     },
+     {
+      "kind": "mistake",
+      "text": "; trav != NULL",
+      "say": "trav is never NULL: it holds the address of some pointer. Ask whether that pointer is NULL: <code>*trav != NULL</code>."
+     },
+     {
+      "kind": "mistake",
+      "text": "(trav != NULL",
+      "say": "trav is never NULL: it holds the address of some pointer. Ask whether that pointer is NULL: <code>*trav != NULL</code>."
+     },
+     {
+      "kind": "mistake",
+      "text": "*trav != NULL; trav = &(*trav)->next)",
+      "say": "No step in the header: it would move trav after a delete too, skipping the node that just slid into place. This loop moves trav itself, only past a node it keeps."
+     }
+    ],
+    "order": "after-previous",
+    "run": null,
+    "pass": "Still incomplete: the delete.",
+    "hints": [
+     "for(trav = head; *trav != NULL;){",
+     "if((*trav)-&gt;data.hasPaid == 0){",
+     null
+    ]
+   },
+   {
+    "id": "t2",
+    "title": "Hold and unlink",
+    "instruction": "Under Step 2: <code>temp = *trav;</code> and <code>*trav = temp-&gt;next;</code>",
+    "why": "The node is out of the list, but still in memory, held by temp.",
+    "file": "main.c",
+    "scope": "removeUnpaid",
+    "checks": [
+     {
+      "kind": "has",
+      "text": "temp = *trav;"
+     },
+     {
+      "kind": "has",
+      "text": "*trav = temp->next;",
+      "alts": [
+       "*trav = (*trav)->next;"
+      ]
+     }
+    ],
+    "order": "after-previous",
+    "run": null,
+    "pass": "Still incomplete: say who it was.",
+    "hints": [
+     "temp = *trav;",
+     "*trav = temp-&gt;next;",
+     null
+    ]
+   },
+   {
+    "id": "t3",
+    "title": "Print first",
+    "instruction": "Under Step 3, print <code>Removed S2399 Ben</code> through <code>temp</code>.",
+    "why": "The record is still there: the node has not been freed yet.",
+    "file": "main.c",
+    "scope": "removeUnpaid",
+    "checks": [
+     {
+      "kind": "has",
+      "text": "printf(\"Removed %s %s\\n\", temp->data.studID, temp->data.name);"
+     },
+     {
+      "kind": "mistake",
+      "text": "free(temp); printf(\"Removed %s %s\\n\"",
+      "say": "After <code>free(temp)</code> the record is gone: printing it reads freed memory. It may print the right thing by luck, and then not. Print first, then free."
+     }
+    ],
+    "order": "after-previous",
+    "run": null,
+    "pass": "Still incomplete: free it, and the else.",
+    "hints": [
+     "temp-&gt;data.studID and temp-&gt;data.name",
+     "printf(\"Removed %s %s\\n\", temp-&gt;data.studID, temp-&gt;data.name);",
+     null
+    ]
+   },
+   {
+    "id": "t4",
+    "title": "Free; else step",
+    "instruction": "Under Step 4: <code>free(temp);</code>, then <code>}else{</code> step past <code>}</code>, and close the loop.",
+    "why": "Free last; step only past a student who stays.",
+    "file": "main.c",
+    "scope": "removeUnpaid",
+    "checks": [
+     {
+      "kind": "has",
+      "text": "free(temp);"
+     },
+     {
+      "kind": "has",
+      "text": "}else{ trav = &(*trav)->next;"
+     },
+     {
+      "kind": "not",
+      "text": "free(temp); trav = &(*trav)->next;",
+      "say": "After a delete, <code>*trav</code> ALREADY leads to the node after the deleted one. Stepping now skips that node: two 7s in a row and the second survives. Step only in the <code>else</code>."
+     },
+     {
+      "kind": "not",
+      "text": "free(temp); } trav = &(*trav)->next;",
+      "say": "A step after the if runs after a delete too, and skips the node that slid into place. Put it in an <code>else</code>: trav moves only past a node it keeps."
+     }
+    ],
+    "order": "after-previous",
+    "run": null,
+    "pass": "Unlink, report, free: the order the exam's purgeUnpaid needs.",
+    "hints": [
+     "free(temp);",
+     "}else{ trav = &amp;(*trav)-&gt;next; } }",
+     null
+    ]
+   }
+  ],
+  "taskSettings": {
+   "intro": "",
+   "runChecks": true,
+   "recheck": true,
+   "showAnswerAfter": 3
+  }
+ },
+ {
+  "id": "pg-059",
+  "n": 59,
+  "title": "Lv 059 · deleteMultiples: the SESE guard",
+  "name": "deleteMultiples: the SESE guard",
+  "world": 5,
+  "notes": "deleteMultiples removes every node whose data is a multiple of n, using data % n. But\n% 0 divides by zero, and the program crashes. The usual fix is an early return when n is\n0 -- which the exam's SESE rule forbids.\n\nSo the whole job goes INSIDE a guard: if(n != 0){ ... }. When n is 0, nothing happens and\nthe function still has one exit, at the end.",
+  "boss": false,
+  "memcount": true,
+  "write": [
+   "deleteMultiples"
+  ],
+  "header": "linkedList.h",
+  "reqs": null,
+  "files": [
+   {
+    "name": "main",
+    "ext": ".c",
+    "starterCode": "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n#include \"linkedList.h\"\n\n/* LEVEL NOTES -- Lv 059 -- deleteMultiples: the SESE guard\n   deleteMultiples removes every node whose data is a multiple of n, using data % n. But\n   % 0 divides by zero, and the program crashes. The usual fix is an early return when n is\n   0 -- which the exam's SESE rule forbids.\n\n   So the whole job goes INSIDE a guard: if(n != 0){ ... }. When n is 0, nothing happens and\n   the function still has one exit, at the end.\n*/\n\n/* The memory counter (read LEVEL NOTES): every malloc adds one node, every free takes one\n   away, and main prints what is left at the end. A node you forget to free shows up there. */\nstatic int nodesInMemory = 0;\nstatic void* countedMalloc(size_t n){ void* p = malloc(n); if(p != NULL){ nodesInMemory++; } return p; }\nstatic void countedFree(void* p){ if(p != NULL){ nodesInMemory--; } free(p); }\n#define malloc(n) countedMalloc(n)\n#define free(p) countedFree(p)\n\nint main(void) {\n    LinkedList head;\n    int x;\n\n    readList(&head);\n    scanf(\"%d\", &x);\n    displayList(head);\n    printf(\"Delete multiples of %d\\n\", x);\n    deleteMultiples(&head, x);\n    displayList(head);\n    printf(\"Nodes in memory: %d\\n\", nodesInMemory);\n    freeList(&head);\n    printf(\"Nodes still in memory: %d\\n\", nodesInMemory);\n    return 0;\n}\n\n/* ==========================================\n   --- STUDENT IMPLEMENTATION AREA ---\n   ========================================== */\n\nvoid deleteMultiples(LinkedList* head, int n) {\n    LinkedList temp;\n    LinkedList* trav;\n\n    /*Step 1: The guard: open if(n != 0){ -- everything else goes inside it.*/\n\n        /*Step 2: The deleteAll loop line, no step.*/\n\n            /*Step 3: If (*trav)->data % n is 0: hold, unlink, free; else step past. Close the loop\n                      and the guard.*/\n}\n\n/* ==========================================\n   --- PROVIDED FUNCTIONS ---\n   ========================================== */\n\nvoid readList(LinkedList* head) {\n    /*Reads a count, then that many numbers, and puts them in the list in that order.*/\n    LinkedList temp;\n    LinkedList* trav;\n    int count, i, value;\n\n    *head = NULL;\n    trav = head;\n    if(scanf(\"%d\", &count) == 1){\n        for(i = 0; i < count; i++){\n            if(scanf(\"%d\", &value) == 1){\n                temp = malloc(sizeof(node));\n                if(temp != NULL){\n                    temp->data = value;\n                    temp->next = NULL;\n                    *trav = temp;\n                    trav = &temp->next;\n                }\n            }\n        }\n    }\n}\n\nvoid displayList(LinkedList head) {\n    /*SESE: an if-else for the empty list instead of an early return.*/\n    printf(\"List: \");\n    if(head == NULL){\n        printf(\"(empty)\\n\");\n    }else{\n        for(; head != NULL; head = head->next){\n            printf(\"%d%s\", head->data, (head->next != NULL) ? \", \" : \"\\n\");\n        }\n    }\n}\n\nvoid freeList(LinkedList* head) {\n    /*Deletes every node, one at a time from the front. When done, *head is NULL.*/\n    LinkedList temp;\n\n    while(*head != NULL){\n        temp = *head;\n        *head = temp->next;\n        free(temp);\n    }\n}\n",
+    "code": "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n#include \"linkedList.h\"\n\n/* LEVEL NOTES -- Lv 059 -- deleteMultiples: the SESE guard\n   deleteMultiples removes every node whose data is a multiple of n, using data % n. But\n   % 0 divides by zero, and the program crashes. The usual fix is an early return when n is\n   0 -- which the exam's SESE rule forbids.\n\n   So the whole job goes INSIDE a guard: if(n != 0){ ... }. When n is 0, nothing happens and\n   the function still has one exit, at the end.\n*/\n\n/* The memory counter (read LEVEL NOTES): every malloc adds one node, every free takes one\n   away, and main prints what is left at the end. A node you forget to free shows up there. */\nstatic int nodesInMemory = 0;\nstatic void* countedMalloc(size_t n){ void* p = malloc(n); if(p != NULL){ nodesInMemory++; } return p; }\nstatic void countedFree(void* p){ if(p != NULL){ nodesInMemory--; } free(p); }\n#define malloc(n) countedMalloc(n)\n#define free(p) countedFree(p)\n\nint main(void) {\n    LinkedList head;\n    int x;\n\n    readList(&head);\n    scanf(\"%d\", &x);\n    displayList(head);\n    printf(\"Delete multiples of %d\\n\", x);\n    deleteMultiples(&head, x);\n    displayList(head);\n    printf(\"Nodes in memory: %d\\n\", nodesInMemory);\n    freeList(&head);\n    printf(\"Nodes still in memory: %d\\n\", nodesInMemory);\n    return 0;\n}\n\n/* ==========================================\n   --- STUDENT IMPLEMENTATION AREA ---\n   ========================================== */\n\nvoid deleteMultiples(LinkedList* head, int n) {\n    LinkedList temp;\n    LinkedList* trav;\n\n    /*Step 1: The guard: open if(n != 0){ -- everything else goes inside it.*/\n    if(n != 0){\n\n        /*Step 2: The deleteAll loop line, no step.*/\n        for(trav = head; *trav != NULL;){\n\n            /*Step 3: If (*trav)->data % n is 0: hold, unlink, free; else step past. Close the loop\n                      and the guard.*/\n            if((*trav)->data % n == 0){\n                temp = *trav;\n                *trav = temp->next;\n                free(temp);\n            }else{\n                trav = &(*trav)->next;\n            }\n        }\n    }\n}\n\n/* ==========================================\n   --- PROVIDED FUNCTIONS ---\n   ========================================== */\n\nvoid readList(LinkedList* head) {\n    /*Reads a count, then that many numbers, and puts them in the list in that order.*/\n    LinkedList temp;\n    LinkedList* trav;\n    int count, i, value;\n\n    *head = NULL;\n    trav = head;\n    if(scanf(\"%d\", &count) == 1){\n        for(i = 0; i < count; i++){\n            if(scanf(\"%d\", &value) == 1){\n                temp = malloc(sizeof(node));\n                if(temp != NULL){\n                    temp->data = value;\n                    temp->next = NULL;\n                    *trav = temp;\n                    trav = &temp->next;\n                }\n            }\n        }\n    }\n}\n\nvoid displayList(LinkedList head) {\n    /*SESE: an if-else for the empty list instead of an early return.*/\n    printf(\"List: \");\n    if(head == NULL){\n        printf(\"(empty)\\n\");\n    }else{\n        for(; head != NULL; head = head->next){\n            printf(\"%d%s\", head->data, (head->next != NULL) ? \", \" : \"\\n\");\n        }\n    }\n}\n\nvoid freeList(LinkedList* head) {\n    /*Deletes every node, one at a time from the front. When done, *head is NULL.*/\n    LinkedList temp;\n\n    while(*head != NULL){\n        temp = *head;\n        *head = temp->next;\n        free(temp);\n    }\n}\n"
+   },
+   {
+    "name": "linkedList",
+    "ext": ".h",
+    "starterCode": "#ifndef LINKEDLIST_H\n#define LINKEDLIST_H\n\ntypedef struct node {\n    int data;\n    struct node* next;\n} node, *LinkedList;\n\n/* --- PROTOTYPES --- */\nvoid deleteMultiples(LinkedList* head, int n);\nvoid readList(LinkedList* head);\nvoid displayList(LinkedList head);\nvoid freeList(LinkedList* head);\n\n#endif\n",
+    "code": "#ifndef LINKEDLIST_H\n#define LINKEDLIST_H\n\ntypedef struct node {\n    int data;\n    struct node* next;\n} node, *LinkedList;\n\n/* --- PROTOTYPES --- */\nvoid deleteMultiples(LinkedList* head, int n);\nvoid readList(LinkedList* head);\nvoid displayList(LinkedList head);\nvoid freeList(LinkedList* head);\n\n#endif\n"
+   }
+  ],
+  "tests": [
+   {
+    "name": "Test 1",
+    "stdin": "6\n3 4 6 7 9 10\n3\n",
+    "expected": "List: 3, 4, 6, 7, 9, 10\nDelete multiples of 3\nList: 4, 7, 10\nNodes in memory: 3\nNodes still in memory: 0"
+   },
+   {
+    "name": "Test 2",
+    "stdin": "3\n1 2 3\n0\n",
+    "expected": "List: 1, 2, 3\nDelete multiples of 0\nList: 1, 2, 3\nNodes in memory: 3\nNodes still in memory: 0"
+   },
+   {
+    "name": "Test 3",
+    "stdin": "4\n2 4 6 8\n2\n",
+    "expected": "List: 2, 4, 6, 8\nDelete multiples of 2\nList: (empty)\nNodes in memory: 0\nNodes still in memory: 0"
+   },
+   {
+    "name": "Test 4",
+    "stdin": "0\n5\n",
+    "expected": "List: (empty)\nDelete multiples of 5\nList: (empty)\nNodes in memory: 0\nNodes still in memory: 0"
+   }
+  ],
+  "tasks": [
+   {
+    "id": "t1",
+    "title": "The guard",
+    "instruction": "Under Step 1, open <code>if(n != 0){</code>.",
+    "why": "n is 0 means \"% 0\", a crash. With the work inside the guard, n = 0 does nothing, and there is still one exit.",
+    "file": "main.c",
+    "scope": "deleteMultiples",
+    "checks": [
+     {
+      "kind": "has",
+      "text": "if(n != 0){"
+     },
+     {
+      "kind": "mistake",
+      "text": "if(n == 0)",
+      "say": "SESE: no <code>if(n == 0) return;</code>. Turn it around and put the work INSIDE: <code>if(n != 0){ ... }</code>."
+     },
+     {
+      "kind": "not",
+      "text": "return;",
+      "say": "SESE: a function has one exit, at its end. Wrap the work in <code>if(n != 0){ ... }</code> instead of returning early."
+     }
+    ],
+    "order": "after-previous",
+    "run": null,
+    "pass": "Guarded the SESE way. Still incomplete: the loop.",
+    "hints": [
+     "if(n != 0){",
+     "Everything else goes inside.",
+     null
+    ]
+   },
+   {
+    "id": "t2",
+    "title": "The loop",
+    "instruction": "Under Step 2, inside the guard, the loop line with no step.",
+    "why": "The deleteAll loop.",
+    "file": "main.c",
+    "scope": "deleteMultiples",
+    "checks": [
+     {
+      "kind": "has",
+      "text": "for(trav = head; *trav != NULL;){"
+     },
+     {
+      "kind": "mistake",
+      "text": "; trav != NULL",
+      "say": "trav is never NULL: it holds the address of some pointer. Ask whether that pointer is NULL: <code>*trav != NULL</code>."
+     },
+     {
+      "kind": "mistake",
+      "text": "(trav != NULL",
+      "say": "trav is never NULL: it holds the address of some pointer. Ask whether that pointer is NULL: <code>*trav != NULL</code>."
+     },
+     {
+      "kind": "mistake",
+      "text": "*trav != NULL; trav = &(*trav)->next)",
+      "say": "No step in the header: it would move trav after a delete too, skipping the node that just slid into place. This loop moves trav itself, only past a node it keeps."
+     }
+    ],
+    "order": "after-previous",
+    "run": null,
+    "pass": "Still incomplete: the body.",
+    "hints": [
+     "for(trav = head; *trav != NULL;){",
+     "Inside the guard.",
+     null
+    ]
+   },
+   {
+    "id": "t3",
+    "title": "Delete the multiples",
+    "instruction": "Under Step 3: <code>if((*trav)-&gt;data % n == 0){</code> delete; <code>}else{</code> step; then close the else, the loop and the guard.",
+    "why": "A multiple of n leaves remainder 0. Level 60 is about that test.",
+    "file": "main.c",
+    "scope": "deleteMultiples",
+    "checks": [
+     {
+      "kind": "has",
+      "text": "if((*trav)->data % n == 0){"
+     },
+     {
+      "kind": "has",
+      "text": "temp = *trav;"
+     },
+     {
+      "kind": "has",
+      "text": "*trav = temp->next;",
+      "alts": [
+       "*trav = (*trav)->next;"
+      ]
+     },
+     {
+      "kind": "has",
+      "text": "free(temp);"
+     },
+     {
+      "kind": "has",
+      "text": "}else{ trav = &(*trav)->next;"
+     },
+     {
+      "kind": "not",
+      "text": "free(temp); trav = &(*trav)->next;",
+      "say": "After a delete, <code>*trav</code> ALREADY leads to the node after the deleted one. Stepping now skips that node: two 7s in a row and the second survives. Step only in the <code>else</code>."
+     },
+     {
+      "kind": "not",
+      "text": "free(temp); } trav = &(*trav)->next;",
+      "say": "A step after the if runs after a delete too, and skips the node that slid into place. Put it in an <code>else</code>: trav moves only past a node it keeps."
+     }
+    ],
+    "order": "after-previous",
+    "run": null,
+    "pass": "deleteMultiples with its guard. Test 2 has n = 0: nothing breaks.",
+    "hints": [
+     "if((*trav)-&gt;data % n == 0){ ... }else{ ... }",
+     "Three closing braces at the end: else, loop, guard.",
+     null
+    ]
+   }
+  ],
+  "taskSettings": {
+   "intro": "",
+   "runChecks": true,
+   "recheck": true,
+   "showAnswerAfter": 3
+  }
+ },
+ {
+  "id": "pg-060",
+  "n": 60,
+  "title": "Lv 060 · The test: % n == 0",
+  "name": "The test: % n == 0",
+  "world": 5,
+  "notes": "a % n is the remainder of a divided by n. A multiple of n divides with nothing left\nover: a % n == 0. 9 % 3 is 0; 10 % 3 is 1.\n\nThe guard stays: inside it, n is never 0.",
+  "boss": false,
+  "memcount": true,
+  "write": [
+   "deleteMultiples"
+  ],
+  "header": "linkedList.h",
+  "reqs": null,
+  "files": [
+   {
+    "name": "main",
+    "ext": ".c",
+    "starterCode": "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n#include \"linkedList.h\"\n\n/* LEVEL NOTES -- Lv 060 -- The test: % n == 0\n   a % n is the remainder of a divided by n. A multiple of n divides with nothing left\n   over: a % n == 0. 9 % 3 is 0; 10 % 3 is 1.\n\n   The guard stays: inside it, n is never 0.\n*/\n\n/* The memory counter (read LEVEL NOTES): every malloc adds one node, every free takes one\n   away, and main prints what is left at the end. A node you forget to free shows up there. */\nstatic int nodesInMemory = 0;\nstatic void* countedMalloc(size_t n){ void* p = malloc(n); if(p != NULL){ nodesInMemory++; } return p; }\nstatic void countedFree(void* p){ if(p != NULL){ nodesInMemory--; } free(p); }\n#define malloc(n) countedMalloc(n)\n#define free(p) countedFree(p)\n\nint main(void) {\n    LinkedList head;\n    int x;\n\n    readList(&head);\n    scanf(\"%d\", &x);\n    displayList(head);\n    printf(\"Delete multiples of %d\\n\", x);\n    deleteMultiples(&head, x);\n    displayList(head);\n    printf(\"Nodes in memory: %d\\n\", nodesInMemory);\n    freeList(&head);\n    printf(\"Nodes still in memory: %d\\n\", nodesInMemory);\n    return 0;\n}\n\n/* ==========================================\n   --- STUDENT IMPLEMENTATION AREA ---\n   ========================================== */\n\nvoid deleteMultiples(LinkedList* head, int n) {\n    LinkedList temp;\n    LinkedList* trav;\n\n    if(n != 0){\n        /*Step 1: The deleteAll loop line.*/\n\n            /*Step 2: The test: is this node's data a multiple of n?*/\n\n                /*Step 3: Hold, unlink, free; else step past. Close the loop.*/\n    }\n}\n\n/* ==========================================\n   --- PROVIDED FUNCTIONS ---\n   ========================================== */\n\nvoid readList(LinkedList* head) {\n    /*Reads a count, then that many numbers, and puts them in the list in that order.*/\n    LinkedList temp;\n    LinkedList* trav;\n    int count, i, value;\n\n    *head = NULL;\n    trav = head;\n    if(scanf(\"%d\", &count) == 1){\n        for(i = 0; i < count; i++){\n            if(scanf(\"%d\", &value) == 1){\n                temp = malloc(sizeof(node));\n                if(temp != NULL){\n                    temp->data = value;\n                    temp->next = NULL;\n                    *trav = temp;\n                    trav = &temp->next;\n                }\n            }\n        }\n    }\n}\n\nvoid displayList(LinkedList head) {\n    /*SESE: an if-else for the empty list instead of an early return.*/\n    printf(\"List: \");\n    if(head == NULL){\n        printf(\"(empty)\\n\");\n    }else{\n        for(; head != NULL; head = head->next){\n            printf(\"%d%s\", head->data, (head->next != NULL) ? \", \" : \"\\n\");\n        }\n    }\n}\n\nvoid freeList(LinkedList* head) {\n    /*Deletes every node, one at a time from the front. When done, *head is NULL.*/\n    LinkedList temp;\n\n    while(*head != NULL){\n        temp = *head;\n        *head = temp->next;\n        free(temp);\n    }\n}\n",
+    "code": "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n#include \"linkedList.h\"\n\n/* LEVEL NOTES -- Lv 060 -- The test: % n == 0\n   a % n is the remainder of a divided by n. A multiple of n divides with nothing left\n   over: a % n == 0. 9 % 3 is 0; 10 % 3 is 1.\n\n   The guard stays: inside it, n is never 0.\n*/\n\n/* The memory counter (read LEVEL NOTES): every malloc adds one node, every free takes one\n   away, and main prints what is left at the end. A node you forget to free shows up there. */\nstatic int nodesInMemory = 0;\nstatic void* countedMalloc(size_t n){ void* p = malloc(n); if(p != NULL){ nodesInMemory++; } return p; }\nstatic void countedFree(void* p){ if(p != NULL){ nodesInMemory--; } free(p); }\n#define malloc(n) countedMalloc(n)\n#define free(p) countedFree(p)\n\nint main(void) {\n    LinkedList head;\n    int x;\n\n    readList(&head);\n    scanf(\"%d\", &x);\n    displayList(head);\n    printf(\"Delete multiples of %d\\n\", x);\n    deleteMultiples(&head, x);\n    displayList(head);\n    printf(\"Nodes in memory: %d\\n\", nodesInMemory);\n    freeList(&head);\n    printf(\"Nodes still in memory: %d\\n\", nodesInMemory);\n    return 0;\n}\n\n/* ==========================================\n   --- STUDENT IMPLEMENTATION AREA ---\n   ========================================== */\n\nvoid deleteMultiples(LinkedList* head, int n) {\n    LinkedList temp;\n    LinkedList* trav;\n\n    if(n != 0){\n        /*Step 1: The deleteAll loop line.*/\n        for(trav = head; *trav != NULL;){\n\n            /*Step 2: The test: is this node's data a multiple of n?*/\n            if((*trav)->data % n == 0){\n\n                /*Step 3: Hold, unlink, free; else step past. Close the loop.*/\n                temp = *trav;\n                *trav = temp->next;\n                free(temp);\n            }else{\n                trav = &(*trav)->next;\n            }\n        }\n    }\n}\n\n/* ==========================================\n   --- PROVIDED FUNCTIONS ---\n   ========================================== */\n\nvoid readList(LinkedList* head) {\n    /*Reads a count, then that many numbers, and puts them in the list in that order.*/\n    LinkedList temp;\n    LinkedList* trav;\n    int count, i, value;\n\n    *head = NULL;\n    trav = head;\n    if(scanf(\"%d\", &count) == 1){\n        for(i = 0; i < count; i++){\n            if(scanf(\"%d\", &value) == 1){\n                temp = malloc(sizeof(node));\n                if(temp != NULL){\n                    temp->data = value;\n                    temp->next = NULL;\n                    *trav = temp;\n                    trav = &temp->next;\n                }\n            }\n        }\n    }\n}\n\nvoid displayList(LinkedList head) {\n    /*SESE: an if-else for the empty list instead of an early return.*/\n    printf(\"List: \");\n    if(head == NULL){\n        printf(\"(empty)\\n\");\n    }else{\n        for(; head != NULL; head = head->next){\n            printf(\"%d%s\", head->data, (head->next != NULL) ? \", \" : \"\\n\");\n        }\n    }\n}\n\nvoid freeList(LinkedList* head) {\n    /*Deletes every node, one at a time from the front. When done, *head is NULL.*/\n    LinkedList temp;\n\n    while(*head != NULL){\n        temp = *head;\n        *head = temp->next;\n        free(temp);\n    }\n}\n"
+   },
+   {
+    "name": "linkedList",
+    "ext": ".h",
+    "starterCode": "#ifndef LINKEDLIST_H\n#define LINKEDLIST_H\n\ntypedef struct node {\n    int data;\n    struct node* next;\n} node, *LinkedList;\n\n/* --- PROTOTYPES --- */\nvoid deleteMultiples(LinkedList* head, int n);\nvoid readList(LinkedList* head);\nvoid displayList(LinkedList head);\nvoid freeList(LinkedList* head);\n\n#endif\n",
+    "code": "#ifndef LINKEDLIST_H\n#define LINKEDLIST_H\n\ntypedef struct node {\n    int data;\n    struct node* next;\n} node, *LinkedList;\n\n/* --- PROTOTYPES --- */\nvoid deleteMultiples(LinkedList* head, int n);\nvoid readList(LinkedList* head);\nvoid displayList(LinkedList head);\nvoid freeList(LinkedList* head);\n\n#endif\n"
+   }
+  ],
+  "tests": [
+   {
+    "name": "Test 1",
+    "stdin": "6\n3 4 6 7 9 10\n3\n",
+    "expected": "List: 3, 4, 6, 7, 9, 10\nDelete multiples of 3\nList: 4, 7, 10\nNodes in memory: 3\nNodes still in memory: 0"
+   },
+   {
+    "name": "Test 2",
+    "stdin": "5\n-6 5 0 12 7\n6\n",
+    "expected": "List: -6, 5, 0, 12, 7\nDelete multiples of 6\nList: 5, 7\nNodes in memory: 2\nNodes still in memory: 0"
+   },
+   {
+    "name": "Test 3",
+    "stdin": "3\n1 2 3\n0\n",
+    "expected": "List: 1, 2, 3\nDelete multiples of 0\nList: 1, 2, 3\nNodes in memory: 3\nNodes still in memory: 0"
+   }
+  ],
+  "tasks": [
+   {
+    "id": "t1",
+    "title": "The loop",
+    "instruction": "Under Step 1, the loop line with no step.",
+    "why": "Inside the guard, as in level 59.",
+    "file": "main.c",
+    "scope": "deleteMultiples",
+    "checks": [
+     {
+      "kind": "has",
+      "text": "for(trav = head; *trav != NULL;){"
+     },
+     {
+      "kind": "mistake",
+      "text": "; trav != NULL",
+      "say": "trav is never NULL: it holds the address of some pointer. Ask whether that pointer is NULL: <code>*trav != NULL</code>."
+     },
+     {
+      "kind": "mistake",
+      "text": "(trav != NULL",
+      "say": "trav is never NULL: it holds the address of some pointer. Ask whether that pointer is NULL: <code>*trav != NULL</code>."
+     },
+     {
+      "kind": "mistake",
+      "text": "*trav != NULL; trav = &(*trav)->next)",
+      "say": "No step in the header: it would move trav after a delete too, skipping the node that just slid into place. This loop moves trav itself, only past a node it keeps."
+     }
+    ],
+    "order": "after-previous",
+    "run": null,
+    "pass": "Still incomplete: the test.",
+    "hints": [
+     "for(trav = head; *trav != NULL;){",
+     "No step.",
+     null
+    ]
+   },
+   {
+    "id": "t2",
+    "title": "A multiple?",
+    "instruction": "Under Step 2, open <code>if((*trav)-&gt;data % n == 0){</code>.",
+    "why": "Remainder 0 means n divides it exactly.",
+    "file": "main.c",
+    "scope": "deleteMultiples",
+    "checks": [
+     {
+      "kind": "has",
+      "text": "if((*trav)->data % n == 0){"
+     },
+     {
+      "kind": "mistake",
+      "text": "(*trav)->data / n == 0",
+      "say": "<code>/</code> divides: 3 / 5 is 0 too, and 3 is no multiple of 5. <code>%</code> gives the remainder: <code>% n == 0</code>."
+     },
+     {
+      "kind": "mistake",
+      "text": "(*trav)->data % n){",
+      "say": "<code>% n</code> alone is TRUE when the remainder is NOT 0: that deletes every node that is not a multiple. Compare: <code>% n == 0</code>."
+     },
+     {
+      "kind": "mistake",
+      "text": "(*trav)->data % n != 0",
+      "say": "<code>!= 0</code> picks the nodes that are NOT multiples. Multiples leave remainder 0: <code>== 0</code>."
+     }
+    ],
+    "order": "after-previous",
+    "run": null,
+    "pass": "Still incomplete: the delete and the else.",
+    "hints": [
+     "(*trav)-&gt;data % n == 0",
+     "if((*trav)-&gt;data % n == 0){",
+     null
+    ]
+   },
+   {
+    "id": "t3",
+    "title": "Delete or step",
+    "instruction": "Under Step 3: hold, unlink, free; <code>}else{</code> step past <code>}</code>; close the loop.",
+    "why": "deleteAll's body, unchanged.",
+    "file": "main.c",
+    "scope": "deleteMultiples",
+    "checks": [
+     {
+      "kind": "has",
+      "text": "temp = *trav;"
+     },
+     {
+      "kind": "has",
+      "text": "*trav = temp->next;",
+      "alts": [
+       "*trav = (*trav)->next;"
+      ]
+     },
+     {
+      "kind": "has",
+      "text": "free(temp);"
+     },
+     {
+      "kind": "has",
+      "text": "}else{ trav = &(*trav)->next;"
+     },
+     {
+      "kind": "mistake",
+      "text": "free(temp); *trav = temp->next;",
+      "say": "After <code>free(temp)</code> the node is gone, and <code>temp-&gt;next</code> reads freed memory. Unlink first, free last."
+     },
+     {
+      "kind": "not",
+      "text": "free(temp); trav = &(*trav)->next;",
+      "say": "After a delete, <code>*trav</code> ALREADY leads to the node after the deleted one. Stepping now skips that node: two 7s in a row and the second survives. Step only in the <code>else</code>."
+     },
+     {
+      "kind": "not",
+      "text": "free(temp); } trav = &(*trav)->next;",
+      "say": "A step after the if runs after a delete too, and skips the node that slid into place. Put it in an <code>else</code>: trav moves only past a node it keeps."
+     }
+    ],
+    "order": "after-previous",
+    "run": null,
+    "pass": "deleteMultiples, whole. Next: freeList.",
+    "hints": [
+     "temp = *trav; *trav = temp-&gt;next; free(temp);",
+     "}else{ trav = &amp;(*trav)-&gt;next; } }",
+     null
+    ]
+   }
+  ],
+  "taskSettings": {
+   "intro": "",
+   "runChecks": true,
+   "recheck": true,
+   "showAnswerAfter": 3
+  }
+ },
+ {
+  "id": "pg-061",
+  "n": 61,
+  "title": "Lv 061 · freeList: the while",
+  "name": "freeList: the while",
+  "world": 5,
+  "notes": "freeList is deleteFirst again and again until nothing is left: while the list has a first\nnode, hold it, move head past it, free it. No trav: the link that changes is always main's\nhead.\n\nThis one also says which node it frees: print before free.",
+  "boss": false,
+  "memcount": true,
+  "write": [
+   "freeList"
+  ],
+  "header": "linkedList.h",
+  "reqs": null,
+  "files": [
+   {
+    "name": "main",
+    "ext": ".c",
+    "starterCode": "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n#include \"linkedList.h\"\n\n/* LEVEL NOTES -- Lv 061 -- freeList: the while\n   freeList is deleteFirst again and again until nothing is left: while the list has a first\n   node, hold it, move head past it, free it. No trav: the link that changes is always main's\n   head.\n\n   This one also says which node it frees: print before free.\n*/\n\n/* The memory counter (read LEVEL NOTES): every malloc adds one node, every free takes one\n   away, and main prints what is left at the end. A node you forget to free shows up there. */\nstatic int nodesInMemory = 0;\nstatic void* countedMalloc(size_t n){ void* p = malloc(n); if(p != NULL){ nodesInMemory++; } return p; }\nstatic void countedFree(void* p){ if(p != NULL){ nodesInMemory--; } free(p); }\n#define malloc(n) countedMalloc(n)\n#define free(p) countedFree(p)\n\nint main(void) {\n    LinkedList head;\n\n    readList(&head);\n    displayList(head);\n    printf(\"Nodes in memory: %d\\n\", nodesInMemory);\n    freeList(&head);\n    displayList(head);\n    printf(\"Nodes still in memory: %d\\n\", nodesInMemory);\n    return 0;\n}\n\n/* ==========================================\n   --- STUDENT IMPLEMENTATION AREA ---\n   ========================================== */\n\nvoid freeList(LinkedList* head) {\n    /*Step 1: Declare temp.*/\n\n    /*Step 2: Repeat while the list has a first node.*/\n\n        /*Step 3: Hold the first node and move head past it.*/\n\n        /*Step 4: Print \"freeing 4\", then free it. Close the loop.*/\n}\n\n/* ==========================================\n   --- PROVIDED FUNCTIONS ---\n   ========================================== */\n\nvoid readList(LinkedList* head) {\n    /*Reads a count, then that many numbers, and puts them in the list in that order.*/\n    LinkedList temp;\n    LinkedList* trav;\n    int count, i, value;\n\n    *head = NULL;\n    trav = head;\n    if(scanf(\"%d\", &count) == 1){\n        for(i = 0; i < count; i++){\n            if(scanf(\"%d\", &value) == 1){\n                temp = malloc(sizeof(node));\n                if(temp != NULL){\n                    temp->data = value;\n                    temp->next = NULL;\n                    *trav = temp;\n                    trav = &temp->next;\n                }\n            }\n        }\n    }\n}\n\nvoid displayList(LinkedList head) {\n    /*SESE: an if-else for the empty list instead of an early return.*/\n    printf(\"List: \");\n    if(head == NULL){\n        printf(\"(empty)\\n\");\n    }else{\n        for(; head != NULL; head = head->next){\n            printf(\"%d%s\", head->data, (head->next != NULL) ? \", \" : \"\\n\");\n        }\n    }\n}\n",
+    "code": "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n#include \"linkedList.h\"\n\n/* LEVEL NOTES -- Lv 061 -- freeList: the while\n   freeList is deleteFirst again and again until nothing is left: while the list has a first\n   node, hold it, move head past it, free it. No trav: the link that changes is always main's\n   head.\n\n   This one also says which node it frees: print before free.\n*/\n\n/* The memory counter (read LEVEL NOTES): every malloc adds one node, every free takes one\n   away, and main prints what is left at the end. A node you forget to free shows up there. */\nstatic int nodesInMemory = 0;\nstatic void* countedMalloc(size_t n){ void* p = malloc(n); if(p != NULL){ nodesInMemory++; } return p; }\nstatic void countedFree(void* p){ if(p != NULL){ nodesInMemory--; } free(p); }\n#define malloc(n) countedMalloc(n)\n#define free(p) countedFree(p)\n\nint main(void) {\n    LinkedList head;\n\n    readList(&head);\n    displayList(head);\n    printf(\"Nodes in memory: %d\\n\", nodesInMemory);\n    freeList(&head);\n    displayList(head);\n    printf(\"Nodes still in memory: %d\\n\", nodesInMemory);\n    return 0;\n}\n\n/* ==========================================\n   --- STUDENT IMPLEMENTATION AREA ---\n   ========================================== */\n\nvoid freeList(LinkedList* head) {\n    /*Step 1: Declare temp.*/\n    LinkedList temp;\n\n    /*Step 2: Repeat while the list has a first node.*/\n    while(*head != NULL){\n\n        /*Step 3: Hold the first node and move head past it.*/\n        temp = *head;\n        *head = temp->next;\n\n        /*Step 4: Print \"freeing 4\", then free it. Close the loop.*/\n        printf(\"freeing %d\\n\", temp->data);\n        free(temp);\n    }\n}\n\n/* ==========================================\n   --- PROVIDED FUNCTIONS ---\n   ========================================== */\n\nvoid readList(LinkedList* head) {\n    /*Reads a count, then that many numbers, and puts them in the list in that order.*/\n    LinkedList temp;\n    LinkedList* trav;\n    int count, i, value;\n\n    *head = NULL;\n    trav = head;\n    if(scanf(\"%d\", &count) == 1){\n        for(i = 0; i < count; i++){\n            if(scanf(\"%d\", &value) == 1){\n                temp = malloc(sizeof(node));\n                if(temp != NULL){\n                    temp->data = value;\n                    temp->next = NULL;\n                    *trav = temp;\n                    trav = &temp->next;\n                }\n            }\n        }\n    }\n}\n\nvoid displayList(LinkedList head) {\n    /*SESE: an if-else for the empty list instead of an early return.*/\n    printf(\"List: \");\n    if(head == NULL){\n        printf(\"(empty)\\n\");\n    }else{\n        for(; head != NULL; head = head->next){\n            printf(\"%d%s\", head->data, (head->next != NULL) ? \", \" : \"\\n\");\n        }\n    }\n}\n"
+   },
+   {
+    "name": "linkedList",
+    "ext": ".h",
+    "starterCode": "#ifndef LINKEDLIST_H\n#define LINKEDLIST_H\n\ntypedef struct node {\n    int data;\n    struct node* next;\n} node, *LinkedList;\n\n/* --- PROTOTYPES --- */\nvoid freeList(LinkedList* head);\nvoid readList(LinkedList* head);\nvoid displayList(LinkedList head);\n\n#endif\n",
+    "code": "#ifndef LINKEDLIST_H\n#define LINKEDLIST_H\n\ntypedef struct node {\n    int data;\n    struct node* next;\n} node, *LinkedList;\n\n/* --- PROTOTYPES --- */\nvoid freeList(LinkedList* head);\nvoid readList(LinkedList* head);\nvoid displayList(LinkedList head);\n\n#endif\n"
+   }
+  ],
+  "tests": [
+   {
+    "name": "Test 1",
+    "stdin": "3\n4 8 15\n",
+    "expected": "List: 4, 8, 15\nNodes in memory: 3\nfreeing 4\nfreeing 8\nfreeing 15\nList: (empty)\nNodes still in memory: 0"
+   },
+   {
+    "name": "Test 2",
+    "stdin": "0\n",
+    "expected": "List: (empty)\nNodes in memory: 0\nList: (empty)\nNodes still in memory: 0"
+   },
+   {
+    "name": "Test 3",
+    "stdin": "1\n42\n",
+    "expected": "List: 42\nNodes in memory: 1\nfreeing 42\nList: (empty)\nNodes still in memory: 0"
+   }
+  ],
+  "tasks": [
+   {
+    "id": "t1",
+    "title": "temp",
+    "instruction": "Under Step 1, declare <code>temp</code>.",
+    "why": "Each node is held in temp while head moves past it.",
+    "file": "main.c",
+    "scope": "freeList",
+    "checks": [
+     {
+      "kind": "has",
+      "text": "LinkedList temp;"
+     }
+    ],
+    "order": "after-previous",
+    "run": null,
+    "pass": "Still incomplete: the loop.",
+    "hints": [
+     "LinkedList temp;",
+     "A LinkedList.",
+     null
+    ]
+   },
+   {
+    "id": "t2",
+    "title": "The while",
+    "instruction": "Under Step 2, open <code>while(*head != NULL){</code>.",
+    "why": "Each pass takes the first node off, so the list shrinks until *head is NULL.",
+    "file": "main.c",
+    "scope": "freeList",
+    "checks": [
+     {
+      "kind": "has",
+      "text": "while(*head != NULL){"
+     },
+     {
+      "kind": "mistake",
+      "text": "(head != NULL",
+      "say": "<code>head</code> is the address of main's pointer and never becomes NULL: the loop would never end. Ask about <code>*head</code>."
+     }
+    ],
+    "order": "after-previous",
+    "run": null,
+    "pass": "Still incomplete: the body.",
+    "hints": [
+     "while(*head != NULL){",
+     "Ask about the first node.",
+     null
+    ]
+   },
+   {
+    "id": "t3",
+    "title": "Hold and move",
+    "instruction": "Under Step 3: <code>temp = *head;</code> and <code>*head = temp-&gt;next;</code>",
+    "why": "The list now starts at the second node; temp holds the first.",
+    "file": "main.c",
+    "scope": "freeList",
+    "checks": [
+     {
+      "kind": "has",
+      "text": "temp = *head;"
+     },
+     {
+      "kind": "has",
+      "text": "*head = temp->next;",
+      "alts": [
+       "*head = (*head)->next;"
+      ]
+     }
+    ],
+    "order": "after-previous",
+    "run": null,
+    "pass": "Still incomplete: report and free.",
+    "hints": [
+     "temp = *head;",
+     "*head = temp-&gt;next;",
+     null
+    ]
+   },
+   {
+    "id": "t4",
+    "title": "Report, then free",
+    "instruction": "Under Step 4: print <code>freeing 4</code>, then <code>free(temp);</code>, and close the loop.",
+    "why": "Print while the node exists. The counter reaches 0.",
+    "file": "main.c",
+    "scope": "freeList",
+    "checks": [
+     {
+      "kind": "has",
+      "text": "printf(\"freeing %d\\n\", temp->data); free(temp);"
+     },
+     {
+      "kind": "mistake",
+      "text": "free(temp); printf(\"freeing %d\\n\"",
+      "say": "After <code>free(temp)</code> its data is gone. Print first, then free."
+     }
+    ],
+    "order": "after-previous",
+    "run": null,
+    "pass": "freeList, the last thing every program calls. Boss next.",
+    "hints": [
+     "printf(\"freeing %d\\n\", temp-&gt;data);",
+     "free(temp); then }",
+     null
+    ]
+   }
+  ],
+  "taskSettings": {
+   "intro": "",
+   "runChecks": true,
+   "recheck": true,
+   "showAnswerAfter": 3
+  }
+ },
+ {
+  "id": "pg-062",
+  "n": 62,
+  "title": "Lv 062 · BOSS: Cut, cut, 0 left",
+  "name": "BOSS: Cut, cut, 0 left",
+  "world": 5,
+  "notes": "Boss of World 5: two deletes, nothing given. deleteFirst takes the first node off;\ndeleteAll removes every node holding a number, 7s in a row included.\n\nThe counter must show every deleted node gone, and 0 at the end.",
+  "boss": true,
+  "memcount": true,
+  "write": [
+   "deleteFirst",
+   "deleteAll"
+  ],
+  "header": "linkedList.h",
+  "reqs": null,
+  "files": [
+   {
+    "name": "main",
+    "ext": ".c",
+    "starterCode": "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n#include \"linkedList.h\"\n\n/* LEVEL NOTES -- Lv 062 -- BOSS: Cut, cut, 0 left\n   Boss of World 5: two deletes, nothing given. deleteFirst takes the first node off;\n   deleteAll removes every node holding a number, 7s in a row included.\n\n   The counter must show every deleted node gone, and 0 at the end.\n*/\n\n/* The memory counter (read LEVEL NOTES): every malloc adds one node, every free takes one\n   away, and main prints what is left at the end. A node you forget to free shows up there. */\nstatic int nodesInMemory = 0;\nstatic void* countedMalloc(size_t n){ void* p = malloc(n); if(p != NULL){ nodesInMemory++; } return p; }\nstatic void countedFree(void* p){ if(p != NULL){ nodesInMemory--; } free(p); }\n#define malloc(n) countedMalloc(n)\n#define free(p) countedFree(p)\n\nint main(void) {\n    LinkedList head;\n    int x;\n\n    readList(&head);\n    scanf(\"%d\", &x);\n    displayList(head);\n    deleteFirst(&head);\n    printf(\"After deleteFirst:\\n\");\n    displayList(head);\n    deleteAll(&head, x);\n    printf(\"After deleteAll %d:\\n\", x);\n    displayList(head);\n    printf(\"Nodes in memory: %d\\n\", nodesInMemory);\n    freeList(&head);\n    printf(\"Nodes still in memory: %d\\n\", nodesInMemory);\n    return 0;\n}\n\n/* ==========================================\n   --- STUDENT IMPLEMENTATION AREA ---\n   ========================================== */\n\nvoid deleteFirst(LinkedList* head) {\n    /*Step 1: Declare temp, and only go on if the list is not empty.*/\n\n        /*Step 2: Hold, unlink, free. Close the if.*/\n}\n\nvoid deleteAll(LinkedList* head, int data) {\n    /*Step 1: Declare temp and trav.*/\n\n    /*Step 2: The loop line, no step.*/\n\n        /*Step 3: If the node holds data: hold, unlink, free.*/\n\n        /*Step 4: Else step past. Close the loop.*/\n}\n\n/* ==========================================\n   --- PROVIDED FUNCTIONS ---\n   ========================================== */\n\nvoid readList(LinkedList* head) {\n    /*Reads a count, then that many numbers, and puts them in the list in that order.*/\n    LinkedList temp;\n    LinkedList* trav;\n    int count, i, value;\n\n    *head = NULL;\n    trav = head;\n    if(scanf(\"%d\", &count) == 1){\n        for(i = 0; i < count; i++){\n            if(scanf(\"%d\", &value) == 1){\n                temp = malloc(sizeof(node));\n                if(temp != NULL){\n                    temp->data = value;\n                    temp->next = NULL;\n                    *trav = temp;\n                    trav = &temp->next;\n                }\n            }\n        }\n    }\n}\n\nvoid displayList(LinkedList head) {\n    /*SESE: an if-else for the empty list instead of an early return.*/\n    printf(\"List: \");\n    if(head == NULL){\n        printf(\"(empty)\\n\");\n    }else{\n        for(; head != NULL; head = head->next){\n            printf(\"%d%s\", head->data, (head->next != NULL) ? \", \" : \"\\n\");\n        }\n    }\n}\n\nvoid freeList(LinkedList* head) {\n    /*Deletes every node, one at a time from the front. When done, *head is NULL.*/\n    LinkedList temp;\n\n    while(*head != NULL){\n        temp = *head;\n        *head = temp->next;\n        free(temp);\n    }\n}\n",
+    "code": "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n#include \"linkedList.h\"\n\n/* LEVEL NOTES -- Lv 062 -- BOSS: Cut, cut, 0 left\n   Boss of World 5: two deletes, nothing given. deleteFirst takes the first node off;\n   deleteAll removes every node holding a number, 7s in a row included.\n\n   The counter must show every deleted node gone, and 0 at the end.\n*/\n\n/* The memory counter (read LEVEL NOTES): every malloc adds one node, every free takes one\n   away, and main prints what is left at the end. A node you forget to free shows up there. */\nstatic int nodesInMemory = 0;\nstatic void* countedMalloc(size_t n){ void* p = malloc(n); if(p != NULL){ nodesInMemory++; } return p; }\nstatic void countedFree(void* p){ if(p != NULL){ nodesInMemory--; } free(p); }\n#define malloc(n) countedMalloc(n)\n#define free(p) countedFree(p)\n\nint main(void) {\n    LinkedList head;\n    int x;\n\n    readList(&head);\n    scanf(\"%d\", &x);\n    displayList(head);\n    deleteFirst(&head);\n    printf(\"After deleteFirst:\\n\");\n    displayList(head);\n    deleteAll(&head, x);\n    printf(\"After deleteAll %d:\\n\", x);\n    displayList(head);\n    printf(\"Nodes in memory: %d\\n\", nodesInMemory);\n    freeList(&head);\n    printf(\"Nodes still in memory: %d\\n\", nodesInMemory);\n    return 0;\n}\n\n/* ==========================================\n   --- STUDENT IMPLEMENTATION AREA ---\n   ========================================== */\n\nvoid deleteFirst(LinkedList* head) {\n    /*Step 1: Declare temp, and only go on if the list is not empty.*/\n    LinkedList temp;\n    if(*head != NULL){\n\n        /*Step 2: Hold, unlink, free. Close the if.*/\n        temp = *head;\n        *head = temp->next;\n        free(temp);\n    }\n}\n\nvoid deleteAll(LinkedList* head, int data) {\n    /*Step 1: Declare temp and trav.*/\n    LinkedList temp;\n    LinkedList* trav;\n\n    /*Step 2: The loop line, no step.*/\n    for(trav = head; *trav != NULL;){\n\n        /*Step 3: If the node holds data: hold, unlink, free.*/\n        if((*trav)->data == data){\n            temp = *trav;\n            *trav = temp->next;\n            free(temp);\n\n        /*Step 4: Else step past. Close the loop.*/\n        }else{\n            trav = &(*trav)->next;\n        }\n    }\n}\n\n/* ==========================================\n   --- PROVIDED FUNCTIONS ---\n   ========================================== */\n\nvoid readList(LinkedList* head) {\n    /*Reads a count, then that many numbers, and puts them in the list in that order.*/\n    LinkedList temp;\n    LinkedList* trav;\n    int count, i, value;\n\n    *head = NULL;\n    trav = head;\n    if(scanf(\"%d\", &count) == 1){\n        for(i = 0; i < count; i++){\n            if(scanf(\"%d\", &value) == 1){\n                temp = malloc(sizeof(node));\n                if(temp != NULL){\n                    temp->data = value;\n                    temp->next = NULL;\n                    *trav = temp;\n                    trav = &temp->next;\n                }\n            }\n        }\n    }\n}\n\nvoid displayList(LinkedList head) {\n    /*SESE: an if-else for the empty list instead of an early return.*/\n    printf(\"List: \");\n    if(head == NULL){\n        printf(\"(empty)\\n\");\n    }else{\n        for(; head != NULL; head = head->next){\n            printf(\"%d%s\", head->data, (head->next != NULL) ? \", \" : \"\\n\");\n        }\n    }\n}\n\nvoid freeList(LinkedList* head) {\n    /*Deletes every node, one at a time from the front. When done, *head is NULL.*/\n    LinkedList temp;\n\n    while(*head != NULL){\n        temp = *head;\n        *head = temp->next;\n        free(temp);\n    }\n}\n"
+   },
+   {
+    "name": "linkedList",
+    "ext": ".h",
+    "starterCode": "#ifndef LINKEDLIST_H\n#define LINKEDLIST_H\n\ntypedef struct node {\n    int data;\n    struct node* next;\n} node, *LinkedList;\n\n/* --- PROTOTYPES --- */\nvoid deleteFirst(LinkedList* head);\nvoid deleteAll(LinkedList* head, int data);\nvoid readList(LinkedList* head);\nvoid displayList(LinkedList head);\nvoid freeList(LinkedList* head);\n\n#endif\n",
+    "code": "#ifndef LINKEDLIST_H\n#define LINKEDLIST_H\n\ntypedef struct node {\n    int data;\n    struct node* next;\n} node, *LinkedList;\n\n/* --- PROTOTYPES --- */\nvoid deleteFirst(LinkedList* head);\nvoid deleteAll(LinkedList* head, int data);\nvoid readList(LinkedList* head);\nvoid displayList(LinkedList head);\nvoid freeList(LinkedList* head);\n\n#endif\n"
+   }
+  ],
+  "tests": [
+   {
+    "name": "Test 1",
+    "stdin": "6\n1 7 3 7 7 4\n7\n",
+    "expected": "List: 1, 7, 3, 7, 7, 4\nAfter deleteFirst:\nList: 7, 3, 7, 7, 4\nAfter deleteAll 7:\nList: 3, 4\nNodes in memory: 2\nNodes still in memory: 0"
+   },
+   {
+    "name": "Test 2",
+    "stdin": "4\n7 7 7 7\n7\n",
+    "expected": "List: 7, 7, 7, 7\nAfter deleteFirst:\nList: 7, 7, 7\nAfter deleteAll 7:\nList: (empty)\nNodes in memory: 0\nNodes still in memory: 0"
+   },
+   {
+    "name": "Test 3",
+    "stdin": "3\n1 2 3\n9\n",
+    "expected": "List: 1, 2, 3\nAfter deleteFirst:\nList: 2, 3\nAfter deleteAll 9:\nList: 2, 3\nNodes in memory: 2\nNodes still in memory: 0"
+   },
+   {
+    "name": "Test 4",
+    "stdin": "0\n7\n",
+    "expected": "List: (empty)\nAfter deleteFirst:\nList: (empty)\nAfter deleteAll 7:\nList: (empty)\nNodes in memory: 0\nNodes still in memory: 0"
+   }
+  ],
+  "tasks": [
+   {
+    "id": "t1",
+    "title": "deleteFirst: temp and the guard",
+    "instruction": "In <code>deleteFirst</code>, under Step 1: declare <code>temp</code>, then open <code>if(*head != NULL){</code>.",
+    "why": "Nothing to delete in an empty list.",
+    "file": "main.c",
+    "scope": "deleteFirst",
+    "checks": [
+     {
+      "kind": "has",
+      "text": "LinkedList temp;"
+     },
+     {
+      "kind": "has",
+      "text": "if(*head != NULL){"
+     },
+     {
+      "kind": "mistake",
+      "text": "(head != NULL",
+      "say": "Ask about the first node: <code>*head</code>."
+     }
+    ],
+    "order": "after-previous",
+    "run": null,
+    "pass": "Still incomplete: the three moves.",
+    "hints": [
+     "LinkedList temp;",
+     "if(*head != NULL){",
+     null
+    ]
+   },
+   {
+    "id": "t2",
+    "title": "deleteFirst: hold, unlink, free",
+    "instruction": "Under Step 2: hold, unlink, free, and close the <code>if</code>.",
+    "why": "The three moves at main's head.",
+    "file": "main.c",
+    "scope": "deleteFirst",
+    "checks": [
+     {
+      "kind": "has",
+      "text": "temp = *head;"
+     },
+     {
+      "kind": "has",
+      "text": "*head = temp->next;",
+      "alts": [
+       "*head = (*head)->next;"
+      ]
+     },
+     {
+      "kind": "has",
+      "text": "free(temp);"
+     },
+     {
+      "kind": "mistake",
+      "text": "free(temp); *head = temp->next;",
+      "say": "After <code>free(temp)</code> the node is gone, and <code>temp-&gt;next</code> reads freed memory. Unlink first, free last."
+     },
+     {
+      "kind": "mistake",
+      "text": "free(*head);",
+      "say": "By now <code>*head</code> leads to the node AFTER the deleted one: freeing it breaks the list. The node to free is in <code>temp</code>."
+     }
+    ],
+    "order": "after-previous",
+    "run": null,
+    "pass": "deleteFirst done. Still incomplete: deleteAll.",
+    "hints": [
+     "temp = *head; *head = temp-&gt;next; free(temp);",
+     "Then }",
+     null
+    ]
+   },
+   {
+    "id": "t3",
+    "title": "deleteAll: temp and trav",
+    "instruction": "In <code>deleteAll</code>, under Step 1, declare <code>temp</code>, then <code>trav</code>.",
+    "why": "The node to free, the pointer to the link.",
+    "file": "main.c",
+    "scope": "deleteAll",
+    "checks": [
+     {
+      "kind": "has",
+      "text": "LinkedList temp; LinkedList* trav;"
+     }
+    ],
+    "order": "after-previous",
+    "run": null,
+    "pass": "Still incomplete: the loop.",
+    "hints": [
+     "LinkedList temp;",
+     "LinkedList* trav;",
+     null
+    ]
+   },
+   {
+    "id": "t4",
+    "title": "deleteAll: the loop",
+    "instruction": "Under Step 2, the loop line with no step.",
+    "why": "The body decides when trav moves.",
+    "file": "main.c",
+    "scope": "deleteAll",
+    "checks": [
+     {
+      "kind": "has",
+      "text": "for(trav = head; *trav != NULL;){"
+     },
+     {
+      "kind": "mistake",
+      "text": "; trav != NULL",
+      "say": "trav is never NULL: it holds the address of some pointer. Ask whether that pointer is NULL: <code>*trav != NULL</code>."
+     },
+     {
+      "kind": "mistake",
+      "text": "(trav != NULL",
+      "say": "trav is never NULL: it holds the address of some pointer. Ask whether that pointer is NULL: <code>*trav != NULL</code>."
+     },
+     {
+      "kind": "mistake",
+      "text": "*trav != NULL; trav = &(*trav)->next)",
+      "say": "No step in the header: it would move trav after a delete too, skipping the node that just slid into place. This loop moves trav itself, only past a node it keeps."
+     }
+    ],
+    "order": "after-previous",
+    "run": null,
+    "pass": "Still incomplete: the body.",
+    "hints": [
+     "for(trav = head; *trav != NULL;){",
+     "No step.",
+     null
+    ]
+   },
+   {
+    "id": "t5",
+    "title": "deleteAll: delete a match",
+    "instruction": "Under Step 3: <code>if((*trav)-&gt;data == data){</code>, hold, unlink, free.",
+    "why": "The three moves at the link trav is on.",
+    "file": "main.c",
+    "scope": "deleteAll",
+    "checks": [
+     {
+      "kind": "has",
+      "text": "if((*trav)->data == data){"
+     },
+     {
+      "kind": "has",
+      "text": "temp = *trav;"
+     },
+     {
+      "kind": "has",
+      "text": "*trav = temp->next;",
+      "alts": [
+       "*trav = (*trav)->next;"
+      ]
+     },
+     {
+      "kind": "has",
+      "text": "free(temp);"
+     },
+     {
+      "kind": "mistake",
+      "text": "free(temp); *trav = temp->next;",
+      "say": "After <code>free(temp)</code> the node is gone, and <code>temp-&gt;next</code> reads freed memory. Unlink first, free last."
+     },
+     {
+      "kind": "mistake",
+      "text": "free(*trav);",
+      "say": "By now <code>*trav</code> leads to the node AFTER the deleted one: freeing it breaks the list. The node to free is in <code>temp</code>."
+     }
+    ],
+    "order": "after-previous",
+    "run": null,
+    "pass": "Still incomplete: the else.",
+    "hints": [
+     "if((*trav)-&gt;data == data){",
+     "temp = *trav; *trav = temp-&gt;next; free(temp);",
+     null
+    ]
+   },
+   {
+    "id": "t6",
+    "title": "deleteAll: else step",
+    "instruction": "Under Step 4: <code>}else{</code> step past <code>}</code>, and close the loop.",
+    "why": "Stay after a delete; step past a node you keep.",
+    "file": "main.c",
+    "scope": "deleteAll",
+    "checks": [
+     {
+      "kind": "has",
+      "text": "}else{ trav = &(*trav)->next;"
+     },
+     {
+      "kind": "not",
+      "text": "free(temp); trav = &(*trav)->next;",
+      "say": "After a delete, <code>*trav</code> ALREADY leads to the node after the deleted one. Stepping now skips that node: two 7s in a row and the second survives. Step only in the <code>else</code>."
+     },
+     {
+      "kind": "not",
+      "text": "free(temp); } trav = &(*trav)->next;",
+      "say": "A step after the if runs after a delete too, and skips the node that slid into place. Put it in an <code>else</code>: trav moves only past a node it keeps."
+     }
+    ],
+    "order": "after-previous",
+    "run": null,
+    "pass": "World 5 cleared: you can take any node out, and give every one back. World 6: deciding for yourself.",
+    "hints": [
+     "}else{ trav = &amp;(*trav)-&gt;next; }",
+     "Then } for the loop.",
+     null
+    ]
+   }
+  ],
+  "taskSettings": {
+   "intro": "",
+   "runChecks": true,
+   "recheck": true,
+   "showAnswerAfter": 3
+  }
  }
 ];
