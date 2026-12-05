@@ -3,7 +3,7 @@ void enqueueStudent(Waitlist* wl, Student newStud) {
     Waitlist temp;
     Waitlist* trav;
 
-    /*Step 2: Assign trav to wl, and search the waitlist for the studID (like member()).*/
+    /*Step 2: Assign trav to wl, and search the waitlist for the studID (like deleteElem's search).*/
     for(trav = wl; *trav != NULL && strcmp((*trav)->data.studID, newStud.studID) != 0; trav = &(*trav)->next){}
 
     /*Step 3: If the search stopped on a node, the student is already on the waitlist.*/
@@ -13,7 +13,7 @@ void enqueueStudent(Waitlist* wl, Student newStud) {
 
         /*Step 4: Assign trav to wl again, and traverse the list until you find the right place
                   for insertion (sorted by studID, like insertSorted()).*/
-        for(trav = wl; *trav != NULL && strcmp((*trav)->data.studID, newStud.studID) < 0; trav = &(*trav)->next){}
+        for(trav = wl; *trav != NULL && strcmp((*trav)->data.studID, newStud.studID) <= 0; trav = &(*trav)->next){}
 
         /*Step 5: Allocate memory for a node using temp. After which, check if the malloc succeeded.*/
         temp = malloc(sizeof(waitlistNode));
