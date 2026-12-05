@@ -248,7 +248,10 @@ without one, `slkAlign` lines the starter up against the text. The mask is over 
 browser when the lock refuses their fancy version, so a plain keystroke can still go in.
 
 **Editor extras:** `fold.js` (folding — parks text in a module, so it is the only
-thing between the user and lost code), `brackets.js` (pair highlight, matched
+thing between the user and lost code; a whole-line comment hidden from its gutter
+arrow is a fold too, `comment: true`, with no badge or row, a green seam arrow in
+the gutter, and the Ctrl+Space peek drops it via `edHiddenCommentLines`; tests:
+`node tools/test-fold-comments.js`), `brackets.js` (pair highlight, matched
 against the *whole* file so a folded partner is not mismatched), `editor-fx.js`
 (per-character animation; hides the real glyph while its ghost flies), and
 `code-peek.js` (hold Ctrl+Space, or click the toolbar eye to toggle it -- `codePeekToggle`; a toggled
