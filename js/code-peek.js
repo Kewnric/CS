@@ -655,11 +655,35 @@ function peekBadgeText(c) {
     as HTML, and the counts. opts: { hideComments, starter, ext } (see
     peekHideComments; ext is the file's type, C when absent). */
 function peekRender(userSrc, refSrc, opts) {
-  const rows = peekMerge(userSrc, refSrc, opts);
+  const all = peekMerge(userSrc, refSrc, opts);
   const ext = opts && opts.ext;
   const paintU = peekPaint(userSrc, ext), paintR = peekPaint(refSrc, ext);
-  const indents = peekGhostIndents(rows, userSrc, refSrc, ext);
-  return { rows, codeHTML: rows.map((r, i) => peekRowCode(r, paintU, paintR, indents[i])), counts: peekCounts(rows) };
+  const indents = peekGhostIndents(all, userSrc, refSrc, ext);
+  const html = all.map((r, i) => peekRowCode(r, paintU, paintR, indents[i]));
+  // Comments hidden in the editor (opts.hidden: your 0-based lines) open no row.
+  const gone = opts && opts.hidden && opts.hidden.size ? peekHiddenRows(all, opts.hidden) : null;
+  const rows = gone ? all.filter((r, i) => !gone[i]) : all;
+  return { rows, codeHTML: gone ? html.filter((h, i) => !gone[i]) : html, counts: peekCounts(rows) };
+}
+
+/**
+ * Which rows a hidden comment takes with it: every row of a line of yours that
+ * is hidden in the editor (fold.js), its pair of the target's with it, and the
+ * target's own comment lines right beside one -- the target saying more in that
+ * comment than you kept. The rows under it then stay level with the editor's.
+ * @param hidden Set of your 0-based lines
+ * @returns {boolean[]} per row
+ */
+function peekHiddenRows(rows, hidden) {
+  const gone = rows.map(r => r.u >= 0 && hidden.has(r.u));
+  const ghostComment = r => r.kind === 'ghost' && r.u < 0 && r.rToks && !peekHasCode(r.rToks)
+    && r.rToks.some(t => t.k === 'c' || t.k === 'h');
+  rows.forEach((r, i) => {
+    if (!gone[i] || r.kind === 'ghost') return;
+    for (let j = i + 1; j < rows.length && ghostComment(rows[j]); j++) gone[j] = true;
+    for (let j = i - 1; j >= 0 && ghostComment(rows[j]); j--) gone[j] = true;
+  });
+  return gone;
 }
 
 /** The rows as HTML. The gutter shows your line number on your lines (the
@@ -712,7 +736,10 @@ function codePeekShow() {
   const target = String(file.code).replace(/\r\n/g, '\n');
   const view = peekRender(mine, target,
     { hideComments: !peekPrefs().targetComments, starter: String(file.starterCode || '').replace(/\r\n/g, '\n'),
-      ext: file.ext || '' });
+      ext: file.ext || '',
+      // Comments hidden from the gutter (fold.js) are hidden here too, so the
+      // rows under them line up with the editor's.
+      hidden: new Set((typeof edHiddenCommentLines === 'function' ? edHiddenCommentLines() : []).map(r => r - 1)) });
   const rows = view.rows;
   const c = view.counts;
   const ok = !c.missing && !c.incomplete && !c.different;

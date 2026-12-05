@@ -306,5 +306,25 @@ run('missing lines indent from your code around them', () => {
      rowsOf('x;\n  int a;\n', 'int f(void)\n{\n    int a;\n}\n')[0], 'ghost|int f(void)');
 });
 
+/* Hidden comments (fold.js edHiddenCommentLines): a comment you hid in the
+   editor opens no row here, and neither does the target's copy of it, so the
+   rows under it stay level with the editor's. */
+run('hidden comments', () => {
+  const texts = (u, t, o) => rowsOf(u, t, o).map(r => r.slice(r.indexOf('|') + 1).replace(/[⟦⟧⟪⟫]/g, ''));
+  const user = 'int a;\n// Step 1\nint b;\n';
+  const target = 'int a;\n// Step 1\nint b;\nint c;\n';
+  eq('shown, the comment has a row', texts(user, target), ['int a;', '// Step 1', 'int b;', 'int c;']);
+  eq('hidden, it has none', texts(user, target, { hidden: new Set([1]) }), ['int a;', 'int b;', 'int c;']);
+  eq('rows keep your real line numbers', render(user, target, { hidden: new Set([1]) }).rows.map(r => r.u), [0, 2, 3]);
+  eq('the drawn code follows the rows', render(user, target, { hidden: new Set([1]) }).codeHTML.length, 3);
+  eq('a missing line is still counted', countsOf(user, target, { hidden: new Set([1]) }).missing, 1);
+  // The target says more in that comment than you kept: those lines go with it.
+  eq('the target\'s longer comment goes too', texts(user, 'int a;\n// Step 1\n// more about it\nint b;\n', { hidden: new Set([1]) }),
+     ['int a;', 'int b;', '']);
+  // Two copies of one comment, the second hidden: the first is still drawn.
+  const two = 'int a;\n// note\nint b;\n// note\nint c;\n';
+  eq('only the paired copy goes', texts(two, two, { hidden: new Set([3]) }), ['int a;', '// note', 'int b;', 'int c;', '']);
+});
+
 console.log(`${pass}/${pass + fail} passed`);
 process.exit(fail ? 1 : 0);
