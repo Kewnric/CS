@@ -455,7 +455,10 @@ write with their Step comments, PROVIDED FUNCTIONS locked) and a read-only heade
 fails unless: the reference compiles under `-Werror` and is SESE, the starter compiles and fails a test, the
 interpreter prints what gcc prints, memory-counter levels end at 0 nodes, and for every k the starter with
 tasks 1..k written passes exactly tasks 1..k (each task is a real step). A level's `reqs` overrides the
-default requirements (`pointer`, `function`). verify-pack also checks every program with tasks: all pass on
+default requirements (`pointer`, `function`). Worlds 6 and 8 give EMPTY bodies (every task in the slot `at: ''`);
+World 7 and levels 97-100 use the exam's own files (`tools/finalboss/`: main read from there, headers and display
+functions in themes.js, checked equal to them); level 76 is the one starter that does not compile, on purpose
+(`starterError`); 99-100 ship with no tasks (`noTasks`). Other spec options are listed at the top of the build. verify-pack also checks every program with tasks: all pass on
 the reference, the first fails on the starter.
 
 **Guided tasks** (`js/guided-tasks-engine.js` matching, no DOM; `js/guided-tasks.js` the tab, the editor
@@ -466,7 +469,7 @@ A mistake pattern must not be a run of tokens inside the right line (`head = tem
 `*head = temp;`; write `; head = temp;`). Tests: `node tools/test-tasks.js`,
 `node tools/test-guided-tasks-ui.js`, `node tools/test-admin-tasks.js`.
 
-The pack is 61 folders / 314 programs plus 12 practice sets. Every program has a reference solution in
+The pack is 64 folders / 352 programs plus 12 practice sets. Every program has a reference solution in
 `coding-starter-solutions.js` (or `-advanced-solutions.js`) that has been
 **compiled and run against its own tests** by `tools/verify-pack.js`, which also
 checks every minimum requirement against that same reference. Run it after any

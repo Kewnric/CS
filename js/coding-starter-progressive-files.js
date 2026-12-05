@@ -9264,5 +9264,8263 @@ const CSPG_LEVELS = [
    "recheck": true,
    "showAnswerAfter": 3
   }
+ },
+ {
+  "id": "pg-063",
+  "n": 63,
+  "title": "Lv 063 · Decide: is temp needed?",
+  "name": "Decide: is temp needed?",
+  "world": 6,
+  "notes": "Goal: count the numbers in the list that are greater than x.\n\nNothing is given but the goal and an empty function. Before writing a line, decide what\nit needs; the first task asks.\n\ntemp exists for a node being MADE (malloc) or GIVEN BACK (free). A function that only reads the\nlist has nothing for temp to hold. Ask \"does this function make or free a node?\" first.",
+  "boss": false,
+  "memcount": false,
+  "write": [
+   "countAbove"
+  ],
+  "header": "linkedList.h",
+  "reqs": null,
+  "files": [
+   {
+    "name": "main",
+    "ext": ".c",
+    "starterCode": "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n#include \"linkedList.h\"\n\n/* LEVEL NOTES -- Lv 063 -- Decide: is temp needed?\n   Goal: count the numbers in the list that are greater than x.\n\n   Nothing is given but the goal and an empty function. Before writing a line, decide what\n   it needs; the first task asks.\n\n   temp exists for a node being MADE (malloc) or GIVEN BACK (free). A function that only reads the\n   list has nothing for temp to hold. Ask \"does this function make or free a node?\" first.\n*/\n\nint main(void) {\n    LinkedList head;\n    int x;\n\n    readList(&head);\n    scanf(\"%d\", &x);\n    displayList(head);\n    printf(\"Above %d: %d\\n\", x, countAbove(head, x));\n    freeList(&head);\n    return 0;\n}\n\n/* ==========================================\n   --- STUDENT IMPLEMENTATION AREA ---\n   ========================================== */\n\nint countAbove(LinkedList head, int x) {\n\n}\n\n/* ==========================================\n   --- PROVIDED FUNCTIONS ---\n   ========================================== */\n\nvoid readList(LinkedList* head) {\n    /*Reads a count, then that many numbers, and puts them in the list in that order.*/\n    LinkedList temp;\n    LinkedList* trav;\n    int count, i, value;\n\n    *head = NULL;\n    trav = head;\n    if(scanf(\"%d\", &count) == 1){\n        for(i = 0; i < count; i++){\n            if(scanf(\"%d\", &value) == 1){\n                temp = malloc(sizeof(node));\n                if(temp != NULL){\n                    temp->data = value;\n                    temp->next = NULL;\n                    *trav = temp;\n                    trav = &temp->next;\n                }\n            }\n        }\n    }\n}\n\nvoid displayList(LinkedList head) {\n    /*SESE: an if-else for the empty list instead of an early return.*/\n    printf(\"List: \");\n    if(head == NULL){\n        printf(\"(empty)\\n\");\n    }else{\n        for(; head != NULL; head = head->next){\n            printf(\"%d%s\", head->data, (head->next != NULL) ? \", \" : \"\\n\");\n        }\n    }\n}\n\nvoid freeList(LinkedList* head) {\n    /*Deletes every node, one at a time from the front. When done, *head is NULL.*/\n    LinkedList temp;\n\n    while(*head != NULL){\n        temp = *head;\n        *head = temp->next;\n        free(temp);\n    }\n}\n",
+    "code": "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n#include \"linkedList.h\"\n\n/* LEVEL NOTES -- Lv 063 -- Decide: is temp needed?\n   Goal: count the numbers in the list that are greater than x.\n\n   Nothing is given but the goal and an empty function. Before writing a line, decide what\n   it needs; the first task asks.\n\n   temp exists for a node being MADE (malloc) or GIVEN BACK (free). A function that only reads the\n   list has nothing for temp to hold. Ask \"does this function make or free a node?\" first.\n*/\n\nint main(void) {\n    LinkedList head;\n    int x;\n\n    readList(&head);\n    scanf(\"%d\", &x);\n    displayList(head);\n    printf(\"Above %d: %d\\n\", x, countAbove(head, x));\n    freeList(&head);\n    return 0;\n}\n\n/* ==========================================\n   --- STUDENT IMPLEMENTATION AREA ---\n   ========================================== */\n\nint countAbove(LinkedList head, int x) {\n\n    int count = 0;\n    LinkedList trav;\n\n    for(trav = head; trav != NULL; trav = trav->next){\n        if(trav->data > x){\n            count++;\n        }\n    }\n\n    return count;\n}\n\n/* ==========================================\n   --- PROVIDED FUNCTIONS ---\n   ========================================== */\n\nvoid readList(LinkedList* head) {\n    /*Reads a count, then that many numbers, and puts them in the list in that order.*/\n    LinkedList temp;\n    LinkedList* trav;\n    int count, i, value;\n\n    *head = NULL;\n    trav = head;\n    if(scanf(\"%d\", &count) == 1){\n        for(i = 0; i < count; i++){\n            if(scanf(\"%d\", &value) == 1){\n                temp = malloc(sizeof(node));\n                if(temp != NULL){\n                    temp->data = value;\n                    temp->next = NULL;\n                    *trav = temp;\n                    trav = &temp->next;\n                }\n            }\n        }\n    }\n}\n\nvoid displayList(LinkedList head) {\n    /*SESE: an if-else for the empty list instead of an early return.*/\n    printf(\"List: \");\n    if(head == NULL){\n        printf(\"(empty)\\n\");\n    }else{\n        for(; head != NULL; head = head->next){\n            printf(\"%d%s\", head->data, (head->next != NULL) ? \", \" : \"\\n\");\n        }\n    }\n}\n\nvoid freeList(LinkedList* head) {\n    /*Deletes every node, one at a time from the front. When done, *head is NULL.*/\n    LinkedList temp;\n\n    while(*head != NULL){\n        temp = *head;\n        *head = temp->next;\n        free(temp);\n    }\n}\n"
+   },
+   {
+    "name": "linkedList",
+    "ext": ".h",
+    "starterCode": "#ifndef LINKEDLIST_H\n#define LINKEDLIST_H\n\ntypedef struct node {\n    int data;\n    struct node* next;\n} node, *LinkedList;\n\n/* --- PROTOTYPES --- */\nint countAbove(LinkedList head, int x);\nvoid readList(LinkedList* head);\nvoid displayList(LinkedList head);\nvoid freeList(LinkedList* head);\n\n#endif\n",
+    "code": "#ifndef LINKEDLIST_H\n#define LINKEDLIST_H\n\ntypedef struct node {\n    int data;\n    struct node* next;\n} node, *LinkedList;\n\n/* --- PROTOTYPES --- */\nint countAbove(LinkedList head, int x);\nvoid readList(LinkedList* head);\nvoid displayList(LinkedList head);\nvoid freeList(LinkedList* head);\n\n#endif\n"
+   }
+  ],
+  "tests": [
+   {
+    "name": "Test 1",
+    "stdin": "5\n4 8 15 16 23\n10\n",
+    "expected": "List: 4, 8, 15, 16, 23\nAbove 10: 3"
+   },
+   {
+    "name": "Test 2",
+    "stdin": "4\n10 11 10 9\n10\n",
+    "expected": "List: 10, 11, 10, 9\nAbove 10: 1"
+   },
+   {
+    "name": "Test 3",
+    "stdin": "3\n1 2 3\n0\n",
+    "expected": "List: 1, 2, 3\nAbove 0: 3"
+   },
+   {
+    "name": "Test 4",
+    "stdin": "0\n7\n",
+    "expected": "List: (empty)\nAbove 7: 0"
+   }
+  ],
+  "tasks": [
+   {
+    "id": "t1",
+    "title": "Decide: is temp needed?",
+    "instruction": "Decide what <code>countAbove</code> needs, and declare only that: <code>count</code> starting at 0, then a walker <code>trav</code>. Is <code>temp</code> one of them?",
+    "why": "<code>temp</code> holds a node being made (malloc) or freed (free). Counting reads the list and changes nothing, so there is nothing for temp to hold.",
+    "file": "main.c",
+    "scope": "countAbove",
+    "checks": [
+     {
+      "kind": "has",
+      "text": "int count = 0;"
+     },
+     {
+      "kind": "has",
+      "text": "LinkedList trav;"
+     },
+     {
+      "kind": "mistake",
+      "text": "LinkedList* trav;",
+      "say": "Counting changes no link, so the walker stands on the nodes themselves: <code>LinkedList trav;</code>. (Level 65 is this choice.)"
+     },
+     {
+      "kind": "not",
+      "text": "LinkedList temp;",
+      "say": "No temp here: it holds a node being made (malloc) or freed (free), and counting does neither. A variable nothing uses is noise (gcc warns about it)."
+     }
+    ],
+    "order": "after-previous",
+    "run": null,
+    "pass": "No temp: nothing is made or freed. Still incomplete: the walk.",
+    "hints": [
+     "A count that starts at 0, and a walker. Nothing else.",
+     "int count = 0; LinkedList trav;",
+     null
+    ]
+   },
+   {
+    "id": "t2",
+    "title": "The walk",
+    "instruction": "Walk every node; when its <code>data</code> is greater than <code>x</code>, add one to <code>count</code>.",
+    "why": "Every node has to be looked at, so the loop runs to the end: no extra stop.",
+    "file": "main.c",
+    "scope": "countAbove",
+    "checks": [
+     {
+      "kind": "has",
+      "text": "for(trav = head; trav != NULL; trav = trav->next){"
+     },
+     {
+      "kind": "has",
+      "text": "if(trav->data > x){"
+     },
+     {
+      "kind": "has",
+      "text": "count++;",
+      "alts": [
+       "++count;",
+       "count += 1;",
+       "count = count + 1;"
+      ]
+     },
+     {
+      "kind": "mistake",
+      "text": "trav->data >= x",
+      "say": "\"Greater than\" leaves x itself out: <code>&gt;</code>. With <code>&gt;=</code> a node holding x counts too."
+     }
+    ],
+    "order": "after-previous",
+    "run": null,
+    "pass": "Still incomplete: the answer.",
+    "hints": [
+     "The level-23 walk, with an if in the body.",
+     "for(trav = head; trav != NULL; trav = trav-&gt;next){ if(trav-&gt;data &gt; x){ count++; } }",
+     null
+    ]
+   },
+   {
+    "id": "t3",
+    "title": "One return",
+    "instruction": "Return <code>count</code>, once, at the end.",
+    "why": "SESE: one way out, after the loop.",
+    "file": "main.c",
+    "scope": "countAbove",
+    "checks": [
+     {
+      "kind": "has",
+      "text": "return count;"
+     }
+    ],
+    "order": "after-previous",
+    "run": null,
+    "pass": "No temp, a plain walker, one return. The decision came first; the code followed.",
+    "hints": [
+     "return count;",
+     null,
+     null
+    ]
+   }
+  ],
+  "taskSettings": {
+   "intro": "",
+   "runChecks": true,
+   "recheck": true,
+   "showAnswerAfter": 3
+  }
+ },
+ {
+  "id": "pg-064",
+  "n": 64,
+  "title": "Lv 064 · Decide: is trav needed?",
+  "name": "Decide: is trav needed?",
+  "world": 6,
+  "notes": "Goal: put a new student at the FRONT of the list.\n\nNothing is given but the goal and an empty function. Before writing a line, decide what\nit needs; the first task asks.\n\ntrav is a walker: you need it when the place to work is somewhere along the list. The front\nis not somewhere along: it is *head, and you already have head. A new node does need temp.",
+  "boss": false,
+  "memcount": false,
+  "write": [
+   "addFront"
+  ],
+  "header": "students.h",
+  "reqs": null,
+  "files": [
+   {
+    "name": "main",
+    "ext": ".c",
+    "starterCode": "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n#include \"students.h\"\n\n/* LEVEL NOTES -- Lv 064 -- Decide: is trav needed?\n   Goal: put a new student at the FRONT of the list.\n\n   Nothing is given but the goal and an empty function. Before writing a line, decide what\n   it needs; the first task asks.\n\n   trav is a walker: you need it when the place to work is somewhere along the list. The front\n   is not somewhere along: it is *head, and you already have head. A new node does need temp.\n*/\n\nint main(void) {\n    StudentList head;\n    Student s;\n\n    readStudents(&head);\n    displayStudents(head);\n    scanf(\"%8s %32s %d\", s.studID, s.name, &s.hasPaid);\n    addFront(&head, s);\n    displayStudents(head);\n    freeStudents(&head);\n    return 0;\n}\n\n/* ==========================================\n   --- STUDENT IMPLEMENTATION AREA ---\n   ========================================== */\n\nvoid addFront(StudentList* head, Student s) {\n\n}\n\n/* ==========================================\n   --- PROVIDED FUNCTIONS ---\n   ========================================== */\n\nvoid readStudents(StudentList* head) {\n    /*Reads a count, then one \"studID name hasPaid\" per line, in that order.*/\n    StudentList temp;\n    StudentList* trav;\n    Student s;\n    int count, i;\n\n    *head = NULL;\n    trav = head;\n    if(scanf(\"%d\", &count) == 1){\n        for(i = 0; i < count; i++){\n            if(scanf(\"%8s %32s %d\", s.studID, s.name, &s.hasPaid) == 3){\n                temp = malloc(sizeof(studNode));\n                if(temp != NULL){\n                    temp->data = s;\n                    temp->next = NULL;\n                    *trav = temp;\n                    trav = &temp->next;\n                }\n            }\n        }\n    }\n}\n\nvoid displayStudents(StudentList head) {\n    printf(\"Students: \");\n    if(head == NULL){\n        printf(\"(empty)\\n\");\n    }else{\n        for(; head != NULL; head = head->next){\n            printf(\"%s %s%s\", head->data.studID, head->data.name, (head->next != NULL) ? \", \" : \"\\n\");\n        }\n    }\n}\n\nvoid freeStudents(StudentList* head) {\n    StudentList temp;\n\n    while(*head != NULL){\n        temp = *head;\n        *head = temp->next;\n        free(temp);\n    }\n}\n",
+    "code": "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n#include \"students.h\"\n\n/* LEVEL NOTES -- Lv 064 -- Decide: is trav needed?\n   Goal: put a new student at the FRONT of the list.\n\n   Nothing is given but the goal and an empty function. Before writing a line, decide what\n   it needs; the first task asks.\n\n   trav is a walker: you need it when the place to work is somewhere along the list. The front\n   is not somewhere along: it is *head, and you already have head. A new node does need temp.\n*/\n\nint main(void) {\n    StudentList head;\n    Student s;\n\n    readStudents(&head);\n    displayStudents(head);\n    scanf(\"%8s %32s %d\", s.studID, s.name, &s.hasPaid);\n    addFront(&head, s);\n    displayStudents(head);\n    freeStudents(&head);\n    return 0;\n}\n\n/* ==========================================\n   --- STUDENT IMPLEMENTATION AREA ---\n   ========================================== */\n\nvoid addFront(StudentList* head, Student s) {\n\n    StudentList temp;\n\n    temp = malloc(sizeof(studNode));\n    if(temp != NULL){\n        temp->data = s;\n        temp->next = *head;\n        *head = temp;\n    }\n}\n\n/* ==========================================\n   --- PROVIDED FUNCTIONS ---\n   ========================================== */\n\nvoid readStudents(StudentList* head) {\n    /*Reads a count, then one \"studID name hasPaid\" per line, in that order.*/\n    StudentList temp;\n    StudentList* trav;\n    Student s;\n    int count, i;\n\n    *head = NULL;\n    trav = head;\n    if(scanf(\"%d\", &count) == 1){\n        for(i = 0; i < count; i++){\n            if(scanf(\"%8s %32s %d\", s.studID, s.name, &s.hasPaid) == 3){\n                temp = malloc(sizeof(studNode));\n                if(temp != NULL){\n                    temp->data = s;\n                    temp->next = NULL;\n                    *trav = temp;\n                    trav = &temp->next;\n                }\n            }\n        }\n    }\n}\n\nvoid displayStudents(StudentList head) {\n    printf(\"Students: \");\n    if(head == NULL){\n        printf(\"(empty)\\n\");\n    }else{\n        for(; head != NULL; head = head->next){\n            printf(\"%s %s%s\", head->data.studID, head->data.name, (head->next != NULL) ? \", \" : \"\\n\");\n        }\n    }\n}\n\nvoid freeStudents(StudentList* head) {\n    StudentList temp;\n\n    while(*head != NULL){\n        temp = *head;\n        *head = temp->next;\n        free(temp);\n    }\n}\n"
+   },
+   {
+    "name": "students",
+    "ext": ".h",
+    "starterCode": "#ifndef STUDENTS_H\n#define STUDENTS_H\n\ntypedef struct {\n    char studID[9];\n    char name[33];\n    int hasPaid; /* 1 if paid, 0 if unpaid */\n} Student;\n\ntypedef struct studNode {\n    Student data;\n    struct studNode* next;\n} studNode, *StudentList;\n\n/* --- PROTOTYPES --- */\nvoid addFront(StudentList* head, Student s);\nvoid readStudents(StudentList* head);\nvoid displayStudents(StudentList head);\nvoid freeStudents(StudentList* head);\n\n#endif\n",
+    "code": "#ifndef STUDENTS_H\n#define STUDENTS_H\n\ntypedef struct {\n    char studID[9];\n    char name[33];\n    int hasPaid; /* 1 if paid, 0 if unpaid */\n} Student;\n\ntypedef struct studNode {\n    Student data;\n    struct studNode* next;\n} studNode, *StudentList;\n\n/* --- PROTOTYPES --- */\nvoid addFront(StudentList* head, Student s);\nvoid readStudents(StudentList* head);\nvoid displayStudents(StudentList head);\nvoid freeStudents(StudentList* head);\n\n#endif\n"
+   }
+  ],
+  "tests": [
+   {
+    "name": "Test 1",
+    "stdin": "3\nS2401 Ana 1\nS2399 Ben 0\nS2410 Carla 1\nS2500 Zed 1\n",
+    "expected": "Students: S2401 Ana, S2399 Ben, S2410 Carla\nStudents: S2500 Zed, S2401 Ana, S2399 Ben, S2410 Carla"
+   },
+   {
+    "name": "Test 2",
+    "stdin": "0\nS1000 Solo 0\n",
+    "expected": "Students: (empty)\nStudents: S1000 Solo"
+   },
+   {
+    "name": "Test 3",
+    "stdin": "1\nS2401 Ana 1\nS2300 Bo 0\n",
+    "expected": "Students: S2401 Ana\nStudents: S2300 Bo, S2401 Ana"
+   }
+  ],
+  "tasks": [
+   {
+    "id": "t1",
+    "title": "Decide: temp? trav?",
+    "instruction": "Decide what <code>addFront</code> needs and declare it. A new node is made here; is there anything to walk to?",
+    "why": "temp holds the node malloc makes until it is linked. No walk is needed: the front is <code>*head</code>.",
+    "file": "main.c",
+    "scope": "addFront",
+    "checks": [
+     {
+      "kind": "has",
+      "text": "StudentList temp;"
+     },
+     {
+      "kind": "not",
+      "text": "StudentList trav;",
+      "say": "The front is <code>*head</code>, which you already have: no walk, so no trav."
+     },
+     {
+      "kind": "not",
+      "text": "StudentList* trav;",
+      "say": "The front is <code>*head</code>, which you already have: no walk, so no trav."
+     }
+    ],
+    "order": "after-previous",
+    "run": null,
+    "pass": "temp yes, trav no. Still incomplete: the node.",
+    "hints": [
+     "One variable: the node being made.",
+     "StudentList temp;",
+     null
+    ]
+   },
+   {
+    "id": "t2",
+    "title": "The node",
+    "instruction": "Make the node with <code>malloc</code>, and open the check that it worked.",
+    "why": "malloc can fail and give NULL; everything after it uses <code>temp-&gt;</code>.",
+    "file": "main.c",
+    "scope": "addFront",
+    "checks": [
+     {
+      "kind": "has",
+      "text": "temp = malloc(sizeof(studNode));",
+      "alts": [
+       "temp = (StudentList)malloc(sizeof(studNode));",
+       "temp = (studNode*)malloc(sizeof(studNode));",
+       "temp = malloc(sizeof(*temp));"
+      ]
+     },
+     {
+      "kind": "has",
+      "text": "if(temp != NULL){"
+     },
+     {
+      "kind": "mistake",
+      "text": "sizeof(StudentList)",
+      "say": "<code>StudentList</code> is a POINTER: room for an address only. The node itself is <code>sizeof(studNode)</code>."
+     }
+    ],
+    "order": "after-previous",
+    "run": null,
+    "pass": "Still incomplete: fill and link.",
+    "hints": [
+     "temp = malloc(sizeof(studNode)); if(temp != NULL){",
+     null,
+     null
+    ]
+   },
+   {
+    "id": "t3",
+    "title": "Fill and link",
+    "instruction": "Put <code>s</code> in the node, point it at the old first node, make it the first. Close the if.",
+    "why": "Link first, then move head: the other order loses the list.",
+    "file": "main.c",
+    "scope": "addFront",
+    "checks": [
+     {
+      "kind": "has",
+      "text": "temp->data = s;"
+     },
+     {
+      "kind": "has",
+      "text": "temp->next = *head;"
+     },
+     {
+      "kind": "has",
+      "text": "*head = temp;"
+     },
+     {
+      "kind": "mistake",
+      "text": "*head = temp; temp->next = *head;",
+      "say": "After <code>*head = temp;</code>, <code>*head</code> IS temp: the node then points at itself and the list is lost. Link first, then move head."
+     },
+     {
+      "kind": "mistake",
+      "text": "; head = temp;",
+      "say": "<code>head</code> is main's address, a copy; changing it does nothing to main. Change what it points at: <code>*head = temp;</code>."
+     }
+    ],
+    "order": "after-previous",
+    "run": null,
+    "pass": "insertFirst, decided rather than copied: temp because a node is made, no trav because the place is head.",
+    "hints": [
+     "temp-&gt;data = s; temp-&gt;next = *head; *head = temp;",
+     null,
+     null
+    ]
+   }
+  ],
+  "taskSettings": {
+   "intro": "",
+   "runChecks": true,
+   "recheck": true,
+   "showAnswerAfter": 3
+  }
+ },
+ {
+  "id": "pg-065",
+  "n": 65,
+  "title": "Lv 065 · Decide: which trav? (looking)",
+  "name": "Decide: which trav? (looking)",
+  "world": 6,
+  "notes": "Goal: member() -- is the number in the list? 1 or 0.\n\nNothing is given but the goal and an empty function. Before writing a line, decide what\nit needs; the first task asks.\n\nTwo walkers exist. LinkedList trav stands ON a node: enough to look. LinkedList* trav stands\non a LINK (the address of a pointer): needed only when a link must change. member changes\nnothing, and head here is the first node itself, not its address.",
+  "boss": false,
+  "memcount": false,
+  "write": [
+   "member"
+  ],
+  "header": "linkedList.h",
+  "reqs": null,
+  "files": [
+   {
+    "name": "main",
+    "ext": ".c",
+    "starterCode": "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n#include \"linkedList.h\"\n\n/* LEVEL NOTES -- Lv 065 -- Decide: which trav? (looking)\n   Goal: member() -- is the number in the list? 1 or 0.\n\n   Nothing is given but the goal and an empty function. Before writing a line, decide what\n   it needs; the first task asks.\n\n   Two walkers exist. LinkedList trav stands ON a node: enough to look. LinkedList* trav stands\n   on a LINK (the address of a pointer): needed only when a link must change. member changes\n   nothing, and head here is the first node itself, not its address.\n*/\n\nint main(void) {\n    LinkedList head;\n    int k, i, x;\n\n    readList(&head);\n    displayList(head);\n    scanf(\"%d\", &k);\n    for(i = 0; i < k; i++){\n        scanf(\"%d\", &x);\n        printf(\"%d: %s\\n\", x, member(head, x) ? \"yes\" : \"no\");\n    }\n    freeList(&head);\n    return 0;\n}\n\n/* ==========================================\n   --- STUDENT IMPLEMENTATION AREA ---\n   ========================================== */\n\nint member(LinkedList head, int data) {\n\n}\n\n/* ==========================================\n   --- PROVIDED FUNCTIONS ---\n   ========================================== */\n\nvoid readList(LinkedList* head) {\n    /*Reads a count, then that many numbers, and puts them in the list in that order.*/\n    LinkedList temp;\n    LinkedList* trav;\n    int count, i, value;\n\n    *head = NULL;\n    trav = head;\n    if(scanf(\"%d\", &count) == 1){\n        for(i = 0; i < count; i++){\n            if(scanf(\"%d\", &value) == 1){\n                temp = malloc(sizeof(node));\n                if(temp != NULL){\n                    temp->data = value;\n                    temp->next = NULL;\n                    *trav = temp;\n                    trav = &temp->next;\n                }\n            }\n        }\n    }\n}\n\nvoid displayList(LinkedList head) {\n    /*SESE: an if-else for the empty list instead of an early return.*/\n    printf(\"List: \");\n    if(head == NULL){\n        printf(\"(empty)\\n\");\n    }else{\n        for(; head != NULL; head = head->next){\n            printf(\"%d%s\", head->data, (head->next != NULL) ? \", \" : \"\\n\");\n        }\n    }\n}\n\nvoid freeList(LinkedList* head) {\n    /*Deletes every node, one at a time from the front. When done, *head is NULL.*/\n    LinkedList temp;\n\n    while(*head != NULL){\n        temp = *head;\n        *head = temp->next;\n        free(temp);\n    }\n}\n",
+    "code": "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n#include \"linkedList.h\"\n\n/* LEVEL NOTES -- Lv 065 -- Decide: which trav? (looking)\n   Goal: member() -- is the number in the list? 1 or 0.\n\n   Nothing is given but the goal and an empty function. Before writing a line, decide what\n   it needs; the first task asks.\n\n   Two walkers exist. LinkedList trav stands ON a node: enough to look. LinkedList* trav stands\n   on a LINK (the address of a pointer): needed only when a link must change. member changes\n   nothing, and head here is the first node itself, not its address.\n*/\n\nint main(void) {\n    LinkedList head;\n    int k, i, x;\n\n    readList(&head);\n    displayList(head);\n    scanf(\"%d\", &k);\n    for(i = 0; i < k; i++){\n        scanf(\"%d\", &x);\n        printf(\"%d: %s\\n\", x, member(head, x) ? \"yes\" : \"no\");\n    }\n    freeList(&head);\n    return 0;\n}\n\n/* ==========================================\n   --- STUDENT IMPLEMENTATION AREA ---\n   ========================================== */\n\nint member(LinkedList head, int data) {\n\n    LinkedList trav;\n\n    for(trav = head; trav != NULL && trav->data != data; trav = trav->next){}\n\n    return (trav == NULL) ? 0 : 1;\n}\n\n/* ==========================================\n   --- PROVIDED FUNCTIONS ---\n   ========================================== */\n\nvoid readList(LinkedList* head) {\n    /*Reads a count, then that many numbers, and puts them in the list in that order.*/\n    LinkedList temp;\n    LinkedList* trav;\n    int count, i, value;\n\n    *head = NULL;\n    trav = head;\n    if(scanf(\"%d\", &count) == 1){\n        for(i = 0; i < count; i++){\n            if(scanf(\"%d\", &value) == 1){\n                temp = malloc(sizeof(node));\n                if(temp != NULL){\n                    temp->data = value;\n                    temp->next = NULL;\n                    *trav = temp;\n                    trav = &temp->next;\n                }\n            }\n        }\n    }\n}\n\nvoid displayList(LinkedList head) {\n    /*SESE: an if-else for the empty list instead of an early return.*/\n    printf(\"List: \");\n    if(head == NULL){\n        printf(\"(empty)\\n\");\n    }else{\n        for(; head != NULL; head = head->next){\n            printf(\"%d%s\", head->data, (head->next != NULL) ? \", \" : \"\\n\");\n        }\n    }\n}\n\nvoid freeList(LinkedList* head) {\n    /*Deletes every node, one at a time from the front. When done, *head is NULL.*/\n    LinkedList temp;\n\n    while(*head != NULL){\n        temp = *head;\n        *head = temp->next;\n        free(temp);\n    }\n}\n"
+   },
+   {
+    "name": "linkedList",
+    "ext": ".h",
+    "starterCode": "#ifndef LINKEDLIST_H\n#define LINKEDLIST_H\n\ntypedef struct node {\n    int data;\n    struct node* next;\n} node, *LinkedList;\n\n/* --- PROTOTYPES --- */\nint member(LinkedList head, int data);\nvoid readList(LinkedList* head);\nvoid displayList(LinkedList head);\nvoid freeList(LinkedList* head);\n\n#endif\n",
+    "code": "#ifndef LINKEDLIST_H\n#define LINKEDLIST_H\n\ntypedef struct node {\n    int data;\n    struct node* next;\n} node, *LinkedList;\n\n/* --- PROTOTYPES --- */\nint member(LinkedList head, int data);\nvoid readList(LinkedList* head);\nvoid displayList(LinkedList head);\nvoid freeList(LinkedList* head);\n\n#endif\n"
+   }
+  ],
+  "tests": [
+   {
+    "name": "Test 1",
+    "stdin": "3\n4 8 15\n3\n8 5 15\n",
+    "expected": "List: 4, 8, 15\n8: yes\n5: no\n15: yes"
+   },
+   {
+    "name": "Test 2",
+    "stdin": "0\n1\n3\n",
+    "expected": "List: (empty)\n3: no"
+   },
+   {
+    "name": "Test 3",
+    "stdin": "2\n1 2\n2\n2 1\n",
+    "expected": "List: 1, 2\n2: yes\n1: yes"
+   }
+  ],
+  "tasks": [
+   {
+    "id": "t1",
+    "title": "Decide: which trav?",
+    "instruction": "Declare the walker <code>member</code> needs. It only looks: which kind of trav is that?",
+    "why": "A plain walker stands on the nodes, which is all looking needs.",
+    "file": "main.c",
+    "scope": "member",
+    "checks": [
+     {
+      "kind": "has",
+      "text": "LinkedList trav;"
+     },
+     {
+      "kind": "not",
+      "text": "LinkedList* trav;",
+      "say": "member only LOOKS: it changes no link. trav² (the address of a link) is for linking or unlinking. Here <code>head</code> is the first node itself, not its address, and a plain walker is all you need: <code>LinkedList trav;</code>."
+     },
+     {
+      "kind": "not",
+      "text": "LinkedList temp;",
+      "say": "Nothing is made or freed: no temp."
+     }
+    ],
+    "order": "after-previous",
+    "run": null,
+    "pass": "A plain walker: nothing changes, so nothing needs a link's address. Still incomplete: the search.",
+    "hints": [
+     "Looking needs the nodes, not the links.",
+     "LinkedList trav;",
+     null
+    ]
+   },
+   {
+    "id": "t2",
+    "title": "The search",
+    "instruction": "Walk while there is a node AND it is not the one you want. Empty body.",
+    "why": "The loop stops on the match, or at NULL when there is none.",
+    "file": "main.c",
+    "scope": "member",
+    "checks": [
+     {
+      "kind": "has",
+      "text": "for(trav = head; trav != NULL && trav->data != data; trav = trav->next){}",
+      "alts": [
+       "for(trav = head; trav != NULL && trav->data != data; trav = trav->next);"
+      ]
+     },
+     {
+      "kind": "mistake",
+      "text": "trav->data != data && trav != NULL",
+      "say": "Ask \"is there a node?\" FIRST: <code>&amp;&amp;</code> stops at the first false, so <code>trav != NULL</code> must guard <code>trav-&gt;data</code>."
+     }
+    ],
+    "order": "after-previous",
+    "run": null,
+    "pass": "Still incomplete: the answer.",
+    "hints": [
+     "for(trav = head; trav != NULL &amp;&amp; trav-&gt;data != data; trav = trav-&gt;next){}",
+     null,
+     null
+    ]
+   },
+   {
+    "id": "t3",
+    "title": "The answer",
+    "instruction": "One return: <code>0</code> when trav is <code>NULL</code>, else <code>1</code>.",
+    "why": "trav already holds the answer: NULL means the search found nothing.",
+    "file": "main.c",
+    "scope": "member",
+    "checks": [
+     {
+      "kind": "has",
+      "text": "return (trav == NULL) ? 0 : 1;",
+      "alts": [
+       "return trav == NULL ? 0 : 1;",
+       "return (trav != NULL) ? 1 : 0;",
+       "return trav != NULL ? 1 : 0;"
+      ]
+     },
+     {
+      "kind": "mistake",
+      "text": "(trav == NULL) ? 1 : 0",
+      "say": "Backwards: trav is NULL when the search found NOTHING. NULL gives 0."
+     }
+    ],
+    "order": "after-previous",
+    "run": null,
+    "pass": "member(), decided: a plain walker, because it only looks.",
+    "hints": [
+     "return (trav == NULL) ? 0 : 1;",
+     null,
+     null
+    ]
+   }
+  ],
+  "taskSettings": {
+   "intro": "",
+   "runChecks": true,
+   "recheck": true,
+   "showAnswerAfter": 3
+  }
+ },
+ {
+  "id": "pg-066",
+  "n": 66,
+  "title": "Lv 066 · Decide: which trav? (linking)",
+  "name": "Decide: which trav? (linking)",
+  "world": 6,
+  "notes": "Goal: insertLast -- put a number at the END of the list.\n\nNothing is given but the goal and an empty function. Before writing a line, decide what\nit needs; the first task asks.\n\nThis time a link changes: the NULL in the last node (or main's head, when the list is empty)\nmust point at the new node. Changing a pointer needs its address. And where does the walk\nstop: on the last node, or on the NULL after it?",
+  "boss": false,
+  "memcount": false,
+  "write": [
+   "insertLast"
+  ],
+  "header": "linkedList.h",
+  "reqs": null,
+  "files": [
+   {
+    "name": "main",
+    "ext": ".c",
+    "starterCode": "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n#include \"linkedList.h\"\n\n/* LEVEL NOTES -- Lv 066 -- Decide: which trav? (linking)\n   Goal: insertLast -- put a number at the END of the list.\n\n   Nothing is given but the goal and an empty function. Before writing a line, decide what\n   it needs; the first task asks.\n\n   This time a link changes: the NULL in the last node (or main's head, when the list is empty)\n   must point at the new node. Changing a pointer needs its address. And where does the walk\n   stop: on the last node, or on the NULL after it?\n*/\n\nint main(void) {\n    LinkedList head;\n    int m, i, value;\n\n    readList(&head);\n    displayList(head);\n    scanf(\"%d\", &m);\n    for(i = 0; i < m; i++){\n        scanf(\"%d\", &value);\n        insertLast(&head, value);\n    }\n    displayList(head);\n    freeList(&head);\n    return 0;\n}\n\n/* ==========================================\n   --- STUDENT IMPLEMENTATION AREA ---\n   ========================================== */\n\nvoid insertLast(LinkedList* head, int data) {\n\n}\n\n/* ==========================================\n   --- PROVIDED FUNCTIONS ---\n   ========================================== */\n\nvoid readList(LinkedList* head) {\n    /*Reads a count, then that many numbers, and puts them in the list in that order.*/\n    LinkedList temp;\n    LinkedList* trav;\n    int count, i, value;\n\n    *head = NULL;\n    trav = head;\n    if(scanf(\"%d\", &count) == 1){\n        for(i = 0; i < count; i++){\n            if(scanf(\"%d\", &value) == 1){\n                temp = malloc(sizeof(node));\n                if(temp != NULL){\n                    temp->data = value;\n                    temp->next = NULL;\n                    *trav = temp;\n                    trav = &temp->next;\n                }\n            }\n        }\n    }\n}\n\nvoid displayList(LinkedList head) {\n    /*SESE: an if-else for the empty list instead of an early return.*/\n    printf(\"List: \");\n    if(head == NULL){\n        printf(\"(empty)\\n\");\n    }else{\n        for(; head != NULL; head = head->next){\n            printf(\"%d%s\", head->data, (head->next != NULL) ? \", \" : \"\\n\");\n        }\n    }\n}\n\nvoid freeList(LinkedList* head) {\n    /*Deletes every node, one at a time from the front. When done, *head is NULL.*/\n    LinkedList temp;\n\n    while(*head != NULL){\n        temp = *head;\n        *head = temp->next;\n        free(temp);\n    }\n}\n",
+    "code": "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n#include \"linkedList.h\"\n\n/* LEVEL NOTES -- Lv 066 -- Decide: which trav? (linking)\n   Goal: insertLast -- put a number at the END of the list.\n\n   Nothing is given but the goal and an empty function. Before writing a line, decide what\n   it needs; the first task asks.\n\n   This time a link changes: the NULL in the last node (or main's head, when the list is empty)\n   must point at the new node. Changing a pointer needs its address. And where does the walk\n   stop: on the last node, or on the NULL after it?\n*/\n\nint main(void) {\n    LinkedList head;\n    int m, i, value;\n\n    readList(&head);\n    displayList(head);\n    scanf(\"%d\", &m);\n    for(i = 0; i < m; i++){\n        scanf(\"%d\", &value);\n        insertLast(&head, value);\n    }\n    displayList(head);\n    freeList(&head);\n    return 0;\n}\n\n/* ==========================================\n   --- STUDENT IMPLEMENTATION AREA ---\n   ========================================== */\n\nvoid insertLast(LinkedList* head, int data) {\n\n    LinkedList temp;\n    LinkedList* trav;\n\n    for(trav = head; *trav != NULL; trav = &(*trav)->next){}\n    temp = malloc(sizeof(node));\n    if(temp != NULL){\n        temp->data = data;\n        temp->next = *trav;\n        *trav = temp;\n    }\n}\n\n/* ==========================================\n   --- PROVIDED FUNCTIONS ---\n   ========================================== */\n\nvoid readList(LinkedList* head) {\n    /*Reads a count, then that many numbers, and puts them in the list in that order.*/\n    LinkedList temp;\n    LinkedList* trav;\n    int count, i, value;\n\n    *head = NULL;\n    trav = head;\n    if(scanf(\"%d\", &count) == 1){\n        for(i = 0; i < count; i++){\n            if(scanf(\"%d\", &value) == 1){\n                temp = malloc(sizeof(node));\n                if(temp != NULL){\n                    temp->data = value;\n                    temp->next = NULL;\n                    *trav = temp;\n                    trav = &temp->next;\n                }\n            }\n        }\n    }\n}\n\nvoid displayList(LinkedList head) {\n    /*SESE: an if-else for the empty list instead of an early return.*/\n    printf(\"List: \");\n    if(head == NULL){\n        printf(\"(empty)\\n\");\n    }else{\n        for(; head != NULL; head = head->next){\n            printf(\"%d%s\", head->data, (head->next != NULL) ? \", \" : \"\\n\");\n        }\n    }\n}\n\nvoid freeList(LinkedList* head) {\n    /*Deletes every node, one at a time from the front. When done, *head is NULL.*/\n    LinkedList temp;\n\n    while(*head != NULL){\n        temp = *head;\n        *head = temp->next;\n        free(temp);\n    }\n}\n"
+   },
+   {
+    "name": "linkedList",
+    "ext": ".h",
+    "starterCode": "#ifndef LINKEDLIST_H\n#define LINKEDLIST_H\n\ntypedef struct node {\n    int data;\n    struct node* next;\n} node, *LinkedList;\n\n/* --- PROTOTYPES --- */\nvoid insertLast(LinkedList* head, int data);\nvoid readList(LinkedList* head);\nvoid displayList(LinkedList head);\nvoid freeList(LinkedList* head);\n\n#endif\n",
+    "code": "#ifndef LINKEDLIST_H\n#define LINKEDLIST_H\n\ntypedef struct node {\n    int data;\n    struct node* next;\n} node, *LinkedList;\n\n/* --- PROTOTYPES --- */\nvoid insertLast(LinkedList* head, int data);\nvoid readList(LinkedList* head);\nvoid displayList(LinkedList head);\nvoid freeList(LinkedList* head);\n\n#endif\n"
+   }
+  ],
+  "tests": [
+   {
+    "name": "Test 1",
+    "stdin": "2\n4 8\n2\n15 16\n",
+    "expected": "List: 4, 8\nList: 4, 8, 15, 16"
+   },
+   {
+    "name": "Test 2",
+    "stdin": "0\n3\n1 2 3\n",
+    "expected": "List: (empty)\nList: 1, 2, 3"
+   },
+   {
+    "name": "Test 3",
+    "stdin": "1\n5\n1\n6\n",
+    "expected": "List: 5\nList: 5, 6"
+   }
+  ],
+  "tasks": [
+   {
+    "id": "t1",
+    "title": "Decide: which trav?",
+    "instruction": "Declare what <code>insertLast</code> needs: <code>temp</code>, then the walker. A link will change: which trav is that?",
+    "why": "The new node is linked by CHANGING a pointer, so trav must hold that pointer's address.",
+    "file": "main.c",
+    "scope": "insertLast",
+    "checks": [
+     {
+      "kind": "has",
+      "text": "LinkedList temp;"
+     },
+     {
+      "kind": "has",
+      "text": "LinkedList* trav;"
+     },
+     {
+      "kind": "mistake",
+      "text": "LinkedList trav;",
+      "say": "A plain walker stands on a node and can't change the link that led to it, and on an empty list there is no node at all. The link to change is a pointer: hold its address, <code>LinkedList* trav;</code>."
+     }
+    ],
+    "order": "after-previous",
+    "run": null,
+    "pass": "temp for the new node, trav² for the link. Still incomplete: the walk.",
+    "hints": [
+     "A node is made, and a link changes.",
+     "LinkedList temp; LinkedList* trav;",
+     null
+    ]
+   },
+   {
+    "id": "t2",
+    "title": "Decide: which stop?",
+    "instruction": "Walk trav to the NULL at the end. Empty body.",
+    "why": "The NULL at the end IS the link to change. Stopping on it also works on an empty list: trav is then head itself.",
+    "file": "main.c",
+    "scope": "insertLast",
+    "checks": [
+     {
+      "kind": "has",
+      "text": "for(trav = head; *trav != NULL; trav = &(*trav)->next){}",
+      "alts": [
+       "for(trav = head; *trav != NULL; trav = &(*trav)->next);"
+      ]
+     },
+     {
+      "kind": "mistake",
+      "text": "; trav != NULL",
+      "say": "trav is never NULL: it holds the address of some pointer. Ask whether that pointer is NULL: <code>*trav != NULL</code>."
+     },
+     {
+      "kind": "mistake",
+      "text": "(trav != NULL",
+      "say": "trav is never NULL: it holds the address of some pointer. Ask whether that pointer is NULL: <code>*trav != NULL</code>."
+     },
+     {
+      "kind": "mistake",
+      "text": "trav = (*trav)->next",
+      "say": "<code>(*trav)-&gt;next</code> is a node pointer, but trav holds the address of a POINTER. Take the address of that next field: <code>&amp;(*trav)-&gt;next</code>."
+     },
+     {
+      "kind": "mistake",
+      "text": "(*trav)->next != NULL",
+      "say": "That stops ON the last node's link (deleteLast's stop, level 67), and on an empty list <code>(*trav)-&gt;next</code> reads through NULL. To insert, go one further: to the NULL itself, <code>*trav != NULL</code>."
+     }
+    ],
+    "order": "after-previous",
+    "run": null,
+    "pass": "Still incomplete: the node.",
+    "hints": [
+     "for(trav = head; *trav != NULL; trav = &amp;(*trav)-&gt;next){}",
+     null,
+     null
+    ]
+   },
+   {
+    "id": "t3",
+    "title": "The node",
+    "instruction": "Make the node and open the check that malloc worked.",
+    "why": "malloc can give NULL.",
+    "file": "main.c",
+    "scope": "insertLast",
+    "checks": [
+     {
+      "kind": "has",
+      "text": "temp = malloc(sizeof(node));",
+      "alts": [
+       "temp = (LinkedList)malloc(sizeof(node));",
+       "temp = (node*)malloc(sizeof(node));",
+       "temp = malloc(sizeof(*temp));"
+      ]
+     },
+     {
+      "kind": "has",
+      "text": "if(temp != NULL){"
+     },
+     {
+      "kind": "mistake",
+      "text": "sizeof(LinkedList)",
+      "say": "<code>LinkedList</code> is a POINTER: room for an address only. The node itself is <code>sizeof(node)</code>."
+     }
+    ],
+    "order": "after-previous",
+    "run": null,
+    "pass": "Still incomplete: link it at *trav.",
+    "hints": [
+     "temp = malloc(sizeof(node)); if(temp != NULL){",
+     null,
+     null
+    ]
+   },
+   {
+    "id": "t4",
+    "title": "Link at *trav",
+    "instruction": "Fill the node, point it at <code>*trav</code> (NULL here), and make the link at <code>*trav</code> lead to it. Close the if.",
+    "why": "The same two linking lines as insertFirst and insertSorted, at the link trav found.",
+    "file": "main.c",
+    "scope": "insertLast",
+    "checks": [
+     {
+      "kind": "has",
+      "text": "temp->data = data;"
+     },
+     {
+      "kind": "has",
+      "text": "temp->next = *trav;",
+      "alts": [
+       "temp->next = NULL;"
+      ]
+     },
+     {
+      "kind": "has",
+      "text": "*trav = temp;"
+     },
+     {
+      "kind": "mistake",
+      "text": "*trav = temp; temp->next = *trav;",
+      "say": "After <code>*trav = temp;</code>, <code>*trav</code> IS temp: the node points at itself. Point the node first, then the link."
+     },
+     {
+      "kind": "mistake",
+      "text": "; trav = temp;",
+      "say": "<code>trav = temp</code> moves the walker (and is the wrong type). Change the link it holds: <code>*trav = temp;</code>."
+     }
+    ],
+    "order": "after-previous",
+    "run": null,
+    "pass": "insertLast, decided: trav² because a link changes, and the stop on the NULL itself.",
+    "hints": [
+     "temp-&gt;data = data; temp-&gt;next = *trav; *trav = temp;",
+     null,
+     null
+    ]
+   }
+  ],
+  "taskSettings": {
+   "intro": "",
+   "runChecks": true,
+   "recheck": true,
+   "showAnswerAfter": 3
+  }
+ },
+ {
+  "id": "pg-067",
+  "n": 67,
+  "title": "Lv 067 · Decide: which stop?",
+  "name": "Decide: which stop?",
+  "world": 6,
+  "notes": "Goal: deleteLast -- take the last node off, as many times as main asks.\n\nNothing is given but the goal and an empty function. Before writing a line, decide what\nit needs; the first task asks.\n\nLevel 66 walked to the NULL at the end. Here that is too far: the link to cut is the one that\nleads TO the last node, and the node to free is the one it leads to. Which condition stops\nthere? And is temp needed, when *trav already holds the node? The memory counter is on: main prints how many nodes are still in memory.",
+  "boss": false,
+  "memcount": true,
+  "write": [
+   "deleteLast"
+  ],
+  "header": "linkedList.h",
+  "reqs": null,
+  "files": [
+   {
+    "name": "main",
+    "ext": ".c",
+    "starterCode": "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n#include \"linkedList.h\"\n\n/* LEVEL NOTES -- Lv 067 -- Decide: which stop?\n   Goal: deleteLast -- take the last node off, as many times as main asks.\n\n   Nothing is given but the goal and an empty function. Before writing a line, decide what\n   it needs; the first task asks.\n\n   Level 66 walked to the NULL at the end. Here that is too far: the link to cut is the one that\n   leads TO the last node, and the node to free is the one it leads to. Which condition stops\n   there? And is temp needed, when *trav already holds the node? The memory counter is on: main prints how many nodes are still in memory.\n*/\n\n/* The memory counter (read LEVEL NOTES): every malloc adds one node, every free takes one\n   away, and main prints what is left at the end. A node you forget to free shows up there. */\nstatic int nodesInMemory = 0;\nstatic void* countedMalloc(size_t n){ void* p = malloc(n); if(p != NULL){ nodesInMemory++; } return p; }\nstatic void countedFree(void* p){ if(p != NULL){ nodesInMemory--; } free(p); }\n#define malloc(n) countedMalloc(n)\n#define free(p) countedFree(p)\n\nint main(void) {\n    LinkedList head;\n    int times, i;\n\n    readList(&head);\n    displayList(head);\n    scanf(\"%d\", &times);\n    for(i = 0; i < times; i++){\n        deleteLast(&head);\n        displayList(head);\n    }\n    printf(\"Nodes in memory: %d\\n\", nodesInMemory);\n    freeList(&head);\n    printf(\"Nodes still in memory: %d\\n\", nodesInMemory);\n    return 0;\n}\n\n/* ==========================================\n   --- STUDENT IMPLEMENTATION AREA ---\n   ========================================== */\n\nvoid deleteLast(LinkedList* head) {\n\n}\n\n/* ==========================================\n   --- PROVIDED FUNCTIONS ---\n   ========================================== */\n\nvoid readList(LinkedList* head) {\n    /*Reads a count, then that many numbers, and puts them in the list in that order.*/\n    LinkedList temp;\n    LinkedList* trav;\n    int count, i, value;\n\n    *head = NULL;\n    trav = head;\n    if(scanf(\"%d\", &count) == 1){\n        for(i = 0; i < count; i++){\n            if(scanf(\"%d\", &value) == 1){\n                temp = malloc(sizeof(node));\n                if(temp != NULL){\n                    temp->data = value;\n                    temp->next = NULL;\n                    *trav = temp;\n                    trav = &temp->next;\n                }\n            }\n        }\n    }\n}\n\nvoid displayList(LinkedList head) {\n    /*SESE: an if-else for the empty list instead of an early return.*/\n    printf(\"List: \");\n    if(head == NULL){\n        printf(\"(empty)\\n\");\n    }else{\n        for(; head != NULL; head = head->next){\n            printf(\"%d%s\", head->data, (head->next != NULL) ? \", \" : \"\\n\");\n        }\n    }\n}\n\nvoid freeList(LinkedList* head) {\n    /*Deletes every node, one at a time from the front. When done, *head is NULL.*/\n    LinkedList temp;\n\n    while(*head != NULL){\n        temp = *head;\n        *head = temp->next;\n        free(temp);\n    }\n}\n",
+    "code": "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n#include \"linkedList.h\"\n\n/* LEVEL NOTES -- Lv 067 -- Decide: which stop?\n   Goal: deleteLast -- take the last node off, as many times as main asks.\n\n   Nothing is given but the goal and an empty function. Before writing a line, decide what\n   it needs; the first task asks.\n\n   Level 66 walked to the NULL at the end. Here that is too far: the link to cut is the one that\n   leads TO the last node, and the node to free is the one it leads to. Which condition stops\n   there? And is temp needed, when *trav already holds the node? The memory counter is on: main prints how many nodes are still in memory.\n*/\n\n/* The memory counter (read LEVEL NOTES): every malloc adds one node, every free takes one\n   away, and main prints what is left at the end. A node you forget to free shows up there. */\nstatic int nodesInMemory = 0;\nstatic void* countedMalloc(size_t n){ void* p = malloc(n); if(p != NULL){ nodesInMemory++; } return p; }\nstatic void countedFree(void* p){ if(p != NULL){ nodesInMemory--; } free(p); }\n#define malloc(n) countedMalloc(n)\n#define free(p) countedFree(p)\n\nint main(void) {\n    LinkedList head;\n    int times, i;\n\n    readList(&head);\n    displayList(head);\n    scanf(\"%d\", &times);\n    for(i = 0; i < times; i++){\n        deleteLast(&head);\n        displayList(head);\n    }\n    printf(\"Nodes in memory: %d\\n\", nodesInMemory);\n    freeList(&head);\n    printf(\"Nodes still in memory: %d\\n\", nodesInMemory);\n    return 0;\n}\n\n/* ==========================================\n   --- STUDENT IMPLEMENTATION AREA ---\n   ========================================== */\n\nvoid deleteLast(LinkedList* head) {\n\n    LinkedList* trav;\n\n    if(*head != NULL){\n        for(trav = head; (*trav)->next != NULL; trav = &(*trav)->next){}\n        free(*trav);\n        *trav = NULL;\n    }\n}\n\n/* ==========================================\n   --- PROVIDED FUNCTIONS ---\n   ========================================== */\n\nvoid readList(LinkedList* head) {\n    /*Reads a count, then that many numbers, and puts them in the list in that order.*/\n    LinkedList temp;\n    LinkedList* trav;\n    int count, i, value;\n\n    *head = NULL;\n    trav = head;\n    if(scanf(\"%d\", &count) == 1){\n        for(i = 0; i < count; i++){\n            if(scanf(\"%d\", &value) == 1){\n                temp = malloc(sizeof(node));\n                if(temp != NULL){\n                    temp->data = value;\n                    temp->next = NULL;\n                    *trav = temp;\n                    trav = &temp->next;\n                }\n            }\n        }\n    }\n}\n\nvoid displayList(LinkedList head) {\n    /*SESE: an if-else for the empty list instead of an early return.*/\n    printf(\"List: \");\n    if(head == NULL){\n        printf(\"(empty)\\n\");\n    }else{\n        for(; head != NULL; head = head->next){\n            printf(\"%d%s\", head->data, (head->next != NULL) ? \", \" : \"\\n\");\n        }\n    }\n}\n\nvoid freeList(LinkedList* head) {\n    /*Deletes every node, one at a time from the front. When done, *head is NULL.*/\n    LinkedList temp;\n\n    while(*head != NULL){\n        temp = *head;\n        *head = temp->next;\n        free(temp);\n    }\n}\n"
+   },
+   {
+    "name": "linkedList",
+    "ext": ".h",
+    "starterCode": "#ifndef LINKEDLIST_H\n#define LINKEDLIST_H\n\ntypedef struct node {\n    int data;\n    struct node* next;\n} node, *LinkedList;\n\n/* --- PROTOTYPES --- */\nvoid deleteLast(LinkedList* head);\nvoid readList(LinkedList* head);\nvoid displayList(LinkedList head);\nvoid freeList(LinkedList* head);\n\n#endif\n",
+    "code": "#ifndef LINKEDLIST_H\n#define LINKEDLIST_H\n\ntypedef struct node {\n    int data;\n    struct node* next;\n} node, *LinkedList;\n\n/* --- PROTOTYPES --- */\nvoid deleteLast(LinkedList* head);\nvoid readList(LinkedList* head);\nvoid displayList(LinkedList head);\nvoid freeList(LinkedList* head);\n\n#endif\n"
+   }
+  ],
+  "tests": [
+   {
+    "name": "Test 1",
+    "stdin": "3\n4 8 15\n2\n",
+    "expected": "List: 4, 8, 15\nList: 4, 8\nList: 4\nNodes in memory: 1\nNodes still in memory: 0"
+   },
+   {
+    "name": "Test 2",
+    "stdin": "1\n9\n1\n",
+    "expected": "List: 9\nList: (empty)\nNodes in memory: 0\nNodes still in memory: 0"
+   },
+   {
+    "name": "Test 3",
+    "stdin": "2\n1 2\n3\n",
+    "expected": "List: 1, 2\nList: 1\nList: (empty)\nList: (empty)\nNodes in memory: 0\nNodes still in memory: 0"
+   },
+   {
+    "name": "Test 4",
+    "stdin": "0\n1\n",
+    "expected": "List: (empty)\nList: (empty)\nNodes in memory: 0\nNodes still in memory: 0"
+   }
+  ],
+  "tasks": [
+   {
+    "id": "t1",
+    "title": "Decide: which trav?",
+    "instruction": "Declare the walker. The link that leads to the last node must become NULL: which trav?",
+    "why": "A link changes, so trav holds a link's address. temp is not needed: <code>*trav</code> is the node itself, and nothing after it has to be kept.",
+    "file": "main.c",
+    "scope": "deleteLast",
+    "checks": [
+     {
+      "kind": "has",
+      "text": "LinkedList* trav;"
+     },
+     {
+      "kind": "mistake",
+      "text": "LinkedList trav;",
+      "say": "The link that led to the last node must become NULL. Changing a pointer needs its address: <code>LinkedList* trav;</code>."
+     }
+    ],
+    "order": "after-previous",
+    "run": null,
+    "pass": "Still incomplete: the guard.",
+    "hints": [
+     "LinkedList* trav;",
+     null,
+     null
+    ]
+   },
+   {
+    "id": "t2",
+    "title": "The guard",
+    "instruction": "Only go on when the list has a node.",
+    "why": "An empty list has no last node, and the stop below reads <code>(*trav)-&gt;next</code>.",
+    "file": "main.c",
+    "scope": "deleteLast",
+    "checks": [
+     {
+      "kind": "has",
+      "text": "if(*head != NULL){"
+     },
+     {
+      "kind": "mistake",
+      "text": "(head != NULL",
+      "say": "<code>head</code> is the address of main's pointer, never NULL. Ask about the pointer: <code>*head</code>."
+     }
+    ],
+    "order": "after-previous",
+    "run": null,
+    "pass": "Still incomplete: the walk.",
+    "hints": [
+     "if(*head != NULL){",
+     null,
+     null
+    ]
+   },
+   {
+    "id": "t3",
+    "title": "Decide: which stop?",
+    "instruction": "Walk trav to the link that leads to the LAST node. Empty body.",
+    "why": "The last node is the one whose <code>next</code> is NULL. Keep going while the node <code>*trav</code> leads to still has a next.",
+    "file": "main.c",
+    "scope": "deleteLast",
+    "checks": [
+     {
+      "kind": "has",
+      "text": "for(trav = head; (*trav)->next != NULL; trav = &(*trav)->next){}",
+      "alts": [
+       "for(trav = head; (*trav)->next != NULL; trav = &(*trav)->next);"
+      ]
+     },
+     {
+      "kind": "mistake",
+      "text": "trav = (*trav)->next",
+      "say": "<code>(*trav)-&gt;next</code> is a node pointer, but trav holds the address of a POINTER. Take the address of that next field: <code>&amp;(*trav)-&gt;next</code>."
+     },
+     {
+      "kind": "mistake",
+      "text": "head; *trav != NULL;",
+      "say": "That walks past the last node to the NULL after it: nothing there to free, and the link to cut is behind you. Stop one earlier: <code>(*trav)-&gt;next != NULL</code>."
+     }
+    ],
+    "order": "after-previous",
+    "run": null,
+    "pass": "Still incomplete: free it and cut the link.",
+    "hints": [
+     "Ask about the node ahead: (*trav)-&gt;next.",
+     "for(trav = head; (*trav)-&gt;next != NULL; trav = &amp;(*trav)-&gt;next){}",
+     null
+    ]
+   },
+   {
+    "id": "t4",
+    "title": "Free and cut",
+    "instruction": "Free the last node, then make the link that led to it NULL. Close the if.",
+    "why": "The link still holds the freed node's address until it is cut: it becomes the new end.",
+    "file": "main.c",
+    "scope": "deleteLast",
+    "checks": [
+     {
+      "kind": "has",
+      "text": "free(*trav);"
+     },
+     {
+      "kind": "has",
+      "text": "*trav = NULL;"
+     },
+     {
+      "kind": "mistake",
+      "text": "*trav = NULL; free(*trav);",
+      "say": "Cutting first loses the node: <code>free(*trav)</code> then frees NULL and the node leaks (the counter shows it). Free first, then cut."
+     },
+     {
+      "kind": "mistake",
+      "text": "free(trav);",
+      "say": "trav is the address of a next FIELD (or of head), not something malloc gave. Free the node: <code>free(*trav);</code>."
+     }
+    ],
+    "order": "after-previous",
+    "run": null,
+    "pass": "deleteLast, decided: the stop asks about the node ahead, and no temp is needed.",
+    "hints": [
+     "free(*trav); *trav = NULL;",
+     null,
+     null
+    ]
+   }
+  ],
+  "taskSettings": {
+   "intro": "",
+   "runChecks": true,
+   "recheck": true,
+   "showAnswerAfter": 3
+  }
+ },
+ {
+  "id": "pg-068",
+  "n": 68,
+  "title": "Lv 068 · Decide: move or stay?",
+  "name": "Decide: move or stay?",
+  "world": 6,
+  "notes": "Goal: delete every number greater than x.\n\nNothing is given but the goal and an empty function. Before writing a line, decide what\nit needs; the first task asks.\n\nAfter a delete, *trav already leads to the node that came next. Does trav move then, or stay?\nAnd who moves it: the loop's header, or the body? The memory counter is on: main prints how many nodes are still in memory.",
+  "boss": false,
+  "memcount": true,
+  "write": [
+   "deleteAbove"
+  ],
+  "header": "linkedList.h",
+  "reqs": null,
+  "files": [
+   {
+    "name": "main",
+    "ext": ".c",
+    "starterCode": "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n#include \"linkedList.h\"\n\n/* LEVEL NOTES -- Lv 068 -- Decide: move or stay?\n   Goal: delete every number greater than x.\n\n   Nothing is given but the goal and an empty function. Before writing a line, decide what\n   it needs; the first task asks.\n\n   After a delete, *trav already leads to the node that came next. Does trav move then, or stay?\n   And who moves it: the loop's header, or the body? The memory counter is on: main prints how many nodes are still in memory.\n*/\n\n/* The memory counter (read LEVEL NOTES): every malloc adds one node, every free takes one\n   away, and main prints what is left at the end. A node you forget to free shows up there. */\nstatic int nodesInMemory = 0;\nstatic void* countedMalloc(size_t n){ void* p = malloc(n); if(p != NULL){ nodesInMemory++; } return p; }\nstatic void countedFree(void* p){ if(p != NULL){ nodesInMemory--; } free(p); }\n#define malloc(n) countedMalloc(n)\n#define free(p) countedFree(p)\n\nint main(void) {\n    LinkedList head;\n    int x;\n\n    readList(&head);\n    scanf(\"%d\", &x);\n    displayList(head);\n    printf(\"Delete above %d\\n\", x);\n    deleteAbove(&head, x);\n    displayList(head);\n    printf(\"Nodes in memory: %d\\n\", nodesInMemory);\n    freeList(&head);\n    printf(\"Nodes still in memory: %d\\n\", nodesInMemory);\n    return 0;\n}\n\n/* ==========================================\n   --- STUDENT IMPLEMENTATION AREA ---\n   ========================================== */\n\nvoid deleteAbove(LinkedList* head, int x) {\n\n}\n\n/* ==========================================\n   --- PROVIDED FUNCTIONS ---\n   ========================================== */\n\nvoid readList(LinkedList* head) {\n    /*Reads a count, then that many numbers, and puts them in the list in that order.*/\n    LinkedList temp;\n    LinkedList* trav;\n    int count, i, value;\n\n    *head = NULL;\n    trav = head;\n    if(scanf(\"%d\", &count) == 1){\n        for(i = 0; i < count; i++){\n            if(scanf(\"%d\", &value) == 1){\n                temp = malloc(sizeof(node));\n                if(temp != NULL){\n                    temp->data = value;\n                    temp->next = NULL;\n                    *trav = temp;\n                    trav = &temp->next;\n                }\n            }\n        }\n    }\n}\n\nvoid displayList(LinkedList head) {\n    /*SESE: an if-else for the empty list instead of an early return.*/\n    printf(\"List: \");\n    if(head == NULL){\n        printf(\"(empty)\\n\");\n    }else{\n        for(; head != NULL; head = head->next){\n            printf(\"%d%s\", head->data, (head->next != NULL) ? \", \" : \"\\n\");\n        }\n    }\n}\n\nvoid freeList(LinkedList* head) {\n    /*Deletes every node, one at a time from the front. When done, *head is NULL.*/\n    LinkedList temp;\n\n    while(*head != NULL){\n        temp = *head;\n        *head = temp->next;\n        free(temp);\n    }\n}\n",
+    "code": "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n#include \"linkedList.h\"\n\n/* LEVEL NOTES -- Lv 068 -- Decide: move or stay?\n   Goal: delete every number greater than x.\n\n   Nothing is given but the goal and an empty function. Before writing a line, decide what\n   it needs; the first task asks.\n\n   After a delete, *trav already leads to the node that came next. Does trav move then, or stay?\n   And who moves it: the loop's header, or the body? The memory counter is on: main prints how many nodes are still in memory.\n*/\n\n/* The memory counter (read LEVEL NOTES): every malloc adds one node, every free takes one\n   away, and main prints what is left at the end. A node you forget to free shows up there. */\nstatic int nodesInMemory = 0;\nstatic void* countedMalloc(size_t n){ void* p = malloc(n); if(p != NULL){ nodesInMemory++; } return p; }\nstatic void countedFree(void* p){ if(p != NULL){ nodesInMemory--; } free(p); }\n#define malloc(n) countedMalloc(n)\n#define free(p) countedFree(p)\n\nint main(void) {\n    LinkedList head;\n    int x;\n\n    readList(&head);\n    scanf(\"%d\", &x);\n    displayList(head);\n    printf(\"Delete above %d\\n\", x);\n    deleteAbove(&head, x);\n    displayList(head);\n    printf(\"Nodes in memory: %d\\n\", nodesInMemory);\n    freeList(&head);\n    printf(\"Nodes still in memory: %d\\n\", nodesInMemory);\n    return 0;\n}\n\n/* ==========================================\n   --- STUDENT IMPLEMENTATION AREA ---\n   ========================================== */\n\nvoid deleteAbove(LinkedList* head, int x) {\n\n    LinkedList temp;\n    LinkedList* trav;\n\n    for(trav = head; *trav != NULL;){\n        if((*trav)->data > x){\n            temp = *trav;\n            *trav = temp->next;\n            free(temp);\n        }else{\n            trav = &(*trav)->next;\n        }\n    }\n}\n\n/* ==========================================\n   --- PROVIDED FUNCTIONS ---\n   ========================================== */\n\nvoid readList(LinkedList* head) {\n    /*Reads a count, then that many numbers, and puts them in the list in that order.*/\n    LinkedList temp;\n    LinkedList* trav;\n    int count, i, value;\n\n    *head = NULL;\n    trav = head;\n    if(scanf(\"%d\", &count) == 1){\n        for(i = 0; i < count; i++){\n            if(scanf(\"%d\", &value) == 1){\n                temp = malloc(sizeof(node));\n                if(temp != NULL){\n                    temp->data = value;\n                    temp->next = NULL;\n                    *trav = temp;\n                    trav = &temp->next;\n                }\n            }\n        }\n    }\n}\n\nvoid displayList(LinkedList head) {\n    /*SESE: an if-else for the empty list instead of an early return.*/\n    printf(\"List: \");\n    if(head == NULL){\n        printf(\"(empty)\\n\");\n    }else{\n        for(; head != NULL; head = head->next){\n            printf(\"%d%s\", head->data, (head->next != NULL) ? \", \" : \"\\n\");\n        }\n    }\n}\n\nvoid freeList(LinkedList* head) {\n    /*Deletes every node, one at a time from the front. When done, *head is NULL.*/\n    LinkedList temp;\n\n    while(*head != NULL){\n        temp = *head;\n        *head = temp->next;\n        free(temp);\n    }\n}\n"
+   },
+   {
+    "name": "linkedList",
+    "ext": ".h",
+    "starterCode": "#ifndef LINKEDLIST_H\n#define LINKEDLIST_H\n\ntypedef struct node {\n    int data;\n    struct node* next;\n} node, *LinkedList;\n\n/* --- PROTOTYPES --- */\nvoid deleteAbove(LinkedList* head, int x);\nvoid readList(LinkedList* head);\nvoid displayList(LinkedList head);\nvoid freeList(LinkedList* head);\n\n#endif\n",
+    "code": "#ifndef LINKEDLIST_H\n#define LINKEDLIST_H\n\ntypedef struct node {\n    int data;\n    struct node* next;\n} node, *LinkedList;\n\n/* --- PROTOTYPES --- */\nvoid deleteAbove(LinkedList* head, int x);\nvoid readList(LinkedList* head);\nvoid displayList(LinkedList head);\nvoid freeList(LinkedList* head);\n\n#endif\n"
+   }
+  ],
+  "tests": [
+   {
+    "name": "Test 1",
+    "stdin": "6\n9 3 12 15 4 20\n10\n",
+    "expected": "List: 9, 3, 12, 15, 4, 20\nDelete above 10\nList: 9, 3, 4\nNodes in memory: 3\nNodes still in memory: 0"
+   },
+   {
+    "name": "Test 2",
+    "stdin": "3\n1 2 3\n9\n",
+    "expected": "List: 1, 2, 3\nDelete above 9\nList: 1, 2, 3\nNodes in memory: 3\nNodes still in memory: 0"
+   },
+   {
+    "name": "Test 3",
+    "stdin": "3\n50 60 70\n10\n",
+    "expected": "List: 50, 60, 70\nDelete above 10\nList: (empty)\nNodes in memory: 0\nNodes still in memory: 0"
+   },
+   {
+    "name": "Test 4",
+    "stdin": "0\n1\n",
+    "expected": "List: (empty)\nDelete above 1\nList: (empty)\nNodes in memory: 0\nNodes still in memory: 0"
+   }
+  ],
+  "tasks": [
+   {
+    "id": "t1",
+    "title": "temp and trav",
+    "instruction": "Declare <code>temp</code>, then <code>trav</code>. (Nodes are freed and links change: you can say why each.)",
+    "why": "temp holds each node being freed; trav² holds the link that skips it.",
+    "file": "main.c",
+    "scope": "deleteAbove",
+    "checks": [
+     {
+      "kind": "has",
+      "text": "LinkedList temp;"
+     },
+     {
+      "kind": "has",
+      "text": "LinkedList* trav;"
+     }
+    ],
+    "order": "after-previous",
+    "run": null,
+    "pass": "Still incomplete: the loop.",
+    "hints": [
+     "LinkedList temp; LinkedList* trav;",
+     null,
+     null
+    ]
+   },
+   {
+    "id": "t2",
+    "title": "Decide: does the header step?",
+    "instruction": "Open the loop over every link. Decide whether its header has a step.",
+    "why": "Only the body knows whether this node was deleted, so only the body can decide whether trav moves.",
+    "file": "main.c",
+    "scope": "deleteAbove",
+    "checks": [
+     {
+      "kind": "has",
+      "text": "for(trav = head; *trav != NULL;){"
+     },
+     {
+      "kind": "mistake",
+      "text": "; trav != NULL",
+      "say": "trav is never NULL: it holds the address of some pointer. Ask whether that pointer is NULL: <code>*trav != NULL</code>."
+     },
+     {
+      "kind": "mistake",
+      "text": "(trav != NULL",
+      "say": "trav is never NULL: it holds the address of some pointer. Ask whether that pointer is NULL: <code>*trav != NULL</code>."
+     },
+     {
+      "kind": "not",
+      "text": "*trav != NULL; trav = &(*trav)->next)",
+      "say": "No step in the header: it would move trav after a delete too, skipping the node that just slid into place. This loop moves trav itself, only past a node it keeps."
+     }
+    ],
+    "order": "after-previous",
+    "run": null,
+    "pass": "No step in the header. Still incomplete: the delete.",
+    "hints": [
+     "for(trav = head; *trav != NULL;){",
+     null,
+     null
+    ]
+   },
+   {
+    "id": "t3",
+    "title": "Delete a match",
+    "instruction": "When the node holds a number greater than <code>x</code>: hold it, unlink it, free it.",
+    "why": "The three moves of every delete, at the link trav is on.",
+    "file": "main.c",
+    "scope": "deleteAbove",
+    "checks": [
+     {
+      "kind": "has",
+      "text": "if((*trav)->data > x){"
+     },
+     {
+      "kind": "has",
+      "text": "temp = *trav;"
+     },
+     {
+      "kind": "has",
+      "text": "*trav = temp->next;",
+      "alts": [
+       "*trav = (*trav)->next;"
+      ]
+     },
+     {
+      "kind": "has",
+      "text": "free(temp);"
+     },
+     {
+      "kind": "mistake",
+      "text": "free(temp); *trav = temp->next;",
+      "say": "After <code>free(temp)</code> the node is gone, and <code>temp-&gt;next</code> reads freed memory. Unlink first, free last."
+     },
+     {
+      "kind": "mistake",
+      "text": "free(*trav);",
+      "say": "By now <code>*trav</code> leads to the node AFTER the deleted one: freeing it breaks the list. The node to free is in <code>temp</code>."
+     },
+     {
+      "kind": "mistake",
+      "text": "(*trav)->data >= x",
+      "say": "\"Greater than\" keeps x itself: <code>&gt;</code>."
+     }
+    ],
+    "order": "after-previous",
+    "run": null,
+    "pass": "Still incomplete: what trav does next.",
+    "hints": [
+     "if((*trav)-&gt;data &gt; x){ temp = *trav; *trav = temp-&gt;next; free(temp);",
+     null,
+     null
+    ]
+   },
+   {
+    "id": "t4",
+    "title": "Decide: move or stay?",
+    "instruction": "Decide when trav moves, and write it. Close the loop.",
+    "why": "After a delete <code>*trav</code> already leads to the next node, which has not been checked: stay. Past a node you keep: move.",
+    "file": "main.c",
+    "scope": "deleteAbove",
+    "checks": [
+     {
+      "kind": "has",
+      "text": "}else{ trav = &(*trav)->next;"
+     },
+     {
+      "kind": "not",
+      "text": "free(temp); trav = &(*trav)->next;",
+      "say": "After a delete, <code>*trav</code> ALREADY leads to the node after the deleted one. Stepping now skips that node. Step only in the <code>else</code>."
+     },
+     {
+      "kind": "not",
+      "text": "free(temp); } trav = &(*trav)->next;",
+      "say": "A step after the if runs after a delete too, and skips the node that slid into place. Put it in an <code>else</code>: trav moves only past a node it keeps."
+     }
+    ],
+    "order": "after-previous",
+    "run": null,
+    "pass": "deleteAll, decided: trav stays after a delete, and moves only in the else.",
+    "hints": [
+     "It moves only past a node it keeps.",
+     "}else{ trav = &amp;(*trav)-&gt;next; } }",
+     null
+    ]
+   }
+  ],
+  "taskSettings": {
+   "intro": "",
+   "runChecks": true,
+   "recheck": true,
+   "showAnswerAfter": 3
+  }
+ },
+ {
+  "id": "pg-069",
+  "n": 69,
+  "title": "Lv 069 · Decide: print before or after free?",
+  "name": "Decide: print before or after free?",
+  "world": 6,
+  "notes": "Goal: drop every entry whose score is below min, and say who was dropped.\n\nNothing is given but the goal and an empty function. Before writing a line, decide what\nit needs; the first task asks.\n\nThe line that says who was dropped reads the entry. Where does it go: before free, or after?\nAnd through which pointer: temp, or *trav? The memory counter is on: main prints how many nodes are still in memory.",
+  "boss": false,
+  "memcount": true,
+  "write": [
+   "dropBelow"
+  ],
+  "header": "leaderboard.h",
+  "reqs": null,
+  "files": [
+   {
+    "name": "main",
+    "ext": ".c",
+    "starterCode": "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n#include \"leaderboard.h\"\n\n/* LEVEL NOTES -- Lv 069 -- Decide: print before or after free?\n   Goal: drop every entry whose score is below min, and say who was dropped.\n\n   Nothing is given but the goal and an empty function. Before writing a line, decide what\n   it needs; the first task asks.\n\n   The line that says who was dropped reads the entry. Where does it go: before free, or after?\n   And through which pointer: temp, or *trav? The memory counter is on: main prints how many nodes are still in memory.\n*/\n\n/* The memory counter (read LEVEL NOTES): every malloc adds one node, every free takes one\n   away, and main prints what is left at the end. A node you forget to free shows up there. */\nstatic int nodesInMemory = 0;\nstatic void* countedMalloc(size_t n){ void* p = malloc(n); if(p != NULL){ nodesInMemory++; } return p; }\nstatic void countedFree(void* p){ if(p != NULL){ nodesInMemory--; } free(p); }\n#define malloc(n) countedMalloc(n)\n#define free(p) countedFree(p)\n\nint main(void) {\n    Board head;\n    int min;\n\n    readBoard(&head);\n    scanf(\"%d\", &min);\n    displayBoard(head);\n    printf(\"Drop below %d\\n\", min);\n    dropBelow(&head, min);\n    displayBoard(head);\n    printf(\"Nodes in memory: %d\\n\", nodesInMemory);\n    freeBoard(&head);\n    printf(\"Nodes still in memory: %d\\n\", nodesInMemory);\n    return 0;\n}\n\n/* ==========================================\n   --- STUDENT IMPLEMENTATION AREA ---\n   ========================================== */\n\nvoid dropBelow(Board* head, int min) {\n\n}\n\n/* ==========================================\n   --- PROVIDED FUNCTIONS ---\n   ========================================== */\n\nvoid readBoard(Board* head) {\n    /*Reads a count, then one \"name score\" per line, in that order.*/\n    Board temp;\n    Board* trav;\n    Entry e;\n    int count, i;\n\n    *head = NULL;\n    trav = head;\n    if(scanf(\"%d\", &count) == 1){\n        for(i = 0; i < count; i++){\n            if(scanf(\"%20s %d\", e.name, &e.score) == 2){\n                temp = malloc(sizeof(entryNode));\n                if(temp != NULL){\n                    temp->data = e;\n                    temp->next = NULL;\n                    *trav = temp;\n                    trav = &temp->next;\n                }\n            }\n        }\n    }\n}\n\nvoid displayBoard(Board head) {\n    printf(\"Board: \");\n    if(head == NULL){\n        printf(\"(empty)\\n\");\n    }else{\n        for(; head != NULL; head = head->next){\n            printf(\"%s %d%s\", head->data.name, head->data.score, (head->next != NULL) ? \", \" : \"\\n\");\n        }\n    }\n}\n\nvoid freeBoard(Board* head) {\n    Board temp;\n\n    while(*head != NULL){\n        temp = *head;\n        *head = temp->next;\n        free(temp);\n    }\n}\n",
+    "code": "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n#include \"leaderboard.h\"\n\n/* LEVEL NOTES -- Lv 069 -- Decide: print before or after free?\n   Goal: drop every entry whose score is below min, and say who was dropped.\n\n   Nothing is given but the goal and an empty function. Before writing a line, decide what\n   it needs; the first task asks.\n\n   The line that says who was dropped reads the entry. Where does it go: before free, or after?\n   And through which pointer: temp, or *trav? The memory counter is on: main prints how many nodes are still in memory.\n*/\n\n/* The memory counter (read LEVEL NOTES): every malloc adds one node, every free takes one\n   away, and main prints what is left at the end. A node you forget to free shows up there. */\nstatic int nodesInMemory = 0;\nstatic void* countedMalloc(size_t n){ void* p = malloc(n); if(p != NULL){ nodesInMemory++; } return p; }\nstatic void countedFree(void* p){ if(p != NULL){ nodesInMemory--; } free(p); }\n#define malloc(n) countedMalloc(n)\n#define free(p) countedFree(p)\n\nint main(void) {\n    Board head;\n    int min;\n\n    readBoard(&head);\n    scanf(\"%d\", &min);\n    displayBoard(head);\n    printf(\"Drop below %d\\n\", min);\n    dropBelow(&head, min);\n    displayBoard(head);\n    printf(\"Nodes in memory: %d\\n\", nodesInMemory);\n    freeBoard(&head);\n    printf(\"Nodes still in memory: %d\\n\", nodesInMemory);\n    return 0;\n}\n\n/* ==========================================\n   --- STUDENT IMPLEMENTATION AREA ---\n   ========================================== */\n\nvoid dropBelow(Board* head, int min) {\n\n    Board temp;\n    Board* trav;\n\n    for(trav = head; *trav != NULL;){\n        if((*trav)->data.score < min){\n            temp = *trav;\n            *trav = temp->next;\n            printf(\"Dropped: %s %d\\n\", temp->data.name, temp->data.score);\n            free(temp);\n        }else{\n            trav = &(*trav)->next;\n        }\n    }\n}\n\n/* ==========================================\n   --- PROVIDED FUNCTIONS ---\n   ========================================== */\n\nvoid readBoard(Board* head) {\n    /*Reads a count, then one \"name score\" per line, in that order.*/\n    Board temp;\n    Board* trav;\n    Entry e;\n    int count, i;\n\n    *head = NULL;\n    trav = head;\n    if(scanf(\"%d\", &count) == 1){\n        for(i = 0; i < count; i++){\n            if(scanf(\"%20s %d\", e.name, &e.score) == 2){\n                temp = malloc(sizeof(entryNode));\n                if(temp != NULL){\n                    temp->data = e;\n                    temp->next = NULL;\n                    *trav = temp;\n                    trav = &temp->next;\n                }\n            }\n        }\n    }\n}\n\nvoid displayBoard(Board head) {\n    printf(\"Board: \");\n    if(head == NULL){\n        printf(\"(empty)\\n\");\n    }else{\n        for(; head != NULL; head = head->next){\n            printf(\"%s %d%s\", head->data.name, head->data.score, (head->next != NULL) ? \", \" : \"\\n\");\n        }\n    }\n}\n\nvoid freeBoard(Board* head) {\n    Board temp;\n\n    while(*head != NULL){\n        temp = *head;\n        *head = temp->next;\n        free(temp);\n    }\n}\n"
+   },
+   {
+    "name": "leaderboard",
+    "ext": ".h",
+    "starterCode": "#ifndef LEADERBOARD_H\n#define LEADERBOARD_H\n\ntypedef struct {\n    char name[21];\n    int score;\n} Entry;\n\ntypedef struct entryNode {\n    Entry data;\n    struct entryNode* next;\n} entryNode, *Board;\n\n/* --- PROTOTYPES --- */\nvoid dropBelow(Board* head, int min);\nvoid readBoard(Board* head);\nvoid displayBoard(Board head);\nvoid freeBoard(Board* head);\n\n#endif\n",
+    "code": "#ifndef LEADERBOARD_H\n#define LEADERBOARD_H\n\ntypedef struct {\n    char name[21];\n    int score;\n} Entry;\n\ntypedef struct entryNode {\n    Entry data;\n    struct entryNode* next;\n} entryNode, *Board;\n\n/* --- PROTOTYPES --- */\nvoid dropBelow(Board* head, int min);\nvoid readBoard(Board* head);\nvoid displayBoard(Board head);\nvoid freeBoard(Board* head);\n\n#endif\n"
+   }
+  ],
+  "tests": [
+   {
+    "name": "Test 1",
+    "stdin": "5\nAna 90\nCy 75\nEve 60\nBen 40\nDee 30\n50\n",
+    "expected": "Board: Ana 90, Cy 75, Eve 60, Ben 40, Dee 30\nDrop below 50\nDropped: Ben 40\nDropped: Dee 30\nBoard: Ana 90, Cy 75, Eve 60\nNodes in memory: 3\nNodes still in memory: 0"
+   },
+   {
+    "name": "Test 2",
+    "stdin": "2\nAl 10\nBo 20\n50\n",
+    "expected": "Board: Al 10, Bo 20\nDrop below 50\nDropped: Al 10\nDropped: Bo 20\nBoard: (empty)\nNodes in memory: 0\nNodes still in memory: 0"
+   },
+   {
+    "name": "Test 3",
+    "stdin": "2\nAl 70\nBo 80\n50\n",
+    "expected": "Board: Al 70, Bo 80\nDrop below 50\nBoard: Al 70, Bo 80\nNodes in memory: 2\nNodes still in memory: 0"
+   },
+   {
+    "name": "Test 4",
+    "stdin": "0\n50\n",
+    "expected": "Board: (empty)\nDrop below 50\nBoard: (empty)\nNodes in memory: 0\nNodes still in memory: 0"
+   }
+  ],
+  "tasks": [
+   {
+    "id": "t1",
+    "title": "temp and trav",
+    "instruction": "Declare <code>temp</code>, then <code>trav</code>, in the board's own types.",
+    "why": "Entries are freed (temp) and links change (trav²).",
+    "file": "main.c",
+    "scope": "dropBelow",
+    "checks": [
+     {
+      "kind": "has",
+      "text": "Board temp;"
+     },
+     {
+      "kind": "has",
+      "text": "Board* trav;"
+     }
+    ],
+    "order": "after-previous",
+    "run": null,
+    "pass": "Still incomplete: the loop.",
+    "hints": [
+     "Board temp; Board* trav;",
+     null,
+     null
+    ]
+   },
+   {
+    "id": "t2",
+    "title": "The loop and the test",
+    "instruction": "The loop with no step, and the test: the entry's <code>score</code> is below <code>min</code>.",
+    "why": "The same loop as level 68: the body decides when trav moves.",
+    "file": "main.c",
+    "scope": "dropBelow",
+    "checks": [
+     {
+      "kind": "has",
+      "text": "for(trav = head; *trav != NULL;){"
+     },
+     {
+      "kind": "has",
+      "text": "if((*trav)->data.score < min){"
+     },
+     {
+      "kind": "mistake",
+      "text": "; trav != NULL",
+      "say": "trav is never NULL: it holds the address of some pointer. Ask whether that pointer is NULL: <code>*trav != NULL</code>."
+     },
+     {
+      "kind": "mistake",
+      "text": "(trav != NULL",
+      "say": "trav is never NULL: it holds the address of some pointer. Ask whether that pointer is NULL: <code>*trav != NULL</code>."
+     },
+     {
+      "kind": "mistake",
+      "text": "(*trav)->data.score <= min",
+      "say": "\"Below min\" keeps a score of exactly min: <code>&lt;</code>."
+     },
+     {
+      "kind": "not",
+      "text": "*trav != NULL; trav = &(*trav)->next)",
+      "say": "No step in the header: it would move trav after a delete too, skipping the node that just slid into place. This loop moves trav itself, only past a node it keeps."
+     }
+    ],
+    "order": "after-previous",
+    "run": null,
+    "pass": "Still incomplete: the delete.",
+    "hints": [
+     "for(trav = head; *trav != NULL;){ if((*trav)-&gt;data.score &lt; min){",
+     null,
+     null
+    ]
+   },
+   {
+    "id": "t3",
+    "title": "Hold and unlink",
+    "instruction": "Hold the entry in temp, and unlink it.",
+    "why": "From here on, <code>*trav</code> leads to the next entry, and only temp knows the dropped one.",
+    "file": "main.c",
+    "scope": "dropBelow",
+    "checks": [
+     {
+      "kind": "has",
+      "text": "temp = *trav;"
+     },
+     {
+      "kind": "has",
+      "text": "*trav = temp->next;",
+      "alts": [
+       "*trav = (*trav)->next;"
+      ]
+     }
+    ],
+    "order": "after-previous",
+    "run": null,
+    "pass": "Still incomplete: say who it was, and free it.",
+    "hints": [
+     "temp = *trav; *trav = temp-&gt;next;",
+     null,
+     null
+    ]
+   },
+   {
+    "id": "t4",
+    "title": "Decide: print, then free",
+    "instruction": "Print <code>Dropped: &lt;name&gt; &lt;score&gt;</code> from the entry, and free it. Decide the order, and which pointer to read.",
+    "why": "Print while the entry still exists, through temp: <code>*trav</code> already leads to the next one.",
+    "file": "main.c",
+    "scope": "dropBelow",
+    "checks": [
+     {
+      "kind": "has",
+      "text": "printf(\"Dropped: %s %d\\n\", temp->data.name, temp->data.score);"
+     },
+     {
+      "kind": "has",
+      "text": "free(temp);"
+     },
+     {
+      "kind": "mistake",
+      "text": "free(temp); printf(",
+      "say": "After <code>free(temp)</code> the entry is gone: <code>temp-&gt;data.name</code> reads freed memory. Print first, then free."
+     },
+     {
+      "kind": "mistake",
+      "text": "(*trav)->data.name",
+      "say": "After the unlink, <code>*trav</code> leads to the NEXT entry. The one being dropped is in <code>temp</code>."
+     }
+    ],
+    "order": "after-previous",
+    "run": null,
+    "pass": "Still incomplete: the else.",
+    "hints": [
+     "Read through temp, before free.",
+     "printf(\"Dropped: %s %d\\n\", temp-&gt;data.name, temp-&gt;data.score); free(temp);",
+     null
+    ]
+   },
+   {
+    "id": "t5",
+    "title": "Move or stay",
+    "instruction": "Step past an entry you keep, and close the loop.",
+    "why": "After a drop, trav stays on the link: the next entry slid into it.",
+    "file": "main.c",
+    "scope": "dropBelow",
+    "checks": [
+     {
+      "kind": "has",
+      "text": "}else{ trav = &(*trav)->next;"
+     },
+     {
+      "kind": "not",
+      "text": "free(temp); trav = &(*trav)->next;",
+      "say": "After a delete, <code>*trav</code> ALREADY leads to the node after the deleted one. Stepping now skips that node. Step only in the <code>else</code>."
+     },
+     {
+      "kind": "not",
+      "text": "free(temp); } trav = &(*trav)->next;",
+      "say": "A step after the if runs after a delete too, and skips the node that slid into place. Put it in an <code>else</code>: trav moves only past a node it keeps."
+     }
+    ],
+    "order": "after-previous",
+    "run": null,
+    "pass": "Print before free, through temp. Every delete that reports what it removed does it this way.",
+    "hints": [
+     "}else{ trav = &amp;(*trav)-&gt;next; } }",
+     null,
+     null
+    ]
+   }
+  ],
+  "taskSettings": {
+   "intro": "",
+   "runChecks": true,
+   "recheck": true,
+   "showAnswerAfter": 3
+  }
+ },
+ {
+  "id": "pg-070",
+  "n": 70,
+  "title": "Lv 070 · Decide: where does the list start?",
+  "name": "Decide: where does the list start?",
+  "world": 6,
+  "notes": "Goal: add a song at the END of a playlist, and count it.\n\nNothing is given but the goal and an empty function. Before writing a line, decide what\nit needs; the first task asks.\n\nNew here: the list is not main's head. It lives INSIDE a struct: pl->songs is the pointer to\nthe first song, and pl->songCount is a number the struct keeps by hand. So where does trav\nstart? (The exam's Post is this shape: &p->comments.)",
+  "boss": false,
+  "memcount": false,
+  "write": [
+   "addSong"
+  ],
+  "header": "playlist.h",
+  "reqs": null,
+  "files": [
+   {
+    "name": "main",
+    "ext": ".c",
+    "starterCode": "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n#include \"playlist.h\"\n\n/* LEVEL NOTES -- Lv 070 -- Decide: where does the list start?\n   Goal: add a song at the END of a playlist, and count it.\n\n   Nothing is given but the goal and an empty function. Before writing a line, decide what\n   it needs; the first task asks.\n\n   New here: the list is not main's head. It lives INSIDE a struct: pl->songs is the pointer to\n   the first song, and pl->songCount is a number the struct keeps by hand. So where does trav\n   start? (The exam's Post is this shape: &p->comments.)\n*/\n\nint main(void) {\n    Playlist pl;\n    Song s;\n    int n, i;\n\n    strcpy(pl.name, \"Roadtrip\");\n    pl.songs = NULL;\n    pl.songCount = 0;\n    scanf(\"%d\", &n);\n    for(i = 0; i < n; i++){\n        scanf(\"%20s %d\", s.title, &s.seconds);\n        addSong(&pl, s);\n    }\n    displayPlaylist(pl);\n    freeSongs(&pl);\n    return 0;\n}\n\n/* ==========================================\n   --- STUDENT IMPLEMENTATION AREA ---\n   ========================================== */\n\nvoid addSong(Playlist* pl, Song s) {\n\n}\n\n/* ==========================================\n   --- PROVIDED FUNCTIONS ---\n   ========================================== */\n\nvoid displayPlaylist(Playlist pl) {\n    SongList trav;\n\n    printf(\"%s (%d songs): \", pl.name, pl.songCount);\n    if(pl.songs == NULL){\n        printf(\"(empty)\\n\");\n    }else{\n        for(trav = pl.songs; trav != NULL; trav = trav->next){\n            printf(\"%s %d:%02d%s\", trav->data.title, trav->data.seconds / 60, trav->data.seconds % 60,\n                   (trav->next != NULL) ? \", \" : \"\\n\");\n        }\n    }\n}\n\nvoid freeSongs(Playlist* pl) {\n    SongList temp;\n\n    while(pl->songs != NULL){\n        temp = pl->songs;\n        pl->songs = temp->next;\n        free(temp);\n    }\n    pl->songCount = 0;\n}\n",
+    "code": "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n#include \"playlist.h\"\n\n/* LEVEL NOTES -- Lv 070 -- Decide: where does the list start?\n   Goal: add a song at the END of a playlist, and count it.\n\n   Nothing is given but the goal and an empty function. Before writing a line, decide what\n   it needs; the first task asks.\n\n   New here: the list is not main's head. It lives INSIDE a struct: pl->songs is the pointer to\n   the first song, and pl->songCount is a number the struct keeps by hand. So where does trav\n   start? (The exam's Post is this shape: &p->comments.)\n*/\n\nint main(void) {\n    Playlist pl;\n    Song s;\n    int n, i;\n\n    strcpy(pl.name, \"Roadtrip\");\n    pl.songs = NULL;\n    pl.songCount = 0;\n    scanf(\"%d\", &n);\n    for(i = 0; i < n; i++){\n        scanf(\"%20s %d\", s.title, &s.seconds);\n        addSong(&pl, s);\n    }\n    displayPlaylist(pl);\n    freeSongs(&pl);\n    return 0;\n}\n\n/* ==========================================\n   --- STUDENT IMPLEMENTATION AREA ---\n   ========================================== */\n\nvoid addSong(Playlist* pl, Song s) {\n\n    SongList temp;\n    SongList* trav;\n\n    for(trav = &pl->songs; *trav != NULL; trav = &(*trav)->next){}\n    temp = malloc(sizeof(songNode));\n    if(temp != NULL){\n        temp->data = s;\n        temp->next = *trav;\n        *trav = temp;\n        pl->songCount++;\n    }\n}\n\n/* ==========================================\n   --- PROVIDED FUNCTIONS ---\n   ========================================== */\n\nvoid displayPlaylist(Playlist pl) {\n    SongList trav;\n\n    printf(\"%s (%d songs): \", pl.name, pl.songCount);\n    if(pl.songs == NULL){\n        printf(\"(empty)\\n\");\n    }else{\n        for(trav = pl.songs; trav != NULL; trav = trav->next){\n            printf(\"%s %d:%02d%s\", trav->data.title, trav->data.seconds / 60, trav->data.seconds % 60,\n                   (trav->next != NULL) ? \", \" : \"\\n\");\n        }\n    }\n}\n\nvoid freeSongs(Playlist* pl) {\n    SongList temp;\n\n    while(pl->songs != NULL){\n        temp = pl->songs;\n        pl->songs = temp->next;\n        free(temp);\n    }\n    pl->songCount = 0;\n}\n"
+   },
+   {
+    "name": "playlist",
+    "ext": ".h",
+    "starterCode": "#ifndef PLAYLIST_H\n#define PLAYLIST_H\n\ntypedef struct {\n    char title[21];\n    int seconds;\n} Song;\n\ntypedef struct songNode {\n    Song data;\n    struct songNode* next;\n} songNode, *SongList;\n\ntypedef struct {\n    char name[21];\n    SongList songs;   /* the list lives inside the playlist */\n    int songCount;    /* kept by hand */\n} Playlist;\n\n/* --- PROTOTYPES --- */\nvoid addSong(Playlist* pl, Song s);\nvoid displayPlaylist(Playlist pl);\nvoid freeSongs(Playlist* pl);\n\n#endif\n",
+    "code": "#ifndef PLAYLIST_H\n#define PLAYLIST_H\n\ntypedef struct {\n    char title[21];\n    int seconds;\n} Song;\n\ntypedef struct songNode {\n    Song data;\n    struct songNode* next;\n} songNode, *SongList;\n\ntypedef struct {\n    char name[21];\n    SongList songs;   /* the list lives inside the playlist */\n    int songCount;    /* kept by hand */\n} Playlist;\n\n/* --- PROTOTYPES --- */\nvoid addSong(Playlist* pl, Song s);\nvoid displayPlaylist(Playlist pl);\nvoid freeSongs(Playlist* pl);\n\n#endif\n"
+   }
+  ],
+  "tests": [
+   {
+    "name": "Test 1",
+    "stdin": "3\nIntro 95\nDrive 241\nHome 180\n",
+    "expected": "Roadtrip (3 songs): Intro 1:35, Drive 4:01, Home 3:00"
+   },
+   {
+    "name": "Test 2",
+    "stdin": "0\n",
+    "expected": "Roadtrip (0 songs): (empty)"
+   },
+   {
+    "name": "Test 3",
+    "stdin": "1\nSolo 60\n",
+    "expected": "Roadtrip (1 songs): Solo 1:00"
+   }
+  ],
+  "tasks": [
+   {
+    "id": "t1",
+    "title": "temp and trav",
+    "instruction": "Declare <code>temp</code>, then <code>trav</code>, in the song list's types.",
+    "why": "A node is made; a link (the NULL at the end) changes.",
+    "file": "main.c",
+    "scope": "addSong",
+    "checks": [
+     {
+      "kind": "has",
+      "text": "SongList temp;"
+     },
+     {
+      "kind": "has",
+      "text": "SongList* trav;"
+     }
+    ],
+    "order": "after-previous",
+    "run": null,
+    "pass": "Still incomplete: the walk.",
+    "hints": [
+     "SongList temp; SongList* trav;",
+     null,
+     null
+    ]
+   },
+   {
+    "id": "t2",
+    "title": "Decide: where does it start?",
+    "instruction": "Walk trav to the NULL at the end. Decide where it starts: there is no <code>head</code>.",
+    "why": "The list's first pointer is the one inside the playlist, <code>pl-&gt;songs</code>. trav holds a pointer's address: <code>&amp;pl-&gt;songs</code>.",
+    "file": "main.c",
+    "scope": "addSong",
+    "checks": [
+     {
+      "kind": "has",
+      "text": "for(trav = &pl->songs; *trav != NULL; trav = &(*trav)->next){}",
+      "alts": [
+       "for(trav = &pl->songs; *trav != NULL; trav = &(*trav)->next);"
+      ]
+     },
+     {
+      "kind": "mistake",
+      "text": "; trav != NULL",
+      "say": "trav is never NULL: it holds the address of some pointer. Ask whether that pointer is NULL: <code>*trav != NULL</code>."
+     },
+     {
+      "kind": "mistake",
+      "text": "(trav != NULL",
+      "say": "trav is never NULL: it holds the address of some pointer. Ask whether that pointer is NULL: <code>*trav != NULL</code>."
+     },
+     {
+      "kind": "mistake",
+      "text": "trav = (*trav)->next",
+      "say": "<code>(*trav)-&gt;next</code> is a node pointer, but trav holds the address of a POINTER. Take the address of that next field: <code>&amp;(*trav)-&gt;next</code>."
+     },
+     {
+      "kind": "mistake",
+      "text": "(trav = pl->songs;",
+      "say": "<code>pl-&gt;songs</code> is the first SONG (a SongList). trav holds the address of a POINTER: start at the pointer inside the playlist, <code>&amp;pl-&gt;songs</code>."
+     },
+     {
+      "kind": "mistake",
+      "text": "(trav = head;",
+      "say": "There is no head: the list lives inside the playlist. Its first pointer is <code>pl-&gt;songs</code>, so trav starts at <code>&amp;pl-&gt;songs</code>."
+     },
+     {
+      "kind": "mistake",
+      "text": "(trav = &pl;",
+      "say": "<code>&amp;pl</code> is the address of the pointer to the PLAYLIST, not a link in the list. Start at <code>&amp;pl-&gt;songs</code>."
+     }
+    ],
+    "order": "after-previous",
+    "run": null,
+    "pass": "Still incomplete: the node.",
+    "hints": [
+     "The first link is pl-&gt;songs. trav holds its address.",
+     "for(trav = &amp;pl-&gt;songs; *trav != NULL; trav = &amp;(*trav)-&gt;next){}",
+     null
+    ]
+   },
+   {
+    "id": "t3",
+    "title": "The node",
+    "instruction": "Make the node and check malloc.",
+    "why": "As always: malloc can give NULL.",
+    "file": "main.c",
+    "scope": "addSong",
+    "checks": [
+     {
+      "kind": "has",
+      "text": "temp = malloc(sizeof(songNode));",
+      "alts": [
+       "temp = (SongList)malloc(sizeof(songNode));",
+       "temp = (songNode*)malloc(sizeof(songNode));",
+       "temp = malloc(sizeof(*temp));"
+      ]
+     },
+     {
+      "kind": "has",
+      "text": "if(temp != NULL){"
+     },
+     {
+      "kind": "mistake",
+      "text": "sizeof(SongList)",
+      "say": "<code>SongList</code> is a POINTER: room for an address only. The node itself is <code>sizeof(songNode)</code>."
+     }
+    ],
+    "order": "after-previous",
+    "run": null,
+    "pass": "Still incomplete: link and count.",
+    "hints": [
+     "temp = malloc(sizeof(songNode)); if(temp != NULL){",
+     null,
+     null
+    ]
+   },
+   {
+    "id": "t4",
+    "title": "Link, and count it",
+    "instruction": "Fill and link the node, then add one to the playlist's <code>songCount</code>. Close the if.",
+    "why": "Nothing counts the songs for you: the struct only knows what you tell it. Count inside the if: only a song that was added.",
+    "file": "main.c",
+    "scope": "addSong",
+    "checks": [
+     {
+      "kind": "has",
+      "text": "temp->data = s;"
+     },
+     {
+      "kind": "has",
+      "text": "temp->next = *trav;",
+      "alts": [
+       "temp->next = NULL;"
+      ]
+     },
+     {
+      "kind": "has",
+      "text": "*trav = temp;"
+     },
+     {
+      "kind": "has",
+      "text": "pl->songCount++;",
+      "alts": [
+       "++pl->songCount;",
+       "pl->songCount += 1;",
+       "pl->songCount = pl->songCount + 1;"
+      ]
+     },
+     {
+      "kind": "mistake",
+      "text": "} pl->songCount++;",
+      "say": "After the if, the count goes up even when malloc failed and nothing was added. Count inside, right after linking."
+     },
+     {
+      "kind": "mistake",
+      "text": "pl.songCount",
+      "say": "<code>pl</code> is a pointer to the playlist: its fields are <code>pl-&gt;songCount</code>."
+     }
+    ],
+    "order": "after-previous",
+    "run": null,
+    "pass": "A list inside a struct: start at <code>&amp;pl-&gt;songs</code>, count by hand. That is the exam's addComment.",
+    "hints": [
+     "temp-&gt;data = s; temp-&gt;next = *trav; *trav = temp; pl-&gt;songCount++;",
+     null,
+     null
+    ]
+   }
+  ],
+  "taskSettings": {
+   "intro": "",
+   "runChecks": true,
+   "recheck": true,
+   "showAnswerAfter": 3
+  }
+ },
+ {
+  "id": "pg-071",
+  "n": 71,
+  "title": "Lv 071 · Decide: where does the count change?",
+  "name": "Decide: where does the count change?",
+  "world": 6,
+  "notes": "Goal: remove the song with a given title, and keep songCount right.\n\nNothing is given but the goal and an empty function. Before writing a line, decide what\nit needs; the first task asks.\n\nLevel 70 counted up inside the if that made the node. Removing counts down: where exactly?\nAfter the loop? In the found branch? A title that is not in the playlist is the test.\naddSong is level 70's answer, given. The memory counter is on: main prints how many nodes are still in memory.",
+  "boss": false,
+  "memcount": true,
+  "write": [
+   "removeSong"
+  ],
+  "header": "playlist.h",
+  "reqs": null,
+  "files": [
+   {
+    "name": "main",
+    "ext": ".c",
+    "starterCode": "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n#include \"playlist.h\"\n\n/* LEVEL NOTES -- Lv 071 -- Decide: where does the count change?\n   Goal: remove the song with a given title, and keep songCount right.\n\n   Nothing is given but the goal and an empty function. Before writing a line, decide what\n   it needs; the first task asks.\n\n   Level 70 counted up inside the if that made the node. Removing counts down: where exactly?\n   After the loop? In the found branch? A title that is not in the playlist is the test.\n   addSong is level 70's answer, given. The memory counter is on: main prints how many nodes are still in memory.\n*/\n\n/* The memory counter (read LEVEL NOTES): every malloc adds one node, every free takes one\n   away, and main prints what is left at the end. A node you forget to free shows up there. */\nstatic int nodesInMemory = 0;\nstatic void* countedMalloc(size_t n){ void* p = malloc(n); if(p != NULL){ nodesInMemory++; } return p; }\nstatic void countedFree(void* p){ if(p != NULL){ nodesInMemory--; } free(p); }\n#define malloc(n) countedMalloc(n)\n#define free(p) countedFree(p)\n\nint main(void) {\n    Playlist pl;\n    Song s;\n    char title[21];\n    int n, i;\n\n    strcpy(pl.name, \"Roadtrip\");\n    pl.songs = NULL;\n    pl.songCount = 0;\n    scanf(\"%d\", &n);\n    for(i = 0; i < n; i++){\n        scanf(\"%20s %d\", s.title, &s.seconds);\n        addSong(&pl, s);\n    }\n    scanf(\"%20s\", title);\n    displayPlaylist(pl);\n    printf(\"Remove %s\\n\", title);\n    removeSong(&pl, title);\n    displayPlaylist(pl);\n    printf(\"Nodes in memory: %d\\n\", nodesInMemory);\n    freeSongs(&pl);\n    printf(\"Nodes still in memory: %d\\n\", nodesInMemory);\n    return 0;\n}\n\n/* ==========================================\n   --- STUDENT IMPLEMENTATION AREA ---\n   ========================================== */\n\nvoid removeSong(Playlist* pl, char title[]) {\n\n}\n\n/* ==========================================\n   --- PROVIDED FUNCTIONS ---\n   ========================================== */\n\nvoid addSong(Playlist* pl, Song s) {\n    /*Adds s at the end of the playlist (level 70).*/\n    SongList temp;\n    SongList* trav;\n\n    for(trav = &pl->songs; *trav != NULL; trav = &(*trav)->next){}\n    temp = malloc(sizeof(songNode));\n    if(temp != NULL){\n        temp->data = s;\n        temp->next = *trav;\n        *trav = temp;\n        pl->songCount++;\n    }\n}\n\nvoid displayPlaylist(Playlist pl) {\n    SongList trav;\n\n    printf(\"%s (%d songs): \", pl.name, pl.songCount);\n    if(pl.songs == NULL){\n        printf(\"(empty)\\n\");\n    }else{\n        for(trav = pl.songs; trav != NULL; trav = trav->next){\n            printf(\"%s %d:%02d%s\", trav->data.title, trav->data.seconds / 60, trav->data.seconds % 60,\n                   (trav->next != NULL) ? \", \" : \"\\n\");\n        }\n    }\n}\n\nvoid freeSongs(Playlist* pl) {\n    SongList temp;\n\n    while(pl->songs != NULL){\n        temp = pl->songs;\n        pl->songs = temp->next;\n        free(temp);\n    }\n    pl->songCount = 0;\n}\n",
+    "code": "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n#include \"playlist.h\"\n\n/* LEVEL NOTES -- Lv 071 -- Decide: where does the count change?\n   Goal: remove the song with a given title, and keep songCount right.\n\n   Nothing is given but the goal and an empty function. Before writing a line, decide what\n   it needs; the first task asks.\n\n   Level 70 counted up inside the if that made the node. Removing counts down: where exactly?\n   After the loop? In the found branch? A title that is not in the playlist is the test.\n   addSong is level 70's answer, given. The memory counter is on: main prints how many nodes are still in memory.\n*/\n\n/* The memory counter (read LEVEL NOTES): every malloc adds one node, every free takes one\n   away, and main prints what is left at the end. A node you forget to free shows up there. */\nstatic int nodesInMemory = 0;\nstatic void* countedMalloc(size_t n){ void* p = malloc(n); if(p != NULL){ nodesInMemory++; } return p; }\nstatic void countedFree(void* p){ if(p != NULL){ nodesInMemory--; } free(p); }\n#define malloc(n) countedMalloc(n)\n#define free(p) countedFree(p)\n\nint main(void) {\n    Playlist pl;\n    Song s;\n    char title[21];\n    int n, i;\n\n    strcpy(pl.name, \"Roadtrip\");\n    pl.songs = NULL;\n    pl.songCount = 0;\n    scanf(\"%d\", &n);\n    for(i = 0; i < n; i++){\n        scanf(\"%20s %d\", s.title, &s.seconds);\n        addSong(&pl, s);\n    }\n    scanf(\"%20s\", title);\n    displayPlaylist(pl);\n    printf(\"Remove %s\\n\", title);\n    removeSong(&pl, title);\n    displayPlaylist(pl);\n    printf(\"Nodes in memory: %d\\n\", nodesInMemory);\n    freeSongs(&pl);\n    printf(\"Nodes still in memory: %d\\n\", nodesInMemory);\n    return 0;\n}\n\n/* ==========================================\n   --- STUDENT IMPLEMENTATION AREA ---\n   ========================================== */\n\nvoid removeSong(Playlist* pl, char title[]) {\n\n    SongList temp;\n    SongList* trav;\n\n    for(trav = &pl->songs; *trav != NULL && strcmp((*trav)->data.title, title) != 0; trav = &(*trav)->next){}\n    if(*trav != NULL){\n        temp = *trav;\n        *trav = temp->next;\n        free(temp);\n        pl->songCount--;\n    }\n}\n\n/* ==========================================\n   --- PROVIDED FUNCTIONS ---\n   ========================================== */\n\nvoid addSong(Playlist* pl, Song s) {\n    /*Adds s at the end of the playlist (level 70).*/\n    SongList temp;\n    SongList* trav;\n\n    for(trav = &pl->songs; *trav != NULL; trav = &(*trav)->next){}\n    temp = malloc(sizeof(songNode));\n    if(temp != NULL){\n        temp->data = s;\n        temp->next = *trav;\n        *trav = temp;\n        pl->songCount++;\n    }\n}\n\nvoid displayPlaylist(Playlist pl) {\n    SongList trav;\n\n    printf(\"%s (%d songs): \", pl.name, pl.songCount);\n    if(pl.songs == NULL){\n        printf(\"(empty)\\n\");\n    }else{\n        for(trav = pl.songs; trav != NULL; trav = trav->next){\n            printf(\"%s %d:%02d%s\", trav->data.title, trav->data.seconds / 60, trav->data.seconds % 60,\n                   (trav->next != NULL) ? \", \" : \"\\n\");\n        }\n    }\n}\n\nvoid freeSongs(Playlist* pl) {\n    SongList temp;\n\n    while(pl->songs != NULL){\n        temp = pl->songs;\n        pl->songs = temp->next;\n        free(temp);\n    }\n    pl->songCount = 0;\n}\n"
+   },
+   {
+    "name": "playlist",
+    "ext": ".h",
+    "starterCode": "#ifndef PLAYLIST_H\n#define PLAYLIST_H\n\ntypedef struct {\n    char title[21];\n    int seconds;\n} Song;\n\ntypedef struct songNode {\n    Song data;\n    struct songNode* next;\n} songNode, *SongList;\n\ntypedef struct {\n    char name[21];\n    SongList songs;   /* the list lives inside the playlist */\n    int songCount;    /* kept by hand */\n} Playlist;\n\n/* --- PROTOTYPES --- */\nvoid removeSong(Playlist* pl, char title[]);\nvoid addSong(Playlist* pl, Song s);\nvoid displayPlaylist(Playlist pl);\nvoid freeSongs(Playlist* pl);\n\n#endif\n",
+    "code": "#ifndef PLAYLIST_H\n#define PLAYLIST_H\n\ntypedef struct {\n    char title[21];\n    int seconds;\n} Song;\n\ntypedef struct songNode {\n    Song data;\n    struct songNode* next;\n} songNode, *SongList;\n\ntypedef struct {\n    char name[21];\n    SongList songs;   /* the list lives inside the playlist */\n    int songCount;    /* kept by hand */\n} Playlist;\n\n/* --- PROTOTYPES --- */\nvoid removeSong(Playlist* pl, char title[]);\nvoid addSong(Playlist* pl, Song s);\nvoid displayPlaylist(Playlist pl);\nvoid freeSongs(Playlist* pl);\n\n#endif\n"
+   }
+  ],
+  "tests": [
+   {
+    "name": "Test 1",
+    "stdin": "3\nIntro 95\nDrive 241\nHome 180\nDrive\n",
+    "expected": "Roadtrip (3 songs): Intro 1:35, Drive 4:01, Home 3:00\nRemove Drive\nRoadtrip (2 songs): Intro 1:35, Home 3:00\nNodes in memory: 2\nNodes still in memory: 0"
+   },
+   {
+    "name": "Test 2",
+    "stdin": "2\nIntro 95\nHome 180\nNope\n",
+    "expected": "Roadtrip (2 songs): Intro 1:35, Home 3:00\nRemove Nope\nRoadtrip (2 songs): Intro 1:35, Home 3:00\nNodes in memory: 2\nNodes still in memory: 0"
+   },
+   {
+    "name": "Test 3",
+    "stdin": "1\nSolo 60\nSolo\n",
+    "expected": "Roadtrip (1 songs): Solo 1:00\nRemove Solo\nRoadtrip (0 songs): (empty)\nNodes in memory: 0\nNodes still in memory: 0"
+   },
+   {
+    "name": "Test 4",
+    "stdin": "3\nA 1\nB 2\nC 3\nC\n",
+    "expected": "Roadtrip (3 songs): A 0:01, B 0:02, C 0:03\nRemove C\nRoadtrip (2 songs): A 0:01, B 0:02\nNodes in memory: 2\nNodes still in memory: 0"
+   }
+  ],
+  "tasks": [
+   {
+    "id": "t1",
+    "title": "temp and trav",
+    "instruction": "Declare <code>temp</code>, then <code>trav</code>.",
+    "why": "A node is freed; the link before it changes.",
+    "file": "main.c",
+    "scope": "removeSong",
+    "checks": [
+     {
+      "kind": "has",
+      "text": "SongList temp;"
+     },
+     {
+      "kind": "has",
+      "text": "SongList* trav;"
+     }
+    ],
+    "order": "after-previous",
+    "run": null,
+    "pass": "Still incomplete: the search.",
+    "hints": [
+     "SongList temp; SongList* trav;",
+     null,
+     null
+    ]
+   },
+   {
+    "id": "t2",
+    "title": "Search by title",
+    "instruction": "Starting at the playlist's own link, walk past every song whose <code>title</code> is not <code>title</code>. Empty body.",
+    "why": "deleteElem's search, in a list that lives in a struct.",
+    "file": "main.c",
+    "scope": "removeSong",
+    "checks": [
+     {
+      "kind": "has",
+      "text": "for(trav = &pl->songs; *trav != NULL && strcmp((*trav)->data.title, title) != 0; trav = &(*trav)->next){}",
+      "alts": [
+       "for(trav = &pl->songs; *trav != NULL && strcmp((*trav)->data.title, title) != 0; trav = &(*trav)->next);"
+      ]
+     },
+     {
+      "kind": "mistake",
+      "text": "; trav != NULL",
+      "say": "trav is never NULL: it holds the address of some pointer. Ask whether that pointer is NULL: <code>*trav != NULL</code>."
+     },
+     {
+      "kind": "mistake",
+      "text": "(trav != NULL",
+      "say": "trav is never NULL: it holds the address of some pointer. Ask whether that pointer is NULL: <code>*trav != NULL</code>."
+     },
+     {
+      "kind": "mistake",
+      "text": "trav = (*trav)->next",
+      "say": "<code>(*trav)-&gt;next</code> is a node pointer, but trav holds the address of a POINTER. Take the address of that next field: <code>&amp;(*trav)-&gt;next</code>."
+     },
+     {
+      "kind": "mistake",
+      "text": "(*trav)->data.title != title",
+      "say": "<code>!=</code> on char arrays compares addresses. Compare letters: <code>strcmp((*trav)-&gt;data.title, title) != 0</code>."
+     },
+     {
+      "kind": "mistake",
+      "text": "(trav = pl->songs;",
+      "say": "trav holds a pointer's ADDRESS: <code>&amp;pl-&gt;songs</code>."
+     }
+    ],
+    "order": "after-previous",
+    "run": null,
+    "pass": "Still incomplete: the delete.",
+    "hints": [
+     "for(trav = &amp;pl-&gt;songs; *trav != NULL &amp;&amp; strcmp(...) != 0; trav = &amp;(*trav)-&gt;next){}",
+     null,
+     null
+    ]
+   },
+   {
+    "id": "t3",
+    "title": "Found? Then delete",
+    "instruction": "If the search stopped on a song: hold, unlink, free.",
+    "why": "Only delete what the search found.",
+    "file": "main.c",
+    "scope": "removeSong",
+    "checks": [
+     {
+      "kind": "has",
+      "text": "if(*trav != NULL){"
+     },
+     {
+      "kind": "has",
+      "text": "temp = *trav;"
+     },
+     {
+      "kind": "has",
+      "text": "*trav = temp->next;",
+      "alts": [
+       "*trav = (*trav)->next;"
+      ]
+     },
+     {
+      "kind": "has",
+      "text": "free(temp);"
+     },
+     {
+      "kind": "mistake",
+      "text": "free(temp); *trav = temp->next;",
+      "say": "After <code>free(temp)</code> the node is gone, and <code>temp-&gt;next</code> reads freed memory. Unlink first, free last."
+     },
+     {
+      "kind": "mistake",
+      "text": "free(*trav);",
+      "say": "By now <code>*trav</code> leads to the node AFTER the deleted one: freeing it breaks the list. The node to free is in <code>temp</code>."
+     }
+    ],
+    "order": "after-previous",
+    "run": null,
+    "pass": "Still incomplete: the count.",
+    "hints": [
+     "if(*trav != NULL){ temp = *trav; *trav = temp-&gt;next; free(temp);",
+     null,
+     null
+    ]
+   },
+   {
+    "id": "t4",
+    "title": "Decide: where does count-- go?",
+    "instruction": "Take one off <code>songCount</code> where it is true that a song left, and close the if.",
+    "why": "Only the found branch removed a song. A title that is not there must leave the count alone.",
+    "file": "main.c",
+    "scope": "removeSong",
+    "checks": [
+     {
+      "kind": "has",
+      "text": "pl->songCount--;",
+      "alts": [
+       "--pl->songCount;",
+       "pl->songCount -= 1;",
+       "pl->songCount = pl->songCount - 1;"
+      ]
+     },
+     {
+      "kind": "mistake",
+      "text": "} pl->songCount--;",
+      "say": "After the if, the count goes down even when no song had that title. It belongs with the delete, inside the if."
+     }
+    ],
+    "order": "after-previous",
+    "run": null,
+    "pass": "The count changes with the node: up where one is linked, down where one is freed. The exam's deleteFlagged does exactly this.",
+    "hints": [
+     "Right after free(temp), inside the if.",
+     null,
+     null
+    ]
+   }
+  ],
+  "taskSettings": {
+   "intro": "",
+   "runChecks": true,
+   "recheck": true,
+   "showAnswerAfter": 3
+  }
+ },
+ {
+  "id": "pg-072",
+  "n": 72,
+  "title": "Lv 072 · Decide: search, then insert -- one if/else",
+  "name": "Decide: search, then insert -- one if/else",
+  "world": 6,
+  "notes": "Goal: add a student only if their ID is not on the list yet; otherwise say so.\n\nNothing is given but the goal and an empty function. Before writing a line, decide what\nit needs; the first task asks.\n\nTwo jobs: a search, then (maybe) an insert. SESE has no early return, so \"already there\" and\n\"insert\" are the two branches of ONE if/else. And look where a search that found nothing\nleaves trav: on the NULL at the end, exactly where a new student goes.",
+  "boss": false,
+  "memcount": false,
+  "write": [
+   "addUnique"
+  ],
+  "header": "students.h",
+  "reqs": null,
+  "files": [
+   {
+    "name": "main",
+    "ext": ".c",
+    "starterCode": "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n#include \"students.h\"\n\n/* LEVEL NOTES -- Lv 072 -- Decide: search, then insert -- one if/else\n   Goal: add a student only if their ID is not on the list yet; otherwise say so.\n\n   Nothing is given but the goal and an empty function. Before writing a line, decide what\n   it needs; the first task asks.\n\n   Two jobs: a search, then (maybe) an insert. SESE has no early return, so \"already there\" and\n   \"insert\" are the two branches of ONE if/else. And look where a search that found nothing\n   leaves trav: on the NULL at the end, exactly where a new student goes.\n*/\n\nint main(void) {\n    StudentList head;\n    Student s;\n    int m, i;\n\n    readStudents(&head);\n    scanf(\"%d\", &m);\n    for(i = 0; i < m; i++){\n        scanf(\"%8s %32s %d\", s.studID, s.name, &s.hasPaid);\n        addUnique(&head, s);\n    }\n    displayStudents(head);\n    freeStudents(&head);\n    return 0;\n}\n\n/* ==========================================\n   --- STUDENT IMPLEMENTATION AREA ---\n   ========================================== */\n\nvoid addUnique(StudentList* head, Student s) {\n\n}\n\n/* ==========================================\n   --- PROVIDED FUNCTIONS ---\n   ========================================== */\n\nvoid readStudents(StudentList* head) {\n    /*Reads a count, then one \"studID name hasPaid\" per line, in that order.*/\n    StudentList temp;\n    StudentList* trav;\n    Student s;\n    int count, i;\n\n    *head = NULL;\n    trav = head;\n    if(scanf(\"%d\", &count) == 1){\n        for(i = 0; i < count; i++){\n            if(scanf(\"%8s %32s %d\", s.studID, s.name, &s.hasPaid) == 3){\n                temp = malloc(sizeof(studNode));\n                if(temp != NULL){\n                    temp->data = s;\n                    temp->next = NULL;\n                    *trav = temp;\n                    trav = &temp->next;\n                }\n            }\n        }\n    }\n}\n\nvoid displayStudents(StudentList head) {\n    printf(\"Students: \");\n    if(head == NULL){\n        printf(\"(empty)\\n\");\n    }else{\n        for(; head != NULL; head = head->next){\n            printf(\"%s %s%s\", head->data.studID, head->data.name, (head->next != NULL) ? \", \" : \"\\n\");\n        }\n    }\n}\n\nvoid freeStudents(StudentList* head) {\n    StudentList temp;\n\n    while(*head != NULL){\n        temp = *head;\n        *head = temp->next;\n        free(temp);\n    }\n}\n",
+    "code": "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n#include \"students.h\"\n\n/* LEVEL NOTES -- Lv 072 -- Decide: search, then insert -- one if/else\n   Goal: add a student only if their ID is not on the list yet; otherwise say so.\n\n   Nothing is given but the goal and an empty function. Before writing a line, decide what\n   it needs; the first task asks.\n\n   Two jobs: a search, then (maybe) an insert. SESE has no early return, so \"already there\" and\n   \"insert\" are the two branches of ONE if/else. And look where a search that found nothing\n   leaves trav: on the NULL at the end, exactly where a new student goes.\n*/\n\nint main(void) {\n    StudentList head;\n    Student s;\n    int m, i;\n\n    readStudents(&head);\n    scanf(\"%d\", &m);\n    for(i = 0; i < m; i++){\n        scanf(\"%8s %32s %d\", s.studID, s.name, &s.hasPaid);\n        addUnique(&head, s);\n    }\n    displayStudents(head);\n    freeStudents(&head);\n    return 0;\n}\n\n/* ==========================================\n   --- STUDENT IMPLEMENTATION AREA ---\n   ========================================== */\n\nvoid addUnique(StudentList* head, Student s) {\n\n    StudentList temp;\n    StudentList* trav;\n\n    for(trav = head; *trav != NULL && strcmp((*trav)->data.studID, s.studID) != 0; trav = &(*trav)->next){}\n    if(*trav != NULL){\n        printf(\"Already listed: %s\\n\", s.studID);\n    }else{\n        temp = malloc(sizeof(studNode));\n        if(temp != NULL){\n            temp->data = s;\n            temp->next = *trav;\n            *trav = temp;\n        }\n    }\n}\n\n/* ==========================================\n   --- PROVIDED FUNCTIONS ---\n   ========================================== */\n\nvoid readStudents(StudentList* head) {\n    /*Reads a count, then one \"studID name hasPaid\" per line, in that order.*/\n    StudentList temp;\n    StudentList* trav;\n    Student s;\n    int count, i;\n\n    *head = NULL;\n    trav = head;\n    if(scanf(\"%d\", &count) == 1){\n        for(i = 0; i < count; i++){\n            if(scanf(\"%8s %32s %d\", s.studID, s.name, &s.hasPaid) == 3){\n                temp = malloc(sizeof(studNode));\n                if(temp != NULL){\n                    temp->data = s;\n                    temp->next = NULL;\n                    *trav = temp;\n                    trav = &temp->next;\n                }\n            }\n        }\n    }\n}\n\nvoid displayStudents(StudentList head) {\n    printf(\"Students: \");\n    if(head == NULL){\n        printf(\"(empty)\\n\");\n    }else{\n        for(; head != NULL; head = head->next){\n            printf(\"%s %s%s\", head->data.studID, head->data.name, (head->next != NULL) ? \", \" : \"\\n\");\n        }\n    }\n}\n\nvoid freeStudents(StudentList* head) {\n    StudentList temp;\n\n    while(*head != NULL){\n        temp = *head;\n        *head = temp->next;\n        free(temp);\n    }\n}\n"
+   },
+   {
+    "name": "students",
+    "ext": ".h",
+    "starterCode": "#ifndef STUDENTS_H\n#define STUDENTS_H\n\ntypedef struct {\n    char studID[9];\n    char name[33];\n    int hasPaid; /* 1 if paid, 0 if unpaid */\n} Student;\n\ntypedef struct studNode {\n    Student data;\n    struct studNode* next;\n} studNode, *StudentList;\n\n/* --- PROTOTYPES --- */\nvoid addUnique(StudentList* head, Student s);\nvoid readStudents(StudentList* head);\nvoid displayStudents(StudentList head);\nvoid freeStudents(StudentList* head);\n\n#endif\n",
+    "code": "#ifndef STUDENTS_H\n#define STUDENTS_H\n\ntypedef struct {\n    char studID[9];\n    char name[33];\n    int hasPaid; /* 1 if paid, 0 if unpaid */\n} Student;\n\ntypedef struct studNode {\n    Student data;\n    struct studNode* next;\n} studNode, *StudentList;\n\n/* --- PROTOTYPES --- */\nvoid addUnique(StudentList* head, Student s);\nvoid readStudents(StudentList* head);\nvoid displayStudents(StudentList head);\nvoid freeStudents(StudentList* head);\n\n#endif\n"
+   }
+  ],
+  "tests": [
+   {
+    "name": "Test 1",
+    "stdin": "3\nS2401 Ana 1\nS2399 Ben 0\nS2410 Carla 1\n2\nS2500 Zed 1\nS2399 Ben 0\n",
+    "expected": "Already listed: S2399\nStudents: S2401 Ana, S2399 Ben, S2410 Carla, S2500 Zed"
+   },
+   {
+    "name": "Test 2",
+    "stdin": "0\n2\nS1 Al 1\nS1 Al 1\n",
+    "expected": "Already listed: S1\nStudents: S1 Al"
+   },
+   {
+    "name": "Test 3",
+    "stdin": "3\nS2401 Ana 1\nS2399 Ben 0\nS2410 Carla 1\n1\nS2401 Ana 1\n",
+    "expected": "Already listed: S2401\nStudents: S2401 Ana, S2399 Ben, S2410 Carla"
+   }
+  ],
+  "tasks": [
+   {
+    "id": "t1",
+    "title": "temp and trav",
+    "instruction": "Declare <code>temp</code>, then <code>trav</code>.",
+    "why": "Maybe a node is made; a link changes when it is.",
+    "file": "main.c",
+    "scope": "addUnique",
+    "checks": [
+     {
+      "kind": "has",
+      "text": "StudentList temp;"
+     },
+     {
+      "kind": "has",
+      "text": "StudentList* trav;"
+     }
+    ],
+    "order": "after-previous",
+    "run": null,
+    "pass": "Still incomplete: the search.",
+    "hints": [
+     "StudentList temp; StudentList* trav;",
+     null,
+     null
+    ]
+   },
+   {
+    "id": "t2",
+    "title": "The search",
+    "instruction": "Walk past every student whose <code>studID</code> is not <code>s.studID</code>. Empty body.",
+    "why": "It stops on the student with that ID, or on the NULL at the end.",
+    "file": "main.c",
+    "scope": "addUnique",
+    "checks": [
+     {
+      "kind": "has",
+      "text": "for(trav = head; *trav != NULL && strcmp((*trav)->data.studID, s.studID) != 0; trav = &(*trav)->next){}",
+      "alts": [
+       "for(trav = head; *trav != NULL && strcmp((*trav)->data.studID, s.studID) != 0; trav = &(*trav)->next);"
+      ]
+     },
+     {
+      "kind": "mistake",
+      "text": "; trav != NULL",
+      "say": "trav is never NULL: it holds the address of some pointer. Ask whether that pointer is NULL: <code>*trav != NULL</code>."
+     },
+     {
+      "kind": "mistake",
+      "text": "(trav != NULL",
+      "say": "trav is never NULL: it holds the address of some pointer. Ask whether that pointer is NULL: <code>*trav != NULL</code>."
+     },
+     {
+      "kind": "mistake",
+      "text": "trav = (*trav)->next",
+      "say": "<code>(*trav)-&gt;next</code> is a node pointer, but trav holds the address of a POINTER. Take the address of that next field: <code>&amp;(*trav)-&gt;next</code>."
+     },
+     {
+      "kind": "mistake",
+      "text": "(*trav)->data.studID != s.studID",
+      "say": "<code>!=</code> on char arrays compares addresses. <code>strcmp((*trav)-&gt;data.studID, s.studID) != 0</code>."
+     }
+    ],
+    "order": "after-previous",
+    "run": null,
+    "pass": "Still incomplete: decide what happens next.",
+    "hints": [
+     "for(trav = head; *trav != NULL &amp;&amp; strcmp(...) != 0; trav = &amp;(*trav)-&gt;next){}",
+     null,
+     null
+    ]
+   },
+   {
+    "id": "t3",
+    "title": "Decide: one if/else",
+    "instruction": "If the search stopped on a student, print <code>Already listed: &lt;studID&gt;</code>. Open the <code>else</code> for the insert.",
+    "why": "SESE: no early return. Found means print; else means insert. One if/else, one exit.",
+    "file": "main.c",
+    "scope": "addUnique",
+    "checks": [
+     {
+      "kind": "has",
+      "text": "if(*trav != NULL){"
+     },
+     {
+      "kind": "has",
+      "text": "printf(\"Already listed: %s\\n\", s.studID);"
+     },
+     {
+      "kind": "has",
+      "text": "}else{"
+     },
+     {
+      "kind": "mistake",
+      "text": "(trav != NULL",
+      "say": "trav is never NULL: it holds the address of some pointer. Ask whether that pointer is NULL: <code>*trav != NULL</code>."
+     },
+     {
+      "kind": "not",
+      "text": "return;",
+      "say": "SESE: no early return. Put the insert in the <code>else</code>, and the function ends in one place."
+     }
+    ],
+    "order": "after-previous",
+    "run": null,
+    "pass": "Still incomplete: the insert.",
+    "hints": [
+     "if(*trav != NULL){ printf(...); }else{",
+     null,
+     null
+    ]
+   },
+   {
+    "id": "t4",
+    "title": "Insert where the search stopped",
+    "instruction": "In the else: make the node, check it, fill it and link it at <code>*trav</code>. Close both.",
+    "why": "A search that found nothing leaves trav on the NULL at the end: the new student goes right there. No second walk.",
+    "file": "main.c",
+    "scope": "addUnique",
+    "checks": [
+     {
+      "kind": "has",
+      "text": "temp = malloc(sizeof(studNode));",
+      "alts": [
+       "temp = (StudentList)malloc(sizeof(studNode));",
+       "temp = (studNode*)malloc(sizeof(studNode));",
+       "temp = malloc(sizeof(*temp));"
+      ]
+     },
+     {
+      "kind": "has",
+      "text": "if(temp != NULL){"
+     },
+     {
+      "kind": "has",
+      "text": "temp->data = s;"
+     },
+     {
+      "kind": "has",
+      "text": "temp->next = *trav;",
+      "alts": [
+       "temp->next = NULL;"
+      ]
+     },
+     {
+      "kind": "has",
+      "text": "*trav = temp;"
+     },
+     {
+      "kind": "mistake",
+      "text": "*trav = temp; temp->next = *trav;",
+      "say": "After <code>*trav = temp;</code>, <code>*trav</code> IS temp: the node points at itself. Point the node first."
+     }
+    ],
+    "order": "after-previous",
+    "run": null,
+    "pass": "Search, then insert, as one if/else. The exam's enqueueStudent is this, with a sorted second walk.",
+    "hints": [
+     "temp = malloc(sizeof(studNode)); if(temp != NULL){ temp-&gt;data = s; temp-&gt;next = *trav; *trav = temp; }",
+     null,
+     null
+    ]
+   }
+  ],
+  "taskSettings": {
+   "intro": "",
+   "runChecks": true,
+   "recheck": true,
+   "showAnswerAfter": 3
+  }
+ },
+ {
+  "id": "pg-073",
+  "n": 73,
+  "title": "Lv 073 · Decide: no early return",
+  "name": "Decide: no early return",
+  "world": 6,
+  "notes": "Goal: the position of x in the list (the first node is 1), or 0 when x is not there.\n\nNothing is given but the goal and an empty function. Before writing a line, decide what\nit needs; the first task asks.\n\nThe quick way returns from inside the loop the moment it finds x, and returns 0 after it:\ntwo returns, and SESE allows one. Instead the loop's own condition stops on the match, a\nvariable holds the answer, and an if fixes it up when nothing was found.",
+  "boss": false,
+  "memcount": false,
+  "write": [
+   "position"
+  ],
+  "header": "linkedList.h",
+  "reqs": null,
+  "files": [
+   {
+    "name": "main",
+    "ext": ".c",
+    "starterCode": "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n#include \"linkedList.h\"\n\n/* LEVEL NOTES -- Lv 073 -- Decide: no early return\n   Goal: the position of x in the list (the first node is 1), or 0 when x is not there.\n\n   Nothing is given but the goal and an empty function. Before writing a line, decide what\n   it needs; the first task asks.\n\n   The quick way returns from inside the loop the moment it finds x, and returns 0 after it:\n   two returns, and SESE allows one. Instead the loop's own condition stops on the match, a\n   variable holds the answer, and an if fixes it up when nothing was found.\n*/\n\nint main(void) {\n    LinkedList head;\n    int k, i, x, pos;\n\n    readList(&head);\n    displayList(head);\n    scanf(\"%d\", &k);\n    for(i = 0; i < k; i++){\n        scanf(\"%d\", &x);\n        pos = position(head, x);\n        if(pos == 0){\n            printf(\"%d: not in the list\\n\", x);\n        }else{\n            printf(\"%d: at position %d\\n\", x, pos);\n        }\n    }\n    freeList(&head);\n    return 0;\n}\n\n/* ==========================================\n   --- STUDENT IMPLEMENTATION AREA ---\n   ========================================== */\n\nint position(LinkedList head, int x) {\n\n}\n\n/* ==========================================\n   --- PROVIDED FUNCTIONS ---\n   ========================================== */\n\nvoid readList(LinkedList* head) {\n    /*Reads a count, then that many numbers, and puts them in the list in that order.*/\n    LinkedList temp;\n    LinkedList* trav;\n    int count, i, value;\n\n    *head = NULL;\n    trav = head;\n    if(scanf(\"%d\", &count) == 1){\n        for(i = 0; i < count; i++){\n            if(scanf(\"%d\", &value) == 1){\n                temp = malloc(sizeof(node));\n                if(temp != NULL){\n                    temp->data = value;\n                    temp->next = NULL;\n                    *trav = temp;\n                    trav = &temp->next;\n                }\n            }\n        }\n    }\n}\n\nvoid displayList(LinkedList head) {\n    /*SESE: an if-else for the empty list instead of an early return.*/\n    printf(\"List: \");\n    if(head == NULL){\n        printf(\"(empty)\\n\");\n    }else{\n        for(; head != NULL; head = head->next){\n            printf(\"%d%s\", head->data, (head->next != NULL) ? \", \" : \"\\n\");\n        }\n    }\n}\n\nvoid freeList(LinkedList* head) {\n    /*Deletes every node, one at a time from the front. When done, *head is NULL.*/\n    LinkedList temp;\n\n    while(*head != NULL){\n        temp = *head;\n        *head = temp->next;\n        free(temp);\n    }\n}\n",
+    "code": "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n#include \"linkedList.h\"\n\n/* LEVEL NOTES -- Lv 073 -- Decide: no early return\n   Goal: the position of x in the list (the first node is 1), or 0 when x is not there.\n\n   Nothing is given but the goal and an empty function. Before writing a line, decide what\n   it needs; the first task asks.\n\n   The quick way returns from inside the loop the moment it finds x, and returns 0 after it:\n   two returns, and SESE allows one. Instead the loop's own condition stops on the match, a\n   variable holds the answer, and an if fixes it up when nothing was found.\n*/\n\nint main(void) {\n    LinkedList head;\n    int k, i, x, pos;\n\n    readList(&head);\n    displayList(head);\n    scanf(\"%d\", &k);\n    for(i = 0; i < k; i++){\n        scanf(\"%d\", &x);\n        pos = position(head, x);\n        if(pos == 0){\n            printf(\"%d: not in the list\\n\", x);\n        }else{\n            printf(\"%d: at position %d\\n\", x, pos);\n        }\n    }\n    freeList(&head);\n    return 0;\n}\n\n/* ==========================================\n   --- STUDENT IMPLEMENTATION AREA ---\n   ========================================== */\n\nint position(LinkedList head, int x) {\n\n    int pos = 1;\n    LinkedList trav;\n\n    for(trav = head; trav != NULL && trav->data != x; trav = trav->next){\n        pos++;\n    }\n    if(trav == NULL){\n        pos = 0;\n    }\n    return pos;\n}\n\n/* ==========================================\n   --- PROVIDED FUNCTIONS ---\n   ========================================== */\n\nvoid readList(LinkedList* head) {\n    /*Reads a count, then that many numbers, and puts them in the list in that order.*/\n    LinkedList temp;\n    LinkedList* trav;\n    int count, i, value;\n\n    *head = NULL;\n    trav = head;\n    if(scanf(\"%d\", &count) == 1){\n        for(i = 0; i < count; i++){\n            if(scanf(\"%d\", &value) == 1){\n                temp = malloc(sizeof(node));\n                if(temp != NULL){\n                    temp->data = value;\n                    temp->next = NULL;\n                    *trav = temp;\n                    trav = &temp->next;\n                }\n            }\n        }\n    }\n}\n\nvoid displayList(LinkedList head) {\n    /*SESE: an if-else for the empty list instead of an early return.*/\n    printf(\"List: \");\n    if(head == NULL){\n        printf(\"(empty)\\n\");\n    }else{\n        for(; head != NULL; head = head->next){\n            printf(\"%d%s\", head->data, (head->next != NULL) ? \", \" : \"\\n\");\n        }\n    }\n}\n\nvoid freeList(LinkedList* head) {\n    /*Deletes every node, one at a time from the front. When done, *head is NULL.*/\n    LinkedList temp;\n\n    while(*head != NULL){\n        temp = *head;\n        *head = temp->next;\n        free(temp);\n    }\n}\n"
+   },
+   {
+    "name": "linkedList",
+    "ext": ".h",
+    "starterCode": "#ifndef LINKEDLIST_H\n#define LINKEDLIST_H\n\ntypedef struct node {\n    int data;\n    struct node* next;\n} node, *LinkedList;\n\n/* --- PROTOTYPES --- */\nint position(LinkedList head, int x);\nvoid readList(LinkedList* head);\nvoid displayList(LinkedList head);\nvoid freeList(LinkedList* head);\n\n#endif\n",
+    "code": "#ifndef LINKEDLIST_H\n#define LINKEDLIST_H\n\ntypedef struct node {\n    int data;\n    struct node* next;\n} node, *LinkedList;\n\n/* --- PROTOTYPES --- */\nint position(LinkedList head, int x);\nvoid readList(LinkedList* head);\nvoid displayList(LinkedList head);\nvoid freeList(LinkedList* head);\n\n#endif\n"
+   }
+  ],
+  "tests": [
+   {
+    "name": "Test 1",
+    "stdin": "4\n4 8 15 16\n3\n15 4 99\n",
+    "expected": "List: 4, 8, 15, 16\n15: at position 3\n4: at position 1\n99: not in the list"
+   },
+   {
+    "name": "Test 2",
+    "stdin": "0\n1\n5\n",
+    "expected": "List: (empty)\n5: not in the list"
+   },
+   {
+    "name": "Test 3",
+    "stdin": "3\n7 7 7\n1\n7\n",
+    "expected": "List: 7, 7, 7\n7: at position 1"
+   }
+  ],
+  "tasks": [
+   {
+    "id": "t1",
+    "title": "The answer and the walker",
+    "instruction": "Declare <code>pos</code> starting at 1 (the first node's position), then a plain walker <code>trav</code>.",
+    "why": "pos is the answer, kept in a variable so the function can return it once, at the end.",
+    "file": "main.c",
+    "scope": "position",
+    "checks": [
+     {
+      "kind": "has",
+      "text": "int pos = 1;"
+     },
+     {
+      "kind": "has",
+      "text": "LinkedList trav;"
+     }
+    ],
+    "order": "after-previous",
+    "run": null,
+    "pass": "Still incomplete: the search.",
+    "hints": [
+     "int pos = 1; LinkedList trav;",
+     null,
+     null
+    ]
+   },
+   {
+    "id": "t2",
+    "title": "The search, counting",
+    "instruction": "Search for <code>x</code> with the loop's own condition, adding one to <code>pos</code> for each node walked past.",
+    "why": "The condition stops ON the match: no break, no return in the loop.",
+    "file": "main.c",
+    "scope": "position",
+    "checks": [
+     {
+      "kind": "has",
+      "text": "for(trav = head; trav != NULL && trav->data != x; trav = trav->next){"
+     },
+     {
+      "kind": "has",
+      "text": "pos++;",
+      "alts": [
+       "++pos;",
+       "pos += 1;",
+       "pos = pos + 1;"
+      ]
+     },
+     {
+      "kind": "mistake",
+      "text": "trav->data != x && trav != NULL",
+      "say": "Ask \"is there a node?\" FIRST, so it guards <code>trav-&gt;data</code>."
+     },
+     {
+      "kind": "not",
+      "text": "break;",
+      "say": "SESE: no break. Put \"not found yet\" in the loop's condition and it stops on the match by itself."
+     }
+    ],
+    "order": "after-previous",
+    "run": null,
+    "pass": "Still incomplete: the not-found case.",
+    "hints": [
+     "for(trav = head; trav != NULL &amp;&amp; trav-&gt;data != x; trav = trav-&gt;next){ pos++; }",
+     null,
+     null
+    ]
+   },
+   {
+    "id": "t3",
+    "title": "Decide: no early return",
+    "instruction": "When the search fell off the end, the answer is 0: set it, don't return it.",
+    "why": "An if that fixes the answer instead of a second return: the function still has one exit.",
+    "file": "main.c",
+    "scope": "position",
+    "checks": [
+     {
+      "kind": "has",
+      "text": "if(trav == NULL){"
+     },
+     {
+      "kind": "has",
+      "text": "pos = 0;"
+     },
+     {
+      "kind": "not",
+      "text": "return 0;",
+      "say": "Two returns break SESE. Set <code>pos = 0;</code> in an if, and return pos once, at the end."
+     }
+    ],
+    "order": "after-previous",
+    "run": null,
+    "pass": "Still incomplete: the one return.",
+    "hints": [
+     "if(trav == NULL){ pos = 0; }",
+     null,
+     null
+    ]
+   },
+   {
+    "id": "t4",
+    "title": "One return",
+    "instruction": "Return <code>pos</code>, at the end.",
+    "why": "Single exit: every path reaches this line.",
+    "file": "main.c",
+    "scope": "position",
+    "checks": [
+     {
+      "kind": "has",
+      "text": "return pos;"
+     }
+    ],
+    "order": "after-previous",
+    "run": null,
+    "pass": "An early return, turned into a variable and an if. Every SESE answer in the exam does this.",
+    "hints": [
+     "return pos;",
+     null,
+     null
+    ]
+   }
+  ],
+  "taskSettings": {
+   "intro": "",
+   "runChecks": true,
+   "recheck": true,
+   "showAnswerAfter": 3
+  }
+ },
+ {
+  "id": "pg-074",
+  "n": 74,
+  "title": "Lv 074 · BOSS: Pick and build",
+  "name": "BOSS: Pick and build",
+  "world": 6,
+  "notes": "Boss of World 6: two empty functions on the leaderboard, and only goals.\n\naddEntry puts an entry where it belongs: highest score first, a new entry after the ones with\nan equal score. removeEntry takes off the entry with a given name, if there is one.\n\nPick the pattern for each from what you have built, decide every variable, stop and step,\nand build them. The memory counter is on: main prints how many nodes are still in memory.",
+  "boss": true,
+  "memcount": true,
+  "write": [
+   "addEntry",
+   "removeEntry"
+  ],
+  "header": "leaderboard.h",
+  "reqs": null,
+  "files": [
+   {
+    "name": "main",
+    "ext": ".c",
+    "starterCode": "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n#include \"leaderboard.h\"\n\n/* LEVEL NOTES -- Lv 074 -- BOSS: Pick and build\n   Boss of World 6: two empty functions on the leaderboard, and only goals.\n\n   addEntry puts an entry where it belongs: highest score first, a new entry after the ones with\n   an equal score. removeEntry takes off the entry with a given name, if there is one.\n\n   Pick the pattern for each from what you have built, decide every variable, stop and step,\n   and build them. The memory counter is on: main prints how many nodes are still in memory.\n*/\n\n/* The memory counter (read LEVEL NOTES): every malloc adds one node, every free takes one\n   away, and main prints what is left at the end. A node you forget to free shows up there. */\nstatic int nodesInMemory = 0;\nstatic void* countedMalloc(size_t n){ void* p = malloc(n); if(p != NULL){ nodesInMemory++; } return p; }\nstatic void countedFree(void* p){ if(p != NULL){ nodesInMemory--; } free(p); }\n#define malloc(n) countedMalloc(n)\n#define free(p) countedFree(p)\n\nint main(void) {\n    Board head = NULL;\n    Entry e;\n    char cmd[4];\n    int n, i;\n\n    scanf(\"%d\", &n);\n    for(i = 0; i < n; i++){\n        scanf(\"%3s\", cmd);\n        if(strcmp(cmd, \"ADD\") == 0){\n            scanf(\"%20s %d\", e.name, &e.score);\n            addEntry(&head, e);\n        }else{\n            scanf(\"%20s\", e.name);\n            removeEntry(&head, e.name);\n        }\n    }\n    displayBoard(head);\n    printf(\"Nodes in memory: %d\\n\", nodesInMemory);\n    freeBoard(&head);\n    printf(\"Nodes still in memory: %d\\n\", nodesInMemory);\n    return 0;\n}\n\n/* ==========================================\n   --- STUDENT IMPLEMENTATION AREA ---\n   ========================================== */\n\nvoid addEntry(Board* head, Entry e) {\n\n}\n\nvoid removeEntry(Board* head, char name[]) {\n\n}\n\n/* ==========================================\n   --- PROVIDED FUNCTIONS ---\n   ========================================== */\n\nvoid displayBoard(Board head) {\n    printf(\"Board: \");\n    if(head == NULL){\n        printf(\"(empty)\\n\");\n    }else{\n        for(; head != NULL; head = head->next){\n            printf(\"%s %d%s\", head->data.name, head->data.score, (head->next != NULL) ? \", \" : \"\\n\");\n        }\n    }\n}\n\nvoid freeBoard(Board* head) {\n    Board temp;\n\n    while(*head != NULL){\n        temp = *head;\n        *head = temp->next;\n        free(temp);\n    }\n}\n",
+    "code": "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n#include \"leaderboard.h\"\n\n/* LEVEL NOTES -- Lv 074 -- BOSS: Pick and build\n   Boss of World 6: two empty functions on the leaderboard, and only goals.\n\n   addEntry puts an entry where it belongs: highest score first, a new entry after the ones with\n   an equal score. removeEntry takes off the entry with a given name, if there is one.\n\n   Pick the pattern for each from what you have built, decide every variable, stop and step,\n   and build them. The memory counter is on: main prints how many nodes are still in memory.\n*/\n\n/* The memory counter (read LEVEL NOTES): every malloc adds one node, every free takes one\n   away, and main prints what is left at the end. A node you forget to free shows up there. */\nstatic int nodesInMemory = 0;\nstatic void* countedMalloc(size_t n){ void* p = malloc(n); if(p != NULL){ nodesInMemory++; } return p; }\nstatic void countedFree(void* p){ if(p != NULL){ nodesInMemory--; } free(p); }\n#define malloc(n) countedMalloc(n)\n#define free(p) countedFree(p)\n\nint main(void) {\n    Board head = NULL;\n    Entry e;\n    char cmd[4];\n    int n, i;\n\n    scanf(\"%d\", &n);\n    for(i = 0; i < n; i++){\n        scanf(\"%3s\", cmd);\n        if(strcmp(cmd, \"ADD\") == 0){\n            scanf(\"%20s %d\", e.name, &e.score);\n            addEntry(&head, e);\n        }else{\n            scanf(\"%20s\", e.name);\n            removeEntry(&head, e.name);\n        }\n    }\n    displayBoard(head);\n    printf(\"Nodes in memory: %d\\n\", nodesInMemory);\n    freeBoard(&head);\n    printf(\"Nodes still in memory: %d\\n\", nodesInMemory);\n    return 0;\n}\n\n/* ==========================================\n   --- STUDENT IMPLEMENTATION AREA ---\n   ========================================== */\n\nvoid addEntry(Board* head, Entry e) {\n\n    Board temp;\n    Board* trav;\n\n    for(trav = head; *trav != NULL && (*trav)->data.score >= e.score; trav = &(*trav)->next){}\n    temp = malloc(sizeof(entryNode));\n    if(temp != NULL){\n        temp->data = e;\n        temp->next = *trav;\n        *trav = temp;\n    }\n}\n\nvoid removeEntry(Board* head, char name[]) {\n\n    Board temp;\n    Board* trav;\n\n    for(trav = head; *trav != NULL && strcmp((*trav)->data.name, name) != 0; trav = &(*trav)->next){}\n    if(*trav != NULL){\n        temp = *trav;\n        *trav = temp->next;\n        free(temp);\n    }\n}\n\n/* ==========================================\n   --- PROVIDED FUNCTIONS ---\n   ========================================== */\n\nvoid displayBoard(Board head) {\n    printf(\"Board: \");\n    if(head == NULL){\n        printf(\"(empty)\\n\");\n    }else{\n        for(; head != NULL; head = head->next){\n            printf(\"%s %d%s\", head->data.name, head->data.score, (head->next != NULL) ? \", \" : \"\\n\");\n        }\n    }\n}\n\nvoid freeBoard(Board* head) {\n    Board temp;\n\n    while(*head != NULL){\n        temp = *head;\n        *head = temp->next;\n        free(temp);\n    }\n}\n"
+   },
+   {
+    "name": "leaderboard",
+    "ext": ".h",
+    "starterCode": "#ifndef LEADERBOARD_H\n#define LEADERBOARD_H\n\ntypedef struct {\n    char name[21];\n    int score;\n} Entry;\n\ntypedef struct entryNode {\n    Entry data;\n    struct entryNode* next;\n} entryNode, *Board;\n\n/* --- PROTOTYPES --- */\nvoid addEntry(Board* head, Entry e);\nvoid removeEntry(Board* head, char name[]);\nvoid displayBoard(Board head);\nvoid freeBoard(Board* head);\n\n#endif\n",
+    "code": "#ifndef LEADERBOARD_H\n#define LEADERBOARD_H\n\ntypedef struct {\n    char name[21];\n    int score;\n} Entry;\n\ntypedef struct entryNode {\n    Entry data;\n    struct entryNode* next;\n} entryNode, *Board;\n\n/* --- PROTOTYPES --- */\nvoid addEntry(Board* head, Entry e);\nvoid removeEntry(Board* head, char name[]);\nvoid displayBoard(Board head);\nvoid freeBoard(Board* head);\n\n#endif\n"
+   }
+  ],
+  "tests": [
+   {
+    "name": "Test 1",
+    "stdin": "6\nADD Ana 70\nADD Ben 90\nADD Cy 70\nDEL Ana\nADD Dee 100\nDEL Zed\n",
+    "expected": "Board: Dee 100, Ben 90, Cy 70\nNodes in memory: 3\nNodes still in memory: 0"
+   },
+   {
+    "name": "Test 2",
+    "stdin": "3\nADD A 5\nDEL A\nDEL A\n",
+    "expected": "Board: (empty)\nNodes in memory: 0\nNodes still in memory: 0"
+   },
+   {
+    "name": "Test 3",
+    "stdin": "4\nADD A 1\nADD B 2\nADD C 3\nDEL B\n",
+    "expected": "Board: C 3, A 1\nNodes in memory: 2\nNodes still in memory: 0"
+   },
+   {
+    "name": "Test 4",
+    "stdin": "0\n",
+    "expected": "Board: (empty)\nNodes in memory: 0\nNodes still in memory: 0"
+   }
+  ],
+  "tasks": [
+   {
+    "id": "t1",
+    "title": "addEntry: decide the variables",
+    "instruction": "In <code>addEntry</code>, declare what a sorted insert needs.",
+    "why": "A node is made (temp) at a link that changes (trav²).",
+    "file": "main.c",
+    "scope": "addEntry",
+    "checks": [
+     {
+      "kind": "has",
+      "text": "Board temp;"
+     },
+     {
+      "kind": "has",
+      "text": "Board* trav;"
+     }
+    ],
+    "order": "after-previous",
+    "run": null,
+    "pass": "Still incomplete: the walk.",
+    "hints": [
+     "Board temp; Board* trav;",
+     null,
+     null
+    ]
+   },
+   {
+    "id": "t2",
+    "title": "addEntry: which walk?",
+    "instruction": "Walk past every entry that stays in front of the new one. Empty body.",
+    "why": "Higher scores and equal scores stay in front: <code>&gt;=</code>.",
+    "file": "main.c",
+    "scope": "addEntry",
+    "checks": [
+     {
+      "kind": "has",
+      "text": "for(trav = head; *trav != NULL && (*trav)->data.score >= e.score; trav = &(*trav)->next){}",
+      "alts": [
+       "for(trav = head; *trav != NULL && (*trav)->data.score >= e.score; trav = &(*trav)->next);"
+      ]
+     },
+     {
+      "kind": "mistake",
+      "text": "; trav != NULL",
+      "say": "trav is never NULL: it holds the address of some pointer. Ask whether that pointer is NULL: <code>*trav != NULL</code>."
+     },
+     {
+      "kind": "mistake",
+      "text": "(trav != NULL",
+      "say": "trav is never NULL: it holds the address of some pointer. Ask whether that pointer is NULL: <code>*trav != NULL</code>."
+     },
+     {
+      "kind": "mistake",
+      "text": "trav = (*trav)->next",
+      "say": "<code>(*trav)-&gt;next</code> is a node pointer, but trav holds the address of a POINTER. Take the address of that next field: <code>&amp;(*trav)-&gt;next</code>."
+     },
+     {
+      "kind": "mistake",
+      "text": "(*trav)->data.score > e.score",
+      "say": "With <code>&gt;</code>, a new 90 goes IN FRONT of the 90s already there. Equal scores keep their order of arrival: <code>&gt;=</code>."
+     },
+     {
+      "kind": "mistake",
+      "text": "(*trav)->data.score <= e.score",
+      "say": "That sorts lowest first. The board walks past higher and equal scores: <code>&gt;= e.score</code>."
+     }
+    ],
+    "order": "after-previous",
+    "run": null,
+    "pass": "Still incomplete: the node.",
+    "hints": [
+     "insertSorted, by score, highest first.",
+     null,
+     null
+    ]
+   },
+   {
+    "id": "t3",
+    "title": "addEntry: node and link",
+    "instruction": "Make the node, check it, fill it, link it at <code>*trav</code>.",
+    "why": "The linking lines of every insert.",
+    "file": "main.c",
+    "scope": "addEntry",
+    "checks": [
+     {
+      "kind": "has",
+      "text": "temp = malloc(sizeof(entryNode));",
+      "alts": [
+       "temp = (Board)malloc(sizeof(entryNode));",
+       "temp = (entryNode*)malloc(sizeof(entryNode));",
+       "temp = malloc(sizeof(*temp));"
+      ]
+     },
+     {
+      "kind": "has",
+      "text": "if(temp != NULL){"
+     },
+     {
+      "kind": "has",
+      "text": "temp->data = e;"
+     },
+     {
+      "kind": "has",
+      "text": "temp->next = *trav;"
+     },
+     {
+      "kind": "has",
+      "text": "*trav = temp;"
+     },
+     {
+      "kind": "mistake",
+      "text": "sizeof(Board)",
+      "say": "<code>Board</code> is a POINTER: room for an address only. The node itself is <code>sizeof(entryNode)</code>."
+     },
+     {
+      "kind": "mistake",
+      "text": "*trav = temp; temp->next = *trav;",
+      "say": "After <code>*trav = temp;</code>, <code>*trav</code> IS temp. Point the node first."
+     }
+    ],
+    "order": "after-previous",
+    "run": null,
+    "pass": "addEntry done. Still incomplete: removeEntry.",
+    "hints": [
+     "temp = malloc(sizeof(entryNode)); if(temp != NULL){ ... }",
+     null,
+     null
+    ]
+   },
+   {
+    "id": "t4",
+    "title": "removeEntry: decide the variables",
+    "instruction": "In <code>removeEntry</code>, declare what deleteElem needs.",
+    "why": "The entry freed (temp), the link that skips it (trav²).",
+    "file": "main.c",
+    "scope": "removeEntry",
+    "checks": [
+     {
+      "kind": "has",
+      "text": "Board temp;"
+     },
+     {
+      "kind": "has",
+      "text": "Board* trav;"
+     }
+    ],
+    "order": "after-previous",
+    "run": null,
+    "pass": "Still incomplete: the search.",
+    "hints": [
+     "Board temp; Board* trav;",
+     null,
+     null
+    ]
+   },
+   {
+    "id": "t5",
+    "title": "removeEntry: which search?",
+    "instruction": "Walk past every entry whose <code>name</code> is not <code>name</code>. Empty body.",
+    "why": "It stops on the link that leads to that entry, or on the NULL at the end.",
+    "file": "main.c",
+    "scope": "removeEntry",
+    "checks": [
+     {
+      "kind": "has",
+      "text": "for(trav = head; *trav != NULL && strcmp((*trav)->data.name, name) != 0; trav = &(*trav)->next){}",
+      "alts": [
+       "for(trav = head; *trav != NULL && strcmp((*trav)->data.name, name) != 0; trav = &(*trav)->next);"
+      ]
+     },
+     {
+      "kind": "mistake",
+      "text": "; trav != NULL",
+      "say": "trav is never NULL: it holds the address of some pointer. Ask whether that pointer is NULL: <code>*trav != NULL</code>."
+     },
+     {
+      "kind": "mistake",
+      "text": "(trav != NULL",
+      "say": "trav is never NULL: it holds the address of some pointer. Ask whether that pointer is NULL: <code>*trav != NULL</code>."
+     },
+     {
+      "kind": "mistake",
+      "text": "trav = (*trav)->next",
+      "say": "<code>(*trav)-&gt;next</code> is a node pointer, but trav holds the address of a POINTER. Take the address of that next field: <code>&amp;(*trav)-&gt;next</code>."
+     },
+     {
+      "kind": "mistake",
+      "text": "(*trav)->data.name != name",
+      "say": "<code>!=</code> on char arrays compares addresses: <code>strcmp((*trav)-&gt;data.name, name) != 0</code>."
+     }
+    ],
+    "order": "after-previous",
+    "run": null,
+    "pass": "Still incomplete: the delete.",
+    "hints": [
+     "deleteElem's search, by name.",
+     null,
+     null
+    ]
+   },
+   {
+    "id": "t6",
+    "title": "removeEntry: found? then delete",
+    "instruction": "Only if found: hold, unlink, free.",
+    "why": "A name that is not on the board deletes nothing.",
+    "file": "main.c",
+    "scope": "removeEntry",
+    "checks": [
+     {
+      "kind": "has",
+      "text": "if(*trav != NULL){"
+     },
+     {
+      "kind": "has",
+      "text": "temp = *trav;"
+     },
+     {
+      "kind": "has",
+      "text": "*trav = temp->next;",
+      "alts": [
+       "*trav = (*trav)->next;"
+      ]
+     },
+     {
+      "kind": "has",
+      "text": "free(temp);"
+     },
+     {
+      "kind": "mistake",
+      "text": "free(temp); *trav = temp->next;",
+      "say": "After <code>free(temp)</code> the node is gone, and <code>temp-&gt;next</code> reads freed memory. Unlink first, free last."
+     },
+     {
+      "kind": "mistake",
+      "text": "free(*trav);",
+      "say": "By now <code>*trav</code> leads to the node AFTER the deleted one: freeing it breaks the list. The node to free is in <code>temp</code>."
+     }
+    ],
+    "order": "after-previous",
+    "run": null,
+    "pass": "World 6 cleared: you pick the pattern now, not the Step comments. World 7: the exam's own problems, piece by piece.",
+    "hints": [
+     "if(*trav != NULL){ temp = *trav; *trav = temp-&gt;next; free(temp); }",
+     null,
+     null
+    ]
+   }
+  ],
+  "taskSettings": {
+   "intro": "",
+   "runChecks": true,
+   "recheck": true,
+   "showAnswerAfter": 3
+  }
+ },
+ {
+  "id": "pg-075",
+  "n": 75,
+  "title": "Lv 075 · Read the header: waitlist.h",
+  "name": "Read the header: waitlist.h",
+  "world": 7,
+  "notes": "The exam starts with a header to read. In waitlist.h:\n\nStudent is a record: studID (8 characters and the '\u0000'), name, hasPaid (1 or 0). waitlistNode\nis a node: a Student called data, and next. Waitlist is a pointer to a waitlistNode, as\nLinkedList was a pointer to a node.\n\nSo main's progClass is a Waitlist: the first student's node. A function that only reads the\nlist gets progClass itself; one that changes it gets &progClass, a Waitlist*. Here you only\nread: count the students who have not paid.",
+  "boss": false,
+  "memcount": false,
+  "write": [
+   "countUnpaid"
+  ],
+  "header": "waitlist.h",
+  "reqs": null,
+  "files": [
+   {
+    "name": "main",
+    "ext": ".c",
+    "starterCode": "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n#include \"waitlist.h\"\n\n/* LEVEL NOTES -- Lv 075 -- Read the header: waitlist.h\n   The exam starts with a header to read. In waitlist.h:\n\n   Student is a record: studID (8 characters and the '\u0000'), name, hasPaid (1 or 0). waitlistNode\n   is a node: a Student called data, and next. Waitlist is a pointer to a waitlistNode, as\n   LinkedList was a pointer to a node.\n\n   So main's progClass is a Waitlist: the first student's node. A function that only reads the\n   list gets progClass itself; one that changes it gets &progClass, a Waitlist*. Here you only\n   read: count the students who have not paid.\n*/\n\nint main(void) {\n    Waitlist progClass;\n\n    readWaitlist(&progClass);\n    displayWaitlist(progClass);\n    printf(\"Unpaid: %d\\n\", countUnpaid(progClass));\n    return 0;\n}\n\n/* ==========================================\n   --- STUDENT IMPLEMENTATION AREA ---\n   ========================================== */\n\nint countUnpaid(Waitlist wl) {\n    /*Step 1: Declare count and trav. What type is a walker over this list?*/\n\n    /*Step 2: Walk every student; count the ones whose hasPaid is 0.*/\n\n    /*Step 3: Return the count.*/\n}\n\n/* ==========================================\n   --- PROVIDED FUNCTIONS ---\n   ========================================== */\n\nvoid readWaitlist(Waitlist* wl) {\n    /*Reads a count, then one \"studID name hasPaid\" per line, in that order.*/\n    Waitlist temp;\n    Waitlist* trav;\n    Student s;\n    int count, i;\n\n    *wl = NULL;\n    trav = wl;\n    if(scanf(\"%d\", &count) == 1){\n        for(i = 0; i < count; i++){\n            if(scanf(\"%8s %32s %d\", s.studID, s.name, &s.hasPaid) == 3){\n                temp = malloc(sizeof(waitlistNode));\n                if(temp != NULL){\n                    temp->data = s;\n                    temp->next = NULL;\n                    *trav = temp;\n                    trav = &temp->next;\n                }\n            }\n        }\n    }\n}\n\nvoid displayWaitlist(Waitlist wl) {\n    Waitlist trav;\n\n    printf(\"\\n--- FINAL WAITLIST ---\\n\");\n    if (wl == NULL) {\n        printf(\"The waitlist is empty.\\n\");\n    } else {\n        for (trav = wl; trav != NULL; trav = trav->next) {\n            printf(\"[%s] %-15s - %s\\n\", trav->data.studID, trav->data.name,\n                   (trav->data.hasPaid == 1) ? \"Cleared\" : \"Unpaid\");\n        }\n    }\n}\n",
+    "code": "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n#include \"waitlist.h\"\n\n/* LEVEL NOTES -- Lv 075 -- Read the header: waitlist.h\n   The exam starts with a header to read. In waitlist.h:\n\n   Student is a record: studID (8 characters and the '\u0000'), name, hasPaid (1 or 0). waitlistNode\n   is a node: a Student called data, and next. Waitlist is a pointer to a waitlistNode, as\n   LinkedList was a pointer to a node.\n\n   So main's progClass is a Waitlist: the first student's node. A function that only reads the\n   list gets progClass itself; one that changes it gets &progClass, a Waitlist*. Here you only\n   read: count the students who have not paid.\n*/\n\nint main(void) {\n    Waitlist progClass;\n\n    readWaitlist(&progClass);\n    displayWaitlist(progClass);\n    printf(\"Unpaid: %d\\n\", countUnpaid(progClass));\n    return 0;\n}\n\n/* ==========================================\n   --- STUDENT IMPLEMENTATION AREA ---\n   ========================================== */\n\nint countUnpaid(Waitlist wl) {\n    /*Step 1: Declare count and trav. What type is a walker over this list?*/\n    int count = 0;\n    Waitlist trav;\n\n    /*Step 2: Walk every student; count the ones whose hasPaid is 0.*/\n    for(trav = wl; trav != NULL; trav = trav->next){\n        if(trav->data.hasPaid == 0){\n            count++;\n        }\n    }\n\n    /*Step 3: Return the count.*/\n    return count;\n}\n\n/* ==========================================\n   --- PROVIDED FUNCTIONS ---\n   ========================================== */\n\nvoid readWaitlist(Waitlist* wl) {\n    /*Reads a count, then one \"studID name hasPaid\" per line, in that order.*/\n    Waitlist temp;\n    Waitlist* trav;\n    Student s;\n    int count, i;\n\n    *wl = NULL;\n    trav = wl;\n    if(scanf(\"%d\", &count) == 1){\n        for(i = 0; i < count; i++){\n            if(scanf(\"%8s %32s %d\", s.studID, s.name, &s.hasPaid) == 3){\n                temp = malloc(sizeof(waitlistNode));\n                if(temp != NULL){\n                    temp->data = s;\n                    temp->next = NULL;\n                    *trav = temp;\n                    trav = &temp->next;\n                }\n            }\n        }\n    }\n}\n\nvoid displayWaitlist(Waitlist wl) {\n    Waitlist trav;\n\n    printf(\"\\n--- FINAL WAITLIST ---\\n\");\n    if (wl == NULL) {\n        printf(\"The waitlist is empty.\\n\");\n    } else {\n        for (trav = wl; trav != NULL; trav = trav->next) {\n            printf(\"[%s] %-15s - %s\\n\", trav->data.studID, trav->data.name,\n                   (trav->data.hasPaid == 1) ? \"Cleared\" : \"Unpaid\");\n        }\n    }\n}\n"
+   },
+   {
+    "name": "waitlist",
+    "ext": ".h",
+    "starterCode": "#ifndef WAITLIST_H\n#define WAITLIST_H\n\ntypedef struct {\n    char studID[9];\n    char name[33];\n    int hasPaid; /* 1 if paid, 0 if unpaid */\n} Student;\n\ntypedef struct waitlistNode {\n    Student data;\n    struct waitlistNode* next;\n} waitlistNode, *Waitlist;\n\n/* --- PROTOTYPES --- */\nvoid displayWaitlist(Waitlist wl);\nint countUnpaid(Waitlist wl);\nvoid readWaitlist(Waitlist* wl);\n\n#endif\n",
+    "code": "#ifndef WAITLIST_H\n#define WAITLIST_H\n\ntypedef struct {\n    char studID[9];\n    char name[33];\n    int hasPaid; /* 1 if paid, 0 if unpaid */\n} Student;\n\ntypedef struct waitlistNode {\n    Student data;\n    struct waitlistNode* next;\n} waitlistNode, *Waitlist;\n\n/* --- PROTOTYPES --- */\nvoid displayWaitlist(Waitlist wl);\nint countUnpaid(Waitlist wl);\nvoid readWaitlist(Waitlist* wl);\n\n#endif\n"
+   }
+  ],
+  "tests": [
+   {
+    "name": "Test 1",
+    "stdin": "4\n20230002 Bob 0\n20230004 Diana 1\n20230001 Alice 1\n20230003 Charlie 0\n",
+    "expected": "\n--- FINAL WAITLIST ---\n[20230002] Bob             - Unpaid\n[20230004] Diana           - Cleared\n[20230001] Alice           - Cleared\n[20230003] Charlie         - Unpaid\nUnpaid: 2"
+   },
+   {
+    "name": "Test 2",
+    "stdin": "0\n",
+    "expected": "\n--- FINAL WAITLIST ---\nThe waitlist is empty.\nUnpaid: 0"
+   },
+   {
+    "name": "Test 3",
+    "stdin": "2\n1001 Greg 1\n1002 Hannah 0\n",
+    "expected": "\n--- FINAL WAITLIST ---\n[1001] Greg            - Cleared\n[1002] Hannah          - Unpaid\nUnpaid: 1"
+   }
+  ],
+  "tasks": [
+   {
+    "id": "t1",
+    "title": "count and trav",
+    "instruction": "Under Step 1, declare <code>count</code> starting at 0, then a walker <code>trav</code> in the header's type.",
+    "why": "A Waitlist is a pointer to a node, so a plain walker over it is a <code>Waitlist</code>. Counting only reads.",
+    "file": "main.c",
+    "scope": "countUnpaid",
+    "checks": [
+     {
+      "kind": "has",
+      "text": "int count = 0;"
+     },
+     {
+      "kind": "has",
+      "text": "Waitlist trav;"
+     },
+     {
+      "kind": "mistake",
+      "text": "Waitlist* trav;",
+      "say": "Counting changes no link, and <code>wl</code> here is the first node itself: a plain walker, <code>Waitlist trav;</code>."
+     },
+     {
+      "kind": "mistake",
+      "text": "waitlistNode trav;",
+      "say": "<code>waitlistNode</code> is a whole node (a record and a pointer), not a pointer to one. The pointer type is <code>Waitlist</code>."
+     },
+     {
+      "kind": "mistake",
+      "text": "Student trav;",
+      "say": "<code>Student</code> is the record inside a node. A walker points at nodes: <code>Waitlist</code>."
+     }
+    ],
+    "order": "after-previous",
+    "run": null,
+    "pass": "You read the header: Waitlist is the node pointer. Still incomplete: the walk.",
+    "hints": [
+     "typedef ... *Waitlist: a pointer to a waitlistNode.",
+     "int count = 0; Waitlist trav;",
+     null
+    ]
+   },
+   {
+    "id": "t2",
+    "title": "Walk and count",
+    "instruction": "Under Step 2, walk every student; when <code>hasPaid</code> is 0, add one to <code>count</code>.",
+    "why": "The node has <code>data</code> and <code>next</code>; hasPaid is inside data: <code>trav-&gt;data.hasPaid</code>.",
+    "file": "main.c",
+    "scope": "countUnpaid",
+    "checks": [
+     {
+      "kind": "has",
+      "text": "for(trav = wl; trav != NULL; trav = trav->next){"
+     },
+     {
+      "kind": "has",
+      "text": "if(trav->data.hasPaid == 0){"
+     },
+     {
+      "kind": "has",
+      "text": "count++;",
+      "alts": [
+       "++count;",
+       "count += 1;",
+       "count = count + 1;"
+      ]
+     },
+     {
+      "kind": "mistake",
+      "text": "trav->hasPaid",
+      "say": "A node has <code>data</code> and <code>next</code> only. hasPaid is in the record: <code>trav-&gt;data.hasPaid</code>."
+     },
+     {
+      "kind": "mistake",
+      "text": "trav.data",
+      "say": "trav is a pointer: <code>trav-&gt;data</code>."
+     }
+    ],
+    "order": "after-previous",
+    "run": null,
+    "pass": "Still incomplete: the answer.",
+    "hints": [
+     "The walk from level 23, with an if.",
+     "if(trav-&gt;data.hasPaid == 0){ count++; }",
+     null
+    ]
+   },
+   {
+    "id": "t3",
+    "title": "Return it",
+    "instruction": "Under Step 3, return <code>count</code>.",
+    "why": "One return, at the end.",
+    "file": "main.c",
+    "scope": "countUnpaid",
+    "checks": [
+     {
+      "kind": "has",
+      "text": "return count;"
+     }
+    ],
+    "order": "after-previous",
+    "run": null,
+    "pass": "waitlist.h, read: Waitlist for the node, -&gt;data. for the record. Next: enqueueStudent, one Step at a time.",
+    "hints": [
+     "return count;",
+     null,
+     null
+    ]
+   }
+  ],
+  "taskSettings": {
+   "intro": "",
+   "runChecks": true,
+   "recheck": true,
+   "showAnswerAfter": 3
+  }
+ },
+ {
+  "id": "pg-076",
+  "n": 76,
+  "title": "Lv 076 · enqueueStudent · Step 1: the declarations",
+  "name": "enqueueStudent · Step 1: the declarations",
+  "world": 7,
+  "notes": "The exam's first problem: add a student to the waitlist, sorted by studID, unless they\nare on it already. Here is the answer, Steps 2-6, written and locked. Only Step 1 is yours.\n\nRun it first: the compiler stops, because trav and temp are used and never declared. Read the\nanswer to decide their types: which one holds a malloc'd node? Which one holds the address of a\nlink (*trav = temp)? main here only has ADD; PURGE comes at level 82.",
+  "boss": false,
+  "memcount": false,
+  "write": [
+   "enqueueStudent"
+  ],
+  "header": "waitlist.h",
+  "reqs": null,
+  "files": [
+   {
+    "name": "main",
+    "ext": ".c",
+    "starterCode": "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n#include \"waitlist.h\"\n\n/* LEVEL NOTES -- Lv 076 -- enqueueStudent · Step 1: the declarations\n   The exam's first problem: add a student to the waitlist, sorted by studID, unless they\n   are on it already. Here is the answer, Steps 2-6, written and locked. Only Step 1 is yours.\n\n   Run it first: the compiler stops, because trav and temp are used and never declared. Read the\n   answer to decide their types: which one holds a malloc'd node? Which one holds the address of a\n   link (*trav = temp)? main here only has ADD; PURGE comes at level 82.\n*/\n\nint main(void) {\n    Waitlist progClass = NULL;\n    int numCommands;\n    char command[10];\n    Student tempStud;\n\n    if (scanf(\"%d\", &numCommands) == 1) {\n        for (int i = 0; i < numCommands; i++) {\n            scanf(\"%s\", command);\n\n            if (strcmp(command, \"ADD\") == 0) {\n                scanf(\"%s %s %d\", tempStud.studID, tempStud.name, &tempStud.hasPaid);\n                enqueueStudent(&progClass, tempStud);\n            }\n        }\n    }\n\n    displayWaitlist(progClass);\n    return 0;\n}\n\n/* ==========================================\n   --- STUDENT IMPLEMENTATION AREA ---\n   ========================================== */\n\nvoid enqueueStudent(Waitlist* wl, Student newStud) {\n    /*Step 1: Declare temp and trav.*/\n\n    /*Step 2: Assign trav to wl, and search the waitlist for the studID (like deleteElem's search).*/\n    for(trav = wl; *trav != NULL && strcmp((*trav)->data.studID, newStud.studID) != 0; trav = &(*trav)->next){}\n\n    /*Step 3: If the search stopped on a node, the student is already on the waitlist.*/\n    if(*trav != NULL){\n        printf(\"Error: Student %s is already on the waitlist.\\n\", newStud.studID);\n    }else{\n\n        /*Step 4: Assign trav to wl again, and traverse the list until you find the right place\n                  for insertion (sorted by studID, like insertSorted()).*/\n        for(trav = wl; *trav != NULL && strcmp((*trav)->data.studID, newStud.studID) <= 0; trav = &(*trav)->next){}\n\n        /*Step 5: Allocate memory for a node using temp. After which, check if the malloc succeeded.*/\n        temp = malloc(sizeof(waitlistNode));\n        if(temp != NULL){\n\n            /*Step 6: Assign the data of temp to be the student which is to be inserted, then insert\n                      the new node.*/\n            temp->data = newStud;\n            temp->next = *trav;\n            *trav = temp;\n            printf(\"Success: %s added to waitlist.\\n\", newStud.name);\n        }\n    }\n}\n\n/* ==========================================\n   --- PROVIDED FUNCTIONS ---\n   ========================================== */\n\nvoid displayWaitlist(Waitlist wl) {\n    Waitlist trav;\n\n    printf(\"\\n--- FINAL WAITLIST ---\\n\");\n    if (wl == NULL) {\n        printf(\"The waitlist is empty.\\n\");\n    } else {\n        for (trav = wl; trav != NULL; trav = trav->next) {\n            printf(\"[%s] %-15s - %s\\n\", trav->data.studID, trav->data.name,\n                   (trav->data.hasPaid == 1) ? \"Cleared\" : \"Unpaid\");\n        }\n    }\n}\n",
+    "code": "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n#include \"waitlist.h\"\n\n/* LEVEL NOTES -- Lv 076 -- enqueueStudent · Step 1: the declarations\n   The exam's first problem: add a student to the waitlist, sorted by studID, unless they\n   are on it already. Here is the answer, Steps 2-6, written and locked. Only Step 1 is yours.\n\n   Run it first: the compiler stops, because trav and temp are used and never declared. Read the\n   answer to decide their types: which one holds a malloc'd node? Which one holds the address of a\n   link (*trav = temp)? main here only has ADD; PURGE comes at level 82.\n*/\n\nint main(void) {\n    Waitlist progClass = NULL;\n    int numCommands;\n    char command[10];\n    Student tempStud;\n\n    if (scanf(\"%d\", &numCommands) == 1) {\n        for (int i = 0; i < numCommands; i++) {\n            scanf(\"%s\", command);\n\n            if (strcmp(command, \"ADD\") == 0) {\n                scanf(\"%s %s %d\", tempStud.studID, tempStud.name, &tempStud.hasPaid);\n                enqueueStudent(&progClass, tempStud);\n            }\n        }\n    }\n\n    displayWaitlist(progClass);\n    return 0;\n}\n\n/* ==========================================\n   --- STUDENT IMPLEMENTATION AREA ---\n   ========================================== */\n\nvoid enqueueStudent(Waitlist* wl, Student newStud) {\n    /*Step 1: Declare temp and trav.*/\n    Waitlist temp;\n    Waitlist* trav;\n\n    /*Step 2: Assign trav to wl, and search the waitlist for the studID (like deleteElem's search).*/\n    for(trav = wl; *trav != NULL && strcmp((*trav)->data.studID, newStud.studID) != 0; trav = &(*trav)->next){}\n\n    /*Step 3: If the search stopped on a node, the student is already on the waitlist.*/\n    if(*trav != NULL){\n        printf(\"Error: Student %s is already on the waitlist.\\n\", newStud.studID);\n    }else{\n\n        /*Step 4: Assign trav to wl again, and traverse the list until you find the right place\n                  for insertion (sorted by studID, like insertSorted()).*/\n        for(trav = wl; *trav != NULL && strcmp((*trav)->data.studID, newStud.studID) <= 0; trav = &(*trav)->next){}\n\n        /*Step 5: Allocate memory for a node using temp. After which, check if the malloc succeeded.*/\n        temp = malloc(sizeof(waitlistNode));\n        if(temp != NULL){\n\n            /*Step 6: Assign the data of temp to be the student which is to be inserted, then insert\n                      the new node.*/\n            temp->data = newStud;\n            temp->next = *trav;\n            *trav = temp;\n            printf(\"Success: %s added to waitlist.\\n\", newStud.name);\n        }\n    }\n}\n\n/* ==========================================\n   --- PROVIDED FUNCTIONS ---\n   ========================================== */\n\nvoid displayWaitlist(Waitlist wl) {\n    Waitlist trav;\n\n    printf(\"\\n--- FINAL WAITLIST ---\\n\");\n    if (wl == NULL) {\n        printf(\"The waitlist is empty.\\n\");\n    } else {\n        for (trav = wl; trav != NULL; trav = trav->next) {\n            printf(\"[%s] %-15s - %s\\n\", trav->data.studID, trav->data.name,\n                   (trav->data.hasPaid == 1) ? \"Cleared\" : \"Unpaid\");\n        }\n    }\n}\n"
+   },
+   {
+    "name": "waitlist",
+    "ext": ".h",
+    "starterCode": "#ifndef WAITLIST_H\n#define WAITLIST_H\n\ntypedef struct {\n    char studID[9];\n    char name[33];\n    int hasPaid; /* 1 if paid, 0 if unpaid */\n} Student;\n\ntypedef struct waitlistNode {\n    Student data;\n    struct waitlistNode* next;\n} waitlistNode, *Waitlist;\n\n/* --- PROTOTYPES --- */\nvoid displayWaitlist(Waitlist wl);\nvoid enqueueStudent(Waitlist* wl, Student newStud);\n\n#endif\n",
+    "code": "#ifndef WAITLIST_H\n#define WAITLIST_H\n\ntypedef struct {\n    char studID[9];\n    char name[33];\n    int hasPaid; /* 1 if paid, 0 if unpaid */\n} Student;\n\ntypedef struct waitlistNode {\n    Student data;\n    struct waitlistNode* next;\n} waitlistNode, *Waitlist;\n\n/* --- PROTOTYPES --- */\nvoid displayWaitlist(Waitlist wl);\nvoid enqueueStudent(Waitlist* wl, Student newStud);\n\n#endif\n"
+   }
+  ],
+  "tests": [
+   {
+    "name": "Test 1",
+    "stdin": "4\nADD 20230002 Bob 0\nADD 20230004 Diana 1\nADD 20230001 Alice 1\nADD 20230003 Charlie 0\n",
+    "expected": "Success: Bob added to waitlist.\nSuccess: Diana added to waitlist.\nSuccess: Alice added to waitlist.\nSuccess: Charlie added to waitlist.\n\n--- FINAL WAITLIST ---\n[20230001] Alice           - Cleared\n[20230002] Bob             - Unpaid\n[20230003] Charlie         - Unpaid\n[20230004] Diana           - Cleared"
+   },
+   {
+    "name": "Test 2",
+    "stdin": "3\nADD 19101010 Edward 1\nADD 19101010 Edward 1\nADD 19101011 Frank 1\n",
+    "expected": "Success: Edward added to waitlist.\nError: Student 19101010 is already on the waitlist.\nSuccess: Frank added to waitlist.\n\n--- FINAL WAITLIST ---\n[19101010] Edward          - Cleared\n[19101011] Frank           - Cleared"
+   },
+   {
+    "name": "Test 3",
+    "stdin": "4\nADD 8888 Kara 1\nADD 9999 Liam 1\nADD 7777 Mia 1\nADD 8888 Kara 1\n",
+    "expected": "Success: Kara added to waitlist.\nSuccess: Liam added to waitlist.\nSuccess: Mia added to waitlist.\nError: Student 8888 is already on the waitlist.\n\n--- FINAL WAITLIST ---\n[7777] Mia             - Cleared\n[8888] Kara            - Cleared\n[9999] Liam            - Cleared"
+   },
+   {
+    "name": "Test 4",
+    "stdin": "0\n",
+    "expected": "\n--- FINAL WAITLIST ---\nThe waitlist is empty."
+   }
+  ],
+  "tasks": [
+   {
+    "id": "t1",
+    "title": "temp",
+    "instruction": "Under Step 1, declare <code>temp</code>. Step 5 gives it what malloc returns.",
+    "why": "malloc returns the address of a new node: a pointer to a waitlistNode, which is a <code>Waitlist</code>.",
+    "file": "main.c",
+    "scope": "enqueueStudent",
+    "checks": [
+     {
+      "kind": "has",
+      "text": "Waitlist temp;"
+     },
+     {
+      "kind": "mistake",
+      "text": "waitlistNode temp;",
+      "say": "A whole node on the stack is not what malloc gives. temp holds the ADDRESS of the new node: <code>Waitlist temp;</code>."
+     },
+     {
+      "kind": "mistake",
+      "text": "Student temp;",
+      "say": "The record goes INTO the node (<code>temp-&gt;data = newStud</code>). temp is the node's address: <code>Waitlist temp;</code>."
+     }
+    ],
+    "order": "after-previous",
+    "run": null,
+    "pass": "Still incomplete: trav.",
+    "hints": [
+     "What type does malloc's address go into?",
+     "Waitlist temp;",
+     null
+    ]
+   },
+   {
+    "id": "t2",
+    "title": "trav",
+    "instruction": "Then declare <code>trav</code>. Read Steps 2, 4 and 6: what is <code>trav = wl</code>, and what does <code>*trav = temp</code> change?",
+    "why": "trav starts at wl (a <code>Waitlist*</code>) and Step 6 changes the link it holds: it is the address of a link, <code>Waitlist* trav;</code>.",
+    "file": "main.c",
+    "scope": "enqueueStudent",
+    "checks": [
+     {
+      "kind": "has",
+      "text": "Waitlist* trav;"
+     },
+     {
+      "kind": "mistake",
+      "text": "Waitlist trav;",
+      "say": "<code>trav = wl</code> gives it a <code>Waitlist*</code>, and <code>*trav = temp</code> changes the link it points at. It needs the star: <code>Waitlist* trav;</code>."
+     }
+    ],
+    "order": "after-previous",
+    "run": null,
+    "pass": "Both declared: it compiles, and the rest of the answer works. Next: Step 2's search, built from your own levels.",
+    "hints": [
+     "trav = wl; wl is a Waitlist*.",
+     "Waitlist* trav;",
+     null
+    ]
+   }
+  ],
+  "taskSettings": {
+   "intro": "",
+   "runChecks": true,
+   "recheck": true,
+   "showAnswerAfter": 3
+  }
+ },
+ {
+  "id": "pg-077",
+  "n": 77,
+  "title": "Lv 077 · enqueueStudent · Step 2: the duplicate search",
+  "name": "enqueueStudent · Step 2: the duplicate search",
+  "world": 7,
+  "notes": "Everything else in enqueueStudent is the exam answer, given and locked. One Step's slot is\nempty: this level's piece.\n\nStep 2 is the exam's search loop, and you have built every part of it: the start (level 34),\n*trav != NULL (35), the two-part stop (27) with strcmp (29), the step &(*trav)->next (38). It\nstops on the link to the student with that ID, or on the NULL at the end.",
+  "boss": false,
+  "memcount": false,
+  "write": [
+   "enqueueStudent"
+  ],
+  "header": "waitlist.h",
+  "reqs": null,
+  "files": [
+   {
+    "name": "main",
+    "ext": ".c",
+    "starterCode": "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n#include \"waitlist.h\"\n\n/* LEVEL NOTES -- Lv 077 -- enqueueStudent · Step 2: the duplicate search\n   Everything else in enqueueStudent is the exam answer, given and locked. One Step's slot is\n   empty: this level's piece.\n\n   Step 2 is the exam's search loop, and you have built every part of it: the start (level 34),\n   *trav != NULL (35), the two-part stop (27) with strcmp (29), the step &(*trav)->next (38). It\n   stops on the link to the student with that ID, or on the NULL at the end.\n*/\n\nint main(void) {\n    Waitlist progClass = NULL;\n    int numCommands;\n    char command[10];\n    Student tempStud;\n\n    if (scanf(\"%d\", &numCommands) == 1) {\n        for (int i = 0; i < numCommands; i++) {\n            scanf(\"%s\", command);\n\n            if (strcmp(command, \"ADD\") == 0) {\n                scanf(\"%s %s %d\", tempStud.studID, tempStud.name, &tempStud.hasPaid);\n                enqueueStudent(&progClass, tempStud);\n            }\n        }\n    }\n\n    displayWaitlist(progClass);\n    return 0;\n}\n\n/* ==========================================\n   --- STUDENT IMPLEMENTATION AREA ---\n   ========================================== */\n\nvoid enqueueStudent(Waitlist* wl, Student newStud) {\n    /*Step 1: Declare temp and trav.*/\n    Waitlist temp;\n    Waitlist* trav;\n\n    /*Step 2: Assign trav to wl, and search the waitlist for the studID (like deleteElem's search).*/\n\n    /*Step 3: If the search stopped on a node, the student is already on the waitlist.*/\n    if(*trav != NULL){\n        printf(\"Error: Student %s is already on the waitlist.\\n\", newStud.studID);\n    }else{\n\n        /*Step 4: Assign trav to wl again, and traverse the list until you find the right place\n                  for insertion (sorted by studID, like insertSorted()).*/\n        for(trav = wl; *trav != NULL && strcmp((*trav)->data.studID, newStud.studID) <= 0; trav = &(*trav)->next){}\n\n        /*Step 5: Allocate memory for a node using temp. After which, check if the malloc succeeded.*/\n        temp = malloc(sizeof(waitlistNode));\n        if(temp != NULL){\n\n            /*Step 6: Assign the data of temp to be the student which is to be inserted, then insert\n                      the new node.*/\n            temp->data = newStud;\n            temp->next = *trav;\n            *trav = temp;\n            printf(\"Success: %s added to waitlist.\\n\", newStud.name);\n        }\n    }\n}\n\n/* ==========================================\n   --- PROVIDED FUNCTIONS ---\n   ========================================== */\n\nvoid displayWaitlist(Waitlist wl) {\n    Waitlist trav;\n\n    printf(\"\\n--- FINAL WAITLIST ---\\n\");\n    if (wl == NULL) {\n        printf(\"The waitlist is empty.\\n\");\n    } else {\n        for (trav = wl; trav != NULL; trav = trav->next) {\n            printf(\"[%s] %-15s - %s\\n\", trav->data.studID, trav->data.name,\n                   (trav->data.hasPaid == 1) ? \"Cleared\" : \"Unpaid\");\n        }\n    }\n}\n",
+    "code": "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n#include \"waitlist.h\"\n\n/* LEVEL NOTES -- Lv 077 -- enqueueStudent · Step 2: the duplicate search\n   Everything else in enqueueStudent is the exam answer, given and locked. One Step's slot is\n   empty: this level's piece.\n\n   Step 2 is the exam's search loop, and you have built every part of it: the start (level 34),\n   *trav != NULL (35), the two-part stop (27) with strcmp (29), the step &(*trav)->next (38). It\n   stops on the link to the student with that ID, or on the NULL at the end.\n*/\n\nint main(void) {\n    Waitlist progClass = NULL;\n    int numCommands;\n    char command[10];\n    Student tempStud;\n\n    if (scanf(\"%d\", &numCommands) == 1) {\n        for (int i = 0; i < numCommands; i++) {\n            scanf(\"%s\", command);\n\n            if (strcmp(command, \"ADD\") == 0) {\n                scanf(\"%s %s %d\", tempStud.studID, tempStud.name, &tempStud.hasPaid);\n                enqueueStudent(&progClass, tempStud);\n            }\n        }\n    }\n\n    displayWaitlist(progClass);\n    return 0;\n}\n\n/* ==========================================\n   --- STUDENT IMPLEMENTATION AREA ---\n   ========================================== */\n\nvoid enqueueStudent(Waitlist* wl, Student newStud) {\n    /*Step 1: Declare temp and trav.*/\n    Waitlist temp;\n    Waitlist* trav;\n\n    /*Step 2: Assign trav to wl, and search the waitlist for the studID (like deleteElem's search).*/\n    for(trav = wl; *trav != NULL && strcmp((*trav)->data.studID, newStud.studID) != 0; trav = &(*trav)->next){}\n\n    /*Step 3: If the search stopped on a node, the student is already on the waitlist.*/\n    if(*trav != NULL){\n        printf(\"Error: Student %s is already on the waitlist.\\n\", newStud.studID);\n    }else{\n\n        /*Step 4: Assign trav to wl again, and traverse the list until you find the right place\n                  for insertion (sorted by studID, like insertSorted()).*/\n        for(trav = wl; *trav != NULL && strcmp((*trav)->data.studID, newStud.studID) <= 0; trav = &(*trav)->next){}\n\n        /*Step 5: Allocate memory for a node using temp. After which, check if the malloc succeeded.*/\n        temp = malloc(sizeof(waitlistNode));\n        if(temp != NULL){\n\n            /*Step 6: Assign the data of temp to be the student which is to be inserted, then insert\n                      the new node.*/\n            temp->data = newStud;\n            temp->next = *trav;\n            *trav = temp;\n            printf(\"Success: %s added to waitlist.\\n\", newStud.name);\n        }\n    }\n}\n\n/* ==========================================\n   --- PROVIDED FUNCTIONS ---\n   ========================================== */\n\nvoid displayWaitlist(Waitlist wl) {\n    Waitlist trav;\n\n    printf(\"\\n--- FINAL WAITLIST ---\\n\");\n    if (wl == NULL) {\n        printf(\"The waitlist is empty.\\n\");\n    } else {\n        for (trav = wl; trav != NULL; trav = trav->next) {\n            printf(\"[%s] %-15s - %s\\n\", trav->data.studID, trav->data.name,\n                   (trav->data.hasPaid == 1) ? \"Cleared\" : \"Unpaid\");\n        }\n    }\n}\n"
+   },
+   {
+    "name": "waitlist",
+    "ext": ".h",
+    "starterCode": "#ifndef WAITLIST_H\n#define WAITLIST_H\n\ntypedef struct {\n    char studID[9];\n    char name[33];\n    int hasPaid; /* 1 if paid, 0 if unpaid */\n} Student;\n\ntypedef struct waitlistNode {\n    Student data;\n    struct waitlistNode* next;\n} waitlistNode, *Waitlist;\n\n/* --- PROTOTYPES --- */\nvoid displayWaitlist(Waitlist wl);\nvoid enqueueStudent(Waitlist* wl, Student newStud);\n\n#endif\n",
+    "code": "#ifndef WAITLIST_H\n#define WAITLIST_H\n\ntypedef struct {\n    char studID[9];\n    char name[33];\n    int hasPaid; /* 1 if paid, 0 if unpaid */\n} Student;\n\ntypedef struct waitlistNode {\n    Student data;\n    struct waitlistNode* next;\n} waitlistNode, *Waitlist;\n\n/* --- PROTOTYPES --- */\nvoid displayWaitlist(Waitlist wl);\nvoid enqueueStudent(Waitlist* wl, Student newStud);\n\n#endif\n"
+   }
+  ],
+  "tests": [
+   {
+    "name": "Test 1",
+    "stdin": "4\nADD 20230002 Bob 0\nADD 20230004 Diana 1\nADD 20230001 Alice 1\nADD 20230003 Charlie 0\n",
+    "expected": "Success: Bob added to waitlist.\nSuccess: Diana added to waitlist.\nSuccess: Alice added to waitlist.\nSuccess: Charlie added to waitlist.\n\n--- FINAL WAITLIST ---\n[20230001] Alice           - Cleared\n[20230002] Bob             - Unpaid\n[20230003] Charlie         - Unpaid\n[20230004] Diana           - Cleared"
+   },
+   {
+    "name": "Test 2",
+    "stdin": "3\nADD 19101010 Edward 1\nADD 19101010 Edward 1\nADD 19101011 Frank 1\n",
+    "expected": "Success: Edward added to waitlist.\nError: Student 19101010 is already on the waitlist.\nSuccess: Frank added to waitlist.\n\n--- FINAL WAITLIST ---\n[19101010] Edward          - Cleared\n[19101011] Frank           - Cleared"
+   },
+   {
+    "name": "Test 3",
+    "stdin": "4\nADD 8888 Kara 1\nADD 9999 Liam 1\nADD 7777 Mia 1\nADD 8888 Kara 1\n",
+    "expected": "Success: Kara added to waitlist.\nSuccess: Liam added to waitlist.\nSuccess: Mia added to waitlist.\nError: Student 8888 is already on the waitlist.\n\n--- FINAL WAITLIST ---\n[7777] Mia             - Cleared\n[8888] Kara            - Cleared\n[9999] Liam            - Cleared"
+   },
+   {
+    "name": "Test 4",
+    "stdin": "0\n",
+    "expected": "\n--- FINAL WAITLIST ---\nThe waitlist is empty."
+   }
+  ],
+  "tasks": [
+   {
+    "id": "t1",
+    "title": "The start",
+    "instruction": "Under Step 2, open the loop with its start: <code>trav</code> gets <code>wl</code>.",
+    "why": "wl is the address of main's pointer: the first link of the list.",
+    "file": "main.c",
+    "scope": "enqueueStudent",
+    "checks": [
+     {
+      "kind": "has",
+      "text": "for(trav = wl;"
+     },
+     {
+      "kind": "has",
+      "text": "if(*trav != NULL){"
+     },
+     {
+      "kind": "mistake",
+      "text": "(trav = &wl;",
+      "say": "<code>wl</code> is ALREADY the address of main's pointer (a <code>Waitlist*</code>): <code>trav = wl;</code>."
+     },
+     {
+      "kind": "mistake",
+      "text": "(trav = *wl;",
+      "say": "<code>*wl</code> is the first student's node (a <code>Waitlist</code>), not a link's address: <code>trav = wl;</code>."
+     },
+     {
+      "kind": "mistake",
+      "text": "(trav = head;",
+      "say": "There is no head here: the list arrives as <code>wl</code>."
+     }
+    ],
+    "order": "after-previous",
+    "run": null,
+    "pass": "Still incomplete: the stop.",
+    "hints": [
+     "for(trav = wl;",
+     null,
+     null
+    ]
+   },
+   {
+    "id": "t2",
+    "title": "Is there a student?",
+    "instruction": "Grow the line: keep going while there is a student, <code>*trav != NULL</code>.",
+    "why": "<code>*trav</code> is the pointer trav holds; NULL means the end of the list.",
+    "file": "main.c",
+    "scope": "enqueueStudent",
+    "checks": [
+     {
+      "kind": "has",
+      "text": "for(trav = wl; *trav != NULL"
+     },
+     {
+      "kind": "has",
+      "text": "if(*trav != NULL){"
+     },
+     {
+      "kind": "mistake",
+      "text": "; trav != NULL",
+      "say": "trav is never NULL: it holds the address of some pointer. Ask whether that pointer is NULL: <code>*trav != NULL</code>."
+     },
+     {
+      "kind": "mistake",
+      "text": "(trav != NULL",
+      "say": "trav is never NULL: it holds the address of some pointer. Ask whether that pointer is NULL: <code>*trav != NULL</code>."
+     }
+    ],
+    "order": "after-previous",
+    "same": true,
+    "run": null,
+    "pass": "Still incomplete: the other half of the stop.",
+    "hints": [
+     "for(trav = wl; *trav != NULL",
+     null,
+     null
+    ]
+   },
+   {
+    "id": "t3",
+    "title": "And it is not this ID",
+    "instruction": "Add <code>&amp;&amp;</code> and the second half: that student's <code>studID</code> differs from <code>newStud.studID</code>.",
+    "why": "strcmp compares letters; <code>!= 0</code> means they differ. The NULL check comes first, so it guards <code>(*trav)-&gt;</code>.",
+    "file": "main.c",
+    "scope": "enqueueStudent",
+    "checks": [
+     {
+      "kind": "has",
+      "text": "for(trav = wl; *trav != NULL && strcmp((*trav)->data.studID, newStud.studID) != 0;"
+     },
+     {
+      "kind": "has",
+      "text": "if(*trav != NULL){"
+     },
+     {
+      "kind": "mistake",
+      "text": "(*trav)->data.studID != newStud.studID",
+      "say": "<code>!=</code> on char arrays compares addresses. <code>strcmp((*trav)-&gt;data.studID, newStud.studID) != 0</code>."
+     },
+     {
+      "kind": "mistake",
+      "text": "newStud.studID) == 0",
+      "say": "<code>== 0</code> walks while the IDs are EQUAL: it stops at the first different one. Walk past the ones that differ: <code>!= 0</code>."
+     },
+     {
+      "kind": "mistake",
+      "text": "!= 0 && *trav != NULL",
+      "say": "Ask \"is there a student?\" FIRST: <code>&amp;&amp;</code> stops at the first false, so <code>*trav != NULL</code> must guard <code>(*trav)-&gt;data</code>."
+     },
+     {
+      "kind": "mistake",
+      "text": "(*trav)->studID",
+      "say": "A node has <code>data</code> and <code>next</code>; studID is in data: <code>(*trav)-&gt;data.studID</code>."
+     }
+    ],
+    "order": "after-previous",
+    "same": true,
+    "run": null,
+    "pass": "Still incomplete: the step.",
+    "hints": [
+     "*trav != NULL &amp;&amp; strcmp(...) != 0",
+     null,
+     null
+    ]
+   },
+   {
+    "id": "t4",
+    "title": "The step",
+    "instruction": "Finish with the step to the next link, and an empty body.",
+    "why": "The loop's condition does the searching; the body has nothing to do.",
+    "file": "main.c",
+    "scope": "enqueueStudent",
+    "checks": [
+     {
+      "kind": "has",
+      "text": "for(trav = wl; *trav != NULL && strcmp((*trav)->data.studID, newStud.studID) != 0; trav = &(*trav)->next){}",
+      "alts": [
+       "for(trav = wl; *trav != NULL && strcmp((*trav)->data.studID, newStud.studID) != 0; trav = &(*trav)->next);"
+      ]
+     },
+     {
+      "kind": "mistake",
+      "text": "trav = (*trav)->next",
+      "say": "<code>(*trav)-&gt;next</code> is a node pointer, but trav holds the address of a POINTER. Take the address of that next field: <code>&amp;(*trav)-&gt;next</code>."
+     }
+    ],
+    "order": "after-previous",
+    "same": true,
+    "run": null,
+    "pass": "That is the exam's search loop, every character of it, from your own levels.",
+    "hints": [
+     "trav = &amp;(*trav)-&gt;next){}",
+     null,
+     null
+    ]
+   }
+  ],
+  "taskSettings": {
+   "intro": "",
+   "runChecks": true,
+   "recheck": true,
+   "showAnswerAfter": 3
+  }
+ },
+ {
+  "id": "pg-078",
+  "n": 78,
+  "title": "Lv 078 · enqueueStudent · Step 3: the error branch",
+  "name": "enqueueStudent · Step 3: the error branch",
+  "world": 7,
+  "notes": "Everything else in enqueueStudent is the exam answer, given and locked. One Step's slot is\nempty: this level's piece.\n\nStep 3 decides. If the search stopped ON a student, the ID is taken: print the error. Else --\nand only else -- Steps 4-6 add the student. SESE has no early return, so Steps 4-6 sit inside\nthe else: the given lines are already indented for it. Open it, and close it at the very end.",
+  "boss": false,
+  "memcount": false,
+  "write": [
+   "enqueueStudent"
+  ],
+  "header": "waitlist.h",
+  "reqs": null,
+  "files": [
+   {
+    "name": "main",
+    "ext": ".c",
+    "starterCode": "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n#include \"waitlist.h\"\n\n/* LEVEL NOTES -- Lv 078 -- enqueueStudent · Step 3: the error branch\n   Everything else in enqueueStudent is the exam answer, given and locked. One Step's slot is\n   empty: this level's piece.\n\n   Step 3 decides. If the search stopped ON a student, the ID is taken: print the error. Else --\n   and only else -- Steps 4-6 add the student. SESE has no early return, so Steps 4-6 sit inside\n   the else: the given lines are already indented for it. Open it, and close it at the very end.\n*/\n\nint main(void) {\n    Waitlist progClass = NULL;\n    int numCommands;\n    char command[10];\n    Student tempStud;\n\n    if (scanf(\"%d\", &numCommands) == 1) {\n        for (int i = 0; i < numCommands; i++) {\n            scanf(\"%s\", command);\n\n            if (strcmp(command, \"ADD\") == 0) {\n                scanf(\"%s %s %d\", tempStud.studID, tempStud.name, &tempStud.hasPaid);\n                enqueueStudent(&progClass, tempStud);\n            }\n        }\n    }\n\n    displayWaitlist(progClass);\n    return 0;\n}\n\n/* ==========================================\n   --- STUDENT IMPLEMENTATION AREA ---\n   ========================================== */\n\nvoid enqueueStudent(Waitlist* wl, Student newStud) {\n    /*Step 1: Declare temp and trav.*/\n    Waitlist temp;\n    Waitlist* trav;\n\n    /*Step 2: Assign trav to wl, and search the waitlist for the studID (like deleteElem's search).*/\n    for(trav = wl; *trav != NULL && strcmp((*trav)->data.studID, newStud.studID) != 0; trav = &(*trav)->next){}\n\n    /*Step 3: If the search stopped on a node, the student is already on the waitlist.*/\n\n        /*Step 4: Assign trav to wl again, and traverse the list until you find the right place\n                  for insertion (sorted by studID, like insertSorted()).*/\n        for(trav = wl; *trav != NULL && strcmp((*trav)->data.studID, newStud.studID) <= 0; trav = &(*trav)->next){}\n\n        /*Step 5: Allocate memory for a node using temp. After which, check if the malloc succeeded.*/\n        temp = malloc(sizeof(waitlistNode));\n        if(temp != NULL){\n\n            /*Step 6: Assign the data of temp to be the student which is to be inserted, then insert\n                      the new node.*/\n            temp->data = newStud;\n            temp->next = *trav;\n            *trav = temp;\n            printf(\"Success: %s added to waitlist.\\n\", newStud.name);\n        }\n}\n\n/* ==========================================\n   --- PROVIDED FUNCTIONS ---\n   ========================================== */\n\nvoid displayWaitlist(Waitlist wl) {\n    Waitlist trav;\n\n    printf(\"\\n--- FINAL WAITLIST ---\\n\");\n    if (wl == NULL) {\n        printf(\"The waitlist is empty.\\n\");\n    } else {\n        for (trav = wl; trav != NULL; trav = trav->next) {\n            printf(\"[%s] %-15s - %s\\n\", trav->data.studID, trav->data.name,\n                   (trav->data.hasPaid == 1) ? \"Cleared\" : \"Unpaid\");\n        }\n    }\n}\n",
+    "code": "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n#include \"waitlist.h\"\n\n/* LEVEL NOTES -- Lv 078 -- enqueueStudent · Step 3: the error branch\n   Everything else in enqueueStudent is the exam answer, given and locked. One Step's slot is\n   empty: this level's piece.\n\n   Step 3 decides. If the search stopped ON a student, the ID is taken: print the error. Else --\n   and only else -- Steps 4-6 add the student. SESE has no early return, so Steps 4-6 sit inside\n   the else: the given lines are already indented for it. Open it, and close it at the very end.\n*/\n\nint main(void) {\n    Waitlist progClass = NULL;\n    int numCommands;\n    char command[10];\n    Student tempStud;\n\n    if (scanf(\"%d\", &numCommands) == 1) {\n        for (int i = 0; i < numCommands; i++) {\n            scanf(\"%s\", command);\n\n            if (strcmp(command, \"ADD\") == 0) {\n                scanf(\"%s %s %d\", tempStud.studID, tempStud.name, &tempStud.hasPaid);\n                enqueueStudent(&progClass, tempStud);\n            }\n        }\n    }\n\n    displayWaitlist(progClass);\n    return 0;\n}\n\n/* ==========================================\n   --- STUDENT IMPLEMENTATION AREA ---\n   ========================================== */\n\nvoid enqueueStudent(Waitlist* wl, Student newStud) {\n    /*Step 1: Declare temp and trav.*/\n    Waitlist temp;\n    Waitlist* trav;\n\n    /*Step 2: Assign trav to wl, and search the waitlist for the studID (like deleteElem's search).*/\n    for(trav = wl; *trav != NULL && strcmp((*trav)->data.studID, newStud.studID) != 0; trav = &(*trav)->next){}\n\n    /*Step 3: If the search stopped on a node, the student is already on the waitlist.*/\n    if(*trav != NULL){\n        printf(\"Error: Student %s is already on the waitlist.\\n\", newStud.studID);\n    }else{\n\n        /*Step 4: Assign trav to wl again, and traverse the list until you find the right place\n                  for insertion (sorted by studID, like insertSorted()).*/\n        for(trav = wl; *trav != NULL && strcmp((*trav)->data.studID, newStud.studID) <= 0; trav = &(*trav)->next){}\n\n        /*Step 5: Allocate memory for a node using temp. After which, check if the malloc succeeded.*/\n        temp = malloc(sizeof(waitlistNode));\n        if(temp != NULL){\n\n            /*Step 6: Assign the data of temp to be the student which is to be inserted, then insert\n                      the new node.*/\n            temp->data = newStud;\n            temp->next = *trav;\n            *trav = temp;\n            printf(\"Success: %s added to waitlist.\\n\", newStud.name);\n        }\n    }\n}\n\n/* ==========================================\n   --- PROVIDED FUNCTIONS ---\n   ========================================== */\n\nvoid displayWaitlist(Waitlist wl) {\n    Waitlist trav;\n\n    printf(\"\\n--- FINAL WAITLIST ---\\n\");\n    if (wl == NULL) {\n        printf(\"The waitlist is empty.\\n\");\n    } else {\n        for (trav = wl; trav != NULL; trav = trav->next) {\n            printf(\"[%s] %-15s - %s\\n\", trav->data.studID, trav->data.name,\n                   (trav->data.hasPaid == 1) ? \"Cleared\" : \"Unpaid\");\n        }\n    }\n}\n"
+   },
+   {
+    "name": "waitlist",
+    "ext": ".h",
+    "starterCode": "#ifndef WAITLIST_H\n#define WAITLIST_H\n\ntypedef struct {\n    char studID[9];\n    char name[33];\n    int hasPaid; /* 1 if paid, 0 if unpaid */\n} Student;\n\ntypedef struct waitlistNode {\n    Student data;\n    struct waitlistNode* next;\n} waitlistNode, *Waitlist;\n\n/* --- PROTOTYPES --- */\nvoid displayWaitlist(Waitlist wl);\nvoid enqueueStudent(Waitlist* wl, Student newStud);\n\n#endif\n",
+    "code": "#ifndef WAITLIST_H\n#define WAITLIST_H\n\ntypedef struct {\n    char studID[9];\n    char name[33];\n    int hasPaid; /* 1 if paid, 0 if unpaid */\n} Student;\n\ntypedef struct waitlistNode {\n    Student data;\n    struct waitlistNode* next;\n} waitlistNode, *Waitlist;\n\n/* --- PROTOTYPES --- */\nvoid displayWaitlist(Waitlist wl);\nvoid enqueueStudent(Waitlist* wl, Student newStud);\n\n#endif\n"
+   }
+  ],
+  "tests": [
+   {
+    "name": "Test 1",
+    "stdin": "4\nADD 20230002 Bob 0\nADD 20230004 Diana 1\nADD 20230001 Alice 1\nADD 20230003 Charlie 0\n",
+    "expected": "Success: Bob added to waitlist.\nSuccess: Diana added to waitlist.\nSuccess: Alice added to waitlist.\nSuccess: Charlie added to waitlist.\n\n--- FINAL WAITLIST ---\n[20230001] Alice           - Cleared\n[20230002] Bob             - Unpaid\n[20230003] Charlie         - Unpaid\n[20230004] Diana           - Cleared"
+   },
+   {
+    "name": "Test 2",
+    "stdin": "3\nADD 19101010 Edward 1\nADD 19101010 Edward 1\nADD 19101011 Frank 1\n",
+    "expected": "Success: Edward added to waitlist.\nError: Student 19101010 is already on the waitlist.\nSuccess: Frank added to waitlist.\n\n--- FINAL WAITLIST ---\n[19101010] Edward          - Cleared\n[19101011] Frank           - Cleared"
+   },
+   {
+    "name": "Test 3",
+    "stdin": "4\nADD 8888 Kara 1\nADD 9999 Liam 1\nADD 7777 Mia 1\nADD 8888 Kara 1\n",
+    "expected": "Success: Kara added to waitlist.\nSuccess: Liam added to waitlist.\nSuccess: Mia added to waitlist.\nError: Student 8888 is already on the waitlist.\n\n--- FINAL WAITLIST ---\n[7777] Mia             - Cleared\n[8888] Kara            - Cleared\n[9999] Liam            - Cleared"
+   },
+   {
+    "name": "Test 4",
+    "stdin": "0\n",
+    "expected": "\n--- FINAL WAITLIST ---\nThe waitlist is empty."
+   }
+  ],
+  "tasks": [
+   {
+    "id": "t1",
+    "title": "Already there?",
+    "instruction": "Under Step 3, open the if for \"the search stopped on a student\".",
+    "why": "A search that found nothing ends on the NULL at the end; one that found the ID ends on a student.",
+    "file": "main.c",
+    "scope": "enqueueStudent",
+    "checks": [
+     {
+      "kind": "has",
+      "text": "if(*trav != NULL){"
+     },
+     {
+      "kind": "mistake",
+      "text": "(trav != NULL",
+      "say": "trav is never NULL: it holds the address of some pointer. Ask whether that pointer is NULL: <code>*trav != NULL</code>."
+     },
+     {
+      "kind": "mistake",
+      "text": "(*trav == NULL",
+      "say": "Backwards: <code>*trav == NULL</code> means the search fell off the end, so the student is NOT there yet."
+     }
+    ],
+    "order": "after-previous",
+    "run": null,
+    "pass": "Still incomplete: the error line.",
+    "hints": [
+     "if(*trav != NULL){",
+     null,
+     null
+    ]
+   },
+   {
+    "id": "t2",
+    "title": "The error line",
+    "instruction": "Print <code>Error: Student &lt;studID&gt; is already on the waitlist.</code> with <code>newStud.studID</code>.",
+    "why": "The exam prints the ID here (the success line prints the name).",
+    "file": "main.c",
+    "scope": "enqueueStudent",
+    "checks": [
+     {
+      "kind": "has",
+      "text": "printf(\"Error: Student %s is already on the waitlist.\\n\", newStud.studID);"
+     },
+     {
+      "kind": "mistake",
+      "text": "already on the waitlist.\\n\", newStud.name",
+      "say": "The error line prints the ID: <code>newStud.studID</code>."
+     }
+    ],
+    "order": "after-previous",
+    "run": null,
+    "pass": "Still incomplete: the else.",
+    "hints": [
+     "printf(\"Error: Student %s is already on the waitlist.\\n\", newStud.studID);",
+     null,
+     null
+    ]
+   },
+   {
+    "id": "t3",
+    "title": "Else: the insert",
+    "instruction": "Close the if and open the <code>else</code>. Steps 4-6 are its body.",
+    "why": "SESE: the insert happens only when the ID is free; there is no <code>return</code> to skip it.",
+    "file": "main.c",
+    "scope": "enqueueStudent",
+    "checks": [
+     {
+      "kind": "has",
+      "text": "}else{"
+     },
+     {
+      "kind": "not",
+      "text": "return;",
+      "say": "SESE: no early return. The insert goes in the <code>else</code>."
+     }
+    ],
+    "order": "after-previous",
+    "run": null,
+    "pass": "Still incomplete: close the else.",
+    "hints": [
+     "}else{",
+     null,
+     null
+    ]
+   },
+   {
+    "id": "t4",
+    "title": "Close the else",
+    "instruction": "At the very end of the function, after Step 6, close the <code>else</code> with <code>}</code>.",
+    "why": "The else holds Steps 4, 5 and 6, so it ends after them.",
+    "file": "main.c",
+    "scope": "enqueueStudent",
+    "checks": [
+     {
+      "kind": "has",
+      "text": "newStud.name); } }"
+     }
+    ],
+    "order": "after-previous",
+    "run": null,
+    "pass": "The error branch: one if/else, and the insert only in the else.",
+    "hints": [
+     "Two <code>}</code> after the success line: one for if(temp != NULL), one for the else.",
+     null,
+     null
+    ]
+   }
+  ],
+  "taskSettings": {
+   "intro": "",
+   "runChecks": true,
+   "recheck": true,
+   "showAnswerAfter": 3
+  }
+ },
+ {
+  "id": "pg-079",
+  "n": 79,
+  "title": "Lv 079 · enqueueStudent · Step 4: the sorted place",
+  "name": "enqueueStudent · Step 4: the sorted place",
+  "world": 7,
+  "notes": "Everything else in enqueueStudent is the exam answer, given and locked. One Step's slot is\nempty: this level's piece.\n\nStep 4 runs only when the ID is free, and then Step 2's search left trav on the NULL at the\nend. A student belongs at their sorted place, not at the end: start again from wl and walk past\nevery ID that comes before (or equals) the new one. That is insertSorted (level 43).",
+  "boss": false,
+  "memcount": false,
+  "write": [
+   "enqueueStudent"
+  ],
+  "header": "waitlist.h",
+  "reqs": null,
+  "files": [
+   {
+    "name": "main",
+    "ext": ".c",
+    "starterCode": "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n#include \"waitlist.h\"\n\n/* LEVEL NOTES -- Lv 079 -- enqueueStudent · Step 4: the sorted place\n   Everything else in enqueueStudent is the exam answer, given and locked. One Step's slot is\n   empty: this level's piece.\n\n   Step 4 runs only when the ID is free, and then Step 2's search left trav on the NULL at the\n   end. A student belongs at their sorted place, not at the end: start again from wl and walk past\n   every ID that comes before (or equals) the new one. That is insertSorted (level 43).\n*/\n\nint main(void) {\n    Waitlist progClass = NULL;\n    int numCommands;\n    char command[10];\n    Student tempStud;\n\n    if (scanf(\"%d\", &numCommands) == 1) {\n        for (int i = 0; i < numCommands; i++) {\n            scanf(\"%s\", command);\n\n            if (strcmp(command, \"ADD\") == 0) {\n                scanf(\"%s %s %d\", tempStud.studID, tempStud.name, &tempStud.hasPaid);\n                enqueueStudent(&progClass, tempStud);\n            }\n        }\n    }\n\n    displayWaitlist(progClass);\n    return 0;\n}\n\n/* ==========================================\n   --- STUDENT IMPLEMENTATION AREA ---\n   ========================================== */\n\nvoid enqueueStudent(Waitlist* wl, Student newStud) {\n    /*Step 1: Declare temp and trav.*/\n    Waitlist temp;\n    Waitlist* trav;\n\n    /*Step 2: Assign trav to wl, and search the waitlist for the studID (like deleteElem's search).*/\n    for(trav = wl; *trav != NULL && strcmp((*trav)->data.studID, newStud.studID) != 0; trav = &(*trav)->next){}\n\n    /*Step 3: If the search stopped on a node, the student is already on the waitlist.*/\n    if(*trav != NULL){\n        printf(\"Error: Student %s is already on the waitlist.\\n\", newStud.studID);\n    }else{\n\n        /*Step 4: Assign trav to wl again, and traverse the list until you find the right place\n                  for insertion (sorted by studID, like insertSorted()).*/\n\n        /*Step 5: Allocate memory for a node using temp. After which, check if the malloc succeeded.*/\n        temp = malloc(sizeof(waitlistNode));\n        if(temp != NULL){\n\n            /*Step 6: Assign the data of temp to be the student which is to be inserted, then insert\n                      the new node.*/\n            temp->data = newStud;\n            temp->next = *trav;\n            *trav = temp;\n            printf(\"Success: %s added to waitlist.\\n\", newStud.name);\n        }\n    }\n}\n\n/* ==========================================\n   --- PROVIDED FUNCTIONS ---\n   ========================================== */\n\nvoid displayWaitlist(Waitlist wl) {\n    Waitlist trav;\n\n    printf(\"\\n--- FINAL WAITLIST ---\\n\");\n    if (wl == NULL) {\n        printf(\"The waitlist is empty.\\n\");\n    } else {\n        for (trav = wl; trav != NULL; trav = trav->next) {\n            printf(\"[%s] %-15s - %s\\n\", trav->data.studID, trav->data.name,\n                   (trav->data.hasPaid == 1) ? \"Cleared\" : \"Unpaid\");\n        }\n    }\n}\n",
+    "code": "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n#include \"waitlist.h\"\n\n/* LEVEL NOTES -- Lv 079 -- enqueueStudent · Step 4: the sorted place\n   Everything else in enqueueStudent is the exam answer, given and locked. One Step's slot is\n   empty: this level's piece.\n\n   Step 4 runs only when the ID is free, and then Step 2's search left trav on the NULL at the\n   end. A student belongs at their sorted place, not at the end: start again from wl and walk past\n   every ID that comes before (or equals) the new one. That is insertSorted (level 43).\n*/\n\nint main(void) {\n    Waitlist progClass = NULL;\n    int numCommands;\n    char command[10];\n    Student tempStud;\n\n    if (scanf(\"%d\", &numCommands) == 1) {\n        for (int i = 0; i < numCommands; i++) {\n            scanf(\"%s\", command);\n\n            if (strcmp(command, \"ADD\") == 0) {\n                scanf(\"%s %s %d\", tempStud.studID, tempStud.name, &tempStud.hasPaid);\n                enqueueStudent(&progClass, tempStud);\n            }\n        }\n    }\n\n    displayWaitlist(progClass);\n    return 0;\n}\n\n/* ==========================================\n   --- STUDENT IMPLEMENTATION AREA ---\n   ========================================== */\n\nvoid enqueueStudent(Waitlist* wl, Student newStud) {\n    /*Step 1: Declare temp and trav.*/\n    Waitlist temp;\n    Waitlist* trav;\n\n    /*Step 2: Assign trav to wl, and search the waitlist for the studID (like deleteElem's search).*/\n    for(trav = wl; *trav != NULL && strcmp((*trav)->data.studID, newStud.studID) != 0; trav = &(*trav)->next){}\n\n    /*Step 3: If the search stopped on a node, the student is already on the waitlist.*/\n    if(*trav != NULL){\n        printf(\"Error: Student %s is already on the waitlist.\\n\", newStud.studID);\n    }else{\n\n        /*Step 4: Assign trav to wl again, and traverse the list until you find the right place\n                  for insertion (sorted by studID, like insertSorted()).*/\n        for(trav = wl; *trav != NULL && strcmp((*trav)->data.studID, newStud.studID) <= 0; trav = &(*trav)->next){}\n\n        /*Step 5: Allocate memory for a node using temp. After which, check if the malloc succeeded.*/\n        temp = malloc(sizeof(waitlistNode));\n        if(temp != NULL){\n\n            /*Step 6: Assign the data of temp to be the student which is to be inserted, then insert\n                      the new node.*/\n            temp->data = newStud;\n            temp->next = *trav;\n            *trav = temp;\n            printf(\"Success: %s added to waitlist.\\n\", newStud.name);\n        }\n    }\n}\n\n/* ==========================================\n   --- PROVIDED FUNCTIONS ---\n   ========================================== */\n\nvoid displayWaitlist(Waitlist wl) {\n    Waitlist trav;\n\n    printf(\"\\n--- FINAL WAITLIST ---\\n\");\n    if (wl == NULL) {\n        printf(\"The waitlist is empty.\\n\");\n    } else {\n        for (trav = wl; trav != NULL; trav = trav->next) {\n            printf(\"[%s] %-15s - %s\\n\", trav->data.studID, trav->data.name,\n                   (trav->data.hasPaid == 1) ? \"Cleared\" : \"Unpaid\");\n        }\n    }\n}\n"
+   },
+   {
+    "name": "waitlist",
+    "ext": ".h",
+    "starterCode": "#ifndef WAITLIST_H\n#define WAITLIST_H\n\ntypedef struct {\n    char studID[9];\n    char name[33];\n    int hasPaid; /* 1 if paid, 0 if unpaid */\n} Student;\n\ntypedef struct waitlistNode {\n    Student data;\n    struct waitlistNode* next;\n} waitlistNode, *Waitlist;\n\n/* --- PROTOTYPES --- */\nvoid displayWaitlist(Waitlist wl);\nvoid enqueueStudent(Waitlist* wl, Student newStud);\n\n#endif\n",
+    "code": "#ifndef WAITLIST_H\n#define WAITLIST_H\n\ntypedef struct {\n    char studID[9];\n    char name[33];\n    int hasPaid; /* 1 if paid, 0 if unpaid */\n} Student;\n\ntypedef struct waitlistNode {\n    Student data;\n    struct waitlistNode* next;\n} waitlistNode, *Waitlist;\n\n/* --- PROTOTYPES --- */\nvoid displayWaitlist(Waitlist wl);\nvoid enqueueStudent(Waitlist* wl, Student newStud);\n\n#endif\n"
+   }
+  ],
+  "tests": [
+   {
+    "name": "Test 1",
+    "stdin": "4\nADD 20230002 Bob 0\nADD 20230004 Diana 1\nADD 20230001 Alice 1\nADD 20230003 Charlie 0\n",
+    "expected": "Success: Bob added to waitlist.\nSuccess: Diana added to waitlist.\nSuccess: Alice added to waitlist.\nSuccess: Charlie added to waitlist.\n\n--- FINAL WAITLIST ---\n[20230001] Alice           - Cleared\n[20230002] Bob             - Unpaid\n[20230003] Charlie         - Unpaid\n[20230004] Diana           - Cleared"
+   },
+   {
+    "name": "Test 2",
+    "stdin": "3\nADD 19101010 Edward 1\nADD 19101010 Edward 1\nADD 19101011 Frank 1\n",
+    "expected": "Success: Edward added to waitlist.\nError: Student 19101010 is already on the waitlist.\nSuccess: Frank added to waitlist.\n\n--- FINAL WAITLIST ---\n[19101010] Edward          - Cleared\n[19101011] Frank           - Cleared"
+   },
+   {
+    "name": "Test 3",
+    "stdin": "4\nADD 8888 Kara 1\nADD 9999 Liam 1\nADD 7777 Mia 1\nADD 8888 Kara 1\n",
+    "expected": "Success: Kara added to waitlist.\nSuccess: Liam added to waitlist.\nSuccess: Mia added to waitlist.\nError: Student 8888 is already on the waitlist.\n\n--- FINAL WAITLIST ---\n[7777] Mia             - Cleared\n[8888] Kara            - Cleared\n[9999] Liam            - Cleared"
+   },
+   {
+    "name": "Test 4",
+    "stdin": "0\n",
+    "expected": "\n--- FINAL WAITLIST ---\nThe waitlist is empty."
+   }
+  ],
+  "tasks": [
+   {
+    "id": "t1",
+    "title": "Back to the start",
+    "instruction": "Under Step 4, open a new loop that starts trav at <code>wl</code> again.",
+    "why": "After Step 2 trav is at the END. Without going back, every student would be added last.",
+    "file": "main.c",
+    "scope": "enqueueStudent",
+    "checks": [
+     {
+      "kind": "has",
+      "text": "}else{"
+     },
+     {
+      "kind": "has",
+      "text": "for(trav = wl;"
+     },
+     {
+      "kind": "mistake",
+      "text": "(trav = &wl;",
+      "say": "<code>wl</code> is ALREADY the address of main's pointer (a <code>Waitlist*</code>): <code>trav = wl;</code>."
+     },
+     {
+      "kind": "mistake",
+      "text": "(trav = *wl;",
+      "say": "<code>*wl</code> is the first student's node (a <code>Waitlist</code>), not a link's address: <code>trav = wl;</code>."
+     },
+     {
+      "kind": "mistake",
+      "text": "for(; *trav",
+      "say": "Without <code>trav = wl</code> trav stays where Step 2 left it: at the end. Start again from wl."
+     }
+    ],
+    "order": "after-previous",
+    "run": null,
+    "pass": "Still incomplete: the stop.",
+    "hints": [
+     "for(trav = wl;",
+     null,
+     null
+    ]
+   },
+   {
+    "id": "t2",
+    "title": "Past every ID that comes first",
+    "instruction": "The stop: there is a student AND their <code>studID</code> comes before or equals the new one (<code>strcmp(...) &lt;= 0</code>).",
+    "why": "strcmp gives a negative number when the first string sorts first. Walk past those; stop at the first that sorts after.",
+    "file": "main.c",
+    "scope": "enqueueStudent",
+    "checks": [
+     {
+      "kind": "has",
+      "text": "for(trav = wl; *trav != NULL && strcmp((*trav)->data.studID, newStud.studID) <= 0;",
+      "alts": [
+       "for(trav = wl; *trav != NULL && strcmp((*trav)->data.studID, newStud.studID) < 0;"
+      ]
+     },
+     {
+      "kind": "mistake",
+      "text": "; trav != NULL",
+      "say": "trav is never NULL: it holds the address of some pointer. Ask whether that pointer is NULL: <code>*trav != NULL</code>."
+     },
+     {
+      "kind": "mistake",
+      "text": "(trav != NULL",
+      "say": "trav is never NULL: it holds the address of some pointer. Ask whether that pointer is NULL: <code>*trav != NULL</code>."
+     },
+     {
+      "kind": "mistake",
+      "text": "newStud.studID) > 0",
+      "say": "That walks past the IDs that sort AFTER: the list would come out backwards. <code>&lt;= 0</code>."
+     },
+     {
+      "kind": "mistake",
+      "text": "newStud.studID) >= 0",
+      "say": "That walks past the IDs that sort after: backwards. <code>&lt;= 0</code>."
+     }
+    ],
+    "order": "after-previous",
+    "same": true,
+    "run": null,
+    "pass": "Still incomplete: the step.",
+    "hints": [
+     "strcmp(...) &lt;= 0, as insertSorted.",
+     null,
+     null
+    ]
+   },
+   {
+    "id": "t3",
+    "title": "The step",
+    "instruction": "Finish with the step and an empty body.",
+    "why": "trav stops on the link where the new student goes: Steps 5 and 6 link there.",
+    "file": "main.c",
+    "scope": "enqueueStudent",
+    "checks": [
+     {
+      "kind": "has",
+      "text": "for(trav = wl; *trav != NULL && strcmp((*trav)->data.studID, newStud.studID) <= 0; trav = &(*trav)->next){}",
+      "alts": [
+       "for(trav = wl; *trav != NULL && strcmp((*trav)->data.studID, newStud.studID) <= 0; trav = &(*trav)->next);",
+       "for(trav = wl; *trav != NULL && strcmp((*trav)->data.studID, newStud.studID) < 0; trav = &(*trav)->next){}",
+       "for(trav = wl; *trav != NULL && strcmp((*trav)->data.studID, newStud.studID) < 0; trav = &(*trav)->next);"
+      ]
+     },
+     {
+      "kind": "mistake",
+      "text": "trav = (*trav)->next",
+      "say": "<code>(*trav)-&gt;next</code> is a node pointer, but trav holds the address of a POINTER. Take the address of that next field: <code>&amp;(*trav)-&gt;next</code>."
+     }
+    ],
+    "order": "after-previous",
+    "same": true,
+    "run": null,
+    "pass": "The sorted place. (Here <code>&lt; 0</code> would work too: Step 3 already turned away equal IDs. The exam writes insertSorted's <code>&lt;= 0</code>.)",
+    "hints": [
+     "trav = &amp;(*trav)-&gt;next){}",
+     null,
+     null
+    ]
+   }
+  ],
+  "taskSettings": {
+   "intro": "",
+   "runChecks": true,
+   "recheck": true,
+   "showAnswerAfter": 3
+  }
+ },
+ {
+  "id": "pg-080",
+  "n": 80,
+  "title": "Lv 080 · enqueueStudent · Step 5: the node",
+  "name": "enqueueStudent · Step 5: the node",
+  "world": 7,
+  "notes": "Everything else in enqueueStudent is the exam answer, given and locked. One Step's slot is\nempty: this level's piece.\n\nStep 5 makes the node. Without it, temp points nowhere and Step 6 writes into nowhere: run the\nstarter and see it crash. Then the check: Step 6 runs only if malloc gave a node, so it sits\ninside if(temp != NULL){ -- which you open, and close after the success line.",
+  "boss": false,
+  "memcount": false,
+  "write": [
+   "enqueueStudent"
+  ],
+  "header": "waitlist.h",
+  "reqs": null,
+  "files": [
+   {
+    "name": "main",
+    "ext": ".c",
+    "starterCode": "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n#include \"waitlist.h\"\n\n/* LEVEL NOTES -- Lv 080 -- enqueueStudent · Step 5: the node\n   Everything else in enqueueStudent is the exam answer, given and locked. One Step's slot is\n   empty: this level's piece.\n\n   Step 5 makes the node. Without it, temp points nowhere and Step 6 writes into nowhere: run the\n   starter and see it crash. Then the check: Step 6 runs only if malloc gave a node, so it sits\n   inside if(temp != NULL){ -- which you open, and close after the success line.\n*/\n\nint main(void) {\n    Waitlist progClass = NULL;\n    int numCommands;\n    char command[10];\n    Student tempStud;\n\n    if (scanf(\"%d\", &numCommands) == 1) {\n        for (int i = 0; i < numCommands; i++) {\n            scanf(\"%s\", command);\n\n            if (strcmp(command, \"ADD\") == 0) {\n                scanf(\"%s %s %d\", tempStud.studID, tempStud.name, &tempStud.hasPaid);\n                enqueueStudent(&progClass, tempStud);\n            }\n        }\n    }\n\n    displayWaitlist(progClass);\n    return 0;\n}\n\n/* ==========================================\n   --- STUDENT IMPLEMENTATION AREA ---\n   ========================================== */\n\nvoid enqueueStudent(Waitlist* wl, Student newStud) {\n    /*Step 1: Declare temp and trav.*/\n    Waitlist temp;\n    Waitlist* trav;\n\n    /*Step 2: Assign trav to wl, and search the waitlist for the studID (like deleteElem's search).*/\n    for(trav = wl; *trav != NULL && strcmp((*trav)->data.studID, newStud.studID) != 0; trav = &(*trav)->next){}\n\n    /*Step 3: If the search stopped on a node, the student is already on the waitlist.*/\n    if(*trav != NULL){\n        printf(\"Error: Student %s is already on the waitlist.\\n\", newStud.studID);\n    }else{\n\n        /*Step 4: Assign trav to wl again, and traverse the list until you find the right place\n                  for insertion (sorted by studID, like insertSorted()).*/\n        for(trav = wl; *trav != NULL && strcmp((*trav)->data.studID, newStud.studID) <= 0; trav = &(*trav)->next){}\n\n        /*Step 5: Allocate memory for a node using temp. After which, check if the malloc succeeded.*/\n\n            /*Step 6: Assign the data of temp to be the student which is to be inserted, then insert\n                      the new node.*/\n            temp->data = newStud;\n            temp->next = *trav;\n            *trav = temp;\n            printf(\"Success: %s added to waitlist.\\n\", newStud.name);\n    }\n}\n\n/* ==========================================\n   --- PROVIDED FUNCTIONS ---\n   ========================================== */\n\nvoid displayWaitlist(Waitlist wl) {\n    Waitlist trav;\n\n    printf(\"\\n--- FINAL WAITLIST ---\\n\");\n    if (wl == NULL) {\n        printf(\"The waitlist is empty.\\n\");\n    } else {\n        for (trav = wl; trav != NULL; trav = trav->next) {\n            printf(\"[%s] %-15s - %s\\n\", trav->data.studID, trav->data.name,\n                   (trav->data.hasPaid == 1) ? \"Cleared\" : \"Unpaid\");\n        }\n    }\n}\n",
+    "code": "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n#include \"waitlist.h\"\n\n/* LEVEL NOTES -- Lv 080 -- enqueueStudent · Step 5: the node\n   Everything else in enqueueStudent is the exam answer, given and locked. One Step's slot is\n   empty: this level's piece.\n\n   Step 5 makes the node. Without it, temp points nowhere and Step 6 writes into nowhere: run the\n   starter and see it crash. Then the check: Step 6 runs only if malloc gave a node, so it sits\n   inside if(temp != NULL){ -- which you open, and close after the success line.\n*/\n\nint main(void) {\n    Waitlist progClass = NULL;\n    int numCommands;\n    char command[10];\n    Student tempStud;\n\n    if (scanf(\"%d\", &numCommands) == 1) {\n        for (int i = 0; i < numCommands; i++) {\n            scanf(\"%s\", command);\n\n            if (strcmp(command, \"ADD\") == 0) {\n                scanf(\"%s %s %d\", tempStud.studID, tempStud.name, &tempStud.hasPaid);\n                enqueueStudent(&progClass, tempStud);\n            }\n        }\n    }\n\n    displayWaitlist(progClass);\n    return 0;\n}\n\n/* ==========================================\n   --- STUDENT IMPLEMENTATION AREA ---\n   ========================================== */\n\nvoid enqueueStudent(Waitlist* wl, Student newStud) {\n    /*Step 1: Declare temp and trav.*/\n    Waitlist temp;\n    Waitlist* trav;\n\n    /*Step 2: Assign trav to wl, and search the waitlist for the studID (like deleteElem's search).*/\n    for(trav = wl; *trav != NULL && strcmp((*trav)->data.studID, newStud.studID) != 0; trav = &(*trav)->next){}\n\n    /*Step 3: If the search stopped on a node, the student is already on the waitlist.*/\n    if(*trav != NULL){\n        printf(\"Error: Student %s is already on the waitlist.\\n\", newStud.studID);\n    }else{\n\n        /*Step 4: Assign trav to wl again, and traverse the list until you find the right place\n                  for insertion (sorted by studID, like insertSorted()).*/\n        for(trav = wl; *trav != NULL && strcmp((*trav)->data.studID, newStud.studID) <= 0; trav = &(*trav)->next){}\n\n        /*Step 5: Allocate memory for a node using temp. After which, check if the malloc succeeded.*/\n        temp = malloc(sizeof(waitlistNode));\n        if(temp != NULL){\n\n            /*Step 6: Assign the data of temp to be the student which is to be inserted, then insert\n                      the new node.*/\n            temp->data = newStud;\n            temp->next = *trav;\n            *trav = temp;\n            printf(\"Success: %s added to waitlist.\\n\", newStud.name);\n        }\n    }\n}\n\n/* ==========================================\n   --- PROVIDED FUNCTIONS ---\n   ========================================== */\n\nvoid displayWaitlist(Waitlist wl) {\n    Waitlist trav;\n\n    printf(\"\\n--- FINAL WAITLIST ---\\n\");\n    if (wl == NULL) {\n        printf(\"The waitlist is empty.\\n\");\n    } else {\n        for (trav = wl; trav != NULL; trav = trav->next) {\n            printf(\"[%s] %-15s - %s\\n\", trav->data.studID, trav->data.name,\n                   (trav->data.hasPaid == 1) ? \"Cleared\" : \"Unpaid\");\n        }\n    }\n}\n"
+   },
+   {
+    "name": "waitlist",
+    "ext": ".h",
+    "starterCode": "#ifndef WAITLIST_H\n#define WAITLIST_H\n\ntypedef struct {\n    char studID[9];\n    char name[33];\n    int hasPaid; /* 1 if paid, 0 if unpaid */\n} Student;\n\ntypedef struct waitlistNode {\n    Student data;\n    struct waitlistNode* next;\n} waitlistNode, *Waitlist;\n\n/* --- PROTOTYPES --- */\nvoid displayWaitlist(Waitlist wl);\nvoid enqueueStudent(Waitlist* wl, Student newStud);\n\n#endif\n",
+    "code": "#ifndef WAITLIST_H\n#define WAITLIST_H\n\ntypedef struct {\n    char studID[9];\n    char name[33];\n    int hasPaid; /* 1 if paid, 0 if unpaid */\n} Student;\n\ntypedef struct waitlistNode {\n    Student data;\n    struct waitlistNode* next;\n} waitlistNode, *Waitlist;\n\n/* --- PROTOTYPES --- */\nvoid displayWaitlist(Waitlist wl);\nvoid enqueueStudent(Waitlist* wl, Student newStud);\n\n#endif\n"
+   }
+  ],
+  "tests": [
+   {
+    "name": "Test 1",
+    "stdin": "4\nADD 20230002 Bob 0\nADD 20230004 Diana 1\nADD 20230001 Alice 1\nADD 20230003 Charlie 0\n",
+    "expected": "Success: Bob added to waitlist.\nSuccess: Diana added to waitlist.\nSuccess: Alice added to waitlist.\nSuccess: Charlie added to waitlist.\n\n--- FINAL WAITLIST ---\n[20230001] Alice           - Cleared\n[20230002] Bob             - Unpaid\n[20230003] Charlie         - Unpaid\n[20230004] Diana           - Cleared"
+   },
+   {
+    "name": "Test 2",
+    "stdin": "3\nADD 19101010 Edward 1\nADD 19101010 Edward 1\nADD 19101011 Frank 1\n",
+    "expected": "Success: Edward added to waitlist.\nError: Student 19101010 is already on the waitlist.\nSuccess: Frank added to waitlist.\n\n--- FINAL WAITLIST ---\n[19101010] Edward          - Cleared\n[19101011] Frank           - Cleared"
+   },
+   {
+    "name": "Test 3",
+    "stdin": "4\nADD 8888 Kara 1\nADD 9999 Liam 1\nADD 7777 Mia 1\nADD 8888 Kara 1\n",
+    "expected": "Success: Kara added to waitlist.\nSuccess: Liam added to waitlist.\nSuccess: Mia added to waitlist.\nError: Student 8888 is already on the waitlist.\n\n--- FINAL WAITLIST ---\n[7777] Mia             - Cleared\n[8888] Kara            - Cleared\n[9999] Liam            - Cleared"
+   },
+   {
+    "name": "Test 4",
+    "stdin": "0\n",
+    "expected": "\n--- FINAL WAITLIST ---\nThe waitlist is empty."
+   }
+  ],
+  "tasks": [
+   {
+    "id": "t1",
+    "title": "malloc",
+    "instruction": "Under Step 5, give <code>temp</code> a new node from <code>malloc</code>. Size: the whole node.",
+    "why": "The node holds a Student AND a next pointer: <code>sizeof(waitlistNode)</code>.",
+    "file": "main.c",
+    "scope": "enqueueStudent",
+    "checks": [
+     {
+      "kind": "has",
+      "text": "temp = malloc(sizeof(waitlistNode));",
+      "alts": [
+       "temp = (Waitlist)malloc(sizeof(waitlistNode));",
+       "temp = (waitlistNode*)malloc(sizeof(waitlistNode));",
+       "temp = malloc(sizeof(*temp));"
+      ]
+     },
+     {
+      "kind": "mistake",
+      "text": "sizeof(Waitlist)",
+      "say": "<code>Waitlist</code> is a pointer: room for an address only. The node is <code>sizeof(waitlistNode)</code>."
+     },
+     {
+      "kind": "mistake",
+      "text": "sizeof(Student)",
+      "say": "Room for the record but not the next pointer. The node is <code>sizeof(waitlistNode)</code>."
+     }
+    ],
+    "order": "after-previous",
+    "run": null,
+    "pass": "Still incomplete: the check.",
+    "hints": [
+     "temp = malloc(sizeof(waitlistNode));",
+     null,
+     null
+    ]
+   },
+   {
+    "id": "t2",
+    "title": "Did it work?",
+    "instruction": "Open the check that malloc worked.",
+    "why": "malloc gives NULL when memory runs out, and Step 6 writes through temp.",
+    "file": "main.c",
+    "scope": "enqueueStudent",
+    "checks": [
+     {
+      "kind": "has",
+      "text": "if(temp != NULL){"
+     },
+     {
+      "kind": "mistake",
+      "text": "(temp == NULL",
+      "say": "Backwards: Step 6 must run when malloc WORKED: <code>temp != NULL</code>."
+     }
+    ],
+    "order": "after-previous",
+    "run": null,
+    "pass": "Still incomplete: close the check.",
+    "hints": [
+     "if(temp != NULL){",
+     null,
+     null
+    ]
+   },
+   {
+    "id": "t3",
+    "title": "Close the check",
+    "instruction": "After Step 6's success line, close the <code>if(temp != NULL)</code> with <code>}</code>.",
+    "why": "Fill, link and the success message all need the node: they are the if's body.",
+    "file": "main.c",
+    "scope": "enqueueStudent",
+    "checks": [
+     {
+      "kind": "has",
+      "text": "newStud.name); } }"
+     }
+    ],
+    "order": "after-previous",
+    "run": null,
+    "pass": "Step 5: a node of the right size, and nothing touches it unless it exists.",
+    "hints": [
+     "One <code>}</code> right after the success line, before the else's.",
+     null,
+     null
+    ]
+   }
+  ],
+  "taskSettings": {
+   "intro": "",
+   "runChecks": true,
+   "recheck": true,
+   "showAnswerAfter": 3
+  }
+ },
+ {
+  "id": "pg-081",
+  "n": 81,
+  "title": "Lv 081 · enqueueStudent · Step 6: link, and say so",
+  "name": "enqueueStudent · Step 6: link, and say so",
+  "world": 7,
+  "notes": "Everything else in enqueueStudent is the exam answer, given and locked. One Step's slot is\nempty: this level's piece.\n\nStep 6: the student goes into the node, the node into the list at *trav, and the exam's\nsuccess line. Careful with temp->next: in a sorted insert *trav may lead to students who come\nafter the new one, and they must stay linked.",
+  "boss": false,
+  "memcount": false,
+  "write": [
+   "enqueueStudent"
+  ],
+  "header": "waitlist.h",
+  "reqs": null,
+  "files": [
+   {
+    "name": "main",
+    "ext": ".c",
+    "starterCode": "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n#include \"waitlist.h\"\n\n/* LEVEL NOTES -- Lv 081 -- enqueueStudent · Step 6: link, and say so\n   Everything else in enqueueStudent is the exam answer, given and locked. One Step's slot is\n   empty: this level's piece.\n\n   Step 6: the student goes into the node, the node into the list at *trav, and the exam's\n   success line. Careful with temp->next: in a sorted insert *trav may lead to students who come\n   after the new one, and they must stay linked.\n*/\n\nint main(void) {\n    Waitlist progClass = NULL;\n    int numCommands;\n    char command[10];\n    Student tempStud;\n\n    if (scanf(\"%d\", &numCommands) == 1) {\n        for (int i = 0; i < numCommands; i++) {\n            scanf(\"%s\", command);\n\n            if (strcmp(command, \"ADD\") == 0) {\n                scanf(\"%s %s %d\", tempStud.studID, tempStud.name, &tempStud.hasPaid);\n                enqueueStudent(&progClass, tempStud);\n            }\n        }\n    }\n\n    displayWaitlist(progClass);\n    return 0;\n}\n\n/* ==========================================\n   --- STUDENT IMPLEMENTATION AREA ---\n   ========================================== */\n\nvoid enqueueStudent(Waitlist* wl, Student newStud) {\n    /*Step 1: Declare temp and trav.*/\n    Waitlist temp;\n    Waitlist* trav;\n\n    /*Step 2: Assign trav to wl, and search the waitlist for the studID (like deleteElem's search).*/\n    for(trav = wl; *trav != NULL && strcmp((*trav)->data.studID, newStud.studID) != 0; trav = &(*trav)->next){}\n\n    /*Step 3: If the search stopped on a node, the student is already on the waitlist.*/\n    if(*trav != NULL){\n        printf(\"Error: Student %s is already on the waitlist.\\n\", newStud.studID);\n    }else{\n\n        /*Step 4: Assign trav to wl again, and traverse the list until you find the right place\n                  for insertion (sorted by studID, like insertSorted()).*/\n        for(trav = wl; *trav != NULL && strcmp((*trav)->data.studID, newStud.studID) <= 0; trav = &(*trav)->next){}\n\n        /*Step 5: Allocate memory for a node using temp. After which, check if the malloc succeeded.*/\n        temp = malloc(sizeof(waitlistNode));\n        if(temp != NULL){\n\n            /*Step 6: Assign the data of temp to be the student which is to be inserted, then insert\n                      the new node.*/\n        }\n    }\n}\n\n/* ==========================================\n   --- PROVIDED FUNCTIONS ---\n   ========================================== */\n\nvoid displayWaitlist(Waitlist wl) {\n    Waitlist trav;\n\n    printf(\"\\n--- FINAL WAITLIST ---\\n\");\n    if (wl == NULL) {\n        printf(\"The waitlist is empty.\\n\");\n    } else {\n        for (trav = wl; trav != NULL; trav = trav->next) {\n            printf(\"[%s] %-15s - %s\\n\", trav->data.studID, trav->data.name,\n                   (trav->data.hasPaid == 1) ? \"Cleared\" : \"Unpaid\");\n        }\n    }\n}\n",
+    "code": "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n#include \"waitlist.h\"\n\n/* LEVEL NOTES -- Lv 081 -- enqueueStudent · Step 6: link, and say so\n   Everything else in enqueueStudent is the exam answer, given and locked. One Step's slot is\n   empty: this level's piece.\n\n   Step 6: the student goes into the node, the node into the list at *trav, and the exam's\n   success line. Careful with temp->next: in a sorted insert *trav may lead to students who come\n   after the new one, and they must stay linked.\n*/\n\nint main(void) {\n    Waitlist progClass = NULL;\n    int numCommands;\n    char command[10];\n    Student tempStud;\n\n    if (scanf(\"%d\", &numCommands) == 1) {\n        for (int i = 0; i < numCommands; i++) {\n            scanf(\"%s\", command);\n\n            if (strcmp(command, \"ADD\") == 0) {\n                scanf(\"%s %s %d\", tempStud.studID, tempStud.name, &tempStud.hasPaid);\n                enqueueStudent(&progClass, tempStud);\n            }\n        }\n    }\n\n    displayWaitlist(progClass);\n    return 0;\n}\n\n/* ==========================================\n   --- STUDENT IMPLEMENTATION AREA ---\n   ========================================== */\n\nvoid enqueueStudent(Waitlist* wl, Student newStud) {\n    /*Step 1: Declare temp and trav.*/\n    Waitlist temp;\n    Waitlist* trav;\n\n    /*Step 2: Assign trav to wl, and search the waitlist for the studID (like deleteElem's search).*/\n    for(trav = wl; *trav != NULL && strcmp((*trav)->data.studID, newStud.studID) != 0; trav = &(*trav)->next){}\n\n    /*Step 3: If the search stopped on a node, the student is already on the waitlist.*/\n    if(*trav != NULL){\n        printf(\"Error: Student %s is already on the waitlist.\\n\", newStud.studID);\n    }else{\n\n        /*Step 4: Assign trav to wl again, and traverse the list until you find the right place\n                  for insertion (sorted by studID, like insertSorted()).*/\n        for(trav = wl; *trav != NULL && strcmp((*trav)->data.studID, newStud.studID) <= 0; trav = &(*trav)->next){}\n\n        /*Step 5: Allocate memory for a node using temp. After which, check if the malloc succeeded.*/\n        temp = malloc(sizeof(waitlistNode));\n        if(temp != NULL){\n\n            /*Step 6: Assign the data of temp to be the student which is to be inserted, then insert\n                      the new node.*/\n            temp->data = newStud;\n            temp->next = *trav;\n            *trav = temp;\n            printf(\"Success: %s added to waitlist.\\n\", newStud.name);\n        }\n    }\n}\n\n/* ==========================================\n   --- PROVIDED FUNCTIONS ---\n   ========================================== */\n\nvoid displayWaitlist(Waitlist wl) {\n    Waitlist trav;\n\n    printf(\"\\n--- FINAL WAITLIST ---\\n\");\n    if (wl == NULL) {\n        printf(\"The waitlist is empty.\\n\");\n    } else {\n        for (trav = wl; trav != NULL; trav = trav->next) {\n            printf(\"[%s] %-15s - %s\\n\", trav->data.studID, trav->data.name,\n                   (trav->data.hasPaid == 1) ? \"Cleared\" : \"Unpaid\");\n        }\n    }\n}\n"
+   },
+   {
+    "name": "waitlist",
+    "ext": ".h",
+    "starterCode": "#ifndef WAITLIST_H\n#define WAITLIST_H\n\ntypedef struct {\n    char studID[9];\n    char name[33];\n    int hasPaid; /* 1 if paid, 0 if unpaid */\n} Student;\n\ntypedef struct waitlistNode {\n    Student data;\n    struct waitlistNode* next;\n} waitlistNode, *Waitlist;\n\n/* --- PROTOTYPES --- */\nvoid displayWaitlist(Waitlist wl);\nvoid enqueueStudent(Waitlist* wl, Student newStud);\n\n#endif\n",
+    "code": "#ifndef WAITLIST_H\n#define WAITLIST_H\n\ntypedef struct {\n    char studID[9];\n    char name[33];\n    int hasPaid; /* 1 if paid, 0 if unpaid */\n} Student;\n\ntypedef struct waitlistNode {\n    Student data;\n    struct waitlistNode* next;\n} waitlistNode, *Waitlist;\n\n/* --- PROTOTYPES --- */\nvoid displayWaitlist(Waitlist wl);\nvoid enqueueStudent(Waitlist* wl, Student newStud);\n\n#endif\n"
+   }
+  ],
+  "tests": [
+   {
+    "name": "Test 1",
+    "stdin": "4\nADD 20230002 Bob 0\nADD 20230004 Diana 1\nADD 20230001 Alice 1\nADD 20230003 Charlie 0\n",
+    "expected": "Success: Bob added to waitlist.\nSuccess: Diana added to waitlist.\nSuccess: Alice added to waitlist.\nSuccess: Charlie added to waitlist.\n\n--- FINAL WAITLIST ---\n[20230001] Alice           - Cleared\n[20230002] Bob             - Unpaid\n[20230003] Charlie         - Unpaid\n[20230004] Diana           - Cleared"
+   },
+   {
+    "name": "Test 2",
+    "stdin": "3\nADD 19101010 Edward 1\nADD 19101010 Edward 1\nADD 19101011 Frank 1\n",
+    "expected": "Success: Edward added to waitlist.\nError: Student 19101010 is already on the waitlist.\nSuccess: Frank added to waitlist.\n\n--- FINAL WAITLIST ---\n[19101010] Edward          - Cleared\n[19101011] Frank           - Cleared"
+   },
+   {
+    "name": "Test 3",
+    "stdin": "4\nADD 8888 Kara 1\nADD 9999 Liam 1\nADD 7777 Mia 1\nADD 8888 Kara 1\n",
+    "expected": "Success: Kara added to waitlist.\nSuccess: Liam added to waitlist.\nSuccess: Mia added to waitlist.\nError: Student 8888 is already on the waitlist.\n\n--- FINAL WAITLIST ---\n[7777] Mia             - Cleared\n[8888] Kara            - Cleared\n[9999] Liam            - Cleared"
+   },
+   {
+    "name": "Test 4",
+    "stdin": "0\n",
+    "expected": "\n--- FINAL WAITLIST ---\nThe waitlist is empty."
+   }
+  ],
+  "tasks": [
+   {
+    "id": "t1",
+    "title": "The record",
+    "instruction": "Under Step 6, put <code>newStud</code> in the node.",
+    "why": "One assignment copies the whole record: studID, name and hasPaid.",
+    "file": "main.c",
+    "scope": "enqueueStudent",
+    "checks": [
+     {
+      "kind": "has",
+      "text": "temp->data = newStud;"
+     },
+     {
+      "kind": "mistake",
+      "text": "temp->data.studID = newStud.studID",
+      "say": "Arrays can't be assigned with <code>=</code>. Copy the whole record at once: <code>temp-&gt;data = newStud;</code>."
+     },
+     {
+      "kind": "mistake",
+      "text": "temp.data",
+      "say": "temp is a pointer: <code>temp-&gt;data</code>."
+     }
+    ],
+    "order": "after-previous",
+    "run": null,
+    "pass": "Still incomplete: link it.",
+    "hints": [
+     "temp-&gt;data = newStud;",
+     null,
+     null
+    ]
+   },
+   {
+    "id": "t2",
+    "title": "Link it at *trav",
+    "instruction": "Point the node at the student <code>*trav</code> leads to, then make that link lead to the node.",
+    "why": "The two linking lines of every insert, at the place Step 4 found.",
+    "file": "main.c",
+    "scope": "enqueueStudent",
+    "checks": [
+     {
+      "kind": "has",
+      "text": "temp->next = *trav;"
+     },
+     {
+      "kind": "has",
+      "text": "*trav = temp;"
+     },
+     {
+      "kind": "mistake",
+      "text": "temp->next = NULL;",
+      "say": "Not here: in a sorted insert <code>*trav</code> may lead to students who come AFTER the new one. NULL would cut them off. <code>temp-&gt;next = *trav;</code>."
+     },
+     {
+      "kind": "mistake",
+      "text": "*trav = temp; temp->next = *trav;",
+      "say": "After <code>*trav = temp;</code>, <code>*trav</code> IS temp: the node points at itself and the rest is lost. Point the node first."
+     }
+    ],
+    "order": "after-previous",
+    "run": null,
+    "pass": "Still incomplete: the success line.",
+    "hints": [
+     "temp-&gt;next = *trav; *trav = temp;",
+     null,
+     null
+    ]
+   },
+   {
+    "id": "t3",
+    "title": "The success line",
+    "instruction": "Print <code>Success: &lt;name&gt; added to waitlist.</code> with <code>newStud.name</code>.",
+    "why": "Inside the if: success is only true when the node was made and linked.",
+    "file": "main.c",
+    "scope": "enqueueStudent",
+    "checks": [
+     {
+      "kind": "has",
+      "text": "printf(\"Success: %s added to waitlist.\\n\", newStud.name);"
+     },
+     {
+      "kind": "mistake",
+      "text": "added to waitlist.\\n\", newStud.studID",
+      "say": "The success line prints the NAME: <code>newStud.name</code>."
+     },
+     {
+      "kind": "mistake",
+      "text": "} printf(",
+      "say": "Outside the if it would claim success even when malloc failed. Print inside, after linking."
+     }
+    ],
+    "order": "after-previous",
+    "run": null,
+    "pass": "enqueueStudent: all six Steps, each one built. Next: purgeUnpaid.",
+    "hints": [
+     "printf(\"Success: %s added to waitlist.\\n\", newStud.name);",
+     null,
+     null
+    ]
+   }
+  ],
+  "taskSettings": {
+   "intro": "",
+   "runChecks": true,
+   "recheck": true,
+   "showAnswerAfter": 3
+  }
+ },
+ {
+  "id": "pg-082",
+  "n": 82,
+  "title": "Lv 082 · purgeUnpaid · the loop that stays",
+  "name": "purgeUnpaid · the loop that stays",
+  "world": 7,
+  "notes": "The exam's second function: delete EVERY student whose hasPaid is 0. That is deleteAll\n(level 54) with a different condition: a loop with no step, a delete that leaves trav where it\nis, and a step only in the else.\n\nmain is the exam's whole driver now, PURGE included, and enqueueStudent is the answer you\nbuilt, given. This level deletes quietly; level 83 adds the exam's message.",
+  "boss": false,
+  "memcount": false,
+  "write": [
+   "purgeUnpaid"
+  ],
+  "header": "waitlist.h",
+  "reqs": null,
+  "files": [
+   {
+    "name": "main",
+    "ext": ".c",
+    "starterCode": "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n#include \"waitlist.h\"\n\n/* LEVEL NOTES -- Lv 082 -- purgeUnpaid · the loop that stays\n   The exam's second function: delete EVERY student whose hasPaid is 0. That is deleteAll\n   (level 54) with a different condition: a loop with no step, a delete that leaves trav where it\n   is, and a step only in the else.\n\n   main is the exam's whole driver now, PURGE included, and enqueueStudent is the answer you\n   built, given. This level deletes quietly; level 83 adds the exam's message.\n*/\n\nint main(void) {\n    Waitlist progClass = NULL;\n    int numCommands;\n    char command[10];\n    Student tempStud;\n\n    if (scanf(\"%d\", &numCommands) == 1) {\n        for (int i = 0; i < numCommands; i++) {\n            scanf(\"%s\", command);\n\n            if (strcmp(command, \"ADD\") == 0) {\n                scanf(\"%s %s %d\", tempStud.studID, tempStud.name, &tempStud.hasPaid);\n                enqueueStudent(&progClass, tempStud);\n            }\n            else if (strcmp(command, \"PURGE\") == 0) {\n                purgeUnpaid(&progClass);\n            }\n        }\n    }\n\n    displayWaitlist(progClass);\n    return 0;\n}\n\n/* ==========================================\n   --- STUDENT IMPLEMENTATION AREA ---\n   ========================================== */\n\nvoid purgeUnpaid(Waitlist* wl) {\n    /*Deletes EVERY student whose hasPaid is 0 (same pattern as deleteAll, with a different\n      condition).*/\n    Waitlist temp;\n    Waitlist* trav;\n\n    /*Step 1: The loop over every link, with no step.*/\n\n        /*Step 2: If this student has not paid: hold, unlink, free.*/\n\n        /*Step 3: Else step past. Close the loop.*/\n}\n\n/* ==========================================\n   --- PROVIDED FUNCTIONS ---\n   ========================================== */\n\nvoid displayWaitlist(Waitlist wl) {\n    Waitlist trav;\n\n    printf(\"\\n--- FINAL WAITLIST ---\\n\");\n    if (wl == NULL) {\n        printf(\"The waitlist is empty.\\n\");\n    } else {\n        for (trav = wl; trav != NULL; trav = trav->next) {\n            printf(\"[%s] %-15s - %s\\n\", trav->data.studID, trav->data.name,\n                   (trav->data.hasPaid == 1) ? \"Cleared\" : \"Unpaid\");\n        }\n    }\n}\n\nvoid enqueueStudent(Waitlist* wl, Student newStud) {\n    /*Step 1: Declare temp and trav.*/\n    Waitlist temp;\n    Waitlist* trav;\n\n    /*Step 2: Assign trav to wl, and search the waitlist for the studID (like deleteElem's search).*/\n    for(trav = wl; *trav != NULL && strcmp((*trav)->data.studID, newStud.studID) != 0; trav = &(*trav)->next){}\n\n    /*Step 3: If the search stopped on a node, the student is already on the waitlist.*/\n    if(*trav != NULL){\n        printf(\"Error: Student %s is already on the waitlist.\\n\", newStud.studID);\n    }else{\n\n        /*Step 4: Assign trav to wl again, and traverse the list until you find the right place\n                  for insertion (sorted by studID, like insertSorted()).*/\n        for(trav = wl; *trav != NULL && strcmp((*trav)->data.studID, newStud.studID) <= 0; trav = &(*trav)->next){}\n\n        /*Step 5: Allocate memory for a node using temp. After which, check if the malloc succeeded.*/\n        temp = malloc(sizeof(waitlistNode));\n        if(temp != NULL){\n\n            /*Step 6: Assign the data of temp to be the student which is to be inserted, then insert\n                      the new node.*/\n            temp->data = newStud;\n            temp->next = *trav;\n            *trav = temp;\n            printf(\"Success: %s added to waitlist.\\n\", newStud.name);\n        }\n    }\n}\n",
+    "code": "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n#include \"waitlist.h\"\n\n/* LEVEL NOTES -- Lv 082 -- purgeUnpaid · the loop that stays\n   The exam's second function: delete EVERY student whose hasPaid is 0. That is deleteAll\n   (level 54) with a different condition: a loop with no step, a delete that leaves trav where it\n   is, and a step only in the else.\n\n   main is the exam's whole driver now, PURGE included, and enqueueStudent is the answer you\n   built, given. This level deletes quietly; level 83 adds the exam's message.\n*/\n\nint main(void) {\n    Waitlist progClass = NULL;\n    int numCommands;\n    char command[10];\n    Student tempStud;\n\n    if (scanf(\"%d\", &numCommands) == 1) {\n        for (int i = 0; i < numCommands; i++) {\n            scanf(\"%s\", command);\n\n            if (strcmp(command, \"ADD\") == 0) {\n                scanf(\"%s %s %d\", tempStud.studID, tempStud.name, &tempStud.hasPaid);\n                enqueueStudent(&progClass, tempStud);\n            }\n            else if (strcmp(command, \"PURGE\") == 0) {\n                purgeUnpaid(&progClass);\n            }\n        }\n    }\n\n    displayWaitlist(progClass);\n    return 0;\n}\n\n/* ==========================================\n   --- STUDENT IMPLEMENTATION AREA ---\n   ========================================== */\n\nvoid purgeUnpaid(Waitlist* wl) {\n    /*Deletes EVERY student whose hasPaid is 0 (same pattern as deleteAll, with a different\n      condition).*/\n    Waitlist temp;\n    Waitlist* trav;\n\n    /*Step 1: The loop over every link, with no step.*/\n    for(trav = wl; *trav != NULL;){\n\n        /*Step 2: If this student has not paid: hold, unlink, free.*/\n        if((*trav)->data.hasPaid == 0){\n            temp = *trav;\n            *trav = temp->next;\n            free(temp);\n\n        /*Step 3: Else step past. Close the loop.*/\n        }else{\n            trav = &(*trav)->next;\n        }\n    }\n}\n\n/* ==========================================\n   --- PROVIDED FUNCTIONS ---\n   ========================================== */\n\nvoid displayWaitlist(Waitlist wl) {\n    Waitlist trav;\n\n    printf(\"\\n--- FINAL WAITLIST ---\\n\");\n    if (wl == NULL) {\n        printf(\"The waitlist is empty.\\n\");\n    } else {\n        for (trav = wl; trav != NULL; trav = trav->next) {\n            printf(\"[%s] %-15s - %s\\n\", trav->data.studID, trav->data.name,\n                   (trav->data.hasPaid == 1) ? \"Cleared\" : \"Unpaid\");\n        }\n    }\n}\n\nvoid enqueueStudent(Waitlist* wl, Student newStud) {\n    /*Step 1: Declare temp and trav.*/\n    Waitlist temp;\n    Waitlist* trav;\n\n    /*Step 2: Assign trav to wl, and search the waitlist for the studID (like deleteElem's search).*/\n    for(trav = wl; *trav != NULL && strcmp((*trav)->data.studID, newStud.studID) != 0; trav = &(*trav)->next){}\n\n    /*Step 3: If the search stopped on a node, the student is already on the waitlist.*/\n    if(*trav != NULL){\n        printf(\"Error: Student %s is already on the waitlist.\\n\", newStud.studID);\n    }else{\n\n        /*Step 4: Assign trav to wl again, and traverse the list until you find the right place\n                  for insertion (sorted by studID, like insertSorted()).*/\n        for(trav = wl; *trav != NULL && strcmp((*trav)->data.studID, newStud.studID) <= 0; trav = &(*trav)->next){}\n\n        /*Step 5: Allocate memory for a node using temp. After which, check if the malloc succeeded.*/\n        temp = malloc(sizeof(waitlistNode));\n        if(temp != NULL){\n\n            /*Step 6: Assign the data of temp to be the student which is to be inserted, then insert\n                      the new node.*/\n            temp->data = newStud;\n            temp->next = *trav;\n            *trav = temp;\n            printf(\"Success: %s added to waitlist.\\n\", newStud.name);\n        }\n    }\n}\n"
+   },
+   {
+    "name": "waitlist",
+    "ext": ".h",
+    "starterCode": "#ifndef WAITLIST_H\n#define WAITLIST_H\n\ntypedef struct {\n    char studID[9];\n    char name[33];\n    int hasPaid; /* 1 if paid, 0 if unpaid */\n} Student;\n\ntypedef struct waitlistNode {\n    Student data;\n    struct waitlistNode* next;\n} waitlistNode, *Waitlist;\n\n/* --- PROTOTYPES --- */\nvoid displayWaitlist(Waitlist wl);\nvoid enqueueStudent(Waitlist* wl, Student newStud);\nvoid purgeUnpaid(Waitlist* wl);\n\n#endif\n",
+    "code": "#ifndef WAITLIST_H\n#define WAITLIST_H\n\ntypedef struct {\n    char studID[9];\n    char name[33];\n    int hasPaid; /* 1 if paid, 0 if unpaid */\n} Student;\n\ntypedef struct waitlistNode {\n    Student data;\n    struct waitlistNode* next;\n} waitlistNode, *Waitlist;\n\n/* --- PROTOTYPES --- */\nvoid displayWaitlist(Waitlist wl);\nvoid enqueueStudent(Waitlist* wl, Student newStud);\nvoid purgeUnpaid(Waitlist* wl);\n\n#endif\n"
+   }
+  ],
+  "tests": [
+   {
+    "name": "Test 1",
+    "stdin": "5\nADD 20230002 Bob 0\nADD 20230004 Diana 1\nADD 20230001 Alice 1\nADD 20230003 Charlie 0\nPURGE\n",
+    "expected": "Success: Bob added to waitlist.\nSuccess: Diana added to waitlist.\nSuccess: Alice added to waitlist.\nSuccess: Charlie added to waitlist.\n\n--- FINAL WAITLIST ---\n[20230001] Alice           - Cleared\n[20230004] Diana           - Cleared"
+   },
+   {
+    "name": "Test 2",
+    "stdin": "3\nADD 19101010 Edward 1\nADD 19101010 Edward 1\nADD 19101011 Frank 1\n",
+    "expected": "Success: Edward added to waitlist.\nError: Student 19101010 is already on the waitlist.\nSuccess: Frank added to waitlist.\n\n--- FINAL WAITLIST ---\n[19101010] Edward          - Cleared\n[19101011] Frank           - Cleared"
+   },
+   {
+    "name": "Test 3",
+    "stdin": "5\nADD 1001 Greg 0\nADD 1002 Hannah 0\nADD 1003 Ian 0\nADD 1004 Jenny 0\nPURGE\n",
+    "expected": "Success: Greg added to waitlist.\nSuccess: Hannah added to waitlist.\nSuccess: Ian added to waitlist.\nSuccess: Jenny added to waitlist.\n\n--- FINAL WAITLIST ---\nThe waitlist is empty."
+   },
+   {
+    "name": "Test 4",
+    "stdin": "4\nADD 8888 Kara 1\nADD 9999 Liam 1\nADD 7777 Mia 1\nPURGE\n",
+    "expected": "Success: Kara added to waitlist.\nSuccess: Liam added to waitlist.\nSuccess: Mia added to waitlist.\n\n--- FINAL WAITLIST ---\n[7777] Mia             - Cleared\n[8888] Kara            - Cleared\n[9999] Liam            - Cleared"
+   },
+   {
+    "name": "Test 5",
+    "stdin": "6\nADD 5001 Ned 0\nPURGE\nADD 5002 Olive 1\nADD 5003 Pete 0\nPURGE\nADD 5004 Quinn 1\n",
+    "expected": "Success: Ned added to waitlist.\nSuccess: Olive added to waitlist.\nSuccess: Pete added to waitlist.\nSuccess: Quinn added to waitlist.\n\n--- FINAL WAITLIST ---\n[5002] Olive           - Cleared\n[5004] Quinn           - Cleared"
+   }
+  ],
+  "tasks": [
+   {
+    "id": "t1",
+    "title": "The loop, no step",
+    "instruction": "Under Step 1, the loop over every link from <code>wl</code>, with no step.",
+    "why": "Only the body knows whether this student was deleted, so only the body moves trav.",
+    "file": "main.c",
+    "scope": "purgeUnpaid",
+    "checks": [
+     {
+      "kind": "has",
+      "text": "for(trav = wl; *trav != NULL;){"
+     },
+     {
+      "kind": "mistake",
+      "text": "; trav != NULL",
+      "say": "trav is never NULL: it holds the address of some pointer. Ask whether that pointer is NULL: <code>*trav != NULL</code>."
+     },
+     {
+      "kind": "mistake",
+      "text": "(trav != NULL",
+      "say": "trav is never NULL: it holds the address of some pointer. Ask whether that pointer is NULL: <code>*trav != NULL</code>."
+     },
+     {
+      "kind": "mistake",
+      "text": "(trav = &wl;",
+      "say": "<code>wl</code> is ALREADY the address of main's pointer (a <code>Waitlist*</code>): <code>trav = wl;</code>."
+     },
+     {
+      "kind": "mistake",
+      "text": "(trav = *wl;",
+      "say": "<code>*wl</code> is the first student's node (a <code>Waitlist</code>), not a link's address: <code>trav = wl;</code>."
+     },
+     {
+      "kind": "not",
+      "text": "*trav != NULL; trav = &(*trav)->next)",
+      "say": "No step in the header: it would move trav after a delete too, skipping the node that just slid into place. The body moves trav, only past a node it keeps."
+     }
+    ],
+    "order": "after-previous",
+    "run": null,
+    "pass": "Still incomplete: the delete.",
+    "hints": [
+     "for(trav = wl; *trav != NULL;){",
+     null,
+     null
+    ]
+   },
+   {
+    "id": "t2",
+    "title": "Unpaid?",
+    "instruction": "Under Step 2, the test: this student's <code>hasPaid</code> is 0.",
+    "why": "<code>(*trav)</code> is the student's node; hasPaid is in its record.",
+    "file": "main.c",
+    "scope": "purgeUnpaid",
+    "checks": [
+     {
+      "kind": "has",
+      "text": "if((*trav)->data.hasPaid == 0){"
+     },
+     {
+      "kind": "mistake",
+      "text": "(*trav)->hasPaid",
+      "say": "hasPaid is in the record: <code>(*trav)-&gt;data.hasPaid</code>."
+     }
+    ],
+    "order": "after-previous",
+    "run": null,
+    "pass": "Still incomplete: hold, unlink, free.",
+    "hints": [
+     "if((*trav)-&gt;data.hasPaid == 0){",
+     null,
+     null
+    ]
+   },
+   {
+    "id": "t3",
+    "title": "Hold, unlink, free",
+    "instruction": "Hold the node in temp, unlink it, free it.",
+    "why": "The three moves of every delete, at the link trav is on.",
+    "file": "main.c",
+    "scope": "purgeUnpaid",
+    "checks": [
+     {
+      "kind": "has",
+      "text": "temp = *trav;"
+     },
+     {
+      "kind": "has",
+      "text": "*trav = temp->next;",
+      "alts": [
+       "*trav = (*trav)->next;"
+      ]
+     },
+     {
+      "kind": "has",
+      "text": "free(temp);"
+     },
+     {
+      "kind": "mistake",
+      "text": "free(temp); *trav = temp->next;",
+      "say": "After <code>free(temp)</code> the node is gone, and <code>temp-&gt;next</code> reads freed memory. Unlink first, free last."
+     },
+     {
+      "kind": "mistake",
+      "text": "free(*trav);",
+      "say": "By now <code>*trav</code> leads to the node AFTER the deleted one: freeing it breaks the list. The node to free is in <code>temp</code>."
+     }
+    ],
+    "order": "after-previous",
+    "run": null,
+    "pass": "Still incomplete: the else.",
+    "hints": [
+     "temp = *trav; *trav = temp-&gt;next; free(temp);",
+     null,
+     null
+    ]
+   },
+   {
+    "id": "t4",
+    "title": "Step only past a keeper",
+    "instruction": "Under Step 3: <code>}else{</code> step past <code>}</code>, then close the loop.",
+    "why": "After a delete, *trav already holds the next student, unchecked: stay. Two unpaid in a row is the test.",
+    "file": "main.c",
+    "scope": "purgeUnpaid",
+    "checks": [
+     {
+      "kind": "has",
+      "text": "}else{ trav = &(*trav)->next;"
+     },
+     {
+      "kind": "not",
+      "text": "free(temp); trav = &(*trav)->next;",
+      "say": "After a delete, <code>*trav</code> ALREADY holds the next node, which has not been checked. Stepping now skips it. Step only in the <code>else</code>."
+     },
+     {
+      "kind": "not",
+      "text": "free(temp); } trav = &(*trav)->next;",
+      "say": "A step after the if runs after a delete too, and skips the node that slid into place. Put it in an <code>else</code>."
+     }
+    ],
+    "order": "after-previous",
+    "run": null,
+    "pass": "purgeUnpaid's loop. Still missing: the exam's message, before free.",
+    "hints": [
+     "}else{ trav = &amp;(*trav)-&gt;next; } }",
+     null,
+     null
+    ]
+   }
+  ],
+  "taskSettings": {
+   "intro": "",
+   "runChecks": true,
+   "recheck": true,
+   "showAnswerAfter": 3
+  }
+ },
+ {
+  "id": "pg-083",
+  "n": 83,
+  "title": "Lv 083 · purgeUnpaid · its delete",
+  "name": "purgeUnpaid · its delete",
+  "world": 7,
+  "notes": "purgeUnpaid as the exam answer has it, with two lines missing from its delete: the\nmessage, and free. Without free every purged student stays in memory (the counter at the end\nshows them). The message reads the student, so it has to come before free -- and through temp,\nbecause *trav already holds the next one. The memory counter is on: main prints how many nodes are still in memory.",
+  "boss": false,
+  "memcount": true,
+  "write": [
+   "purgeUnpaid"
+  ],
+  "header": "waitlist.h",
+  "reqs": null,
+  "files": [
+   {
+    "name": "main",
+    "ext": ".c",
+    "starterCode": "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n#include \"waitlist.h\"\n\n/* LEVEL NOTES -- Lv 083 -- purgeUnpaid · its delete\n   purgeUnpaid as the exam answer has it, with two lines missing from its delete: the\n   message, and free. Without free every purged student stays in memory (the counter at the end\n   shows them). The message reads the student, so it has to come before free -- and through temp,\n   because *trav already holds the next one. The memory counter is on: main prints how many nodes are still in memory.\n*/\n\n/* The memory counter (read LEVEL NOTES): every malloc adds one node, every free takes one\n   away, and main prints what is left at the end. A node you forget to free shows up there. */\nstatic int nodesInMemory = 0;\nstatic void* countedMalloc(size_t n){ void* p = malloc(n); if(p != NULL){ nodesInMemory++; } return p; }\nstatic void countedFree(void* p){ if(p != NULL){ nodesInMemory--; } free(p); }\n#define malloc(n) countedMalloc(n)\n#define free(p) countedFree(p)\n\nint main(void) {\n    Waitlist progClass = NULL;\n    int numCommands;\n    char command[10];\n    Student tempStud;\n\n    if (scanf(\"%d\", &numCommands) == 1) {\n        for (int i = 0; i < numCommands; i++) {\n            scanf(\"%s\", command);\n\n            if (strcmp(command, \"ADD\") == 0) {\n                scanf(\"%s %s %d\", tempStud.studID, tempStud.name, &tempStud.hasPaid);\n                enqueueStudent(&progClass, tempStud);\n            }\n            else if (strcmp(command, \"PURGE\") == 0) {\n                purgeUnpaid(&progClass);\n            }\n        }\n    }\n\n    displayWaitlist(progClass);\n    printf(\"Nodes in memory: %d\\n\", nodesInMemory);\n    freeWaitlist(&progClass);\n    printf(\"Nodes still in memory: %d\\n\", nodesInMemory);\n    return 0;\n}\n\n/* ==========================================\n   --- STUDENT IMPLEMENTATION AREA ---\n   ========================================== */\n\nvoid purgeUnpaid(Waitlist* wl) {\n    /*Deletes EVERY student whose hasPaid is 0 (same pattern as deleteAll, with a different\n      condition).*/\n    Waitlist temp;\n    Waitlist* trav;\n\n    for(trav = wl; *trav != NULL;){\n\n        if((*trav)->data.hasPaid == 0){\n            /*Delete the node. Do NOT move trav: *trav now holds the next node,\n              which has not been checked yet. Print before free: temp is gone after.*/\n            temp = *trav;\n            *trav = temp->next;\n        }else{\n            trav = &(*trav)->next;\n        }\n    }\n}\n\n/* ==========================================\n   --- PROVIDED FUNCTIONS ---\n   ========================================== */\n\nvoid displayWaitlist(Waitlist wl) {\n    Waitlist trav;\n\n    printf(\"\\n--- FINAL WAITLIST ---\\n\");\n    if (wl == NULL) {\n        printf(\"The waitlist is empty.\\n\");\n    } else {\n        for (trav = wl; trav != NULL; trav = trav->next) {\n            printf(\"[%s] %-15s - %s\\n\", trav->data.studID, trav->data.name,\n                   (trav->data.hasPaid == 1) ? \"Cleared\" : \"Unpaid\");\n        }\n    }\n}\n\nvoid enqueueStudent(Waitlist* wl, Student newStud) {\n    /*Step 1: Declare temp and trav.*/\n    Waitlist temp;\n    Waitlist* trav;\n\n    /*Step 2: Assign trav to wl, and search the waitlist for the studID (like deleteElem's search).*/\n    for(trav = wl; *trav != NULL && strcmp((*trav)->data.studID, newStud.studID) != 0; trav = &(*trav)->next){}\n\n    /*Step 3: If the search stopped on a node, the student is already on the waitlist.*/\n    if(*trav != NULL){\n        printf(\"Error: Student %s is already on the waitlist.\\n\", newStud.studID);\n    }else{\n\n        /*Step 4: Assign trav to wl again, and traverse the list until you find the right place\n                  for insertion (sorted by studID, like insertSorted()).*/\n        for(trav = wl; *trav != NULL && strcmp((*trav)->data.studID, newStud.studID) <= 0; trav = &(*trav)->next){}\n\n        /*Step 5: Allocate memory for a node using temp. After which, check if the malloc succeeded.*/\n        temp = malloc(sizeof(waitlistNode));\n        if(temp != NULL){\n\n            /*Step 6: Assign the data of temp to be the student which is to be inserted, then insert\n                      the new node.*/\n            temp->data = newStud;\n            temp->next = *trav;\n            *trav = temp;\n            printf(\"Success: %s added to waitlist.\\n\", newStud.name);\n        }\n    }\n}\n\nvoid freeWaitlist(Waitlist* wl) {\n    Waitlist temp;\n\n    while(*wl != NULL){\n        temp = *wl;\n        *wl = temp->next;\n        free(temp);\n    }\n}\n",
+    "code": "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n#include \"waitlist.h\"\n\n/* LEVEL NOTES -- Lv 083 -- purgeUnpaid · its delete\n   purgeUnpaid as the exam answer has it, with two lines missing from its delete: the\n   message, and free. Without free every purged student stays in memory (the counter at the end\n   shows them). The message reads the student, so it has to come before free -- and through temp,\n   because *trav already holds the next one. The memory counter is on: main prints how many nodes are still in memory.\n*/\n\n/* The memory counter (read LEVEL NOTES): every malloc adds one node, every free takes one\n   away, and main prints what is left at the end. A node you forget to free shows up there. */\nstatic int nodesInMemory = 0;\nstatic void* countedMalloc(size_t n){ void* p = malloc(n); if(p != NULL){ nodesInMemory++; } return p; }\nstatic void countedFree(void* p){ if(p != NULL){ nodesInMemory--; } free(p); }\n#define malloc(n) countedMalloc(n)\n#define free(p) countedFree(p)\n\nint main(void) {\n    Waitlist progClass = NULL;\n    int numCommands;\n    char command[10];\n    Student tempStud;\n\n    if (scanf(\"%d\", &numCommands) == 1) {\n        for (int i = 0; i < numCommands; i++) {\n            scanf(\"%s\", command);\n\n            if (strcmp(command, \"ADD\") == 0) {\n                scanf(\"%s %s %d\", tempStud.studID, tempStud.name, &tempStud.hasPaid);\n                enqueueStudent(&progClass, tempStud);\n            }\n            else if (strcmp(command, \"PURGE\") == 0) {\n                purgeUnpaid(&progClass);\n            }\n        }\n    }\n\n    displayWaitlist(progClass);\n    printf(\"Nodes in memory: %d\\n\", nodesInMemory);\n    freeWaitlist(&progClass);\n    printf(\"Nodes still in memory: %d\\n\", nodesInMemory);\n    return 0;\n}\n\n/* ==========================================\n   --- STUDENT IMPLEMENTATION AREA ---\n   ========================================== */\n\nvoid purgeUnpaid(Waitlist* wl) {\n    /*Deletes EVERY student whose hasPaid is 0 (same pattern as deleteAll, with a different\n      condition).*/\n    Waitlist temp;\n    Waitlist* trav;\n\n    for(trav = wl; *trav != NULL;){\n\n        if((*trav)->data.hasPaid == 0){\n            /*Delete the node. Do NOT move trav: *trav now holds the next node,\n              which has not been checked yet. Print before free: temp is gone after.*/\n            temp = *trav;\n            *trav = temp->next;\n            printf(\"Purged: %s (Unpaid fees)\\n\", temp->data.name);\n            free(temp);\n        }else{\n            trav = &(*trav)->next;\n        }\n    }\n}\n\n/* ==========================================\n   --- PROVIDED FUNCTIONS ---\n   ========================================== */\n\nvoid displayWaitlist(Waitlist wl) {\n    Waitlist trav;\n\n    printf(\"\\n--- FINAL WAITLIST ---\\n\");\n    if (wl == NULL) {\n        printf(\"The waitlist is empty.\\n\");\n    } else {\n        for (trav = wl; trav != NULL; trav = trav->next) {\n            printf(\"[%s] %-15s - %s\\n\", trav->data.studID, trav->data.name,\n                   (trav->data.hasPaid == 1) ? \"Cleared\" : \"Unpaid\");\n        }\n    }\n}\n\nvoid enqueueStudent(Waitlist* wl, Student newStud) {\n    /*Step 1: Declare temp and trav.*/\n    Waitlist temp;\n    Waitlist* trav;\n\n    /*Step 2: Assign trav to wl, and search the waitlist for the studID (like deleteElem's search).*/\n    for(trav = wl; *trav != NULL && strcmp((*trav)->data.studID, newStud.studID) != 0; trav = &(*trav)->next){}\n\n    /*Step 3: If the search stopped on a node, the student is already on the waitlist.*/\n    if(*trav != NULL){\n        printf(\"Error: Student %s is already on the waitlist.\\n\", newStud.studID);\n    }else{\n\n        /*Step 4: Assign trav to wl again, and traverse the list until you find the right place\n                  for insertion (sorted by studID, like insertSorted()).*/\n        for(trav = wl; *trav != NULL && strcmp((*trav)->data.studID, newStud.studID) <= 0; trav = &(*trav)->next){}\n\n        /*Step 5: Allocate memory for a node using temp. After which, check if the malloc succeeded.*/\n        temp = malloc(sizeof(waitlistNode));\n        if(temp != NULL){\n\n            /*Step 6: Assign the data of temp to be the student which is to be inserted, then insert\n                      the new node.*/\n            temp->data = newStud;\n            temp->next = *trav;\n            *trav = temp;\n            printf(\"Success: %s added to waitlist.\\n\", newStud.name);\n        }\n    }\n}\n\nvoid freeWaitlist(Waitlist* wl) {\n    Waitlist temp;\n\n    while(*wl != NULL){\n        temp = *wl;\n        *wl = temp->next;\n        free(temp);\n    }\n}\n"
+   },
+   {
+    "name": "waitlist",
+    "ext": ".h",
+    "starterCode": "#ifndef WAITLIST_H\n#define WAITLIST_H\n\ntypedef struct {\n    char studID[9];\n    char name[33];\n    int hasPaid; /* 1 if paid, 0 if unpaid */\n} Student;\n\ntypedef struct waitlistNode {\n    Student data;\n    struct waitlistNode* next;\n} waitlistNode, *Waitlist;\n\n/* --- PROTOTYPES --- */\nvoid displayWaitlist(Waitlist wl);\nvoid enqueueStudent(Waitlist* wl, Student newStud);\nvoid purgeUnpaid(Waitlist* wl);\nvoid freeWaitlist(Waitlist* wl);\n\n#endif\n",
+    "code": "#ifndef WAITLIST_H\n#define WAITLIST_H\n\ntypedef struct {\n    char studID[9];\n    char name[33];\n    int hasPaid; /* 1 if paid, 0 if unpaid */\n} Student;\n\ntypedef struct waitlistNode {\n    Student data;\n    struct waitlistNode* next;\n} waitlistNode, *Waitlist;\n\n/* --- PROTOTYPES --- */\nvoid displayWaitlist(Waitlist wl);\nvoid enqueueStudent(Waitlist* wl, Student newStud);\nvoid purgeUnpaid(Waitlist* wl);\nvoid freeWaitlist(Waitlist* wl);\n\n#endif\n"
+   }
+  ],
+  "tests": [
+   {
+    "name": "Test 1",
+    "stdin": "5\nADD 20230002 Bob 0\nADD 20230004 Diana 1\nADD 20230001 Alice 1\nADD 20230003 Charlie 0\nPURGE\n",
+    "expected": "Success: Bob added to waitlist.\nSuccess: Diana added to waitlist.\nSuccess: Alice added to waitlist.\nSuccess: Charlie added to waitlist.\nPurged: Bob (Unpaid fees)\nPurged: Charlie (Unpaid fees)\n\n--- FINAL WAITLIST ---\n[20230001] Alice           - Cleared\n[20230004] Diana           - Cleared\nNodes in memory: 2\nNodes still in memory: 0"
+   },
+   {
+    "name": "Test 2",
+    "stdin": "3\nADD 19101010 Edward 1\nADD 19101010 Edward 1\nADD 19101011 Frank 1\n",
+    "expected": "Success: Edward added to waitlist.\nError: Student 19101010 is already on the waitlist.\nSuccess: Frank added to waitlist.\n\n--- FINAL WAITLIST ---\n[19101010] Edward          - Cleared\n[19101011] Frank           - Cleared\nNodes in memory: 2\nNodes still in memory: 0"
+   },
+   {
+    "name": "Test 3",
+    "stdin": "5\nADD 1001 Greg 0\nADD 1002 Hannah 0\nADD 1003 Ian 0\nADD 1004 Jenny 0\nPURGE\n",
+    "expected": "Success: Greg added to waitlist.\nSuccess: Hannah added to waitlist.\nSuccess: Ian added to waitlist.\nSuccess: Jenny added to waitlist.\nPurged: Greg (Unpaid fees)\nPurged: Hannah (Unpaid fees)\nPurged: Ian (Unpaid fees)\nPurged: Jenny (Unpaid fees)\n\n--- FINAL WAITLIST ---\nThe waitlist is empty.\nNodes in memory: 0\nNodes still in memory: 0"
+   },
+   {
+    "name": "Test 4",
+    "stdin": "4\nADD 8888 Kara 1\nADD 9999 Liam 1\nADD 7777 Mia 1\nPURGE\n",
+    "expected": "Success: Kara added to waitlist.\nSuccess: Liam added to waitlist.\nSuccess: Mia added to waitlist.\n\n--- FINAL WAITLIST ---\n[7777] Mia             - Cleared\n[8888] Kara            - Cleared\n[9999] Liam            - Cleared\nNodes in memory: 3\nNodes still in memory: 0"
+   },
+   {
+    "name": "Test 5",
+    "stdin": "6\nADD 5001 Ned 0\nPURGE\nADD 5002 Olive 1\nADD 5003 Pete 0\nPURGE\nADD 5004 Quinn 1\n",
+    "expected": "Success: Ned added to waitlist.\nPurged: Ned (Unpaid fees)\nSuccess: Olive added to waitlist.\nSuccess: Pete added to waitlist.\nPurged: Pete (Unpaid fees)\nSuccess: Quinn added to waitlist.\n\n--- FINAL WAITLIST ---\n[5002] Olive           - Cleared\n[5004] Quinn           - Cleared\nNodes in memory: 2\nNodes still in memory: 0"
+   }
+  ],
+  "tasks": [
+   {
+    "id": "t1",
+    "title": "Say who is purged",
+    "instruction": "After the unlink, print <code>Purged: &lt;name&gt; (Unpaid fees)</code>.",
+    "why": "The student is unlinked but still in memory: temp is the only way to it.",
+    "file": "main.c",
+    "scope": "purgeUnpaid",
+    "checks": [
+     {
+      "kind": "has",
+      "text": "printf(\"Purged: %s (Unpaid fees)\\n\", temp->data.name);"
+     },
+     {
+      "kind": "mistake",
+      "text": "(*trav)->data.name",
+      "say": "After the unlink, <code>*trav</code> holds the NEXT student. The purged one is in <code>temp</code>."
+     },
+     {
+      "kind": "mistake",
+      "text": "free(temp); printf(",
+      "say": "After <code>free(temp)</code> the student is gone: print first, then free."
+     }
+    ],
+    "order": "after-previous",
+    "run": null,
+    "pass": "Still incomplete: free it.",
+    "hints": [
+     "printf(\"Purged: %s (Unpaid fees)\\n\", temp-&gt;data.name);",
+     null,
+     null
+    ]
+   },
+   {
+    "id": "t2",
+    "title": "Give it back",
+    "instruction": "Then free the node.",
+    "why": "Unlinked is not freed: without free the node stays in memory, and the counter shows it.",
+    "file": "main.c",
+    "scope": "purgeUnpaid",
+    "checks": [
+     {
+      "kind": "has",
+      "text": "free(temp);"
+     },
+     {
+      "kind": "mistake",
+      "text": "free(*trav);",
+      "say": "By now <code>*trav</code> leads to the node AFTER the deleted one: freeing it breaks the list. The node to free is in <code>temp</code>."
+     }
+    ],
+    "order": "after-previous",
+    "run": null,
+    "pass": "purgeUnpaid, the exam's answer: print before free, through temp, and 0 nodes left. Next: post.h.",
+    "hints": [
+     "free(temp);",
+     null,
+     null
+    ]
+   }
+  ],
+  "taskSettings": {
+   "intro": "",
+   "runChecks": true,
+   "recheck": true,
+   "showAnswerAfter": 3
+  }
+ },
+ {
+  "id": "pg-084",
+  "n": 84,
+  "title": "Lv 084 · Read the header: post.h",
+  "name": "Read the header: post.h",
+  "world": 7,
+  "notes": "The exam's second problem. In post.h, CommentDetails is the record (commentID,\nusername, text, isOffensive), commentNode is a node (the record is called comment, not data),\nCommentList is the node pointer.\n\nNew: the list lives INSIDE a struct. A Post has its own fields, then comments -- the pointer to\nthe first comment -- and commentCount, which nothing updates but you. main's myPost is a whole\nPost. Here you only read: p.comments is where the list starts. Count the flagged comments.",
+  "boss": false,
+  "memcount": false,
+  "write": [
+   "countFlagged"
+  ],
+  "header": "post.h",
+  "reqs": null,
+  "files": [
+   {
+    "name": "main",
+    "ext": ".c",
+    "starterCode": "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n#include \"post.h\"\n\n/* LEVEL NOTES -- Lv 084 -- Read the header: post.h\n   The exam's second problem. In post.h, CommentDetails is the record (commentID,\n   username, text, isOffensive), commentNode is a node (the record is called comment, not data),\n   CommentList is the node pointer.\n\n   New: the list lives INSIDE a struct. A Post has its own fields, then comments -- the pointer to\n   the first comment -- and commentCount, which nothing updates but you. main's myPost is a whole\n   Post. Here you only read: p.comments is where the list starts. Count the flagged comments.\n*/\n\nint main(void) {\n    // 1. Initialize the Parent Structure\n    Post myPost = {\n        .postID = \"P001\",\n        .author = \"CrisMilitante\",\n        .content = \"Just_finished_coding_my_Linked_List_project!\",\n        .comments = NULL,\n        .commentCount = 0\n    };\n\n    readComments(&myPost);\n    displayPost(myPost);\n    printf(\"Flagged: %d\\n\", countFlagged(myPost));\n    return 0;\n}\n\n/* ==========================================\n   --- STUDENT IMPLEMENTATION AREA ---\n   ========================================== */\n\nint countFlagged(Post p) {\n    /*Step 1: Declare count and trav. What type walks this list?*/\n\n    /*Step 2: Walk the post's comments; count the ones whose isOffensive is 1.*/\n\n    /*Step 3: Return the count.*/\n}\n\n/* ==========================================\n   --- PROVIDED FUNCTIONS ---\n   ========================================== */\n\nvoid readComments(Post* p) {\n    /*Reads a count, then one \"commentID username isOffensive text\" per line (the text uses _ for\n      spaces), and adds each at the end of the post's list, counting it.*/\n    CommentList temp;\n    CommentList* trav;\n    CommentDetails c;\n    int count, i;\n\n    for(trav = &p->comments; *trav != NULL; trav = &(*trav)->next){}\n    if(scanf(\"%d\", &count) == 1){\n        for(i = 0; i < count; i++){\n            if(scanf(\"%8s %32s %d %99s\", c.commentID, c.username, &c.isOffensive, c.text) == 4){\n                temp = malloc(sizeof(commentNode));\n                if(temp != NULL){\n                    temp->comment = c;\n                    temp->next = NULL;\n                    *trav = temp;\n                    trav = &temp->next;\n                    p->commentCount++;\n                }\n            }\n        }\n    }\n}\n\nvoid displayPost(Post p) {\n    CommentList trav;\n\n    printf(\"\\n--- POST DETAILS ---\\n\");\n    printf(\"Author: %s\\n\", p.author);\n    printf(\"Content: %s\\n\", p.content);\n    printf(\"Total Comments: %d\\n\", p.commentCount);\n    printf(\"--- COMMENT SECTION ---\\n\");\n    if (p.comments == NULL) {\n        printf(\"[No comments yet]\\n\");\n    } else {\n        for (trav = p.comments; trav != NULL; trav = trav->next) {\n            printf(\"%s: %s\\n\", trav->comment.username, trav->comment.text);\n        }\n    }\n}\n",
+    "code": "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n#include \"post.h\"\n\n/* LEVEL NOTES -- Lv 084 -- Read the header: post.h\n   The exam's second problem. In post.h, CommentDetails is the record (commentID,\n   username, text, isOffensive), commentNode is a node (the record is called comment, not data),\n   CommentList is the node pointer.\n\n   New: the list lives INSIDE a struct. A Post has its own fields, then comments -- the pointer to\n   the first comment -- and commentCount, which nothing updates but you. main's myPost is a whole\n   Post. Here you only read: p.comments is where the list starts. Count the flagged comments.\n*/\n\nint main(void) {\n    // 1. Initialize the Parent Structure\n    Post myPost = {\n        .postID = \"P001\",\n        .author = \"CrisMilitante\",\n        .content = \"Just_finished_coding_my_Linked_List_project!\",\n        .comments = NULL,\n        .commentCount = 0\n    };\n\n    readComments(&myPost);\n    displayPost(myPost);\n    printf(\"Flagged: %d\\n\", countFlagged(myPost));\n    return 0;\n}\n\n/* ==========================================\n   --- STUDENT IMPLEMENTATION AREA ---\n   ========================================== */\n\nint countFlagged(Post p) {\n    /*Step 1: Declare count and trav. What type walks this list?*/\n    int count = 0;\n    CommentList trav;\n\n    /*Step 2: Walk the post's comments; count the ones whose isOffensive is 1.*/\n    for(trav = p.comments; trav != NULL; trav = trav->next){\n        if(trav->comment.isOffensive == 1){\n            count++;\n        }\n    }\n\n    /*Step 3: Return the count.*/\n    return count;\n}\n\n/* ==========================================\n   --- PROVIDED FUNCTIONS ---\n   ========================================== */\n\nvoid readComments(Post* p) {\n    /*Reads a count, then one \"commentID username isOffensive text\" per line (the text uses _ for\n      spaces), and adds each at the end of the post's list, counting it.*/\n    CommentList temp;\n    CommentList* trav;\n    CommentDetails c;\n    int count, i;\n\n    for(trav = &p->comments; *trav != NULL; trav = &(*trav)->next){}\n    if(scanf(\"%d\", &count) == 1){\n        for(i = 0; i < count; i++){\n            if(scanf(\"%8s %32s %d %99s\", c.commentID, c.username, &c.isOffensive, c.text) == 4){\n                temp = malloc(sizeof(commentNode));\n                if(temp != NULL){\n                    temp->comment = c;\n                    temp->next = NULL;\n                    *trav = temp;\n                    trav = &temp->next;\n                    p->commentCount++;\n                }\n            }\n        }\n    }\n}\n\nvoid displayPost(Post p) {\n    CommentList trav;\n\n    printf(\"\\n--- POST DETAILS ---\\n\");\n    printf(\"Author: %s\\n\", p.author);\n    printf(\"Content: %s\\n\", p.content);\n    printf(\"Total Comments: %d\\n\", p.commentCount);\n    printf(\"--- COMMENT SECTION ---\\n\");\n    if (p.comments == NULL) {\n        printf(\"[No comments yet]\\n\");\n    } else {\n        for (trav = p.comments; trav != NULL; trav = trav->next) {\n            printf(\"%s: %s\\n\", trav->comment.username, trav->comment.text);\n        }\n    }\n}\n"
+   },
+   {
+    "name": "post",
+    "ext": ".h",
+    "starterCode": "#ifndef POST_H\n#define POST_H\n\ntypedef struct {\n    char commentID[9];\n    char username[33];\n    char text[100];\n    int isOffensive; /* 1 if flagged, 0 if clean */\n} CommentDetails;\n\ntypedef struct commentNode {\n    CommentDetails comment;\n    struct commentNode* next;\n} commentNode, *CommentList;\n\ntypedef struct {\n    char postID[9];\n    char author[33];\n    char content[100];\n    CommentList comments;  /* The nested Linked List */\n    int commentCount;      /* Must be updated manually! */\n} Post;\n\n/* --- PROTOTYPES --- */\nvoid displayPost(Post p);\nint countFlagged(Post p);\nvoid readComments(Post* p);\n\n#endif\n",
+    "code": "#ifndef POST_H\n#define POST_H\n\ntypedef struct {\n    char commentID[9];\n    char username[33];\n    char text[100];\n    int isOffensive; /* 1 if flagged, 0 if clean */\n} CommentDetails;\n\ntypedef struct commentNode {\n    CommentDetails comment;\n    struct commentNode* next;\n} commentNode, *CommentList;\n\ntypedef struct {\n    char postID[9];\n    char author[33];\n    char content[100];\n    CommentList comments;  /* The nested Linked List */\n    int commentCount;      /* Must be updated manually! */\n} Post;\n\n/* --- PROTOTYPES --- */\nvoid displayPost(Post p);\nint countFlagged(Post p);\nvoid readComments(Post* p);\n\n#endif\n"
+   }
+  ],
+  "tests": [
+   {
+    "name": "Test 1",
+    "stdin": "4\nC01 Hater1 1 Awful_code\nC02 Alice 0 Great_job!\nC03 Troll99 1 U_suck_lol\nC04 Bob 0 Keep_it_up!\n",
+    "expected": "\n--- POST DETAILS ---\nAuthor: CrisMilitante\nContent: Just_finished_coding_my_Linked_List_project!\nTotal Comments: 4\n--- COMMENT SECTION ---\nHater1: Awful_code\nAlice: Great_job!\nTroll99: U_suck_lol\nBob: Keep_it_up!\nFlagged: 2"
+   },
+   {
+    "name": "Test 2",
+    "stdin": "0\n",
+    "expected": "\n--- POST DETAILS ---\nAuthor: CrisMilitante\nContent: Just_finished_coding_my_Linked_List_project!\nTotal Comments: 0\n--- COMMENT SECTION ---\n[No comments yet]\nFlagged: 0"
+   },
+   {
+    "name": "Test 3",
+    "stdin": "2\nX01 HappyDev 0 Looks_great!\nX02 Student 0 Helped_me_a_lot!\n",
+    "expected": "\n--- POST DETAILS ---\nAuthor: CrisMilitante\nContent: Just_finished_coding_my_Linked_List_project!\nTotal Comments: 2\n--- COMMENT SECTION ---\nHappyDev: Looks_great!\nStudent: Helped_me_a_lot!\nFlagged: 0"
+   }
+  ],
+  "tasks": [
+   {
+    "id": "t1",
+    "title": "count and trav",
+    "instruction": "Under Step 1, declare <code>count</code> starting at 0, then a plain walker <code>trav</code> in the comment list's type.",
+    "why": "CommentList is the node pointer, and counting only reads.",
+    "file": "main.c",
+    "scope": "countFlagged",
+    "checks": [
+     {
+      "kind": "has",
+      "text": "int count = 0;"
+     },
+     {
+      "kind": "has",
+      "text": "CommentList trav;"
+     },
+     {
+      "kind": "mistake",
+      "text": "CommentList* trav;",
+      "say": "Counting changes no link: a plain walker, <code>CommentList trav;</code>."
+     },
+     {
+      "kind": "mistake",
+      "text": "Post trav;",
+      "say": "A walker points at comment NODES: <code>CommentList trav;</code>."
+     }
+    ],
+    "order": "after-previous",
+    "run": null,
+    "pass": "Still incomplete: the walk.",
+    "hints": [
+     "int count = 0; CommentList trav;",
+     null,
+     null
+    ]
+   },
+   {
+    "id": "t2",
+    "title": "Where the list starts",
+    "instruction": "Under Step 2, start the walk at the post's list, and count the comments whose <code>isOffensive</code> is 1.",
+    "why": "p is a whole Post (not a pointer), so its first comment is <code>p.comments</code>. The record in each node is <code>comment</code>.",
+    "file": "main.c",
+    "scope": "countFlagged",
+    "checks": [
+     {
+      "kind": "has",
+      "text": "for(trav = p.comments; trav != NULL; trav = trav->next){"
+     },
+     {
+      "kind": "has",
+      "text": "if(trav->comment.isOffensive == 1){"
+     },
+     {
+      "kind": "has",
+      "text": "count++;",
+      "alts": [
+       "++count;",
+       "count += 1;",
+       "count = count + 1;"
+      ]
+     },
+     {
+      "kind": "mistake",
+      "text": "(trav = p;",
+      "say": "<code>p</code> is the whole post. Its list starts at <code>p.comments</code>."
+     },
+     {
+      "kind": "mistake",
+      "text": "(trav = p->comments;",
+      "say": "Here <code>p</code> is a Post, not a pointer to one: <code>p.comments</code>."
+     },
+     {
+      "kind": "mistake",
+      "text": "trav->data",
+      "say": "In post.h the record in a node is called <code>comment</code>: <code>trav-&gt;comment.isOffensive</code>."
+     }
+    ],
+    "order": "after-previous",
+    "run": null,
+    "pass": "Still incomplete: the answer.",
+    "hints": [
+     "for(trav = p.comments; trav != NULL; trav = trav-&gt;next){",
+     null,
+     null
+    ]
+   },
+   {
+    "id": "t3",
+    "title": "Return it",
+    "instruction": "Under Step 3, return <code>count</code>.",
+    "why": "One return, at the end.",
+    "file": "main.c",
+    "scope": "countFlagged",
+    "checks": [
+     {
+      "kind": "has",
+      "text": "return count;"
+     }
+    ],
+    "order": "after-previous",
+    "run": null,
+    "pass": "post.h, read: the list starts inside the post. Next: adding to it, from <code>&amp;p-&gt;comments</code>.",
+    "hints": [
+     "return count;",
+     null,
+     null
+    ]
+   }
+  ],
+  "taskSettings": {
+   "intro": "",
+   "runChecks": true,
+   "recheck": true,
+   "showAnswerAfter": 3
+  }
+ },
+ {
+  "id": "pg-085",
+  "n": 85,
+  "title": "Lv 085 · addComment · from &p->comments",
+  "name": "addComment · from &p->comments",
+  "world": 7,
+  "notes": "addComment puts a comment at the END of the post's list: insertLast (level 39), with one\nchange. There is no head: the first link is the pointer inside the post, p->comments, and p\nis a pointer to the post. So trav starts at &p->comments.\n\nThis level links the comment; the count comes in level 86. Run it and look at Total Comments:\nthe comments are there, but nothing counted them.",
+  "boss": false,
+  "memcount": false,
+  "write": [
+   "addComment"
+  ],
+  "header": "post.h",
+  "reqs": null,
+  "files": [
+   {
+    "name": "main",
+    "ext": ".c",
+    "starterCode": "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n#include \"post.h\"\n\n/* LEVEL NOTES -- Lv 085 -- addComment · from &p->comments\n   addComment puts a comment at the END of the post's list: insertLast (level 39), with one\n   change. There is no head: the first link is the pointer inside the post, p->comments, and p\n   is a pointer to the post. So trav starts at &p->comments.\n\n   This level links the comment; the count comes in level 86. Run it and look at Total Comments:\n   the comments are there, but nothing counted them.\n*/\n\nint main(void) {\n    // 1. Initialize the Parent Structure\n    Post myPost = {\n        .postID = \"P001\",\n        .author = \"CrisMilitante\",\n        .content = \"Just_finished_coding_my_Linked_List_project!\",\n        .comments = NULL,\n        .commentCount = 0\n    };\n\n    int numCommands;\n    char command[15];\n    CommentDetails tempComm;\n\n    if (scanf(\"%d\", &numCommands) == 1) {\n        for (int i = 0; i < numCommands; i++) {\n            scanf(\"%s\", command);\n\n            if (strcmp(command, \"ADD\") == 0) {\n                // Read: ID, Username, OffenseFlag, Text (use underscores for spaces)\n                scanf(\"%s %s %d %s\", tempComm.commentID, tempComm.username, &tempComm.isOffensive, tempComm.text);\n                addComment(&myPost, tempComm);\n            }\n        }\n    }\n\n    displayPost(myPost);\n    return 0;\n}\n\n/* ==========================================\n   --- STUDENT IMPLEMENTATION AREA ---\n   ========================================== */\n\nvoid addComment(Post* p, CommentDetails newComment) {\n    /*Step 1: Declare temp and trav.*/\n\n    /*Step 2: Traverse until trav points to the NULL at the end of the post's comment list\n              (like insertLast(), starting from &p->comments instead of head).*/\n\n    /*Step 3: Allocate memory for a node using temp, and check if the malloc succeeded.*/\n\n        /*Step 4: Insert the new node at the end (*trav is NULL here, so temp->next becomes NULL).\n                  (Level 86 adds the count and the message.)*/\n}\n\n/* ==========================================\n   --- PROVIDED FUNCTIONS ---\n   ========================================== */\n\nvoid displayPost(Post p) {\n    CommentList trav;\n\n    printf(\"\\n--- POST DETAILS ---\\n\");\n    printf(\"Author: %s\\n\", p.author);\n    printf(\"Content: %s\\n\", p.content);\n    printf(\"Total Comments: %d\\n\", p.commentCount);\n    printf(\"--- COMMENT SECTION ---\\n\");\n    if (p.comments == NULL) {\n        printf(\"[No comments yet]\\n\");\n    } else {\n        for (trav = p.comments; trav != NULL; trav = trav->next) {\n            printf(\"%s: %s\\n\", trav->comment.username, trav->comment.text);\n        }\n    }\n}\n",
+    "code": "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n#include \"post.h\"\n\n/* LEVEL NOTES -- Lv 085 -- addComment · from &p->comments\n   addComment puts a comment at the END of the post's list: insertLast (level 39), with one\n   change. There is no head: the first link is the pointer inside the post, p->comments, and p\n   is a pointer to the post. So trav starts at &p->comments.\n\n   This level links the comment; the count comes in level 86. Run it and look at Total Comments:\n   the comments are there, but nothing counted them.\n*/\n\nint main(void) {\n    // 1. Initialize the Parent Structure\n    Post myPost = {\n        .postID = \"P001\",\n        .author = \"CrisMilitante\",\n        .content = \"Just_finished_coding_my_Linked_List_project!\",\n        .comments = NULL,\n        .commentCount = 0\n    };\n\n    int numCommands;\n    char command[15];\n    CommentDetails tempComm;\n\n    if (scanf(\"%d\", &numCommands) == 1) {\n        for (int i = 0; i < numCommands; i++) {\n            scanf(\"%s\", command);\n\n            if (strcmp(command, \"ADD\") == 0) {\n                // Read: ID, Username, OffenseFlag, Text (use underscores for spaces)\n                scanf(\"%s %s %d %s\", tempComm.commentID, tempComm.username, &tempComm.isOffensive, tempComm.text);\n                addComment(&myPost, tempComm);\n            }\n        }\n    }\n\n    displayPost(myPost);\n    return 0;\n}\n\n/* ==========================================\n   --- STUDENT IMPLEMENTATION AREA ---\n   ========================================== */\n\nvoid addComment(Post* p, CommentDetails newComment) {\n    /*Step 1: Declare temp and trav.*/\n    CommentList temp;\n    CommentList* trav;\n\n    /*Step 2: Traverse until trav points to the NULL at the end of the post's comment list\n              (like insertLast(), starting from &p->comments instead of head).*/\n    for(trav = &p->comments; *trav != NULL; trav = &(*trav)->next){}\n\n    /*Step 3: Allocate memory for a node using temp, and check if the malloc succeeded.*/\n    temp = malloc(sizeof(commentNode));\n    if(temp != NULL){\n\n        /*Step 4: Insert the new node at the end (*trav is NULL here, so temp->next becomes NULL).\n                  (Level 86 adds the count and the message.)*/\n        temp->comment = newComment;\n        temp->next = *trav;\n        *trav = temp;\n    }\n}\n\n/* ==========================================\n   --- PROVIDED FUNCTIONS ---\n   ========================================== */\n\nvoid displayPost(Post p) {\n    CommentList trav;\n\n    printf(\"\\n--- POST DETAILS ---\\n\");\n    printf(\"Author: %s\\n\", p.author);\n    printf(\"Content: %s\\n\", p.content);\n    printf(\"Total Comments: %d\\n\", p.commentCount);\n    printf(\"--- COMMENT SECTION ---\\n\");\n    if (p.comments == NULL) {\n        printf(\"[No comments yet]\\n\");\n    } else {\n        for (trav = p.comments; trav != NULL; trav = trav->next) {\n            printf(\"%s: %s\\n\", trav->comment.username, trav->comment.text);\n        }\n    }\n}\n"
+   },
+   {
+    "name": "post",
+    "ext": ".h",
+    "starterCode": "#ifndef POST_H\n#define POST_H\n\ntypedef struct {\n    char commentID[9];\n    char username[33];\n    char text[100];\n    int isOffensive; /* 1 if flagged, 0 if clean */\n} CommentDetails;\n\ntypedef struct commentNode {\n    CommentDetails comment;\n    struct commentNode* next;\n} commentNode, *CommentList;\n\ntypedef struct {\n    char postID[9];\n    char author[33];\n    char content[100];\n    CommentList comments;  /* The nested Linked List */\n    int commentCount;      /* Must be updated manually! */\n} Post;\n\n/* --- PROTOTYPES --- */\nvoid displayPost(Post p);\nvoid addComment(Post* p, CommentDetails newComment);\n\n#endif\n",
+    "code": "#ifndef POST_H\n#define POST_H\n\ntypedef struct {\n    char commentID[9];\n    char username[33];\n    char text[100];\n    int isOffensive; /* 1 if flagged, 0 if clean */\n} CommentDetails;\n\ntypedef struct commentNode {\n    CommentDetails comment;\n    struct commentNode* next;\n} commentNode, *CommentList;\n\ntypedef struct {\n    char postID[9];\n    char author[33];\n    char content[100];\n    CommentList comments;  /* The nested Linked List */\n    int commentCount;      /* Must be updated manually! */\n} Post;\n\n/* --- PROTOTYPES --- */\nvoid displayPost(Post p);\nvoid addComment(Post* p, CommentDetails newComment);\n\n#endif\n"
+   }
+  ],
+  "tests": [
+   {
+    "name": "Test 1",
+    "stdin": "4\nADD C01 Alice 0 Great_job!\nADD C02 Bob 0 Keep_it_up!\nADD C03 Troll99 1 U_suck_lol\nADD C04 Charlie 0 Nice_work!\n",
+    "expected": "\n--- POST DETAILS ---\nAuthor: CrisMilitante\nContent: Just_finished_coding_my_Linked_List_project!\nTotal Comments: 0\n--- COMMENT SECTION ---\nAlice: Great_job!\nBob: Keep_it_up!\nTroll99: U_suck_lol\nCharlie: Nice_work!"
+   },
+   {
+    "name": "Test 2",
+    "stdin": "1\nADD X01 HappyDev 0 Looks_great!\n",
+    "expected": "\n--- POST DETAILS ---\nAuthor: CrisMilitante\nContent: Just_finished_coding_my_Linked_List_project!\nTotal Comments: 0\n--- COMMENT SECTION ---\nHappyDev: Looks_great!"
+   },
+   {
+    "name": "Test 3",
+    "stdin": "0\n",
+    "expected": "\n--- POST DETAILS ---\nAuthor: CrisMilitante\nContent: Just_finished_coding_my_Linked_List_project!\nTotal Comments: 0\n--- COMMENT SECTION ---\n[No comments yet]"
+   }
+  ],
+  "tasks": [
+   {
+    "id": "t1",
+    "title": "temp and trav",
+    "instruction": "Under Step 1, declare <code>temp</code>, then <code>trav</code>.",
+    "why": "A node is made; the NULL at the end changes.",
+    "file": "main.c",
+    "scope": "addComment",
+    "checks": [
+     {
+      "kind": "has",
+      "text": "CommentList temp;"
+     },
+     {
+      "kind": "has",
+      "text": "CommentList* trav;"
+     }
+    ],
+    "order": "after-previous",
+    "run": null,
+    "pass": "Still incomplete: the walk.",
+    "hints": [
+     "CommentList temp; CommentList* trav;",
+     null,
+     null
+    ]
+   },
+   {
+    "id": "t2",
+    "title": "Start at &p->comments",
+    "instruction": "Under Step 2, walk trav to the NULL at the end, starting at the post's own link.",
+    "why": "p points at the post; <code>p-&gt;comments</code> is the list's first pointer; trav holds its address.",
+    "file": "main.c",
+    "scope": "addComment",
+    "checks": [
+     {
+      "kind": "has",
+      "text": "for(trav = &p->comments; *trav != NULL; trav = &(*trav)->next){}",
+      "alts": [
+       "for(trav = &p->comments; *trav != NULL; trav = &(*trav)->next);"
+      ]
+     },
+     {
+      "kind": "mistake",
+      "text": "; trav != NULL",
+      "say": "trav is never NULL: it holds the address of some pointer. Ask whether that pointer is NULL: <code>*trav != NULL</code>."
+     },
+     {
+      "kind": "mistake",
+      "text": "(trav != NULL",
+      "say": "trav is never NULL: it holds the address of some pointer. Ask whether that pointer is NULL: <code>*trav != NULL</code>."
+     },
+     {
+      "kind": "mistake",
+      "text": "trav = (*trav)->next",
+      "say": "<code>(*trav)-&gt;next</code> is a node pointer, but trav holds the address of a POINTER. Take the address of that next field: <code>&amp;(*trav)-&gt;next</code>."
+     },
+     {
+      "kind": "mistake",
+      "text": "(trav = p->comments;",
+      "say": "<code>p-&gt;comments</code> is the first COMMENT (a CommentList). trav holds a pointer's address: <code>&amp;p-&gt;comments</code>."
+     },
+     {
+      "kind": "mistake",
+      "text": "(trav = &p;",
+      "say": "<code>&amp;p</code> is the address of the pointer to the POST, not a link of its list: <code>&amp;p-&gt;comments</code>."
+     },
+     {
+      "kind": "mistake",
+      "text": "(trav = head;",
+      "say": "There is no head: the list lives inside the post. <code>&amp;p-&gt;comments</code>."
+     }
+    ],
+    "order": "after-previous",
+    "run": null,
+    "pass": "Still incomplete: the node.",
+    "hints": [
+     "for(trav = &amp;p-&gt;comments; *trav != NULL; trav = &amp;(*trav)-&gt;next){}",
+     null,
+     null
+    ]
+   },
+   {
+    "id": "t3",
+    "title": "The node",
+    "instruction": "Under Step 3, malloc the node and open the check.",
+    "why": "The node is a commentNode: the record and next.",
+    "file": "main.c",
+    "scope": "addComment",
+    "checks": [
+     {
+      "kind": "has",
+      "text": "temp = malloc(sizeof(commentNode));",
+      "alts": [
+       "temp = (CommentList)malloc(sizeof(commentNode));",
+       "temp = (commentNode*)malloc(sizeof(commentNode));",
+       "temp = malloc(sizeof(*temp));"
+      ]
+     },
+     {
+      "kind": "has",
+      "text": "if(temp != NULL){"
+     },
+     {
+      "kind": "mistake",
+      "text": "sizeof(CommentList)",
+      "say": "A pointer's size. The node is <code>sizeof(commentNode)</code>."
+     }
+    ],
+    "order": "after-previous",
+    "run": null,
+    "pass": "Still incomplete: link it.",
+    "hints": [
+     "temp = malloc(sizeof(commentNode)); if(temp != NULL){",
+     null,
+     null
+    ]
+   },
+   {
+    "id": "t4",
+    "title": "Link it",
+    "instruction": "Under Step 4: the record into the node (the field is <code>comment</code>), the two linking lines. Close the if.",
+    "why": "<code>*trav</code> is NULL here, so the new comment becomes the last.",
+    "file": "main.c",
+    "scope": "addComment",
+    "checks": [
+     {
+      "kind": "has",
+      "text": "temp->comment = newComment;"
+     },
+     {
+      "kind": "has",
+      "text": "temp->next = *trav;",
+      "alts": [
+       "temp->next = NULL;"
+      ]
+     },
+     {
+      "kind": "has",
+      "text": "*trav = temp;"
+     },
+     {
+      "kind": "mistake",
+      "text": "temp->data",
+      "say": "In post.h the node's record is <code>comment</code>: <code>temp-&gt;comment = newComment;</code>."
+     }
+    ],
+    "order": "after-previous",
+    "run": null,
+    "pass": "Linked, from <code>&amp;p-&gt;comments</code>. But Total Comments still says 0: next level.",
+    "hints": [
+     "temp-&gt;comment = newComment; temp-&gt;next = *trav; *trav = temp;",
+     null,
+     null
+    ]
+   }
+  ],
+  "taskSettings": {
+   "intro": "",
+   "runChecks": true,
+   "recheck": true,
+   "showAnswerAfter": 3
+  }
+ },
+ {
+  "id": "pg-086",
+  "n": 86,
+  "title": "Lv 086 · addComment · commentCount++",
+  "name": "addComment · commentCount++",
+  "world": 7,
+  "notes": "The exam's addComment with two lines missing, after the node is linked: the count and the\nmessage. post.h says it: commentCount \"Must be updated manually!\" Nothing counts the list for\nyou; the post only knows what you tell it. Where: inside the if, because only a comment that\nwas really added counts.",
+  "boss": false,
+  "memcount": false,
+  "write": [
+   "addComment"
+  ],
+  "header": "post.h",
+  "reqs": null,
+  "files": [
+   {
+    "name": "main",
+    "ext": ".c",
+    "starterCode": "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n#include \"post.h\"\n\n/* LEVEL NOTES -- Lv 086 -- addComment · commentCount++\n   The exam's addComment with two lines missing, after the node is linked: the count and the\n   message. post.h says it: commentCount \"Must be updated manually!\" Nothing counts the list for\n   you; the post only knows what you tell it. Where: inside the if, because only a comment that\n   was really added counts.\n*/\n\nint main(void) {\n    // 1. Initialize the Parent Structure\n    Post myPost = {\n        .postID = \"P001\",\n        .author = \"CrisMilitante\",\n        .content = \"Just_finished_coding_my_Linked_List_project!\",\n        .comments = NULL,\n        .commentCount = 0\n    };\n\n    int numCommands;\n    char command[15];\n    CommentDetails tempComm;\n\n    if (scanf(\"%d\", &numCommands) == 1) {\n        for (int i = 0; i < numCommands; i++) {\n            scanf(\"%s\", command);\n\n            if (strcmp(command, \"ADD\") == 0) {\n                // Read: ID, Username, OffenseFlag, Text (use underscores for spaces)\n                scanf(\"%s %s %d %s\", tempComm.commentID, tempComm.username, &tempComm.isOffensive, tempComm.text);\n                addComment(&myPost, tempComm);\n            }\n        }\n    }\n\n    displayPost(myPost);\n    return 0;\n}\n\n/* ==========================================\n   --- STUDENT IMPLEMENTATION AREA ---\n   ========================================== */\n\nvoid addComment(Post* p, CommentDetails newComment) {\n    /*Step 1: Declare temp and trav.*/\n    CommentList temp;\n    CommentList* trav;\n\n    /*Step 2: Traverse until trav points to the NULL at the end of the post's comment list\n              (like insertLast(), starting from &p->comments instead of head).*/\n    for(trav = &p->comments; *trav != NULL; trav = &(*trav)->next){}\n\n    /*Step 3: Allocate memory for a node using temp, and check if the malloc succeeded.*/\n    temp = malloc(sizeof(commentNode));\n    if(temp != NULL){\n\n        /*Step 4: Insert the new node at the end (*trav is NULL here, so temp->next becomes NULL).\n                  Then the count goes up, by hand.*/\n        temp->comment = newComment;\n        temp->next = *trav;\n        *trav = temp;\n    }\n}\n\n/* ==========================================\n   --- PROVIDED FUNCTIONS ---\n   ========================================== */\n\nvoid displayPost(Post p) {\n    CommentList trav;\n\n    printf(\"\\n--- POST DETAILS ---\\n\");\n    printf(\"Author: %s\\n\", p.author);\n    printf(\"Content: %s\\n\", p.content);\n    printf(\"Total Comments: %d\\n\", p.commentCount);\n    printf(\"--- COMMENT SECTION ---\\n\");\n    if (p.comments == NULL) {\n        printf(\"[No comments yet]\\n\");\n    } else {\n        for (trav = p.comments; trav != NULL; trav = trav->next) {\n            printf(\"%s: %s\\n\", trav->comment.username, trav->comment.text);\n        }\n    }\n}\n",
+    "code": "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n#include \"post.h\"\n\n/* LEVEL NOTES -- Lv 086 -- addComment · commentCount++\n   The exam's addComment with two lines missing, after the node is linked: the count and the\n   message. post.h says it: commentCount \"Must be updated manually!\" Nothing counts the list for\n   you; the post only knows what you tell it. Where: inside the if, because only a comment that\n   was really added counts.\n*/\n\nint main(void) {\n    // 1. Initialize the Parent Structure\n    Post myPost = {\n        .postID = \"P001\",\n        .author = \"CrisMilitante\",\n        .content = \"Just_finished_coding_my_Linked_List_project!\",\n        .comments = NULL,\n        .commentCount = 0\n    };\n\n    int numCommands;\n    char command[15];\n    CommentDetails tempComm;\n\n    if (scanf(\"%d\", &numCommands) == 1) {\n        for (int i = 0; i < numCommands; i++) {\n            scanf(\"%s\", command);\n\n            if (strcmp(command, \"ADD\") == 0) {\n                // Read: ID, Username, OffenseFlag, Text (use underscores for spaces)\n                scanf(\"%s %s %d %s\", tempComm.commentID, tempComm.username, &tempComm.isOffensive, tempComm.text);\n                addComment(&myPost, tempComm);\n            }\n        }\n    }\n\n    displayPost(myPost);\n    return 0;\n}\n\n/* ==========================================\n   --- STUDENT IMPLEMENTATION AREA ---\n   ========================================== */\n\nvoid addComment(Post* p, CommentDetails newComment) {\n    /*Step 1: Declare temp and trav.*/\n    CommentList temp;\n    CommentList* trav;\n\n    /*Step 2: Traverse until trav points to the NULL at the end of the post's comment list\n              (like insertLast(), starting from &p->comments instead of head).*/\n    for(trav = &p->comments; *trav != NULL; trav = &(*trav)->next){}\n\n    /*Step 3: Allocate memory for a node using temp, and check if the malloc succeeded.*/\n    temp = malloc(sizeof(commentNode));\n    if(temp != NULL){\n\n        /*Step 4: Insert the new node at the end (*trav is NULL here, so temp->next becomes NULL).\n                  Then the count goes up, by hand.*/\n        temp->comment = newComment;\n        temp->next = *trav;\n        *trav = temp;\n        p->commentCount++;\n        printf(\"Success: Comment added by %s.\\n\", newComment.username);\n    }\n}\n\n/* ==========================================\n   --- PROVIDED FUNCTIONS ---\n   ========================================== */\n\nvoid displayPost(Post p) {\n    CommentList trav;\n\n    printf(\"\\n--- POST DETAILS ---\\n\");\n    printf(\"Author: %s\\n\", p.author);\n    printf(\"Content: %s\\n\", p.content);\n    printf(\"Total Comments: %d\\n\", p.commentCount);\n    printf(\"--- COMMENT SECTION ---\\n\");\n    if (p.comments == NULL) {\n        printf(\"[No comments yet]\\n\");\n    } else {\n        for (trav = p.comments; trav != NULL; trav = trav->next) {\n            printf(\"%s: %s\\n\", trav->comment.username, trav->comment.text);\n        }\n    }\n}\n"
+   },
+   {
+    "name": "post",
+    "ext": ".h",
+    "starterCode": "#ifndef POST_H\n#define POST_H\n\ntypedef struct {\n    char commentID[9];\n    char username[33];\n    char text[100];\n    int isOffensive; /* 1 if flagged, 0 if clean */\n} CommentDetails;\n\ntypedef struct commentNode {\n    CommentDetails comment;\n    struct commentNode* next;\n} commentNode, *CommentList;\n\ntypedef struct {\n    char postID[9];\n    char author[33];\n    char content[100];\n    CommentList comments;  /* The nested Linked List */\n    int commentCount;      /* Must be updated manually! */\n} Post;\n\n/* --- PROTOTYPES --- */\nvoid displayPost(Post p);\nvoid addComment(Post* p, CommentDetails newComment);\n\n#endif\n",
+    "code": "#ifndef POST_H\n#define POST_H\n\ntypedef struct {\n    char commentID[9];\n    char username[33];\n    char text[100];\n    int isOffensive; /* 1 if flagged, 0 if clean */\n} CommentDetails;\n\ntypedef struct commentNode {\n    CommentDetails comment;\n    struct commentNode* next;\n} commentNode, *CommentList;\n\ntypedef struct {\n    char postID[9];\n    char author[33];\n    char content[100];\n    CommentList comments;  /* The nested Linked List */\n    int commentCount;      /* Must be updated manually! */\n} Post;\n\n/* --- PROTOTYPES --- */\nvoid displayPost(Post p);\nvoid addComment(Post* p, CommentDetails newComment);\n\n#endif\n"
+   }
+  ],
+  "tests": [
+   {
+    "name": "Test 1",
+    "stdin": "4\nADD C01 Alice 0 Great_job!\nADD C02 Bob 0 Keep_it_up!\nADD C03 Troll99 1 U_suck_lol\nADD C04 Charlie 0 Nice_work!\n",
+    "expected": "Success: Comment added by Alice.\nSuccess: Comment added by Bob.\nSuccess: Comment added by Troll99.\nSuccess: Comment added by Charlie.\n\n--- POST DETAILS ---\nAuthor: CrisMilitante\nContent: Just_finished_coding_my_Linked_List_project!\nTotal Comments: 4\n--- COMMENT SECTION ---\nAlice: Great_job!\nBob: Keep_it_up!\nTroll99: U_suck_lol\nCharlie: Nice_work!"
+   },
+   {
+    "name": "Test 2",
+    "stdin": "1\nADD X01 HappyDev 0 Looks_great!\n",
+    "expected": "Success: Comment added by HappyDev.\n\n--- POST DETAILS ---\nAuthor: CrisMilitante\nContent: Just_finished_coding_my_Linked_List_project!\nTotal Comments: 1\n--- COMMENT SECTION ---\nHappyDev: Looks_great!"
+   },
+   {
+    "name": "Test 3",
+    "stdin": "0\n",
+    "expected": "\n--- POST DETAILS ---\nAuthor: CrisMilitante\nContent: Just_finished_coding_my_Linked_List_project!\nTotal Comments: 0\n--- COMMENT SECTION ---\n[No comments yet]"
+   }
+  ],
+  "tasks": [
+   {
+    "id": "t1",
+    "title": "Count it, by hand",
+    "instruction": "After the node is linked, add one to the post's <code>commentCount</code>.",
+    "why": "p points at the post: <code>p-&gt;commentCount</code>. Inside the if, so a failed malloc counts nothing.",
+    "file": "main.c",
+    "scope": "addComment",
+    "checks": [
+     {
+      "kind": "has",
+      "text": "p->commentCount++;",
+      "alts": [
+       "++p->commentCount;",
+       "p->commentCount += 1;",
+       "p->commentCount = p->commentCount + 1;"
+      ]
+     },
+     {
+      "kind": "mistake",
+      "text": "p.commentCount",
+      "say": "<code>p</code> is a pointer to the post: <code>p-&gt;commentCount</code>."
+     },
+     {
+      "kind": "mistake",
+      "text": "} p->commentCount++;",
+      "say": "After the if, it counts even when malloc failed. Inside, after linking."
+     }
+    ],
+    "order": "after-previous",
+    "run": null,
+    "pass": "Still incomplete: the message.",
+    "hints": [
+     "p-&gt;commentCount++;",
+     null,
+     null
+    ]
+   },
+   {
+    "id": "t2",
+    "title": "The success line",
+    "instruction": "Print <code>Success: Comment added by &lt;username&gt;.</code>",
+    "why": "The comment's writer is in the new record: <code>newComment.username</code>.",
+    "file": "main.c",
+    "scope": "addComment",
+    "checks": [
+     {
+      "kind": "has",
+      "text": "printf(\"Success: Comment added by %s.\\n\", newComment.username);"
+     },
+     {
+      "kind": "mistake",
+      "text": "p->author",
+      "say": "p-&gt;author wrote the POST. The comment's writer is <code>newComment.username</code>."
+     },
+     {
+      "kind": "mistake",
+      "text": "} printf(",
+      "say": "Outside the if it claims success when malloc failed. Inside."
+     }
+    ],
+    "order": "after-previous",
+    "run": null,
+    "pass": "addComment, the exam's answer: from <code>&amp;p-&gt;comments</code>, counted by hand.",
+    "hints": [
+     "printf(\"Success: Comment added by %s.\\n\", newComment.username);",
+     null,
+     null
+    ]
+   }
+  ],
+  "taskSettings": {
+   "intro": "",
+   "runChecks": true,
+   "recheck": true,
+   "showAnswerAfter": 3
+  }
+ },
+ {
+  "id": "pg-087",
+  "n": 87,
+  "title": "Lv 087 · deleteFlagged · the loop and the delete",
+  "name": "deleteFlagged · the loop and the delete",
+  "world": 7,
+  "notes": "deleteFlagged removes EVERY comment whose isOffensive is 1: purgeUnpaid's loop, in the\npost's list. So it starts at &p->comments, deletes with the message before free, and steps\nonly past a comment it keeps.\n\naddComment is the answer you built, given, and main is the exam's whole driver. The count\ncomes next level: watch Total Comments stay too high.",
+  "boss": false,
+  "memcount": false,
+  "write": [
+   "deleteFlagged"
+  ],
+  "header": "post.h",
+  "reqs": null,
+  "files": [
+   {
+    "name": "main",
+    "ext": ".c",
+    "starterCode": "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n#include \"post.h\"\n\n/* LEVEL NOTES -- Lv 087 -- deleteFlagged · the loop and the delete\n   deleteFlagged removes EVERY comment whose isOffensive is 1: purgeUnpaid's loop, in the\n   post's list. So it starts at &p->comments, deletes with the message before free, and steps\n   only past a comment it keeps.\n\n   addComment is the answer you built, given, and main is the exam's whole driver. The count\n   comes next level: watch Total Comments stay too high.\n*/\n\nint main(void) {\n    // 1. Initialize the Parent Structure\n    Post myPost = {\n        .postID = \"P001\",\n        .author = \"CrisMilitante\",\n        .content = \"Just_finished_coding_my_Linked_List_project!\",\n        .comments = NULL,\n        .commentCount = 0\n    };\n\n    int numCommands;\n    char command[15];\n    CommentDetails tempComm;\n\n    if (scanf(\"%d\", &numCommands) == 1) {\n        for (int i = 0; i < numCommands; i++) {\n            scanf(\"%s\", command);\n\n            if (strcmp(command, \"ADD\") == 0) {\n                // Read: ID, Username, OffenseFlag, Text (use underscores for spaces)\n                scanf(\"%s %s %d %s\", tempComm.commentID, tempComm.username, &tempComm.isOffensive, tempComm.text);\n                addComment(&myPost, tempComm);\n            }\n            else if (strcmp(command, \"MODERATE\") == 0) {\n                deleteFlagged(&myPost);\n            }\n        }\n    }\n\n    displayPost(myPost);\n    return 0;\n}\n\n/* ==========================================\n   --- STUDENT IMPLEMENTATION AREA ---\n   ========================================== */\n\nvoid deleteFlagged(Post* p) {\n    /*Deletes EVERY comment whose isOffensive is 1 (same pattern as deleteAll, with a different\n      condition).*/\n    CommentList temp;\n    CommentList* trav;\n\n    /*Step 1: The loop over every link of the post's list, with no step.*/\n\n        /*Step 2: If this comment is flagged: hold, unlink, say who wrote it, free.*/\n\n        /*Step 3: Else step past. Close the loop.*/\n}\n\n/* ==========================================\n   --- PROVIDED FUNCTIONS ---\n   ========================================== */\n\nvoid displayPost(Post p) {\n    CommentList trav;\n\n    printf(\"\\n--- POST DETAILS ---\\n\");\n    printf(\"Author: %s\\n\", p.author);\n    printf(\"Content: %s\\n\", p.content);\n    printf(\"Total Comments: %d\\n\", p.commentCount);\n    printf(\"--- COMMENT SECTION ---\\n\");\n    if (p.comments == NULL) {\n        printf(\"[No comments yet]\\n\");\n    } else {\n        for (trav = p.comments; trav != NULL; trav = trav->next) {\n            printf(\"%s: %s\\n\", trav->comment.username, trav->comment.text);\n        }\n    }\n}\n\nvoid addComment(Post* p, CommentDetails newComment) {\n    /*Step 1: Declare temp and trav.*/\n    CommentList temp;\n    CommentList* trav;\n\n    /*Step 2: Traverse until trav points to the NULL at the end of the post's comment list\n              (like insertLast(), starting from &p->comments instead of head).*/\n    for(trav = &p->comments; *trav != NULL; trav = &(*trav)->next){}\n\n    /*Step 3: Allocate memory for a node using temp, and check if the malloc succeeded.*/\n    temp = malloc(sizeof(commentNode));\n    if(temp != NULL){\n\n        /*Step 4: Insert the new node at the end (*trav is NULL here, so temp->next becomes NULL).\n                  Then the count goes up, by hand.*/\n        temp->comment = newComment;\n        temp->next = *trav;\n        *trav = temp;\n        p->commentCount++;\n        printf(\"Success: Comment added by %s.\\n\", newComment.username);\n    }\n}\n",
+    "code": "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n#include \"post.h\"\n\n/* LEVEL NOTES -- Lv 087 -- deleteFlagged · the loop and the delete\n   deleteFlagged removes EVERY comment whose isOffensive is 1: purgeUnpaid's loop, in the\n   post's list. So it starts at &p->comments, deletes with the message before free, and steps\n   only past a comment it keeps.\n\n   addComment is the answer you built, given, and main is the exam's whole driver. The count\n   comes next level: watch Total Comments stay too high.\n*/\n\nint main(void) {\n    // 1. Initialize the Parent Structure\n    Post myPost = {\n        .postID = \"P001\",\n        .author = \"CrisMilitante\",\n        .content = \"Just_finished_coding_my_Linked_List_project!\",\n        .comments = NULL,\n        .commentCount = 0\n    };\n\n    int numCommands;\n    char command[15];\n    CommentDetails tempComm;\n\n    if (scanf(\"%d\", &numCommands) == 1) {\n        for (int i = 0; i < numCommands; i++) {\n            scanf(\"%s\", command);\n\n            if (strcmp(command, \"ADD\") == 0) {\n                // Read: ID, Username, OffenseFlag, Text (use underscores for spaces)\n                scanf(\"%s %s %d %s\", tempComm.commentID, tempComm.username, &tempComm.isOffensive, tempComm.text);\n                addComment(&myPost, tempComm);\n            }\n            else if (strcmp(command, \"MODERATE\") == 0) {\n                deleteFlagged(&myPost);\n            }\n        }\n    }\n\n    displayPost(myPost);\n    return 0;\n}\n\n/* ==========================================\n   --- STUDENT IMPLEMENTATION AREA ---\n   ========================================== */\n\nvoid deleteFlagged(Post* p) {\n    /*Deletes EVERY comment whose isOffensive is 1 (same pattern as deleteAll, with a different\n      condition).*/\n    CommentList temp;\n    CommentList* trav;\n\n    /*Step 1: The loop over every link of the post's list, with no step.*/\n    for(trav = &p->comments; *trav != NULL;){\n\n        /*Step 2: If this comment is flagged: hold, unlink, say who wrote it, free.*/\n        if((*trav)->comment.isOffensive == 1){\n            temp = *trav;\n            *trav = temp->next;\n            printf(\"Deleted flagged comment by: %s\\n\", temp->comment.username);\n            free(temp);\n\n        /*Step 3: Else step past. Close the loop.*/\n        }else{\n            trav = &(*trav)->next;\n        }\n    }\n}\n\n/* ==========================================\n   --- PROVIDED FUNCTIONS ---\n   ========================================== */\n\nvoid displayPost(Post p) {\n    CommentList trav;\n\n    printf(\"\\n--- POST DETAILS ---\\n\");\n    printf(\"Author: %s\\n\", p.author);\n    printf(\"Content: %s\\n\", p.content);\n    printf(\"Total Comments: %d\\n\", p.commentCount);\n    printf(\"--- COMMENT SECTION ---\\n\");\n    if (p.comments == NULL) {\n        printf(\"[No comments yet]\\n\");\n    } else {\n        for (trav = p.comments; trav != NULL; trav = trav->next) {\n            printf(\"%s: %s\\n\", trav->comment.username, trav->comment.text);\n        }\n    }\n}\n\nvoid addComment(Post* p, CommentDetails newComment) {\n    /*Step 1: Declare temp and trav.*/\n    CommentList temp;\n    CommentList* trav;\n\n    /*Step 2: Traverse until trav points to the NULL at the end of the post's comment list\n              (like insertLast(), starting from &p->comments instead of head).*/\n    for(trav = &p->comments; *trav != NULL; trav = &(*trav)->next){}\n\n    /*Step 3: Allocate memory for a node using temp, and check if the malloc succeeded.*/\n    temp = malloc(sizeof(commentNode));\n    if(temp != NULL){\n\n        /*Step 4: Insert the new node at the end (*trav is NULL here, so temp->next becomes NULL).\n                  Then the count goes up, by hand.*/\n        temp->comment = newComment;\n        temp->next = *trav;\n        *trav = temp;\n        p->commentCount++;\n        printf(\"Success: Comment added by %s.\\n\", newComment.username);\n    }\n}\n"
+   },
+   {
+    "name": "post",
+    "ext": ".h",
+    "starterCode": "#ifndef POST_H\n#define POST_H\n\ntypedef struct {\n    char commentID[9];\n    char username[33];\n    char text[100];\n    int isOffensive; /* 1 if flagged, 0 if clean */\n} CommentDetails;\n\ntypedef struct commentNode {\n    CommentDetails comment;\n    struct commentNode* next;\n} commentNode, *CommentList;\n\ntypedef struct {\n    char postID[9];\n    char author[33];\n    char content[100];\n    CommentList comments;  /* The nested Linked List */\n    int commentCount;      /* Must be updated manually! */\n} Post;\n\n/* --- PROTOTYPES --- */\nvoid displayPost(Post p);\nvoid addComment(Post* p, CommentDetails newComment);\nvoid deleteFlagged(Post* p);\n\n#endif\n",
+    "code": "#ifndef POST_H\n#define POST_H\n\ntypedef struct {\n    char commentID[9];\n    char username[33];\n    char text[100];\n    int isOffensive; /* 1 if flagged, 0 if clean */\n} CommentDetails;\n\ntypedef struct commentNode {\n    CommentDetails comment;\n    struct commentNode* next;\n} commentNode, *CommentList;\n\ntypedef struct {\n    char postID[9];\n    char author[33];\n    char content[100];\n    CommentList comments;  /* The nested Linked List */\n    int commentCount;      /* Must be updated manually! */\n} Post;\n\n/* --- PROTOTYPES --- */\nvoid displayPost(Post p);\nvoid addComment(Post* p, CommentDetails newComment);\nvoid deleteFlagged(Post* p);\n\n#endif\n"
+   }
+  ],
+  "tests": [
+   {
+    "name": "Test 1",
+    "stdin": "4\nADD C01 Hater1 1 Awful_code\nADD C02 Hater2 1 Uninstall_plz\nADD C03 Hater3 1 Trash\nMODERATE\n",
+    "expected": "Success: Comment added by Hater1.\nSuccess: Comment added by Hater2.\nSuccess: Comment added by Hater3.\nDeleted flagged comment by: Hater1\nDeleted flagged comment by: Hater2\nDeleted flagged comment by: Hater3\n\n--- POST DETAILS ---\nAuthor: CrisMilitante\nContent: Just_finished_coding_my_Linked_List_project!\nTotal Comments: 3\n--- COMMENT SECTION ---\n[No comments yet]"
+   },
+   {
+    "name": "Test 2",
+    "stdin": "5\nADD C01 Alice 0 Great_job!\nADD C02 Bob 0 Keep_it_up!\nADD C03 Troll99 1 U_suck_lol\nADD C04 Charlie 0 Nice_work!\nMODERATE\n",
+    "expected": "Success: Comment added by Alice.\nSuccess: Comment added by Bob.\nSuccess: Comment added by Troll99.\nSuccess: Comment added by Charlie.\nDeleted flagged comment by: Troll99\n\n--- POST DETAILS ---\nAuthor: CrisMilitante\nContent: Just_finished_coding_my_Linked_List_project!\nTotal Comments: 4\n--- COMMENT SECTION ---\nAlice: Great_job!\nBob: Keep_it_up!\nCharlie: Nice_work!"
+   },
+   {
+    "name": "Test 3",
+    "stdin": "5\nADD C01 GoodGuy 0 First!\nADD C02 Spammer1 1 Buy_crypto!\nADD C03 Spammer2 1 Scam_link_here\nADD C04 Spammer3 1 Follow_me_plz\nMODERATE\n",
+    "expected": "Success: Comment added by GoodGuy.\nSuccess: Comment added by Spammer1.\nSuccess: Comment added by Spammer2.\nSuccess: Comment added by Spammer3.\nDeleted flagged comment by: Spammer1\nDeleted flagged comment by: Spammer2\nDeleted flagged comment by: Spammer3\n\n--- POST DETAILS ---\nAuthor: CrisMilitante\nContent: Just_finished_coding_my_Linked_List_project!\nTotal Comments: 4\n--- COMMENT SECTION ---\nGoodGuy: First!"
+   },
+   {
+    "name": "Test 4",
+    "stdin": "4\nADD X01 HappyDev 0 Looks_great!\nADD X02 Student 0 Helped_me_a_lot!\nMODERATE\nADD X03 Mentor 0 Clean_logic!\n",
+    "expected": "Success: Comment added by HappyDev.\nSuccess: Comment added by Student.\nSuccess: Comment added by Mentor.\n\n--- POST DETAILS ---\nAuthor: CrisMilitante\nContent: Just_finished_coding_my_Linked_List_project!\nTotal Comments: 3\n--- COMMENT SECTION ---\nHappyDev: Looks_great!\nStudent: Helped_me_a_lot!\nMentor: Clean_logic!"
+   },
+   {
+    "name": "Test 5",
+    "stdin": "6\nADD 001 UserA 0 Hello\nADD 002 UserB 1 Spam\nMODERATE\nADD 003 UserC 1 More_Spam\nMODERATE\nADD 004 UserD 0 Bye\n",
+    "expected": "Success: Comment added by UserA.\nSuccess: Comment added by UserB.\nDeleted flagged comment by: UserB\nSuccess: Comment added by UserC.\nDeleted flagged comment by: UserC\nSuccess: Comment added by UserD.\n\n--- POST DETAILS ---\nAuthor: CrisMilitante\nContent: Just_finished_coding_my_Linked_List_project!\nTotal Comments: 4\n--- COMMENT SECTION ---\nUserA: Hello\nUserD: Bye"
+   }
+  ],
+  "tasks": [
+   {
+    "id": "t1",
+    "title": "The loop from &p->comments",
+    "instruction": "Under Step 1, the loop over every link, starting at the post's own link, no step.",
+    "why": "The list lives in the post; the body decides when trav moves.",
+    "file": "main.c",
+    "scope": "deleteFlagged",
+    "checks": [
+     {
+      "kind": "has",
+      "text": "for(trav = &p->comments; *trav != NULL;){"
+     },
+     {
+      "kind": "mistake",
+      "text": "; trav != NULL",
+      "say": "trav is never NULL: it holds the address of some pointer. Ask whether that pointer is NULL: <code>*trav != NULL</code>."
+     },
+     {
+      "kind": "mistake",
+      "text": "(trav != NULL",
+      "say": "trav is never NULL: it holds the address of some pointer. Ask whether that pointer is NULL: <code>*trav != NULL</code>."
+     },
+     {
+      "kind": "mistake",
+      "text": "(trav = p->comments;",
+      "say": "trav holds a pointer's ADDRESS: <code>&amp;p-&gt;comments</code>."
+     },
+     {
+      "kind": "not",
+      "text": "*trav != NULL; trav = &(*trav)->next)",
+      "say": "No step in the header: it would move trav after a delete too, skipping the node that just slid into place. The body moves trav, only past a node it keeps."
+     }
+    ],
+    "order": "after-previous",
+    "run": null,
+    "pass": "Still incomplete: the test.",
+    "hints": [
+     "for(trav = &amp;p-&gt;comments; *trav != NULL;){",
+     null,
+     null
+    ]
+   },
+   {
+    "id": "t2",
+    "title": "Flagged?",
+    "instruction": "Under Step 2, the test: this comment's <code>isOffensive</code> is 1.",
+    "why": "The record in a comment node is <code>comment</code>.",
+    "file": "main.c",
+    "scope": "deleteFlagged",
+    "checks": [
+     {
+      "kind": "has",
+      "text": "if((*trav)->comment.isOffensive == 1){"
+     },
+     {
+      "kind": "mistake",
+      "text": "(*trav)->data",
+      "say": "In post.h the record is <code>comment</code>: <code>(*trav)-&gt;comment.isOffensive</code>."
+     },
+     {
+      "kind": "mistake",
+      "text": "(*trav)->isOffensive",
+      "say": "isOffensive is in the record: <code>(*trav)-&gt;comment.isOffensive</code>."
+     }
+    ],
+    "order": "after-previous",
+    "run": null,
+    "pass": "Still incomplete: the delete.",
+    "hints": [
+     "if((*trav)-&gt;comment.isOffensive == 1){",
+     null,
+     null
+    ]
+   },
+   {
+    "id": "t3",
+    "title": "Hold, unlink, say, free",
+    "instruction": "Hold it, unlink it, print <code>Deleted flagged comment by: &lt;username&gt;</code>, free it.",
+    "why": "Print through temp, before free: after the unlink <code>*trav</code> holds the next comment, after free temp's is gone.",
+    "file": "main.c",
+    "scope": "deleteFlagged",
+    "checks": [
+     {
+      "kind": "has",
+      "text": "temp = *trav;"
+     },
+     {
+      "kind": "has",
+      "text": "*trav = temp->next;",
+      "alts": [
+       "*trav = (*trav)->next;"
+      ]
+     },
+     {
+      "kind": "has",
+      "text": "printf(\"Deleted flagged comment by: %s\\n\", temp->comment.username);"
+     },
+     {
+      "kind": "has",
+      "text": "free(temp);"
+     },
+     {
+      "kind": "mistake",
+      "text": "free(temp); *trav = temp->next;",
+      "say": "After <code>free(temp)</code> the node is gone, and <code>temp-&gt;next</code> reads freed memory. Unlink first, free last."
+     },
+     {
+      "kind": "mistake",
+      "text": "free(*trav);",
+      "say": "By now <code>*trav</code> leads to the node AFTER the deleted one: freeing it breaks the list. The node to free is in <code>temp</code>."
+     },
+     {
+      "kind": "mistake",
+      "text": "free(temp); printf(",
+      "say": "After free the comment is gone: print first."
+     },
+     {
+      "kind": "mistake",
+      "text": "(*trav)->comment.username",
+      "say": "After the unlink, <code>*trav</code> holds the NEXT comment. The deleted one is in <code>temp</code>."
+     }
+    ],
+    "order": "after-previous",
+    "run": null,
+    "pass": "Still incomplete: the else.",
+    "hints": [
+     "temp = *trav; *trav = temp-&gt;next; printf(...); free(temp);",
+     null,
+     null
+    ]
+   },
+   {
+    "id": "t4",
+    "title": "Step only past a keeper",
+    "instruction": "Under Step 3: <code>}else{</code> step past <code>}</code>, and close the loop.",
+    "why": "Two flagged comments in a row: after the first is gone, trav must look at the second.",
+    "file": "main.c",
+    "scope": "deleteFlagged",
+    "checks": [
+     {
+      "kind": "has",
+      "text": "}else{ trav = &(*trav)->next;"
+     },
+     {
+      "kind": "not",
+      "text": "free(temp); trav = &(*trav)->next;",
+      "say": "After a delete, <code>*trav</code> ALREADY holds the next node, which has not been checked. Stepping now skips it. Step only in the <code>else</code>."
+     },
+     {
+      "kind": "not",
+      "text": "free(temp); } trav = &(*trav)->next;",
+      "say": "A step after the if runs after a delete too, and skips the node that slid into place. Put it in an <code>else</code>."
+     }
+    ],
+    "order": "after-previous",
+    "run": null,
+    "pass": "The loop and the delete. Still wrong: Total Comments. Next level.",
+    "hints": [
+     "}else{ trav = &amp;(*trav)-&gt;next; } }",
+     null,
+     null
+    ]
+   }
+  ],
+  "taskSettings": {
+   "intro": "",
+   "runChecks": true,
+   "recheck": true,
+   "showAnswerAfter": 3
+  }
+ },
+ {
+  "id": "pg-088",
+  "n": 88,
+  "title": "Lv 088 · deleteFlagged · commentCount--",
+  "name": "deleteFlagged · commentCount--",
+  "world": 7,
+  "notes": "The exam's deleteFlagged with two lines missing at the end of its delete: free, and the\ncount. Without free the deleted comments stay in memory (the counter shows them); without the\ncount Total Comments lies. Both belong where a comment really left: inside the if. The memory counter is on: main prints how many nodes are still in memory.",
+  "boss": false,
+  "memcount": true,
+  "write": [
+   "deleteFlagged"
+  ],
+  "header": "post.h",
+  "reqs": null,
+  "files": [
+   {
+    "name": "main",
+    "ext": ".c",
+    "starterCode": "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n#include \"post.h\"\n\n/* LEVEL NOTES -- Lv 088 -- deleteFlagged · commentCount--\n   The exam's deleteFlagged with two lines missing at the end of its delete: free, and the\n   count. Without free the deleted comments stay in memory (the counter shows them); without the\n   count Total Comments lies. Both belong where a comment really left: inside the if. The memory counter is on: main prints how many nodes are still in memory.\n*/\n\n/* The memory counter (read LEVEL NOTES): every malloc adds one node, every free takes one\n   away, and main prints what is left at the end. A node you forget to free shows up there. */\nstatic int nodesInMemory = 0;\nstatic void* countedMalloc(size_t n){ void* p = malloc(n); if(p != NULL){ nodesInMemory++; } return p; }\nstatic void countedFree(void* p){ if(p != NULL){ nodesInMemory--; } free(p); }\n#define malloc(n) countedMalloc(n)\n#define free(p) countedFree(p)\n\nint main(void) {\n    // 1. Initialize the Parent Structure\n    Post myPost = {\n        .postID = \"P001\",\n        .author = \"CrisMilitante\",\n        .content = \"Just_finished_coding_my_Linked_List_project!\",\n        .comments = NULL,\n        .commentCount = 0\n    };\n\n    int numCommands;\n    char command[15];\n    CommentDetails tempComm;\n\n    if (scanf(\"%d\", &numCommands) == 1) {\n        for (int i = 0; i < numCommands; i++) {\n            scanf(\"%s\", command);\n\n            if (strcmp(command, \"ADD\") == 0) {\n                // Read: ID, Username, OffenseFlag, Text (use underscores for spaces)\n                scanf(\"%s %s %d %s\", tempComm.commentID, tempComm.username, &tempComm.isOffensive, tempComm.text);\n                addComment(&myPost, tempComm);\n            }\n            else if (strcmp(command, \"MODERATE\") == 0) {\n                deleteFlagged(&myPost);\n            }\n        }\n    }\n\n    displayPost(myPost);\n    printf(\"Nodes in memory: %d\\n\", nodesInMemory);\n    freeComments(&myPost);\n    printf(\"Nodes still in memory: %d\\n\", nodesInMemory);\n    return 0;\n}\n\n/* ==========================================\n   --- STUDENT IMPLEMENTATION AREA ---\n   ========================================== */\n\nvoid deleteFlagged(Post* p) {\n    /*Deletes EVERY comment whose isOffensive is 1 (same pattern as deleteAll, with a different\n      condition).*/\n    CommentList temp;\n    CommentList* trav;\n\n    for(trav = &p->comments; *trav != NULL;){\n\n        if((*trav)->comment.isOffensive == 1){\n            /*Delete the node. Do NOT move trav: *trav now holds the next node,\n              which has not been checked yet. Print before free: temp is gone after.*/\n            temp = *trav;\n            *trav = temp->next;\n            printf(\"Deleted flagged comment by: %s\\n\", temp->comment.username);\n        }else{\n            trav = &(*trav)->next;\n        }\n    }\n}\n\n/* ==========================================\n   --- PROVIDED FUNCTIONS ---\n   ========================================== */\n\nvoid displayPost(Post p) {\n    CommentList trav;\n\n    printf(\"\\n--- POST DETAILS ---\\n\");\n    printf(\"Author: %s\\n\", p.author);\n    printf(\"Content: %s\\n\", p.content);\n    printf(\"Total Comments: %d\\n\", p.commentCount);\n    printf(\"--- COMMENT SECTION ---\\n\");\n    if (p.comments == NULL) {\n        printf(\"[No comments yet]\\n\");\n    } else {\n        for (trav = p.comments; trav != NULL; trav = trav->next) {\n            printf(\"%s: %s\\n\", trav->comment.username, trav->comment.text);\n        }\n    }\n}\n\nvoid addComment(Post* p, CommentDetails newComment) {\n    /*Step 1: Declare temp and trav.*/\n    CommentList temp;\n    CommentList* trav;\n\n    /*Step 2: Traverse until trav points to the NULL at the end of the post's comment list\n              (like insertLast(), starting from &p->comments instead of head).*/\n    for(trav = &p->comments; *trav != NULL; trav = &(*trav)->next){}\n\n    /*Step 3: Allocate memory for a node using temp, and check if the malloc succeeded.*/\n    temp = malloc(sizeof(commentNode));\n    if(temp != NULL){\n\n        /*Step 4: Insert the new node at the end (*trav is NULL here, so temp->next becomes NULL).\n                  Then the count goes up, by hand.*/\n        temp->comment = newComment;\n        temp->next = *trav;\n        *trav = temp;\n        p->commentCount++;\n        printf(\"Success: Comment added by %s.\\n\", newComment.username);\n    }\n}\n\nvoid freeComments(Post* p) {\n    CommentList temp;\n\n    while(p->comments != NULL){\n        temp = p->comments;\n        p->comments = temp->next;\n        free(temp);\n    }\n    p->commentCount = 0;\n}\n",
+    "code": "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n#include \"post.h\"\n\n/* LEVEL NOTES -- Lv 088 -- deleteFlagged · commentCount--\n   The exam's deleteFlagged with two lines missing at the end of its delete: free, and the\n   count. Without free the deleted comments stay in memory (the counter shows them); without the\n   count Total Comments lies. Both belong where a comment really left: inside the if. The memory counter is on: main prints how many nodes are still in memory.\n*/\n\n/* The memory counter (read LEVEL NOTES): every malloc adds one node, every free takes one\n   away, and main prints what is left at the end. A node you forget to free shows up there. */\nstatic int nodesInMemory = 0;\nstatic void* countedMalloc(size_t n){ void* p = malloc(n); if(p != NULL){ nodesInMemory++; } return p; }\nstatic void countedFree(void* p){ if(p != NULL){ nodesInMemory--; } free(p); }\n#define malloc(n) countedMalloc(n)\n#define free(p) countedFree(p)\n\nint main(void) {\n    // 1. Initialize the Parent Structure\n    Post myPost = {\n        .postID = \"P001\",\n        .author = \"CrisMilitante\",\n        .content = \"Just_finished_coding_my_Linked_List_project!\",\n        .comments = NULL,\n        .commentCount = 0\n    };\n\n    int numCommands;\n    char command[15];\n    CommentDetails tempComm;\n\n    if (scanf(\"%d\", &numCommands) == 1) {\n        for (int i = 0; i < numCommands; i++) {\n            scanf(\"%s\", command);\n\n            if (strcmp(command, \"ADD\") == 0) {\n                // Read: ID, Username, OffenseFlag, Text (use underscores for spaces)\n                scanf(\"%s %s %d %s\", tempComm.commentID, tempComm.username, &tempComm.isOffensive, tempComm.text);\n                addComment(&myPost, tempComm);\n            }\n            else if (strcmp(command, \"MODERATE\") == 0) {\n                deleteFlagged(&myPost);\n            }\n        }\n    }\n\n    displayPost(myPost);\n    printf(\"Nodes in memory: %d\\n\", nodesInMemory);\n    freeComments(&myPost);\n    printf(\"Nodes still in memory: %d\\n\", nodesInMemory);\n    return 0;\n}\n\n/* ==========================================\n   --- STUDENT IMPLEMENTATION AREA ---\n   ========================================== */\n\nvoid deleteFlagged(Post* p) {\n    /*Deletes EVERY comment whose isOffensive is 1 (same pattern as deleteAll, with a different\n      condition).*/\n    CommentList temp;\n    CommentList* trav;\n\n    for(trav = &p->comments; *trav != NULL;){\n\n        if((*trav)->comment.isOffensive == 1){\n            /*Delete the node. Do NOT move trav: *trav now holds the next node,\n              which has not been checked yet. Print before free: temp is gone after.*/\n            temp = *trav;\n            *trav = temp->next;\n            printf(\"Deleted flagged comment by: %s\\n\", temp->comment.username);\n            free(temp);\n            p->commentCount--;\n        }else{\n            trav = &(*trav)->next;\n        }\n    }\n}\n\n/* ==========================================\n   --- PROVIDED FUNCTIONS ---\n   ========================================== */\n\nvoid displayPost(Post p) {\n    CommentList trav;\n\n    printf(\"\\n--- POST DETAILS ---\\n\");\n    printf(\"Author: %s\\n\", p.author);\n    printf(\"Content: %s\\n\", p.content);\n    printf(\"Total Comments: %d\\n\", p.commentCount);\n    printf(\"--- COMMENT SECTION ---\\n\");\n    if (p.comments == NULL) {\n        printf(\"[No comments yet]\\n\");\n    } else {\n        for (trav = p.comments; trav != NULL; trav = trav->next) {\n            printf(\"%s: %s\\n\", trav->comment.username, trav->comment.text);\n        }\n    }\n}\n\nvoid addComment(Post* p, CommentDetails newComment) {\n    /*Step 1: Declare temp and trav.*/\n    CommentList temp;\n    CommentList* trav;\n\n    /*Step 2: Traverse until trav points to the NULL at the end of the post's comment list\n              (like insertLast(), starting from &p->comments instead of head).*/\n    for(trav = &p->comments; *trav != NULL; trav = &(*trav)->next){}\n\n    /*Step 3: Allocate memory for a node using temp, and check if the malloc succeeded.*/\n    temp = malloc(sizeof(commentNode));\n    if(temp != NULL){\n\n        /*Step 4: Insert the new node at the end (*trav is NULL here, so temp->next becomes NULL).\n                  Then the count goes up, by hand.*/\n        temp->comment = newComment;\n        temp->next = *trav;\n        *trav = temp;\n        p->commentCount++;\n        printf(\"Success: Comment added by %s.\\n\", newComment.username);\n    }\n}\n\nvoid freeComments(Post* p) {\n    CommentList temp;\n\n    while(p->comments != NULL){\n        temp = p->comments;\n        p->comments = temp->next;\n        free(temp);\n    }\n    p->commentCount = 0;\n}\n"
+   },
+   {
+    "name": "post",
+    "ext": ".h",
+    "starterCode": "#ifndef POST_H\n#define POST_H\n\ntypedef struct {\n    char commentID[9];\n    char username[33];\n    char text[100];\n    int isOffensive; /* 1 if flagged, 0 if clean */\n} CommentDetails;\n\ntypedef struct commentNode {\n    CommentDetails comment;\n    struct commentNode* next;\n} commentNode, *CommentList;\n\ntypedef struct {\n    char postID[9];\n    char author[33];\n    char content[100];\n    CommentList comments;  /* The nested Linked List */\n    int commentCount;      /* Must be updated manually! */\n} Post;\n\n/* --- PROTOTYPES --- */\nvoid displayPost(Post p);\nvoid addComment(Post* p, CommentDetails newComment);\nvoid deleteFlagged(Post* p);\nvoid freeComments(Post* p);\n\n#endif\n",
+    "code": "#ifndef POST_H\n#define POST_H\n\ntypedef struct {\n    char commentID[9];\n    char username[33];\n    char text[100];\n    int isOffensive; /* 1 if flagged, 0 if clean */\n} CommentDetails;\n\ntypedef struct commentNode {\n    CommentDetails comment;\n    struct commentNode* next;\n} commentNode, *CommentList;\n\ntypedef struct {\n    char postID[9];\n    char author[33];\n    char content[100];\n    CommentList comments;  /* The nested Linked List */\n    int commentCount;      /* Must be updated manually! */\n} Post;\n\n/* --- PROTOTYPES --- */\nvoid displayPost(Post p);\nvoid addComment(Post* p, CommentDetails newComment);\nvoid deleteFlagged(Post* p);\nvoid freeComments(Post* p);\n\n#endif\n"
+   }
+  ],
+  "tests": [
+   {
+    "name": "Test 1",
+    "stdin": "4\nADD C01 Hater1 1 Awful_code\nADD C02 Hater2 1 Uninstall_plz\nADD C03 Hater3 1 Trash\nMODERATE\n",
+    "expected": "Success: Comment added by Hater1.\nSuccess: Comment added by Hater2.\nSuccess: Comment added by Hater3.\nDeleted flagged comment by: Hater1\nDeleted flagged comment by: Hater2\nDeleted flagged comment by: Hater3\n\n--- POST DETAILS ---\nAuthor: CrisMilitante\nContent: Just_finished_coding_my_Linked_List_project!\nTotal Comments: 0\n--- COMMENT SECTION ---\n[No comments yet]\nNodes in memory: 0\nNodes still in memory: 0"
+   },
+   {
+    "name": "Test 2",
+    "stdin": "5\nADD C01 Alice 0 Great_job!\nADD C02 Bob 0 Keep_it_up!\nADD C03 Troll99 1 U_suck_lol\nADD C04 Charlie 0 Nice_work!\nMODERATE\n",
+    "expected": "Success: Comment added by Alice.\nSuccess: Comment added by Bob.\nSuccess: Comment added by Troll99.\nSuccess: Comment added by Charlie.\nDeleted flagged comment by: Troll99\n\n--- POST DETAILS ---\nAuthor: CrisMilitante\nContent: Just_finished_coding_my_Linked_List_project!\nTotal Comments: 3\n--- COMMENT SECTION ---\nAlice: Great_job!\nBob: Keep_it_up!\nCharlie: Nice_work!\nNodes in memory: 3\nNodes still in memory: 0"
+   },
+   {
+    "name": "Test 3",
+    "stdin": "5\nADD C01 GoodGuy 0 First!\nADD C02 Spammer1 1 Buy_crypto!\nADD C03 Spammer2 1 Scam_link_here\nADD C04 Spammer3 1 Follow_me_plz\nMODERATE\n",
+    "expected": "Success: Comment added by GoodGuy.\nSuccess: Comment added by Spammer1.\nSuccess: Comment added by Spammer2.\nSuccess: Comment added by Spammer3.\nDeleted flagged comment by: Spammer1\nDeleted flagged comment by: Spammer2\nDeleted flagged comment by: Spammer3\n\n--- POST DETAILS ---\nAuthor: CrisMilitante\nContent: Just_finished_coding_my_Linked_List_project!\nTotal Comments: 1\n--- COMMENT SECTION ---\nGoodGuy: First!\nNodes in memory: 1\nNodes still in memory: 0"
+   },
+   {
+    "name": "Test 4",
+    "stdin": "4\nADD X01 HappyDev 0 Looks_great!\nADD X02 Student 0 Helped_me_a_lot!\nMODERATE\nADD X03 Mentor 0 Clean_logic!\n",
+    "expected": "Success: Comment added by HappyDev.\nSuccess: Comment added by Student.\nSuccess: Comment added by Mentor.\n\n--- POST DETAILS ---\nAuthor: CrisMilitante\nContent: Just_finished_coding_my_Linked_List_project!\nTotal Comments: 3\n--- COMMENT SECTION ---\nHappyDev: Looks_great!\nStudent: Helped_me_a_lot!\nMentor: Clean_logic!\nNodes in memory: 3\nNodes still in memory: 0"
+   },
+   {
+    "name": "Test 5",
+    "stdin": "6\nADD 001 UserA 0 Hello\nADD 002 UserB 1 Spam\nMODERATE\nADD 003 UserC 1 More_Spam\nMODERATE\nADD 004 UserD 0 Bye\n",
+    "expected": "Success: Comment added by UserA.\nSuccess: Comment added by UserB.\nDeleted flagged comment by: UserB\nSuccess: Comment added by UserC.\nDeleted flagged comment by: UserC\nSuccess: Comment added by UserD.\n\n--- POST DETAILS ---\nAuthor: CrisMilitante\nContent: Just_finished_coding_my_Linked_List_project!\nTotal Comments: 2\n--- COMMENT SECTION ---\nUserA: Hello\nUserD: Bye\nNodes in memory: 2\nNodes still in memory: 0"
+   }
+  ],
+  "tasks": [
+   {
+    "id": "t1",
+    "title": "Give it back",
+    "instruction": "After the message, free the node.",
+    "why": "Unlinked is not freed: the counter at the end shows every node left behind.",
+    "file": "main.c",
+    "scope": "deleteFlagged",
+    "checks": [
+     {
+      "kind": "has",
+      "text": "free(temp);"
+     },
+     {
+      "kind": "mistake",
+      "text": "free(*trav);",
+      "say": "By now <code>*trav</code> leads to the node AFTER the deleted one: freeing it breaks the list. The node to free is in <code>temp</code>."
+     }
+    ],
+    "order": "after-previous",
+    "run": null,
+    "pass": "Still incomplete: the count.",
+    "hints": [
+     "free(temp);",
+     null,
+     null
+    ]
+   },
+   {
+    "id": "t2",
+    "title": "Count down, by hand",
+    "instruction": "Then take one off the post's <code>commentCount</code>.",
+    "why": "A comment left only in this branch. Counted anywhere else, Total Comments is wrong.",
+    "file": "main.c",
+    "scope": "deleteFlagged",
+    "checks": [
+     {
+      "kind": "has",
+      "text": "p->commentCount--;",
+      "alts": [
+       "--p->commentCount;",
+       "p->commentCount -= 1;",
+       "p->commentCount = p->commentCount - 1;"
+      ]
+     },
+     {
+      "kind": "mistake",
+      "text": "p.commentCount",
+      "say": "<code>p</code> is a pointer to the post: <code>p-&gt;commentCount</code>."
+     },
+     {
+      "kind": "mistake",
+      "text": "}else{ p->commentCount--;",
+      "say": "The else KEEPS the comment: nothing left, nothing to count down. With the delete, in the if."
+     },
+     {
+      "kind": "mistake",
+      "text": "trav = &(*trav)->next; p->commentCount--;",
+      "say": "That is the keep branch: count down in the if, where the comment was deleted."
+     }
+    ],
+    "order": "after-previous",
+    "run": null,
+    "pass": "World 7 cleared: both exam answers, every line built. World 8: the boss rush.",
+    "hints": [
+     "p-&gt;commentCount--;",
+     null,
+     null
+    ]
+   }
+  ],
+  "taskSettings": {
+   "intro": "",
+   "runChecks": true,
+   "recheck": true,
+   "showAnswerAfter": 3
+  }
+ },
+ {
+  "id": "pg-089",
+  "n": 89,
+  "title": "Lv 089 · Rush 1: The gym roster",
+  "name": "Rush 1: The gym roster",
+  "world": 8,
+  "notes": "A gym class keeps a roster sorted by memberID (roster.h).\n\nenrollMember adds newMem in memberID order. A memberID already on the roster prints\n\"Error: Member <memberID> is already enrolled.\" and adds nothing; else it prints\n\"Enrolled: <name>\".\n\ndropNoWaiver deletes every member whose hasWaiver is 0, printing \"Dropped: <name> (No waiver)\".\n\nBoss rush: the function bodies are empty, as on the exam. The tasks are checkpoints -- each\nchecks a finished block, not a line -- with one hint each. The memory counter is on: every node\nyour delete takes out must be freed.",
+  "boss": true,
+  "memcount": true,
+  "write": [
+   "enrollMember",
+   "dropNoWaiver"
+  ],
+  "header": "roster.h",
+  "reqs": null,
+  "files": [
+   {
+    "name": "main",
+    "ext": ".c",
+    "starterCode": "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n#include \"roster.h\"\n\n/* LEVEL NOTES -- Lv 089 -- Rush 1: The gym roster\n   A gym class keeps a roster sorted by memberID (roster.h).\n\n   enrollMember adds newMem in memberID order. A memberID already on the roster prints\n   \"Error: Member <memberID> is already enrolled.\" and adds nothing; else it prints\n   \"Enrolled: <name>\".\n\n   dropNoWaiver deletes every member whose hasWaiver is 0, printing \"Dropped: <name> (No waiver)\".\n\n   Boss rush: the function bodies are empty, as on the exam. The tasks are checkpoints -- each\n   checks a finished block, not a line -- with one hint each. The memory counter is on: every node\n   your delete takes out must be freed.\n*/\n\n/* The memory counter (read LEVEL NOTES): every malloc adds one node, every free takes one\n   away, and main prints what is left at the end. A node you forget to free shows up there. */\nstatic int nodesInMemory = 0;\nstatic void* countedMalloc(size_t n){ void* p = malloc(n); if(p != NULL){ nodesInMemory++; } return p; }\nstatic void countedFree(void* p){ if(p != NULL){ nodesInMemory--; } free(p); }\n#define malloc(n) countedMalloc(n)\n#define free(p) countedFree(p)\n\nint main(void) {\n    Roster gymClass = NULL;\n    int numCommands;\n    char command[10];\n    Member tempMem;\n\n    if (scanf(\"%d\", &numCommands) == 1) {\n        for (int i = 0; i < numCommands; i++) {\n            scanf(\"%s\", command);\n\n            if (strcmp(command, \"ADD\") == 0) {\n                scanf(\"%s %s %d\", tempMem.memberID, tempMem.name, &tempMem.hasWaiver);\n                enrollMember(&gymClass, tempMem);\n            }\n            else if (strcmp(command, \"DROP\") == 0) {\n                dropNoWaiver(&gymClass);\n            }\n        }\n    }\n\n    displayRoster(gymClass);\n    printf(\"Nodes in memory: %d\\n\", nodesInMemory);\n    freeRoster(&gymClass);\n    printf(\"Nodes still in memory: %d\\n\", nodesInMemory);\n    return 0;\n}\n\n/* ==========================================\n   --- STUDENT IMPLEMENTATION AREA ---\n   ========================================== */\n\nvoid enrollMember(Roster* r, Member newMem) {\n\n}\n\nvoid dropNoWaiver(Roster* r) {\n\n}\n\n/* ==========================================\n   --- PROVIDED FUNCTIONS ---\n   ========================================== */\n\nvoid displayRoster(Roster r) {\n    Roster trav;\n\n    printf(\"\\n--- CLASS ROSTER ---\\n\");\n    if (r == NULL) {\n        printf(\"The roster is empty.\\n\");\n    } else {\n        for (trav = r; trav != NULL; trav = trav->next) {\n            printf(\"[%s] %-15s - %s\\n\", trav->data.memberID, trav->data.name,\n                   (trav->data.hasWaiver == 1) ? \"Signed\" : \"No waiver\");\n        }\n    }\n}\n\nvoid freeRoster(Roster* r) {\n    Roster temp;\n\n    while(*r != NULL){\n        temp = *r;\n        *r = temp->next;\n        free(temp);\n    }\n}\n",
+    "code": "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n#include \"roster.h\"\n\n/* LEVEL NOTES -- Lv 089 -- Rush 1: The gym roster\n   A gym class keeps a roster sorted by memberID (roster.h).\n\n   enrollMember adds newMem in memberID order. A memberID already on the roster prints\n   \"Error: Member <memberID> is already enrolled.\" and adds nothing; else it prints\n   \"Enrolled: <name>\".\n\n   dropNoWaiver deletes every member whose hasWaiver is 0, printing \"Dropped: <name> (No waiver)\".\n\n   Boss rush: the function bodies are empty, as on the exam. The tasks are checkpoints -- each\n   checks a finished block, not a line -- with one hint each. The memory counter is on: every node\n   your delete takes out must be freed.\n*/\n\n/* The memory counter (read LEVEL NOTES): every malloc adds one node, every free takes one\n   away, and main prints what is left at the end. A node you forget to free shows up there. */\nstatic int nodesInMemory = 0;\nstatic void* countedMalloc(size_t n){ void* p = malloc(n); if(p != NULL){ nodesInMemory++; } return p; }\nstatic void countedFree(void* p){ if(p != NULL){ nodesInMemory--; } free(p); }\n#define malloc(n) countedMalloc(n)\n#define free(p) countedFree(p)\n\nint main(void) {\n    Roster gymClass = NULL;\n    int numCommands;\n    char command[10];\n    Member tempMem;\n\n    if (scanf(\"%d\", &numCommands) == 1) {\n        for (int i = 0; i < numCommands; i++) {\n            scanf(\"%s\", command);\n\n            if (strcmp(command, \"ADD\") == 0) {\n                scanf(\"%s %s %d\", tempMem.memberID, tempMem.name, &tempMem.hasWaiver);\n                enrollMember(&gymClass, tempMem);\n            }\n            else if (strcmp(command, \"DROP\") == 0) {\n                dropNoWaiver(&gymClass);\n            }\n        }\n    }\n\n    displayRoster(gymClass);\n    printf(\"Nodes in memory: %d\\n\", nodesInMemory);\n    freeRoster(&gymClass);\n    printf(\"Nodes still in memory: %d\\n\", nodesInMemory);\n    return 0;\n}\n\n/* ==========================================\n   --- STUDENT IMPLEMENTATION AREA ---\n   ========================================== */\n\nvoid enrollMember(Roster* r, Member newMem) {\n\n    Roster temp;\n    Roster* trav;\n\n    for(trav = r; *trav != NULL && strcmp((*trav)->data.memberID, newMem.memberID) != 0; trav = &(*trav)->next){}\n    if(*trav != NULL){\n        printf(\"Error: Member %s is already enrolled.\\n\", newMem.memberID);\n    }else{\n        for(trav = r; *trav != NULL && strcmp((*trav)->data.memberID, newMem.memberID) <= 0; trav = &(*trav)->next){}\n        temp = malloc(sizeof(rosterNode));\n        if(temp != NULL){\n            temp->data = newMem;\n            temp->next = *trav;\n            *trav = temp;\n            printf(\"Enrolled: %s\\n\", newMem.name);\n        }\n    }\n}\n\nvoid dropNoWaiver(Roster* r) {\n\n    Roster temp;\n    Roster* trav;\n\n    for(trav = r; *trav != NULL;){\n        if((*trav)->data.hasWaiver == 0){\n            temp = *trav;\n            *trav = temp->next;\n            printf(\"Dropped: %s (No waiver)\\n\", temp->data.name);\n            free(temp);\n        }else{\n            trav = &(*trav)->next;\n        }\n    }\n}\n\n/* ==========================================\n   --- PROVIDED FUNCTIONS ---\n   ========================================== */\n\nvoid displayRoster(Roster r) {\n    Roster trav;\n\n    printf(\"\\n--- CLASS ROSTER ---\\n\");\n    if (r == NULL) {\n        printf(\"The roster is empty.\\n\");\n    } else {\n        for (trav = r; trav != NULL; trav = trav->next) {\n            printf(\"[%s] %-15s - %s\\n\", trav->data.memberID, trav->data.name,\n                   (trav->data.hasWaiver == 1) ? \"Signed\" : \"No waiver\");\n        }\n    }\n}\n\nvoid freeRoster(Roster* r) {\n    Roster temp;\n\n    while(*r != NULL){\n        temp = *r;\n        *r = temp->next;\n        free(temp);\n    }\n}\n"
+   },
+   {
+    "name": "roster",
+    "ext": ".h",
+    "starterCode": "#ifndef ROSTER_H\n#define ROSTER_H\n\ntypedef struct {\n    char memberID[9];\n    char name[33];\n    int hasWaiver; /* 1 if signed, 0 if not */\n} Member;\n\ntypedef struct rosterNode {\n    Member data;\n    struct rosterNode* next;\n} rosterNode, *Roster;\n\n/* --- PROTOTYPES --- */\nvoid displayRoster(Roster r);\nvoid enrollMember(Roster* r, Member newMem);\nvoid dropNoWaiver(Roster* r);\nvoid freeRoster(Roster* r);\n\n#endif\n",
+    "code": "#ifndef ROSTER_H\n#define ROSTER_H\n\ntypedef struct {\n    char memberID[9];\n    char name[33];\n    int hasWaiver; /* 1 if signed, 0 if not */\n} Member;\n\ntypedef struct rosterNode {\n    Member data;\n    struct rosterNode* next;\n} rosterNode, *Roster;\n\n/* --- PROTOTYPES --- */\nvoid displayRoster(Roster r);\nvoid enrollMember(Roster* r, Member newMem);\nvoid dropNoWaiver(Roster* r);\nvoid freeRoster(Roster* r);\n\n#endif\n"
+   }
+  ],
+  "tests": [
+   {
+    "name": "Test 1",
+    "stdin": "5\nADD 3002 Rico 0\nADD 3004 Dana 1\nADD 3001 Ali 1\nADD 3003 Cleo 0\nDROP\n",
+    "expected": "Enrolled: Rico\nEnrolled: Dana\nEnrolled: Ali\nEnrolled: Cleo\nDropped: Rico (No waiver)\nDropped: Cleo (No waiver)\n\n--- CLASS ROSTER ---\n[3001] Ali             - Signed\n[3004] Dana            - Signed\nNodes in memory: 2\nNodes still in memory: 0"
+   },
+   {
+    "name": "Test 2",
+    "stdin": "3\nADD 4100 Eve 1\nADD 4100 Eve 1\nADD 4101 Finn 1\n",
+    "expected": "Enrolled: Eve\nError: Member 4100 is already enrolled.\nEnrolled: Finn\n\n--- CLASS ROSTER ---\n[4100] Eve             - Signed\n[4101] Finn            - Signed\nNodes in memory: 2\nNodes still in memory: 0"
+   },
+   {
+    "name": "Test 3",
+    "stdin": "4\nADD 1 Gus 0\nADD 2 Hal 0\nADD 3 Ivy 0\nDROP\n",
+    "expected": "Enrolled: Gus\nEnrolled: Hal\nEnrolled: Ivy\nDropped: Gus (No waiver)\nDropped: Hal (No waiver)\nDropped: Ivy (No waiver)\n\n--- CLASS ROSTER ---\nThe roster is empty.\nNodes in memory: 0\nNodes still in memory: 0"
+   },
+   {
+    "name": "Test 4",
+    "stdin": "4\nADD 9 Jo 1\nADD 7 Kim 1\nADD 8 Lee 1\nDROP\n",
+    "expected": "Enrolled: Jo\nEnrolled: Kim\nEnrolled: Lee\n\n--- CLASS ROSTER ---\n[7] Kim             - Signed\n[8] Lee             - Signed\n[9] Jo              - Signed\nNodes in memory: 3\nNodes still in memory: 0"
+   },
+   {
+    "name": "Test 5",
+    "stdin": "6\nADD 51 Max 0\nDROP\nADD 52 Ned 1\nADD 53 Oli 0\nDROP\nADD 54 Pat 1\n",
+    "expected": "Enrolled: Max\nDropped: Max (No waiver)\nEnrolled: Ned\nEnrolled: Oli\nDropped: Oli (No waiver)\nEnrolled: Pat\n\n--- CLASS ROSTER ---\n[52] Ned             - Signed\n[54] Pat             - Signed\nNodes in memory: 2\nNodes still in memory: 0"
+   }
+  ],
+  "tasks": [
+   {
+    "id": "t1",
+    "title": "enrollMember: the search and the decision",
+    "instruction": "Write <code>enrollMember</code> up to its decision: declare <code>temp</code> and <code>trav</code>, search from <code>r</code> for a record with the same <code>memberID</code>; if found, print <code>Error: Member &lt;memberID&gt; is already enrolled.</code>. Then open the <code>else</code>.",
+    "why": "Found means taken: the error, and the insert only in the else.",
+    "file": "main.c",
+    "scope": "enrollMember",
+    "checks": [
+     {
+      "kind": "has",
+      "text": "for(trav = r; *trav != NULL && strcmp((*trav)->data.memberID, newMem.memberID) != 0; trav = &(*trav)->next){}",
+      "alts": [
+       "for(trav = r; *trav != NULL && strcmp((*trav)->data.memberID, newMem.memberID) != 0; trav = &(*trav)->next);"
+      ]
+     },
+     {
+      "kind": "has",
+      "text": "if(*trav != NULL){"
+     },
+     {
+      "kind": "has",
+      "text": "printf(\"Error: Member %s is already enrolled.\\n\", newMem.memberID);"
+     },
+     {
+      "kind": "has",
+      "text": "}else{"
+     },
+     {
+      "kind": "mistake",
+      "text": "; trav != NULL",
+      "say": "trav is never NULL: it holds the address of some pointer. Ask whether that pointer is NULL: <code>*trav != NULL</code>."
+     },
+     {
+      "kind": "mistake",
+      "text": "(trav != NULL",
+      "say": "trav is never NULL: it holds the address of some pointer. Ask whether that pointer is NULL: <code>*trav != NULL</code>."
+     },
+     {
+      "kind": "mistake",
+      "text": "trav = (*trav)->next",
+      "say": "<code>(*trav)-&gt;next</code> is a node pointer; trav holds the address of a POINTER: <code>&amp;(*trav)-&gt;next</code>."
+     },
+     {
+      "kind": "mistake",
+      "text": "(trav = &r;",
+      "say": "<code>r</code> is ALREADY the address of main's pointer: <code>trav = r;</code>."
+     },
+     {
+      "kind": "mistake",
+      "text": "(trav = *r;",
+      "say": "<code>*r</code> is the first node, not a link's address: <code>trav = r;</code>."
+     },
+     {
+      "kind": "mistake",
+      "text": "(*trav)->data.memberID != newMem.memberID",
+      "say": "<code>!=</code> on char arrays compares addresses: <code>strcmp(...) != 0</code>."
+     },
+     {
+      "kind": "not",
+      "text": "return;",
+      "say": "SESE: no early return. The insert goes in the <code>else</code>."
+     }
+    ],
+    "order": "after-previous",
+    "run": null,
+    "pass": "Checkpoint: the search and the decision. Still incomplete: the insert, in the else.",
+    "hints": [
+     "enqueueStudent's Steps 1-3, renamed.",
+     null,
+     null
+    ]
+   },
+   {
+    "id": "t2",
+    "title": "enrollMember: the sorted insert",
+    "instruction": "In the else: start trav from <code>r</code> again and walk past every memberID that sorts before or equals the new one, then make the node, link it at <code>*trav</code>, print <code>Enrolled: &lt;name&gt;</code>, and close the else.",
+    "why": "Sorted by memberID: strcmp(...) &lt;= 0.",
+    "file": "main.c",
+    "scope": "enrollMember",
+    "checks": [
+     {
+      "kind": "has",
+      "text": "for(trav = r; *trav != NULL && strcmp((*trav)->data.memberID, newMem.memberID) <= 0; trav = &(*trav)->next){}",
+      "alts": [
+       "for(trav = r; *trav != NULL && strcmp((*trav)->data.memberID, newMem.memberID) <= 0; trav = &(*trav)->next);",
+       "for(trav = r; *trav != NULL && strcmp((*trav)->data.memberID, newMem.memberID) < 0; trav = &(*trav)->next){}",
+       "for(trav = r; *trav != NULL && strcmp((*trav)->data.memberID, newMem.memberID) < 0; trav = &(*trav)->next);"
+      ]
+     },
+     {
+      "kind": "has",
+      "text": "temp = malloc(sizeof(rosterNode));",
+      "alts": [
+       "temp = (Roster)malloc(sizeof(rosterNode));",
+       "temp = (rosterNode*)malloc(sizeof(rosterNode));",
+       "temp = malloc(sizeof(*temp));"
+      ]
+     },
+     {
+      "kind": "has",
+      "text": "if(temp != NULL){"
+     },
+     {
+      "kind": "has",
+      "text": "temp->data = newMem;"
+     },
+     {
+      "kind": "has",
+      "text": "temp->next = *trav;",
+      "alts": []
+     },
+     {
+      "kind": "has",
+      "text": "*trav = temp;"
+     },
+     {
+      "kind": "has",
+      "text": "printf(\"Enrolled: %s\\n\", newMem.name);"
+     },
+     {
+      "kind": "mistake",
+      "text": "trav = (*trav)->next",
+      "say": "<code>(*trav)-&gt;next</code> is a node pointer; trav holds the address of a POINTER: <code>&amp;(*trav)-&gt;next</code>."
+     },
+     {
+      "kind": "mistake",
+      "text": "*trav = temp; temp->next = *trav;",
+      "say": "After <code>*trav = temp;</code>, <code>*trav</code> IS temp: the node points at itself. Point the node first."
+     },
+     {
+      "kind": "mistake",
+      "text": "sizeof(Roster)",
+      "say": "<code>Roster</code> is a pointer: room for an address. The node is <code>sizeof(rosterNode)</code>."
+     },
+     {
+      "kind": "mistake",
+      "text": "temp->next = NULL;",
+      "say": "In a sorted insert <code>*trav</code> may lead to records that come after: NULL would cut them off. <code>temp-&gt;next = *trav;</code>."
+     }
+    ],
+    "order": "after-previous",
+    "run": null,
+    "pass": "enrollMember done.",
+    "hints": [
+     "enqueueStudent's Steps 4-6, renamed.",
+     null,
+     null
+    ]
+   },
+   {
+    "id": "t3",
+    "title": "dropNoWaiver: the loop and the test",
+    "instruction": "Write <code>dropNoWaiver</code> as far as its test: declare <code>temp</code> and <code>trav</code>, loop over every link from <code>r</code> with no step, and test <code>hasWaiver</code> against 0.",
+    "why": "The deleteAll shape: the body decides whether trav moves.",
+    "file": "main.c",
+    "scope": "dropNoWaiver",
+    "checks": [
+     {
+      "kind": "has",
+      "text": "for(trav = r; *trav != NULL;){"
+     },
+     {
+      "kind": "has",
+      "text": "if((*trav)->data.hasWaiver == 0){"
+     },
+     {
+      "kind": "mistake",
+      "text": "; trav != NULL",
+      "say": "trav is never NULL: it holds the address of some pointer. Ask whether that pointer is NULL: <code>*trav != NULL</code>."
+     },
+     {
+      "kind": "mistake",
+      "text": "(trav != NULL",
+      "say": "trav is never NULL: it holds the address of some pointer. Ask whether that pointer is NULL: <code>*trav != NULL</code>."
+     },
+     {
+      "kind": "mistake",
+      "text": "(trav = &r;",
+      "say": "<code>r</code> is ALREADY the address of main's pointer: <code>trav = r;</code>."
+     },
+     {
+      "kind": "mistake",
+      "text": "(trav = *r;",
+      "say": "<code>*r</code> is the first node, not a link's address: <code>trav = r;</code>."
+     },
+     {
+      "kind": "not",
+      "text": "*trav != NULL; trav = &(*trav)->next)",
+      "say": "No step in the header: after a delete it would skip the node that slid into place. Step only in the else."
+     }
+    ],
+    "order": "after-previous",
+    "run": null,
+    "pass": "Checkpoint: the loop. Still incomplete: the delete and the else.",
+    "hints": [
+     "for(trav = r; *trav != NULL;){",
+     null,
+     null
+    ]
+   },
+   {
+    "id": "t4",
+    "title": "dropNoWaiver: delete, or step past",
+    "instruction": "Hold, unlink, print <code>Dropped: &lt;name&gt; (No waiver)</code>, free; else step past. Close the loop.",
+    "why": "Print through temp before free; after a delete trav stays, because <code>*trav</code> already holds the next one.",
+    "file": "main.c",
+    "scope": "dropNoWaiver",
+    "checks": [
+     {
+      "kind": "has",
+      "text": "temp = *trav;"
+     },
+     {
+      "kind": "has",
+      "text": "*trav = temp->next;",
+      "alts": [
+       "*trav = (*trav)->next;"
+      ]
+     },
+     {
+      "kind": "has",
+      "text": "printf(\"Dropped: %s (No waiver)\\n\", temp->data.name);"
+     },
+     {
+      "kind": "has",
+      "text": "free(temp);"
+     },
+     {
+      "kind": "has",
+      "text": "}else{ trav = &(*trav)->next;"
+     },
+     {
+      "kind": "mistake",
+      "text": "free(temp); *trav = temp->next;",
+      "say": "After <code>free(temp)</code>, <code>temp-&gt;next</code> reads freed memory. Unlink first, free last."
+     },
+     {
+      "kind": "mistake",
+      "text": "free(*trav);",
+      "say": "After the unlink <code>*trav</code> leads to the NEXT node. The one to free is in <code>temp</code>."
+     },
+     {
+      "kind": "mistake",
+      "text": "free(temp); printf(",
+      "say": "After <code>free(temp)</code> the record is gone: print first, then free."
+     },
+     {
+      "kind": "not",
+      "text": "free(temp); trav = &(*trav)->next;",
+      "say": "After a delete <code>*trav</code> already holds the next node, unchecked. Step only in the <code>else</code>."
+     },
+     {
+      "kind": "not",
+      "text": "free(temp); } trav = &(*trav)->next;",
+      "say": "A step after the if runs after a delete too and skips a node. Put it in the <code>else</code>."
+     }
+    ],
+    "order": "after-previous",
+    "run": null,
+    "pass": "dropNoWaiver done.",
+    "hints": [
+     "temp = *trav; *trav = temp-&gt;next; printf(...); free(temp);",
+     null,
+     null
+    ]
+   }
+  ],
+  "taskSettings": {
+   "intro": "",
+   "runChecks": true,
+   "recheck": true,
+   "showAnswerAfter": 3
+  }
+ },
+ {
+  "id": "pg-090",
+  "n": 90,
+  "title": "Lv 090 · Rush 2: The forum thread",
+  "name": "Rush 2: The forum thread",
+  "world": 8,
+  "notes": "A forum thread keeps its replies in a list INSIDE the Thread, with replyCount kept by hand\n(thread.h).\n\naddReply adds newReply at the end of the thread's replies, counts it, and prints\n\"Posted: reply by <username>.\"\n\nremoveSpam deletes every reply whose isSpam is 1, printing \"Removed spam by: <username>\", and\nkeeps replyCount right.\n\nBoss rush: the function bodies are empty, as on the exam. The tasks are checkpoints -- each\nchecks a finished block, not a line -- with one hint each. The memory counter is on: every node\nyour delete takes out must be freed.",
+  "boss": true,
+  "memcount": true,
+  "write": [
+   "addReply",
+   "removeSpam"
+  ],
+  "header": "thread.h",
+  "reqs": null,
+  "files": [
+   {
+    "name": "main",
+    "ext": ".c",
+    "starterCode": "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n#include \"thread.h\"\n\n/* LEVEL NOTES -- Lv 090 -- Rush 2: The forum thread\n   A forum thread keeps its replies in a list INSIDE the Thread, with replyCount kept by hand\n   (thread.h).\n\n   addReply adds newReply at the end of the thread's replies, counts it, and prints\n   \"Posted: reply by <username>.\"\n\n   removeSpam deletes every reply whose isSpam is 1, printing \"Removed spam by: <username>\", and\n   keeps replyCount right.\n\n   Boss rush: the function bodies are empty, as on the exam. The tasks are checkpoints -- each\n   checks a finished block, not a line -- with one hint each. The memory counter is on: every node\n   your delete takes out must be freed.\n*/\n\n/* The memory counter (read LEVEL NOTES): every malloc adds one node, every free takes one\n   away, and main prints what is left at the end. A node you forget to free shows up there. */\nstatic int nodesInMemory = 0;\nstatic void* countedMalloc(size_t n){ void* p = malloc(n); if(p != NULL){ nodesInMemory++; } return p; }\nstatic void countedFree(void* p){ if(p != NULL){ nodesInMemory--; } free(p); }\n#define malloc(n) countedMalloc(n)\n#define free(p) countedFree(p)\n\nint main(void) {\n    Thread myThread = {\n        .threadID = \"T042\",\n        .title = \"Help_with_pointers\",\n        .replies = NULL,\n        .replyCount = 0\n    };\n    int numCommands;\n    char command[10];\n    ReplyDetails tempReply;\n\n    if (scanf(\"%d\", &numCommands) == 1) {\n        for (int i = 0; i < numCommands; i++) {\n            scanf(\"%s\", command);\n\n            if (strcmp(command, \"REPLY\") == 0) {\n                scanf(\"%s %s %d %s\", tempReply.replyID, tempReply.username, &tempReply.isSpam, tempReply.text);\n                addReply(&myThread, tempReply);\n            }\n            else if (strcmp(command, \"CLEAN\") == 0) {\n                removeSpam(&myThread);\n            }\n        }\n    }\n\n    displayThread(myThread);\n    printf(\"Nodes in memory: %d\\n\", nodesInMemory);\n    freeReplies(&myThread);\n    printf(\"Nodes still in memory: %d\\n\", nodesInMemory);\n    return 0;\n}\n\n/* ==========================================\n   --- STUDENT IMPLEMENTATION AREA ---\n   ========================================== */\n\nvoid addReply(Thread* t, ReplyDetails newReply) {\n\n}\n\nvoid removeSpam(Thread* t) {\n\n}\n\n/* ==========================================\n   --- PROVIDED FUNCTIONS ---\n   ========================================== */\n\nvoid displayThread(Thread t) {\n    ReplyList trav;\n\n    printf(\"\\n--- THREAD ---\\n\");\n    printf(\"Title: %s\\n\", t.title);\n    printf(\"Total Replies: %d\\n\", t.replyCount);\n    if (t.replies == NULL) {\n        printf(\"[No replies yet]\\n\");\n    } else {\n        for (trav = t.replies; trav != NULL; trav = trav->next) {\n            printf(\"%s: %s\\n\", trav->reply.username, trav->reply.text);\n        }\n    }\n}\n\nvoid freeReplies(Thread* t) {\n    ReplyList temp;\n\n    while(t->replies != NULL){\n        temp = t->replies;\n        t->replies = temp->next;\n        free(temp);\n    }\n    t->replyCount = 0;\n}\n",
+    "code": "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n#include \"thread.h\"\n\n/* LEVEL NOTES -- Lv 090 -- Rush 2: The forum thread\n   A forum thread keeps its replies in a list INSIDE the Thread, with replyCount kept by hand\n   (thread.h).\n\n   addReply adds newReply at the end of the thread's replies, counts it, and prints\n   \"Posted: reply by <username>.\"\n\n   removeSpam deletes every reply whose isSpam is 1, printing \"Removed spam by: <username>\", and\n   keeps replyCount right.\n\n   Boss rush: the function bodies are empty, as on the exam. The tasks are checkpoints -- each\n   checks a finished block, not a line -- with one hint each. The memory counter is on: every node\n   your delete takes out must be freed.\n*/\n\n/* The memory counter (read LEVEL NOTES): every malloc adds one node, every free takes one\n   away, and main prints what is left at the end. A node you forget to free shows up there. */\nstatic int nodesInMemory = 0;\nstatic void* countedMalloc(size_t n){ void* p = malloc(n); if(p != NULL){ nodesInMemory++; } return p; }\nstatic void countedFree(void* p){ if(p != NULL){ nodesInMemory--; } free(p); }\n#define malloc(n) countedMalloc(n)\n#define free(p) countedFree(p)\n\nint main(void) {\n    Thread myThread = {\n        .threadID = \"T042\",\n        .title = \"Help_with_pointers\",\n        .replies = NULL,\n        .replyCount = 0\n    };\n    int numCommands;\n    char command[10];\n    ReplyDetails tempReply;\n\n    if (scanf(\"%d\", &numCommands) == 1) {\n        for (int i = 0; i < numCommands; i++) {\n            scanf(\"%s\", command);\n\n            if (strcmp(command, \"REPLY\") == 0) {\n                scanf(\"%s %s %d %s\", tempReply.replyID, tempReply.username, &tempReply.isSpam, tempReply.text);\n                addReply(&myThread, tempReply);\n            }\n            else if (strcmp(command, \"CLEAN\") == 0) {\n                removeSpam(&myThread);\n            }\n        }\n    }\n\n    displayThread(myThread);\n    printf(\"Nodes in memory: %d\\n\", nodesInMemory);\n    freeReplies(&myThread);\n    printf(\"Nodes still in memory: %d\\n\", nodesInMemory);\n    return 0;\n}\n\n/* ==========================================\n   --- STUDENT IMPLEMENTATION AREA ---\n   ========================================== */\n\nvoid addReply(Thread* t, ReplyDetails newReply) {\n\n    ReplyList temp;\n    ReplyList* trav;\n\n    for(trav = &t->replies; *trav != NULL; trav = &(*trav)->next){}\n    temp = malloc(sizeof(replyNode));\n    if(temp != NULL){\n        temp->reply = newReply;\n        temp->next = *trav;\n        *trav = temp;\n        t->replyCount++;\n        printf(\"Posted: reply by %s.\\n\", newReply.username);\n    }\n}\n\nvoid removeSpam(Thread* t) {\n\n    ReplyList temp;\n    ReplyList* trav;\n\n    for(trav = &t->replies; *trav != NULL;){\n        if((*trav)->reply.isSpam == 1){\n            temp = *trav;\n            *trav = temp->next;\n            printf(\"Removed spam by: %s\\n\", temp->reply.username);\n            free(temp);\n            t->replyCount--;\n        }else{\n            trav = &(*trav)->next;\n        }\n    }\n}\n\n/* ==========================================\n   --- PROVIDED FUNCTIONS ---\n   ========================================== */\n\nvoid displayThread(Thread t) {\n    ReplyList trav;\n\n    printf(\"\\n--- THREAD ---\\n\");\n    printf(\"Title: %s\\n\", t.title);\n    printf(\"Total Replies: %d\\n\", t.replyCount);\n    if (t.replies == NULL) {\n        printf(\"[No replies yet]\\n\");\n    } else {\n        for (trav = t.replies; trav != NULL; trav = trav->next) {\n            printf(\"%s: %s\\n\", trav->reply.username, trav->reply.text);\n        }\n    }\n}\n\nvoid freeReplies(Thread* t) {\n    ReplyList temp;\n\n    while(t->replies != NULL){\n        temp = t->replies;\n        t->replies = temp->next;\n        free(temp);\n    }\n    t->replyCount = 0;\n}\n"
+   },
+   {
+    "name": "thread",
+    "ext": ".h",
+    "starterCode": "#ifndef THREAD_H\n#define THREAD_H\n\ntypedef struct {\n    char replyID[9];\n    char username[33];\n    char text[100];\n    int isSpam; /* 1 if spam, 0 if not */\n} ReplyDetails;\n\ntypedef struct replyNode {\n    ReplyDetails reply;\n    struct replyNode* next;\n} replyNode, *ReplyList;\n\ntypedef struct {\n    char threadID[9];\n    char title[33];\n    ReplyList replies;   /* the list inside the thread */\n    int replyCount;      /* kept by hand */\n} Thread;\n\n/* --- PROTOTYPES --- */\nvoid displayThread(Thread t);\nvoid addReply(Thread* t, ReplyDetails newReply);\nvoid removeSpam(Thread* t);\nvoid freeReplies(Thread* t);\n\n#endif\n",
+    "code": "#ifndef THREAD_H\n#define THREAD_H\n\ntypedef struct {\n    char replyID[9];\n    char username[33];\n    char text[100];\n    int isSpam; /* 1 if spam, 0 if not */\n} ReplyDetails;\n\ntypedef struct replyNode {\n    ReplyDetails reply;\n    struct replyNode* next;\n} replyNode, *ReplyList;\n\ntypedef struct {\n    char threadID[9];\n    char title[33];\n    ReplyList replies;   /* the list inside the thread */\n    int replyCount;      /* kept by hand */\n} Thread;\n\n/* --- PROTOTYPES --- */\nvoid displayThread(Thread t);\nvoid addReply(Thread* t, ReplyDetails newReply);\nvoid removeSpam(Thread* t);\nvoid freeReplies(Thread* t);\n\n#endif\n"
+   }
+  ],
+  "tests": [
+   {
+    "name": "Test 1",
+    "stdin": "4\nREPLY R1 Bot1 1 Buy_now\nREPLY R2 Bot2 1 Free_coins\nREPLY R3 Bot3 1 Click_here\nCLEAN\n",
+    "expected": "Posted: reply by Bot1.\nPosted: reply by Bot2.\nPosted: reply by Bot3.\nRemoved spam by: Bot1\nRemoved spam by: Bot2\nRemoved spam by: Bot3\n\n--- THREAD ---\nTitle: Help_with_pointers\nTotal Replies: 0\n[No replies yet]\nNodes in memory: 0\nNodes still in memory: 0"
+   },
+   {
+    "name": "Test 2",
+    "stdin": "5\nREPLY R1 Ana 0 Try_valgrind\nREPLY R2 Ben 0 Check_your_free\nREPLY R3 Spam9 1 Cheap_pills\nREPLY R4 Cy 0 Draw_the_boxes\nCLEAN\n",
+    "expected": "Posted: reply by Ana.\nPosted: reply by Ben.\nPosted: reply by Spam9.\nPosted: reply by Cy.\nRemoved spam by: Spam9\n\n--- THREAD ---\nTitle: Help_with_pointers\nTotal Replies: 3\nAna: Try_valgrind\nBen: Check_your_free\nCy: Draw_the_boxes\nNodes in memory: 3\nNodes still in memory: 0"
+   },
+   {
+    "name": "Test 3",
+    "stdin": "5\nREPLY R1 Dev 0 Same_here\nREPLY R2 S1 1 Ad_1\nREPLY R3 S2 1 Ad_2\nREPLY R4 S3 1 Ad_3\nCLEAN\n",
+    "expected": "Posted: reply by Dev.\nPosted: reply by S1.\nPosted: reply by S2.\nPosted: reply by S3.\nRemoved spam by: S1\nRemoved spam by: S2\nRemoved spam by: S3\n\n--- THREAD ---\nTitle: Help_with_pointers\nTotal Replies: 1\nDev: Same_here\nNodes in memory: 1\nNodes still in memory: 0"
+   },
+   {
+    "name": "Test 4",
+    "stdin": "4\nREPLY R1 Eve 0 Solved!\nREPLY R2 Fay 0 Thanks!\nCLEAN\nREPLY R3 Gil 0 Nice\n",
+    "expected": "Posted: reply by Eve.\nPosted: reply by Fay.\nPosted: reply by Gil.\n\n--- THREAD ---\nTitle: Help_with_pointers\nTotal Replies: 3\nEve: Solved!\nFay: Thanks!\nGil: Nice\nNodes in memory: 3\nNodes still in memory: 0"
+   },
+   {
+    "name": "Test 5",
+    "stdin": "6\nREPLY 01 U1 0 Hi\nREPLY 02 U2 1 Spam\nCLEAN\nREPLY 03 U3 1 Spam_again\nCLEAN\nREPLY 04 U4 0 Bye\n",
+    "expected": "Posted: reply by U1.\nPosted: reply by U2.\nRemoved spam by: U2\nPosted: reply by U3.\nRemoved spam by: U3\nPosted: reply by U4.\n\n--- THREAD ---\nTitle: Help_with_pointers\nTotal Replies: 2\nU1: Hi\nU4: Bye\nNodes in memory: 2\nNodes still in memory: 0"
+   }
+  ],
+  "tasks": [
+   {
+    "id": "t1",
+    "title": "addReply: the walk",
+    "instruction": "Write <code>addReply</code> as far as its walk: declare <code>temp</code> and <code>trav</code>, then walk trav from <code>&amp;t-&gt;replies</code> to the NULL at the end.",
+    "why": "Replies go at the end; the list starts at the pointer inside the thread.",
+    "file": "main.c",
+    "scope": "addReply",
+    "checks": [
+     {
+      "kind": "has",
+      "text": "for(trav = &t->replies; *trav != NULL; trav = &(*trav)->next){}",
+      "alts": [
+       "for(trav = &t->replies; *trav != NULL; trav = &(*trav)->next);"
+      ]
+     },
+     {
+      "kind": "mistake",
+      "text": "; trav != NULL",
+      "say": "trav is never NULL: it holds the address of some pointer. Ask whether that pointer is NULL: <code>*trav != NULL</code>."
+     },
+     {
+      "kind": "mistake",
+      "text": "(trav != NULL",
+      "say": "trav is never NULL: it holds the address of some pointer. Ask whether that pointer is NULL: <code>*trav != NULL</code>."
+     },
+     {
+      "kind": "mistake",
+      "text": "trav = (*trav)->next",
+      "say": "<code>(*trav)-&gt;next</code> is a node pointer; trav holds the address of a POINTER: <code>&amp;(*trav)-&gt;next</code>."
+     },
+     {
+      "kind": "mistake",
+      "text": "(trav = t->replies;",
+      "say": "<code>t-&gt;replies</code> is the first node. trav holds a pointer's ADDRESS: <code>&amp;t-&gt;replies</code>."
+     },
+     {
+      "kind": "mistake",
+      "text": "(trav = &t;",
+      "say": "<code>&amp;t</code> is the address of the pointer to the struct, not a link of its list: <code>&amp;t-&gt;replies</code>."
+     }
+    ],
+    "order": "after-previous",
+    "run": null,
+    "pass": "Checkpoint: the walk. Still incomplete: the node.",
+    "hints": [
+     "addComment, renamed.",
+     null,
+     null
+    ]
+   },
+   {
+    "id": "t2",
+    "title": "addReply: the node, counted",
+    "instruction": "Make the node, check it, fill it, link it at <code>*trav</code>, count it in <code>t-&gt;replyCount</code>, and print <code>Posted: reply by &lt;username&gt;.</code>.",
+    "why": "replyCount is kept by hand, inside the if.",
+    "file": "main.c",
+    "scope": "addReply",
+    "checks": [
+     {
+      "kind": "has",
+      "text": "temp = malloc(sizeof(replyNode));",
+      "alts": [
+       "temp = (ReplyList)malloc(sizeof(replyNode));",
+       "temp = (replyNode*)malloc(sizeof(replyNode));",
+       "temp = malloc(sizeof(*temp));"
+      ]
+     },
+     {
+      "kind": "has",
+      "text": "if(temp != NULL){"
+     },
+     {
+      "kind": "has",
+      "text": "temp->reply = newReply;"
+     },
+     {
+      "kind": "has",
+      "text": "temp->next = *trav;",
+      "alts": [
+       "temp->next = NULL;"
+      ]
+     },
+     {
+      "kind": "has",
+      "text": "*trav = temp;"
+     },
+     {
+      "kind": "has",
+      "text": "t->replyCount++;",
+      "alts": [
+       "++t->replyCount;",
+       "t->replyCount += 1;",
+       "t->replyCount = t->replyCount + 1;"
+      ]
+     },
+     {
+      "kind": "has",
+      "text": "printf(\"Posted: reply by %s.\\n\", newReply.username);"
+     },
+     {
+      "kind": "mistake",
+      "text": "*trav = temp; temp->next = *trav;",
+      "say": "After <code>*trav = temp;</code>, <code>*trav</code> IS temp: the node points at itself. Point the node first."
+     },
+     {
+      "kind": "mistake",
+      "text": "sizeof(ReplyList)",
+      "say": "<code>ReplyList</code> is a pointer: room for an address. The node is <code>sizeof(replyNode)</code>."
+     },
+     {
+      "kind": "mistake",
+      "text": "} t->replyCount++;",
+      "say": "Count inside the if: only a record that was really added."
+     }
+    ],
+    "order": "after-previous",
+    "run": null,
+    "pass": "addReply done.",
+    "hints": [
+     "Link, count, print.",
+     null,
+     null
+    ]
+   },
+   {
+    "id": "t3",
+    "title": "removeSpam: the loop and the test",
+    "instruction": "Write <code>removeSpam</code> as far as its test: declare <code>temp</code> and <code>trav</code>, loop over every link from <code>&amp;t-&gt;replies</code> with no step, and test <code>isSpam</code> against 1.",
+    "why": "The deleteAll shape: the body decides whether trav moves.",
+    "file": "main.c",
+    "scope": "removeSpam",
+    "checks": [
+     {
+      "kind": "has",
+      "text": "for(trav = &t->replies; *trav != NULL;){"
+     },
+     {
+      "kind": "has",
+      "text": "if((*trav)->reply.isSpam == 1){"
+     },
+     {
+      "kind": "mistake",
+      "text": "; trav != NULL",
+      "say": "trav is never NULL: it holds the address of some pointer. Ask whether that pointer is NULL: <code>*trav != NULL</code>."
+     },
+     {
+      "kind": "mistake",
+      "text": "(trav != NULL",
+      "say": "trav is never NULL: it holds the address of some pointer. Ask whether that pointer is NULL: <code>*trav != NULL</code>."
+     },
+     {
+      "kind": "mistake",
+      "text": "(trav = t->replies;",
+      "say": "<code>t-&gt;replies</code> is the first node. trav holds a pointer's ADDRESS: <code>&amp;t-&gt;replies</code>."
+     },
+     {
+      "kind": "mistake",
+      "text": "(trav = &t;",
+      "say": "<code>&amp;t</code> is the address of the pointer to the struct, not a link of its list: <code>&amp;t-&gt;replies</code>."
+     },
+     {
+      "kind": "not",
+      "text": "*trav != NULL; trav = &(*trav)->next)",
+      "say": "No step in the header: after a delete it would skip the node that slid into place. Step only in the else."
+     }
+    ],
+    "order": "after-previous",
+    "run": null,
+    "pass": "Checkpoint: the loop. Still incomplete: the delete and the else.",
+    "hints": [
+     "for(trav = &amp;t-&gt;replies; *trav != NULL;){",
+     null,
+     null
+    ]
+   },
+   {
+    "id": "t4",
+    "title": "removeSpam: delete, or step past",
+    "instruction": "Hold, unlink, print <code>Removed spam by: &lt;username&gt;</code>, free, count down <code>t-&gt;replyCount</code>; else step past. Close the loop.",
+    "why": "Print through temp before free; after a delete trav stays, because <code>*trav</code> already holds the next one.",
+    "file": "main.c",
+    "scope": "removeSpam",
+    "checks": [
+     {
+      "kind": "has",
+      "text": "temp = *trav;"
+     },
+     {
+      "kind": "has",
+      "text": "*trav = temp->next;",
+      "alts": [
+       "*trav = (*trav)->next;"
+      ]
+     },
+     {
+      "kind": "has",
+      "text": "printf(\"Removed spam by: %s\\n\", temp->reply.username);"
+     },
+     {
+      "kind": "has",
+      "text": "free(temp);"
+     },
+     {
+      "kind": "has",
+      "text": "t->replyCount--;",
+      "alts": [
+       "--t->replyCount;",
+       "t->replyCount -= 1;",
+       "t->replyCount = t->replyCount - 1;"
+      ]
+     },
+     {
+      "kind": "has",
+      "text": "}else{ trav = &(*trav)->next;"
+     },
+     {
+      "kind": "mistake",
+      "text": "free(temp); *trav = temp->next;",
+      "say": "After <code>free(temp)</code>, <code>temp-&gt;next</code> reads freed memory. Unlink first, free last."
+     },
+     {
+      "kind": "mistake",
+      "text": "free(*trav);",
+      "say": "After the unlink <code>*trav</code> leads to the NEXT node. The one to free is in <code>temp</code>."
+     },
+     {
+      "kind": "mistake",
+      "text": "free(temp); printf(",
+      "say": "After <code>free(temp)</code> the record is gone: print first, then free."
+     },
+     {
+      "kind": "mistake",
+      "text": "}else{ t->replyCount--;",
+      "say": "The else keeps the record: nothing to count down."
+     },
+     {
+      "kind": "not",
+      "text": "free(temp); trav = &(*trav)->next;",
+      "say": "After a delete <code>*trav</code> already holds the next node, unchecked. Step only in the <code>else</code>."
+     },
+     {
+      "kind": "not",
+      "text": "free(temp); } trav = &(*trav)->next;",
+      "say": "A step after the if runs after a delete too and skips a node. Put it in the <code>else</code>."
+     }
+    ],
+    "order": "after-previous",
+    "run": null,
+    "pass": "removeSpam done.",
+    "hints": [
+     "temp = *trav; *trav = temp-&gt;next; printf(...); free(temp);",
+     null,
+     null
+    ]
+   }
+  ],
+  "taskSettings": {
+   "intro": "",
+   "runChecks": true,
+   "recheck": true,
+   "showAnswerAfter": 3
+  }
+ },
+ {
+  "id": "pg-091",
+  "n": 91,
+  "title": "Lv 091 · Rush 3: The clinic queue",
+  "name": "Rush 3: The clinic queue",
+  "world": 8,
+  "notes": "A clinic queue (clinic.h). The twist: the order is by priority, an INT -- 1 is the most\nurgent -- and patients with the same priority keep their order of arrival. The duplicate check\nis still by patientID.\n\nadmitPatient adds newPat. A patientID already in the queue prints\n\"Error: Patient <patientID> is already in the queue.\"; else it prints\n\"Admitted: <name> (priority <priority>)\".\n\ndischargeTreated deletes every patient whose isTreated is 1, printing \"Discharged: <name>\".\n\nBoss rush: the function bodies are empty, as on the exam. The tasks are checkpoints -- each\nchecks a finished block, not a line -- with one hint each. The memory counter is on: every node\nyour delete takes out must be freed.",
+  "boss": true,
+  "memcount": true,
+  "write": [
+   "admitPatient",
+   "dischargeTreated"
+  ],
+  "header": "clinic.h",
+  "reqs": null,
+  "files": [
+   {
+    "name": "main",
+    "ext": ".c",
+    "starterCode": "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n#include \"clinic.h\"\n\n/* LEVEL NOTES -- Lv 091 -- Rush 3: The clinic queue\n   A clinic queue (clinic.h). The twist: the order is by priority, an INT -- 1 is the most\n   urgent -- and patients with the same priority keep their order of arrival. The duplicate check\n   is still by patientID.\n\n   admitPatient adds newPat. A patientID already in the queue prints\n   \"Error: Patient <patientID> is already in the queue.\"; else it prints\n   \"Admitted: <name> (priority <priority>)\".\n\n   dischargeTreated deletes every patient whose isTreated is 1, printing \"Discharged: <name>\".\n\n   Boss rush: the function bodies are empty, as on the exam. The tasks are checkpoints -- each\n   checks a finished block, not a line -- with one hint each. The memory counter is on: every node\n   your delete takes out must be freed.\n*/\n\n/* The memory counter (read LEVEL NOTES): every malloc adds one node, every free takes one\n   away, and main prints what is left at the end. A node you forget to free shows up there. */\nstatic int nodesInMemory = 0;\nstatic void* countedMalloc(size_t n){ void* p = malloc(n); if(p != NULL){ nodesInMemory++; } return p; }\nstatic void countedFree(void* p){ if(p != NULL){ nodesInMemory--; } free(p); }\n#define malloc(n) countedMalloc(n)\n#define free(p) countedFree(p)\n\nint main(void) {\n    Queue clinic = NULL;\n    int numCommands;\n    char command[10];\n    Patient tempPat;\n\n    if (scanf(\"%d\", &numCommands) == 1) {\n        for (int i = 0; i < numCommands; i++) {\n            scanf(\"%s\", command);\n\n            if (strcmp(command, \"ADMIT\") == 0) {\n                scanf(\"%s %s %d %d\", tempPat.patientID, tempPat.name, &tempPat.priority, &tempPat.isTreated);\n                admitPatient(&clinic, tempPat);\n            }\n            else if (strcmp(command, \"DISCHARGE\") == 0) {\n                dischargeTreated(&clinic);\n            }\n        }\n    }\n\n    displayQueue(clinic);\n    printf(\"Nodes in memory: %d\\n\", nodesInMemory);\n    freeQueue(&clinic);\n    printf(\"Nodes still in memory: %d\\n\", nodesInMemory);\n    return 0;\n}\n\n/* ==========================================\n   --- STUDENT IMPLEMENTATION AREA ---\n   ========================================== */\n\nvoid admitPatient(Queue* q, Patient newPat) {\n\n}\n\nvoid dischargeTreated(Queue* q) {\n\n}\n\n/* ==========================================\n   --- PROVIDED FUNCTIONS ---\n   ========================================== */\n\nvoid displayQueue(Queue q) {\n    Queue trav;\n\n    printf(\"\\n--- CLINIC QUEUE ---\\n\");\n    if (q == NULL) {\n        printf(\"No one is waiting.\\n\");\n    } else {\n        for (trav = q; trav != NULL; trav = trav->next) {\n            printf(\"[P%d] %-15s %s - %s\\n\", trav->data.priority, trav->data.name, trav->data.patientID,\n                   (trav->data.isTreated == 1) ? \"Treated\" : \"Waiting\");\n        }\n    }\n}\n\nvoid freeQueue(Queue* q) {\n    Queue temp;\n\n    while(*q != NULL){\n        temp = *q;\n        *q = temp->next;\n        free(temp);\n    }\n}\n",
+    "code": "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n#include \"clinic.h\"\n\n/* LEVEL NOTES -- Lv 091 -- Rush 3: The clinic queue\n   A clinic queue (clinic.h). The twist: the order is by priority, an INT -- 1 is the most\n   urgent -- and patients with the same priority keep their order of arrival. The duplicate check\n   is still by patientID.\n\n   admitPatient adds newPat. A patientID already in the queue prints\n   \"Error: Patient <patientID> is already in the queue.\"; else it prints\n   \"Admitted: <name> (priority <priority>)\".\n\n   dischargeTreated deletes every patient whose isTreated is 1, printing \"Discharged: <name>\".\n\n   Boss rush: the function bodies are empty, as on the exam. The tasks are checkpoints -- each\n   checks a finished block, not a line -- with one hint each. The memory counter is on: every node\n   your delete takes out must be freed.\n*/\n\n/* The memory counter (read LEVEL NOTES): every malloc adds one node, every free takes one\n   away, and main prints what is left at the end. A node you forget to free shows up there. */\nstatic int nodesInMemory = 0;\nstatic void* countedMalloc(size_t n){ void* p = malloc(n); if(p != NULL){ nodesInMemory++; } return p; }\nstatic void countedFree(void* p){ if(p != NULL){ nodesInMemory--; } free(p); }\n#define malloc(n) countedMalloc(n)\n#define free(p) countedFree(p)\n\nint main(void) {\n    Queue clinic = NULL;\n    int numCommands;\n    char command[10];\n    Patient tempPat;\n\n    if (scanf(\"%d\", &numCommands) == 1) {\n        for (int i = 0; i < numCommands; i++) {\n            scanf(\"%s\", command);\n\n            if (strcmp(command, \"ADMIT\") == 0) {\n                scanf(\"%s %s %d %d\", tempPat.patientID, tempPat.name, &tempPat.priority, &tempPat.isTreated);\n                admitPatient(&clinic, tempPat);\n            }\n            else if (strcmp(command, \"DISCHARGE\") == 0) {\n                dischargeTreated(&clinic);\n            }\n        }\n    }\n\n    displayQueue(clinic);\n    printf(\"Nodes in memory: %d\\n\", nodesInMemory);\n    freeQueue(&clinic);\n    printf(\"Nodes still in memory: %d\\n\", nodesInMemory);\n    return 0;\n}\n\n/* ==========================================\n   --- STUDENT IMPLEMENTATION AREA ---\n   ========================================== */\n\nvoid admitPatient(Queue* q, Patient newPat) {\n\n    Queue temp;\n    Queue* trav;\n\n    for(trav = q; *trav != NULL && strcmp((*trav)->data.patientID, newPat.patientID) != 0; trav = &(*trav)->next){}\n    if(*trav != NULL){\n        printf(\"Error: Patient %s is already in the queue.\\n\", newPat.patientID);\n    }else{\n        for(trav = q; *trav != NULL && (*trav)->data.priority <= newPat.priority; trav = &(*trav)->next){}\n        temp = malloc(sizeof(queueNode));\n        if(temp != NULL){\n            temp->data = newPat;\n            temp->next = *trav;\n            *trav = temp;\n            printf(\"Admitted: %s (priority %d)\\n\", newPat.name, newPat.priority);\n        }\n    }\n}\n\nvoid dischargeTreated(Queue* q) {\n\n    Queue temp;\n    Queue* trav;\n\n    for(trav = q; *trav != NULL;){\n        if((*trav)->data.isTreated == 1){\n            temp = *trav;\n            *trav = temp->next;\n            printf(\"Discharged: %s\\n\", temp->data.name);\n            free(temp);\n        }else{\n            trav = &(*trav)->next;\n        }\n    }\n}\n\n/* ==========================================\n   --- PROVIDED FUNCTIONS ---\n   ========================================== */\n\nvoid displayQueue(Queue q) {\n    Queue trav;\n\n    printf(\"\\n--- CLINIC QUEUE ---\\n\");\n    if (q == NULL) {\n        printf(\"No one is waiting.\\n\");\n    } else {\n        for (trav = q; trav != NULL; trav = trav->next) {\n            printf(\"[P%d] %-15s %s - %s\\n\", trav->data.priority, trav->data.name, trav->data.patientID,\n                   (trav->data.isTreated == 1) ? \"Treated\" : \"Waiting\");\n        }\n    }\n}\n\nvoid freeQueue(Queue* q) {\n    Queue temp;\n\n    while(*q != NULL){\n        temp = *q;\n        *q = temp->next;\n        free(temp);\n    }\n}\n"
+   },
+   {
+    "name": "clinic",
+    "ext": ".h",
+    "starterCode": "#ifndef CLINIC_H\n#define CLINIC_H\n\ntypedef struct {\n    char patientID[9];\n    char name[33];\n    int priority;   /* 1 = most urgent */\n    int isTreated;  /* 1 if treated, 0 if waiting */\n} Patient;\n\ntypedef struct queueNode {\n    Patient data;\n    struct queueNode* next;\n} queueNode, *Queue;\n\n/* --- PROTOTYPES --- */\nvoid displayQueue(Queue q);\nvoid admitPatient(Queue* q, Patient newPat);\nvoid dischargeTreated(Queue* q);\nvoid freeQueue(Queue* q);\n\n#endif\n",
+    "code": "#ifndef CLINIC_H\n#define CLINIC_H\n\ntypedef struct {\n    char patientID[9];\n    char name[33];\n    int priority;   /* 1 = most urgent */\n    int isTreated;  /* 1 if treated, 0 if waiting */\n} Patient;\n\ntypedef struct queueNode {\n    Patient data;\n    struct queueNode* next;\n} queueNode, *Queue;\n\n/* --- PROTOTYPES --- */\nvoid displayQueue(Queue q);\nvoid admitPatient(Queue* q, Patient newPat);\nvoid dischargeTreated(Queue* q);\nvoid freeQueue(Queue* q);\n\n#endif\n"
+   }
+  ],
+  "tests": [
+   {
+    "name": "Test 1",
+    "stdin": "5\nADMIT P20 Ann 2 0\nADMIT P21 Bo 1 1\nADMIT P22 Cal 2 1\nADMIT P23 Di 3 0\nDISCHARGE\n",
+    "expected": "Admitted: Ann (priority 2)\nAdmitted: Bo (priority 1)\nAdmitted: Cal (priority 2)\nAdmitted: Di (priority 3)\nDischarged: Bo\nDischarged: Cal\n\n--- CLINIC QUEUE ---\n[P2] Ann             P20 - Waiting\n[P3] Di              P23 - Waiting\nNodes in memory: 2\nNodes still in memory: 0"
+   },
+   {
+    "name": "Test 2",
+    "stdin": "3\nADMIT P30 Eli 2 0\nADMIT P30 Eli 2 0\nADMIT P31 Flo 1 0\n",
+    "expected": "Admitted: Eli (priority 2)\nError: Patient P30 is already in the queue.\nAdmitted: Flo (priority 1)\n\n--- CLINIC QUEUE ---\n[P1] Flo             P31 - Waiting\n[P2] Eli             P30 - Waiting\nNodes in memory: 2\nNodes still in memory: 0"
+   },
+   {
+    "name": "Test 3",
+    "stdin": "4\nADMIT A1 Gia 1 1\nADMIT A2 Hu 1 1\nADMIT A3 Io 1 1\nDISCHARGE\n",
+    "expected": "Admitted: Gia (priority 1)\nAdmitted: Hu (priority 1)\nAdmitted: Io (priority 1)\nDischarged: Gia\nDischarged: Hu\nDischarged: Io\n\n--- CLINIC QUEUE ---\nNo one is waiting.\nNodes in memory: 0\nNodes still in memory: 0"
+   },
+   {
+    "name": "Test 4",
+    "stdin": "4\nADMIT B1 Jay 3 0\nADMIT B2 Kai 2 0\nADMIT B3 Lu 1 0\nDISCHARGE\n",
+    "expected": "Admitted: Jay (priority 3)\nAdmitted: Kai (priority 2)\nAdmitted: Lu (priority 1)\n\n--- CLINIC QUEUE ---\n[P1] Lu              B3 - Waiting\n[P2] Kai             B2 - Waiting\n[P3] Jay             B1 - Waiting\nNodes in memory: 3\nNodes still in memory: 0"
+   },
+   {
+    "name": "Test 5",
+    "stdin": "6\nADMIT C1 Mo 2 1\nDISCHARGE\nADMIT C2 Nia 2 0\nADMIT C3 Oz 1 1\nDISCHARGE\nADMIT C4 Pia 2 0\n",
+    "expected": "Admitted: Mo (priority 2)\nDischarged: Mo\nAdmitted: Nia (priority 2)\nAdmitted: Oz (priority 1)\nDischarged: Oz\nAdmitted: Pia (priority 2)\n\n--- CLINIC QUEUE ---\n[P2] Nia             C2 - Waiting\n[P2] Pia             C4 - Waiting\nNodes in memory: 2\nNodes still in memory: 0"
+   }
+  ],
+  "tasks": [
+   {
+    "id": "t1",
+    "title": "admitPatient: the search and the decision",
+    "instruction": "Write <code>admitPatient</code> up to its decision: declare <code>temp</code> and <code>trav</code>, search from <code>q</code> for a record with the same <code>patientID</code>; if found, print <code>Error: Patient &lt;patientID&gt; is already in the queue.</code>. Then open the <code>else</code>.",
+    "why": "The duplicate check is by ID (strcmp), whatever the sort is by.",
+    "file": "main.c",
+    "scope": "admitPatient",
+    "checks": [
+     {
+      "kind": "has",
+      "text": "for(trav = q; *trav != NULL && strcmp((*trav)->data.patientID, newPat.patientID) != 0; trav = &(*trav)->next){}",
+      "alts": [
+       "for(trav = q; *trav != NULL && strcmp((*trav)->data.patientID, newPat.patientID) != 0; trav = &(*trav)->next);"
+      ]
+     },
+     {
+      "kind": "has",
+      "text": "if(*trav != NULL){"
+     },
+     {
+      "kind": "has",
+      "text": "printf(\"Error: Patient %s is already in the queue.\\n\", newPat.patientID);"
+     },
+     {
+      "kind": "has",
+      "text": "}else{"
+     },
+     {
+      "kind": "mistake",
+      "text": "; trav != NULL",
+      "say": "trav is never NULL: it holds the address of some pointer. Ask whether that pointer is NULL: <code>*trav != NULL</code>."
+     },
+     {
+      "kind": "mistake",
+      "text": "(trav != NULL",
+      "say": "trav is never NULL: it holds the address of some pointer. Ask whether that pointer is NULL: <code>*trav != NULL</code>."
+     },
+     {
+      "kind": "mistake",
+      "text": "trav = (*trav)->next",
+      "say": "<code>(*trav)-&gt;next</code> is a node pointer; trav holds the address of a POINTER: <code>&amp;(*trav)-&gt;next</code>."
+     },
+     {
+      "kind": "mistake",
+      "text": "(trav = &q;",
+      "say": "<code>q</code> is ALREADY the address of main's pointer: <code>trav = q;</code>."
+     },
+     {
+      "kind": "mistake",
+      "text": "(trav = *q;",
+      "say": "<code>*q</code> is the first node, not a link's address: <code>trav = q;</code>."
+     },
+     {
+      "kind": "mistake",
+      "text": "(*trav)->data.patientID != newPat.patientID",
+      "say": "<code>!=</code> on char arrays compares addresses: <code>strcmp(...) != 0</code>."
+     },
+     {
+      "kind": "not",
+      "text": "return;",
+      "say": "SESE: no early return. The insert goes in the <code>else</code>."
+     }
+    ],
+    "order": "after-previous",
+    "run": null,
+    "pass": "Checkpoint: the search and the decision. Still incomplete: the insert, in the else.",
+    "hints": [
+     "Search by patientID, as by studID.",
+     null,
+     null
+    ]
+   },
+   {
+    "id": "t2",
+    "title": "admitPatient: the sorted insert",
+    "instruction": "In the else: start trav from <code>q</code> again and walk past every patient whose priority is &lt;= the new one's, then make the node, link it at <code>*trav</code>, print <code>Admitted: &lt;name&gt; (priority &lt;priority&gt;)</code>, and close the else.",
+    "why": "An int compares with &lt;= directly; &lt;= puts a new patient AFTER the ones with the same priority.",
+    "file": "main.c",
+    "scope": "admitPatient",
+    "checks": [
+     {
+      "kind": "has",
+      "text": "for(trav = q; *trav != NULL && (*trav)->data.priority <= newPat.priority; trav = &(*trav)->next){}",
+      "alts": [
+       "for(trav = q; *trav != NULL && (*trav)->data.priority <= newPat.priority; trav = &(*trav)->next);"
+      ]
+     },
+     {
+      "kind": "has",
+      "text": "temp = malloc(sizeof(queueNode));",
+      "alts": [
+       "temp = (Queue)malloc(sizeof(queueNode));",
+       "temp = (queueNode*)malloc(sizeof(queueNode));",
+       "temp = malloc(sizeof(*temp));"
+      ]
+     },
+     {
+      "kind": "has",
+      "text": "if(temp != NULL){"
+     },
+     {
+      "kind": "has",
+      "text": "temp->data = newPat;"
+     },
+     {
+      "kind": "has",
+      "text": "temp->next = *trav;",
+      "alts": []
+     },
+     {
+      "kind": "has",
+      "text": "*trav = temp;"
+     },
+     {
+      "kind": "has",
+      "text": "printf(\"Admitted: %s (priority %d)\\n\", newPat.name, newPat.priority);"
+     },
+     {
+      "kind": "mistake",
+      "text": "trav = (*trav)->next",
+      "say": "<code>(*trav)-&gt;next</code> is a node pointer; trav holds the address of a POINTER: <code>&amp;(*trav)-&gt;next</code>."
+     },
+     {
+      "kind": "mistake",
+      "text": "(*trav)->data.priority < newPat.priority",
+      "say": "With <code>&lt;</code>, a new patient goes in FRONT of the ones with the same priority. Arrival order among equals needs <code>&lt;=</code>."
+     },
+     {
+      "kind": "mistake",
+      "text": "strcmp((*trav)->data.priority",
+      "say": "priority is an int: compare it with <code>&lt;=</code>, no strcmp."
+     },
+     {
+      "kind": "mistake",
+      "text": "*trav = temp; temp->next = *trav;",
+      "say": "After <code>*trav = temp;</code>, <code>*trav</code> IS temp: the node points at itself. Point the node first."
+     },
+     {
+      "kind": "mistake",
+      "text": "sizeof(Queue)",
+      "say": "<code>Queue</code> is a pointer: room for an address. The node is <code>sizeof(queueNode)</code>."
+     },
+     {
+      "kind": "mistake",
+      "text": "temp->next = NULL;",
+      "say": "In a sorted insert <code>*trav</code> may lead to records that come after: NULL would cut them off. <code>temp-&gt;next = *trav;</code>."
+     }
+    ],
+    "order": "after-previous",
+    "run": null,
+    "pass": "admitPatient done.",
+    "hints": [
+     "(*trav)-&gt;data.priority &lt;= newPat.priority",
+     null,
+     null
+    ]
+   },
+   {
+    "id": "t3",
+    "title": "dischargeTreated: the loop and the test",
+    "instruction": "Write <code>dischargeTreated</code> as far as its test: declare <code>temp</code> and <code>trav</code>, loop over every link from <code>q</code> with no step, and test <code>isTreated</code> against 1.",
+    "why": "The deleteAll shape: the body decides whether trav moves.",
+    "file": "main.c",
+    "scope": "dischargeTreated",
+    "checks": [
+     {
+      "kind": "has",
+      "text": "for(trav = q; *trav != NULL;){"
+     },
+     {
+      "kind": "has",
+      "text": "if((*trav)->data.isTreated == 1){"
+     },
+     {
+      "kind": "mistake",
+      "text": "; trav != NULL",
+      "say": "trav is never NULL: it holds the address of some pointer. Ask whether that pointer is NULL: <code>*trav != NULL</code>."
+     },
+     {
+      "kind": "mistake",
+      "text": "(trav != NULL",
+      "say": "trav is never NULL: it holds the address of some pointer. Ask whether that pointer is NULL: <code>*trav != NULL</code>."
+     },
+     {
+      "kind": "mistake",
+      "text": "(trav = &q;",
+      "say": "<code>q</code> is ALREADY the address of main's pointer: <code>trav = q;</code>."
+     },
+     {
+      "kind": "mistake",
+      "text": "(trav = *q;",
+      "say": "<code>*q</code> is the first node, not a link's address: <code>trav = q;</code>."
+     },
+     {
+      "kind": "not",
+      "text": "*trav != NULL; trav = &(*trav)->next)",
+      "say": "No step in the header: after a delete it would skip the node that slid into place. Step only in the else."
+     }
+    ],
+    "order": "after-previous",
+    "run": null,
+    "pass": "Checkpoint: the loop. Still incomplete: the delete and the else.",
+    "hints": [
+     "for(trav = q; *trav != NULL;){",
+     null,
+     null
+    ]
+   },
+   {
+    "id": "t4",
+    "title": "dischargeTreated: delete, or step past",
+    "instruction": "Hold, unlink, print <code>Discharged: &lt;name&gt;</code>, free; else step past. Close the loop.",
+    "why": "Print through temp before free; after a delete trav stays, because <code>*trav</code> already holds the next one.",
+    "file": "main.c",
+    "scope": "dischargeTreated",
+    "checks": [
+     {
+      "kind": "has",
+      "text": "temp = *trav;"
+     },
+     {
+      "kind": "has",
+      "text": "*trav = temp->next;",
+      "alts": [
+       "*trav = (*trav)->next;"
+      ]
+     },
+     {
+      "kind": "has",
+      "text": "printf(\"Discharged: %s\\n\", temp->data.name);"
+     },
+     {
+      "kind": "has",
+      "text": "free(temp);"
+     },
+     {
+      "kind": "has",
+      "text": "}else{ trav = &(*trav)->next;"
+     },
+     {
+      "kind": "mistake",
+      "text": "free(temp); *trav = temp->next;",
+      "say": "After <code>free(temp)</code>, <code>temp-&gt;next</code> reads freed memory. Unlink first, free last."
+     },
+     {
+      "kind": "mistake",
+      "text": "free(*trav);",
+      "say": "After the unlink <code>*trav</code> leads to the NEXT node. The one to free is in <code>temp</code>."
+     },
+     {
+      "kind": "mistake",
+      "text": "free(temp); printf(",
+      "say": "After <code>free(temp)</code> the record is gone: print first, then free."
+     },
+     {
+      "kind": "not",
+      "text": "free(temp); trav = &(*trav)->next;",
+      "say": "After a delete <code>*trav</code> already holds the next node, unchecked. Step only in the <code>else</code>."
+     },
+     {
+      "kind": "not",
+      "text": "free(temp); } trav = &(*trav)->next;",
+      "say": "A step after the if runs after a delete too and skips a node. Put it in the <code>else</code>."
+     }
+    ],
+    "order": "after-previous",
+    "run": null,
+    "pass": "dischargeTreated done.",
+    "hints": [
+     "temp = *trav; *trav = temp-&gt;next; printf(...); free(temp);",
+     null,
+     null
+    ]
+   }
+  ],
+  "taskSettings": {
+   "intro": "",
+   "runChecks": true,
+   "recheck": true,
+   "showAnswerAfter": 3
+  }
+ },
+ {
+  "id": "pg-092",
+  "n": 92,
+  "title": "Lv 092 · Rush 4: The album",
+  "name": "Rush 4: The album",
+  "world": 8,
+  "notes": "An album keeps its tracks in a list INSIDE the Album, with trackCount kept by hand\n(album.h). The twist: the tracks are kept sorted by trackNo, an int, so the walk inside the\nstruct is a sorted one, not a walk to the end.\n\naddTrack adds newTrack in trackNo order (a track with an equal number goes after), counts it,\nand prints \"Added track <trackNo>: <title>\".\n\nremoveExplicit deletes every track whose isExplicit is 1, printing\n\"Removed explicit track: <title>\", and keeps trackCount right.\n\nBoss rush: the function bodies are empty, as on the exam. The tasks are checkpoints -- each\nchecks a finished block, not a line -- with one hint each. The memory counter is on: every node\nyour delete takes out must be freed.",
+  "boss": true,
+  "memcount": true,
+  "write": [
+   "addTrack",
+   "removeExplicit"
+  ],
+  "header": "album.h",
+  "reqs": null,
+  "files": [
+   {
+    "name": "main",
+    "ext": ".c",
+    "starterCode": "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n#include \"album.h\"\n\n/* LEVEL NOTES -- Lv 092 -- Rush 4: The album\n   An album keeps its tracks in a list INSIDE the Album, with trackCount kept by hand\n   (album.h). The twist: the tracks are kept sorted by trackNo, an int, so the walk inside the\n   struct is a sorted one, not a walk to the end.\n\n   addTrack adds newTrack in trackNo order (a track with an equal number goes after), counts it,\n   and prints \"Added track <trackNo>: <title>\".\n\n   removeExplicit deletes every track whose isExplicit is 1, printing\n   \"Removed explicit track: <title>\", and keeps trackCount right.\n\n   Boss rush: the function bodies are empty, as on the exam. The tasks are checkpoints -- each\n   checks a finished block, not a line -- with one hint each. The memory counter is on: every node\n   your delete takes out must be freed.\n*/\n\n/* The memory counter (read LEVEL NOTES): every malloc adds one node, every free takes one\n   away, and main prints what is left at the end. A node you forget to free shows up there. */\nstatic int nodesInMemory = 0;\nstatic void* countedMalloc(size_t n){ void* p = malloc(n); if(p != NULL){ nodesInMemory++; } return p; }\nstatic void countedFree(void* p){ if(p != NULL){ nodesInMemory--; } free(p); }\n#define malloc(n) countedMalloc(n)\n#define free(p) countedFree(p)\n\nint main(void) {\n    Album myAlbum = {\n        .albumID = \"A007\",\n        .artist = \"TheLinkedLists\",\n        .tracks = NULL,\n        .trackCount = 0\n    };\n    int numCommands;\n    char command[10];\n    Track tempTrack;\n\n    if (scanf(\"%d\", &numCommands) == 1) {\n        for (int i = 0; i < numCommands; i++) {\n            scanf(\"%s\", command);\n\n            if (strcmp(command, \"TRACK\") == 0) {\n                scanf(\"%d %s %d\", &tempTrack.trackNo, tempTrack.title, &tempTrack.isExplicit);\n                addTrack(&myAlbum, tempTrack);\n            }\n            else if (strcmp(command, \"CLEAN\") == 0) {\n                removeExplicit(&myAlbum);\n            }\n        }\n    }\n\n    displayAlbum(myAlbum);\n    printf(\"Nodes in memory: %d\\n\", nodesInMemory);\n    freeTracks(&myAlbum);\n    printf(\"Nodes still in memory: %d\\n\", nodesInMemory);\n    return 0;\n}\n\n/* ==========================================\n   --- STUDENT IMPLEMENTATION AREA ---\n   ========================================== */\n\nvoid addTrack(Album* a, Track newTrack) {\n\n}\n\nvoid removeExplicit(Album* a) {\n\n}\n\n/* ==========================================\n   --- PROVIDED FUNCTIONS ---\n   ========================================== */\n\nvoid displayAlbum(Album a) {\n    TrackList trav;\n\n    printf(\"\\n--- ALBUM ---\\n\");\n    printf(\"Artist: %s\\n\", a.artist);\n    printf(\"Total Tracks: %d\\n\", a.trackCount);\n    if (a.tracks == NULL) {\n        printf(\"[No tracks]\\n\");\n    } else {\n        for (trav = a.tracks; trav != NULL; trav = trav->next) {\n            printf(\"%d. %s%s\\n\", trav->track.trackNo, trav->track.title, (trav->track.isExplicit == 1) ? \" (E)\" : \"\");\n        }\n    }\n}\n\nvoid freeTracks(Album* a) {\n    TrackList temp;\n\n    while(a->tracks != NULL){\n        temp = a->tracks;\n        a->tracks = temp->next;\n        free(temp);\n    }\n    a->trackCount = 0;\n}\n",
+    "code": "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n#include \"album.h\"\n\n/* LEVEL NOTES -- Lv 092 -- Rush 4: The album\n   An album keeps its tracks in a list INSIDE the Album, with trackCount kept by hand\n   (album.h). The twist: the tracks are kept sorted by trackNo, an int, so the walk inside the\n   struct is a sorted one, not a walk to the end.\n\n   addTrack adds newTrack in trackNo order (a track with an equal number goes after), counts it,\n   and prints \"Added track <trackNo>: <title>\".\n\n   removeExplicit deletes every track whose isExplicit is 1, printing\n   \"Removed explicit track: <title>\", and keeps trackCount right.\n\n   Boss rush: the function bodies are empty, as on the exam. The tasks are checkpoints -- each\n   checks a finished block, not a line -- with one hint each. The memory counter is on: every node\n   your delete takes out must be freed.\n*/\n\n/* The memory counter (read LEVEL NOTES): every malloc adds one node, every free takes one\n   away, and main prints what is left at the end. A node you forget to free shows up there. */\nstatic int nodesInMemory = 0;\nstatic void* countedMalloc(size_t n){ void* p = malloc(n); if(p != NULL){ nodesInMemory++; } return p; }\nstatic void countedFree(void* p){ if(p != NULL){ nodesInMemory--; } free(p); }\n#define malloc(n) countedMalloc(n)\n#define free(p) countedFree(p)\n\nint main(void) {\n    Album myAlbum = {\n        .albumID = \"A007\",\n        .artist = \"TheLinkedLists\",\n        .tracks = NULL,\n        .trackCount = 0\n    };\n    int numCommands;\n    char command[10];\n    Track tempTrack;\n\n    if (scanf(\"%d\", &numCommands) == 1) {\n        for (int i = 0; i < numCommands; i++) {\n            scanf(\"%s\", command);\n\n            if (strcmp(command, \"TRACK\") == 0) {\n                scanf(\"%d %s %d\", &tempTrack.trackNo, tempTrack.title, &tempTrack.isExplicit);\n                addTrack(&myAlbum, tempTrack);\n            }\n            else if (strcmp(command, \"CLEAN\") == 0) {\n                removeExplicit(&myAlbum);\n            }\n        }\n    }\n\n    displayAlbum(myAlbum);\n    printf(\"Nodes in memory: %d\\n\", nodesInMemory);\n    freeTracks(&myAlbum);\n    printf(\"Nodes still in memory: %d\\n\", nodesInMemory);\n    return 0;\n}\n\n/* ==========================================\n   --- STUDENT IMPLEMENTATION AREA ---\n   ========================================== */\n\nvoid addTrack(Album* a, Track newTrack) {\n\n    TrackList temp;\n    TrackList* trav;\n\n    for(trav = &a->tracks; *trav != NULL && (*trav)->track.trackNo <= newTrack.trackNo; trav = &(*trav)->next){}\n    temp = malloc(sizeof(trackNode));\n    if(temp != NULL){\n        temp->track = newTrack;\n        temp->next = *trav;\n        *trav = temp;\n        a->trackCount++;\n        printf(\"Added track %d: %s\\n\", newTrack.trackNo, newTrack.title);\n    }\n}\n\nvoid removeExplicit(Album* a) {\n\n    TrackList temp;\n    TrackList* trav;\n\n    for(trav = &a->tracks; *trav != NULL;){\n        if((*trav)->track.isExplicit == 1){\n            temp = *trav;\n            *trav = temp->next;\n            printf(\"Removed explicit track: %s\\n\", temp->track.title);\n            free(temp);\n            a->trackCount--;\n        }else{\n            trav = &(*trav)->next;\n        }\n    }\n}\n\n/* ==========================================\n   --- PROVIDED FUNCTIONS ---\n   ========================================== */\n\nvoid displayAlbum(Album a) {\n    TrackList trav;\n\n    printf(\"\\n--- ALBUM ---\\n\");\n    printf(\"Artist: %s\\n\", a.artist);\n    printf(\"Total Tracks: %d\\n\", a.trackCount);\n    if (a.tracks == NULL) {\n        printf(\"[No tracks]\\n\");\n    } else {\n        for (trav = a.tracks; trav != NULL; trav = trav->next) {\n            printf(\"%d. %s%s\\n\", trav->track.trackNo, trav->track.title, (trav->track.isExplicit == 1) ? \" (E)\" : \"\");\n        }\n    }\n}\n\nvoid freeTracks(Album* a) {\n    TrackList temp;\n\n    while(a->tracks != NULL){\n        temp = a->tracks;\n        a->tracks = temp->next;\n        free(temp);\n    }\n    a->trackCount = 0;\n}\n"
+   },
+   {
+    "name": "album",
+    "ext": ".h",
+    "starterCode": "#ifndef ALBUM_H\n#define ALBUM_H\n\ntypedef struct {\n    int trackNo;\n    char title[33];\n    int isExplicit; /* 1 if explicit, 0 if clean */\n} Track;\n\ntypedef struct trackNode {\n    Track track;\n    struct trackNode* next;\n} trackNode, *TrackList;\n\ntypedef struct {\n    char albumID[9];\n    char artist[33];\n    TrackList tracks;   /* the list inside the album */\n    int trackCount;     /* kept by hand */\n} Album;\n\n/* --- PROTOTYPES --- */\nvoid displayAlbum(Album a);\nvoid addTrack(Album* a, Track newTrack);\nvoid removeExplicit(Album* a);\nvoid freeTracks(Album* a);\n\n#endif\n",
+    "code": "#ifndef ALBUM_H\n#define ALBUM_H\n\ntypedef struct {\n    int trackNo;\n    char title[33];\n    int isExplicit; /* 1 if explicit, 0 if clean */\n} Track;\n\ntypedef struct trackNode {\n    Track track;\n    struct trackNode* next;\n} trackNode, *TrackList;\n\ntypedef struct {\n    char albumID[9];\n    char artist[33];\n    TrackList tracks;   /* the list inside the album */\n    int trackCount;     /* kept by hand */\n} Album;\n\n/* --- PROTOTYPES --- */\nvoid displayAlbum(Album a);\nvoid addTrack(Album* a, Track newTrack);\nvoid removeExplicit(Album* a);\nvoid freeTracks(Album* a);\n\n#endif\n"
+   }
+  ],
+  "tests": [
+   {
+    "name": "Test 1",
+    "stdin": "5\nTRACK 3 Third 0\nTRACK 1 First 1\nTRACK 2 Second 0\nTRACK 4 Fourth 1\nCLEAN\n",
+    "expected": "Added track 3: Third\nAdded track 1: First\nAdded track 2: Second\nAdded track 4: Fourth\nRemoved explicit track: First\nRemoved explicit track: Fourth\n\n--- ALBUM ---\nArtist: TheLinkedLists\nTotal Tracks: 2\n2. Second\n3. Third\nNodes in memory: 2\nNodes still in memory: 0"
+   },
+   {
+    "name": "Test 2",
+    "stdin": "3\nTRACK 2 Bravo 0\nTRACK 1 Alpha 0\nCLEAN\n",
+    "expected": "Added track 2: Bravo\nAdded track 1: Alpha\n\n--- ALBUM ---\nArtist: TheLinkedLists\nTotal Tracks: 2\n1. Alpha\n2. Bravo\nNodes in memory: 2\nNodes still in memory: 0"
+   },
+   {
+    "name": "Test 3",
+    "stdin": "4\nTRACK 1 A 1\nTRACK 2 B 1\nTRACK 3 C 1\nCLEAN\n",
+    "expected": "Added track 1: A\nAdded track 2: B\nAdded track 3: C\nRemoved explicit track: A\nRemoved explicit track: B\nRemoved explicit track: C\n\n--- ALBUM ---\nArtist: TheLinkedLists\nTotal Tracks: 0\n[No tracks]\nNodes in memory: 0\nNodes still in memory: 0"
+   },
+   {
+    "name": "Test 4",
+    "stdin": "2\nTRACK 1 Solo 0\nCLEAN\n",
+    "expected": "Added track 1: Solo\n\n--- ALBUM ---\nArtist: TheLinkedLists\nTotal Tracks: 1\n1. Solo\nNodes in memory: 1\nNodes still in memory: 0"
+   },
+   {
+    "name": "Test 5",
+    "stdin": "6\nTRACK 5 E 1\nCLEAN\nTRACK 4 D 0\nTRACK 6 F 1\nCLEAN\nTRACK 1 A 0\n",
+    "expected": "Added track 5: E\nRemoved explicit track: E\nAdded track 4: D\nAdded track 6: F\nRemoved explicit track: F\nAdded track 1: A\n\n--- ALBUM ---\nArtist: TheLinkedLists\nTotal Tracks: 2\n1. A\n4. D\nNodes in memory: 2\nNodes still in memory: 0"
+   }
+  ],
+  "tasks": [
+   {
+    "id": "t1",
+    "title": "addTrack: the walk",
+    "instruction": "Write <code>addTrack</code> as far as its walk: declare <code>temp</code> and <code>trav</code>, then walk trav from <code>&amp;a-&gt;tracks</code> past every track whose trackNo is &lt;= the new one's.",
+    "why": "A sorted walk that starts inside the struct: <code>&amp;a-&gt;tracks</code>, then <code>&lt;=</code> on an int.",
+    "file": "main.c",
+    "scope": "addTrack",
+    "checks": [
+     {
+      "kind": "has",
+      "text": "for(trav = &a->tracks; *trav != NULL && (*trav)->track.trackNo <= newTrack.trackNo; trav = &(*trav)->next){}",
+      "alts": [
+       "for(trav = &a->tracks; *trav != NULL && (*trav)->track.trackNo <= newTrack.trackNo; trav = &(*trav)->next);"
+      ]
+     },
+     {
+      "kind": "mistake",
+      "text": "; trav != NULL",
+      "say": "trav is never NULL: it holds the address of some pointer. Ask whether that pointer is NULL: <code>*trav != NULL</code>."
+     },
+     {
+      "kind": "mistake",
+      "text": "(trav != NULL",
+      "say": "trav is never NULL: it holds the address of some pointer. Ask whether that pointer is NULL: <code>*trav != NULL</code>."
+     },
+     {
+      "kind": "mistake",
+      "text": "trav = (*trav)->next",
+      "say": "<code>(*trav)-&gt;next</code> is a node pointer; trav holds the address of a POINTER: <code>&amp;(*trav)-&gt;next</code>."
+     },
+     {
+      "kind": "mistake",
+      "text": "(trav = a->tracks;",
+      "say": "<code>a-&gt;tracks</code> is the first node. trav holds a pointer's ADDRESS: <code>&amp;a-&gt;tracks</code>."
+     },
+     {
+      "kind": "mistake",
+      "text": "(trav = &a;",
+      "say": "<code>&amp;a</code> is the address of the pointer to the struct, not a link of its list: <code>&amp;a-&gt;tracks</code>."
+     },
+     {
+      "kind": "mistake",
+      "text": "(*trav)->track.trackNo < newTrack.trackNo",
+      "say": "An equal trackNo goes AFTER: <code>&lt;=</code>."
+     }
+    ],
+    "order": "after-previous",
+    "run": null,
+    "pass": "Checkpoint: the walk. Still incomplete: the node.",
+    "hints": [
+     "insertSorted, from &amp;a-&gt;tracks.",
+     null,
+     null
+    ]
+   },
+   {
+    "id": "t2",
+    "title": "addTrack: the node, counted",
+    "instruction": "Make the node, check it, fill it, link it at <code>*trav</code>, count it in <code>a-&gt;trackCount</code>, and print <code>Added track &lt;trackNo&gt;: &lt;title&gt;</code>.",
+    "why": "trackCount is kept by hand, inside the if.",
+    "file": "main.c",
+    "scope": "addTrack",
+    "checks": [
+     {
+      "kind": "has",
+      "text": "temp = malloc(sizeof(trackNode));",
+      "alts": [
+       "temp = (TrackList)malloc(sizeof(trackNode));",
+       "temp = (trackNode*)malloc(sizeof(trackNode));",
+       "temp = malloc(sizeof(*temp));"
+      ]
+     },
+     {
+      "kind": "has",
+      "text": "if(temp != NULL){"
+     },
+     {
+      "kind": "has",
+      "text": "temp->track = newTrack;"
+     },
+     {
+      "kind": "has",
+      "text": "temp->next = *trav;",
+      "alts": []
+     },
+     {
+      "kind": "has",
+      "text": "*trav = temp;"
+     },
+     {
+      "kind": "has",
+      "text": "a->trackCount++;",
+      "alts": [
+       "++a->trackCount;",
+       "a->trackCount += 1;",
+       "a->trackCount = a->trackCount + 1;"
+      ]
+     },
+     {
+      "kind": "has",
+      "text": "printf(\"Added track %d: %s\\n\", newTrack.trackNo, newTrack.title);"
+     },
+     {
+      "kind": "mistake",
+      "text": "*trav = temp; temp->next = *trav;",
+      "say": "After <code>*trav = temp;</code>, <code>*trav</code> IS temp: the node points at itself. Point the node first."
+     },
+     {
+      "kind": "mistake",
+      "text": "sizeof(TrackList)",
+      "say": "<code>TrackList</code> is a pointer: room for an address. The node is <code>sizeof(trackNode)</code>."
+     },
+     {
+      "kind": "mistake",
+      "text": "temp->next = NULL;",
+      "say": "In a sorted insert <code>*trav</code> may lead to records that come after: NULL would cut them off. <code>temp-&gt;next = *trav;</code>."
+     },
+     {
+      "kind": "mistake",
+      "text": "} a->trackCount++;",
+      "say": "Count inside the if: only a record that was really added."
+     }
+    ],
+    "order": "after-previous",
+    "run": null,
+    "pass": "addTrack done.",
+    "hints": [
+     "Link, count, print.",
+     null,
+     null
+    ]
+   },
+   {
+    "id": "t3",
+    "title": "removeExplicit: the loop and the test",
+    "instruction": "Write <code>removeExplicit</code> as far as its test: declare <code>temp</code> and <code>trav</code>, loop over every link from <code>&amp;a-&gt;tracks</code> with no step, and test <code>isExplicit</code> against 1.",
+    "why": "The deleteAll shape: the body decides whether trav moves.",
+    "file": "main.c",
+    "scope": "removeExplicit",
+    "checks": [
+     {
+      "kind": "has",
+      "text": "for(trav = &a->tracks; *trav != NULL;){"
+     },
+     {
+      "kind": "has",
+      "text": "if((*trav)->track.isExplicit == 1){"
+     },
+     {
+      "kind": "mistake",
+      "text": "; trav != NULL",
+      "say": "trav is never NULL: it holds the address of some pointer. Ask whether that pointer is NULL: <code>*trav != NULL</code>."
+     },
+     {
+      "kind": "mistake",
+      "text": "(trav != NULL",
+      "say": "trav is never NULL: it holds the address of some pointer. Ask whether that pointer is NULL: <code>*trav != NULL</code>."
+     },
+     {
+      "kind": "mistake",
+      "text": "(trav = a->tracks;",
+      "say": "<code>a-&gt;tracks</code> is the first node. trav holds a pointer's ADDRESS: <code>&amp;a-&gt;tracks</code>."
+     },
+     {
+      "kind": "mistake",
+      "text": "(trav = &a;",
+      "say": "<code>&amp;a</code> is the address of the pointer to the struct, not a link of its list: <code>&amp;a-&gt;tracks</code>."
+     },
+     {
+      "kind": "not",
+      "text": "*trav != NULL; trav = &(*trav)->next)",
+      "say": "No step in the header: after a delete it would skip the node that slid into place. Step only in the else."
+     }
+    ],
+    "order": "after-previous",
+    "run": null,
+    "pass": "Checkpoint: the loop. Still incomplete: the delete and the else.",
+    "hints": [
+     "for(trav = &amp;a-&gt;tracks; *trav != NULL;){",
+     null,
+     null
+    ]
+   },
+   {
+    "id": "t4",
+    "title": "removeExplicit: delete, or step past",
+    "instruction": "Hold, unlink, print <code>Removed explicit track: &lt;title&gt;</code>, free, count down <code>a-&gt;trackCount</code>; else step past. Close the loop.",
+    "why": "Print through temp before free; after a delete trav stays, because <code>*trav</code> already holds the next one.",
+    "file": "main.c",
+    "scope": "removeExplicit",
+    "checks": [
+     {
+      "kind": "has",
+      "text": "temp = *trav;"
+     },
+     {
+      "kind": "has",
+      "text": "*trav = temp->next;",
+      "alts": [
+       "*trav = (*trav)->next;"
+      ]
+     },
+     {
+      "kind": "has",
+      "text": "printf(\"Removed explicit track: %s\\n\", temp->track.title);"
+     },
+     {
+      "kind": "has",
+      "text": "free(temp);"
+     },
+     {
+      "kind": "has",
+      "text": "a->trackCount--;",
+      "alts": [
+       "--a->trackCount;",
+       "a->trackCount -= 1;",
+       "a->trackCount = a->trackCount - 1;"
+      ]
+     },
+     {
+      "kind": "has",
+      "text": "}else{ trav = &(*trav)->next;"
+     },
+     {
+      "kind": "mistake",
+      "text": "free(temp); *trav = temp->next;",
+      "say": "After <code>free(temp)</code>, <code>temp-&gt;next</code> reads freed memory. Unlink first, free last."
+     },
+     {
+      "kind": "mistake",
+      "text": "free(*trav);",
+      "say": "After the unlink <code>*trav</code> leads to the NEXT node. The one to free is in <code>temp</code>."
+     },
+     {
+      "kind": "mistake",
+      "text": "free(temp); printf(",
+      "say": "After <code>free(temp)</code> the record is gone: print first, then free."
+     },
+     {
+      "kind": "mistake",
+      "text": "}else{ a->trackCount--;",
+      "say": "The else keeps the record: nothing to count down."
+     },
+     {
+      "kind": "not",
+      "text": "free(temp); trav = &(*trav)->next;",
+      "say": "After a delete <code>*trav</code> already holds the next node, unchecked. Step only in the <code>else</code>."
+     },
+     {
+      "kind": "not",
+      "text": "free(temp); } trav = &(*trav)->next;",
+      "say": "A step after the if runs after a delete too and skips a node. Put it in the <code>else</code>."
+     }
+    ],
+    "order": "after-previous",
+    "run": null,
+    "pass": "removeExplicit done.",
+    "hints": [
+     "temp = *trav; *trav = temp-&gt;next; printf(...); free(temp);",
+     null,
+     null
+    ]
+   }
+  ],
+  "taskSettings": {
+   "intro": "",
+   "runChecks": true,
+   "recheck": true,
+   "showAnswerAfter": 3
+  }
+ },
+ {
+  "id": "pg-093",
+  "n": 93,
+  "title": "Lv 093 · Rush 5: The hold shelf",
+  "name": "Rush 5: The hold shelf",
+  "world": 8,
+  "notes": "A library's hold shelf, sorted by bookID (holds.h). One hold per book: a second hold on\nthe same bookID is refused, whoever asks.\n\nplaceHold adds newHold. A bookID already held prints \"Error: Book <bookID> is already on hold.\";\nelse it prints \"Hold placed: <bookID> for <patron>\".\n\nThe twist: clearReady deletes every hold whose isReady is 1, printing\n\"Picked up: <bookID> by <patron>\", and RETURNS how many it deleted -- with one return, at the end.\n\nBoss rush: the function bodies are empty, as on the exam. The tasks are checkpoints -- each\nchecks a finished block, not a line -- with one hint each. The memory counter is on: every node\nyour delete takes out must be freed.",
+  "boss": true,
+  "memcount": true,
+  "write": [
+   "placeHold",
+   "clearReady"
+  ],
+  "header": "holds.h",
+  "reqs": null,
+  "files": [
+   {
+    "name": "main",
+    "ext": ".c",
+    "starterCode": "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n#include \"holds.h\"\n\n/* LEVEL NOTES -- Lv 093 -- Rush 5: The hold shelf\n   A library's hold shelf, sorted by bookID (holds.h). One hold per book: a second hold on\n   the same bookID is refused, whoever asks.\n\n   placeHold adds newHold. A bookID already held prints \"Error: Book <bookID> is already on hold.\";\n   else it prints \"Hold placed: <bookID> for <patron>\".\n\n   The twist: clearReady deletes every hold whose isReady is 1, printing\n   \"Picked up: <bookID> by <patron>\", and RETURNS how many it deleted -- with one return, at the end.\n\n   Boss rush: the function bodies are empty, as on the exam. The tasks are checkpoints -- each\n   checks a finished block, not a line -- with one hint each. The memory counter is on: every node\n   your delete takes out must be freed.\n*/\n\n/* The memory counter (read LEVEL NOTES): every malloc adds one node, every free takes one\n   away, and main prints what is left at the end. A node you forget to free shows up there. */\nstatic int nodesInMemory = 0;\nstatic void* countedMalloc(size_t n){ void* p = malloc(n); if(p != NULL){ nodesInMemory++; } return p; }\nstatic void countedFree(void* p){ if(p != NULL){ nodesInMemory--; } free(p); }\n#define malloc(n) countedMalloc(n)\n#define free(p) countedFree(p)\n\nint main(void) {\n    HoldList shelf = NULL;\n    int numCommands;\n    char command[10];\n    Hold tempHold;\n\n    if (scanf(\"%d\", &numCommands) == 1) {\n        for (int i = 0; i < numCommands; i++) {\n            scanf(\"%s\", command);\n\n            if (strcmp(command, \"HOLD\") == 0) {\n                scanf(\"%s %s %d\", tempHold.bookID, tempHold.patron, &tempHold.isReady);\n                placeHold(&shelf, tempHold);\n            }\n            else if (strcmp(command, \"PICKUP\") == 0) {\n                printf(\"Cleared: %d\\n\", clearReady(&shelf));\n            }\n        }\n    }\n\n    displayHolds(shelf);\n    printf(\"Nodes in memory: %d\\n\", nodesInMemory);\n    freeHolds(&shelf);\n    printf(\"Nodes still in memory: %d\\n\", nodesInMemory);\n    return 0;\n}\n\n/* ==========================================\n   --- STUDENT IMPLEMENTATION AREA ---\n   ========================================== */\n\nvoid placeHold(HoldList* h, Hold newHold) {\n\n}\n\nint clearReady(HoldList* h) {\n\n}\n\n/* ==========================================\n   --- PROVIDED FUNCTIONS ---\n   ========================================== */\n\nvoid displayHolds(HoldList h) {\n    HoldList trav;\n\n    printf(\"\\n--- HOLD SHELF ---\\n\");\n    if (h == NULL) {\n        printf(\"No holds.\\n\");\n    } else {\n        for (trav = h; trav != NULL; trav = trav->next) {\n            printf(\"[%s] %-15s - %s\\n\", trav->data.bookID, trav->data.patron,\n                   (trav->data.isReady == 1) ? \"Ready\" : \"Waiting\");\n        }\n    }\n}\n\nvoid freeHolds(HoldList* h) {\n    HoldList temp;\n\n    while(*h != NULL){\n        temp = *h;\n        *h = temp->next;\n        free(temp);\n    }\n}\n",
+    "code": "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n#include \"holds.h\"\n\n/* LEVEL NOTES -- Lv 093 -- Rush 5: The hold shelf\n   A library's hold shelf, sorted by bookID (holds.h). One hold per book: a second hold on\n   the same bookID is refused, whoever asks.\n\n   placeHold adds newHold. A bookID already held prints \"Error: Book <bookID> is already on hold.\";\n   else it prints \"Hold placed: <bookID> for <patron>\".\n\n   The twist: clearReady deletes every hold whose isReady is 1, printing\n   \"Picked up: <bookID> by <patron>\", and RETURNS how many it deleted -- with one return, at the end.\n\n   Boss rush: the function bodies are empty, as on the exam. The tasks are checkpoints -- each\n   checks a finished block, not a line -- with one hint each. The memory counter is on: every node\n   your delete takes out must be freed.\n*/\n\n/* The memory counter (read LEVEL NOTES): every malloc adds one node, every free takes one\n   away, and main prints what is left at the end. A node you forget to free shows up there. */\nstatic int nodesInMemory = 0;\nstatic void* countedMalloc(size_t n){ void* p = malloc(n); if(p != NULL){ nodesInMemory++; } return p; }\nstatic void countedFree(void* p){ if(p != NULL){ nodesInMemory--; } free(p); }\n#define malloc(n) countedMalloc(n)\n#define free(p) countedFree(p)\n\nint main(void) {\n    HoldList shelf = NULL;\n    int numCommands;\n    char command[10];\n    Hold tempHold;\n\n    if (scanf(\"%d\", &numCommands) == 1) {\n        for (int i = 0; i < numCommands; i++) {\n            scanf(\"%s\", command);\n\n            if (strcmp(command, \"HOLD\") == 0) {\n                scanf(\"%s %s %d\", tempHold.bookID, tempHold.patron, &tempHold.isReady);\n                placeHold(&shelf, tempHold);\n            }\n            else if (strcmp(command, \"PICKUP\") == 0) {\n                printf(\"Cleared: %d\\n\", clearReady(&shelf));\n            }\n        }\n    }\n\n    displayHolds(shelf);\n    printf(\"Nodes in memory: %d\\n\", nodesInMemory);\n    freeHolds(&shelf);\n    printf(\"Nodes still in memory: %d\\n\", nodesInMemory);\n    return 0;\n}\n\n/* ==========================================\n   --- STUDENT IMPLEMENTATION AREA ---\n   ========================================== */\n\nvoid placeHold(HoldList* h, Hold newHold) {\n\n    HoldList temp;\n    HoldList* trav;\n\n    for(trav = h; *trav != NULL && strcmp((*trav)->data.bookID, newHold.bookID) != 0; trav = &(*trav)->next){}\n    if(*trav != NULL){\n        printf(\"Error: Book %s is already on hold.\\n\", newHold.bookID);\n    }else{\n        for(trav = h; *trav != NULL && strcmp((*trav)->data.bookID, newHold.bookID) <= 0; trav = &(*trav)->next){}\n        temp = malloc(sizeof(holdNode));\n        if(temp != NULL){\n            temp->data = newHold;\n            temp->next = *trav;\n            *trav = temp;\n            printf(\"Hold placed: %s for %s\\n\", newHold.bookID, newHold.patron);\n        }\n    }\n}\n\nint clearReady(HoldList* h) {\n\n    HoldList temp;\n    HoldList* trav;\n    int cleared = 0;\n\n    for(trav = h; *trav != NULL;){\n        if((*trav)->data.isReady == 1){\n            temp = *trav;\n            *trav = temp->next;\n            printf(\"Picked up: %s by %s\\n\", temp->data.bookID, temp->data.patron);\n            free(temp);\n            cleared++;\n        }else{\n            trav = &(*trav)->next;\n        }\n    }\n    return cleared;\n}\n\n/* ==========================================\n   --- PROVIDED FUNCTIONS ---\n   ========================================== */\n\nvoid displayHolds(HoldList h) {\n    HoldList trav;\n\n    printf(\"\\n--- HOLD SHELF ---\\n\");\n    if (h == NULL) {\n        printf(\"No holds.\\n\");\n    } else {\n        for (trav = h; trav != NULL; trav = trav->next) {\n            printf(\"[%s] %-15s - %s\\n\", trav->data.bookID, trav->data.patron,\n                   (trav->data.isReady == 1) ? \"Ready\" : \"Waiting\");\n        }\n    }\n}\n\nvoid freeHolds(HoldList* h) {\n    HoldList temp;\n\n    while(*h != NULL){\n        temp = *h;\n        *h = temp->next;\n        free(temp);\n    }\n}\n"
+   },
+   {
+    "name": "holds",
+    "ext": ".h",
+    "starterCode": "#ifndef HOLDS_H\n#define HOLDS_H\n\ntypedef struct {\n    char bookID[9];\n    char patron[33];\n    int isReady; /* 1 if ready for pickup, 0 if not */\n} Hold;\n\ntypedef struct holdNode {\n    Hold data;\n    struct holdNode* next;\n} holdNode, *HoldList;\n\n/* --- PROTOTYPES --- */\nvoid displayHolds(HoldList h);\nvoid placeHold(HoldList* h, Hold newHold);\nint clearReady(HoldList* h);\nvoid freeHolds(HoldList* h);\n\n#endif\n",
+    "code": "#ifndef HOLDS_H\n#define HOLDS_H\n\ntypedef struct {\n    char bookID[9];\n    char patron[33];\n    int isReady; /* 1 if ready for pickup, 0 if not */\n} Hold;\n\ntypedef struct holdNode {\n    Hold data;\n    struct holdNode* next;\n} holdNode, *HoldList;\n\n/* --- PROTOTYPES --- */\nvoid displayHolds(HoldList h);\nvoid placeHold(HoldList* h, Hold newHold);\nint clearReady(HoldList* h);\nvoid freeHolds(HoldList* h);\n\n#endif\n"
+   }
+  ],
+  "tests": [
+   {
+    "name": "Test 1",
+    "stdin": "5\nHOLD B204 Ana 1\nHOLD B102 Ben 0\nHOLD B305 Cy 1\nHOLD B101 Dee 0\nPICKUP\n",
+    "expected": "Hold placed: B204 for Ana\nHold placed: B102 for Ben\nHold placed: B305 for Cy\nHold placed: B101 for Dee\nPicked up: B204 by Ana\nPicked up: B305 by Cy\nCleared: 2\n\n--- HOLD SHELF ---\n[B101] Dee             - Waiting\n[B102] Ben             - Waiting\nNodes in memory: 2\nNodes still in memory: 0"
+   },
+   {
+    "name": "Test 2",
+    "stdin": "3\nHOLD B500 Eve 0\nHOLD B500 Fay 1\nHOLD B501 Gil 0\n",
+    "expected": "Hold placed: B500 for Eve\nError: Book B500 is already on hold.\nHold placed: B501 for Gil\n\n--- HOLD SHELF ---\n[B500] Eve             - Waiting\n[B501] Gil             - Waiting\nNodes in memory: 2\nNodes still in memory: 0"
+   },
+   {
+    "name": "Test 3",
+    "stdin": "4\nHOLD X1 Hal 1\nHOLD X2 Ivy 1\nHOLD X3 Jo 1\nPICKUP\n",
+    "expected": "Hold placed: X1 for Hal\nHold placed: X2 for Ivy\nHold placed: X3 for Jo\nPicked up: X1 by Hal\nPicked up: X2 by Ivy\nPicked up: X3 by Jo\nCleared: 3\n\n--- HOLD SHELF ---\nNo holds.\nNodes in memory: 0\nNodes still in memory: 0"
+   },
+   {
+    "name": "Test 4",
+    "stdin": "3\nHOLD Y1 Kim 0\nHOLD Y2 Lee 0\nPICKUP\n",
+    "expected": "Hold placed: Y1 for Kim\nHold placed: Y2 for Lee\nCleared: 0\n\n--- HOLD SHELF ---\n[Y1] Kim             - Waiting\n[Y2] Lee             - Waiting\nNodes in memory: 2\nNodes still in memory: 0"
+   },
+   {
+    "name": "Test 5",
+    "stdin": "6\nHOLD Z1 Max 1\nPICKUP\nHOLD Z3 Ned 0\nHOLD Z2 Oli 1\nPICKUP\nHOLD Z4 Pat 1\n",
+    "expected": "Hold placed: Z1 for Max\nPicked up: Z1 by Max\nCleared: 1\nHold placed: Z3 for Ned\nHold placed: Z2 for Oli\nPicked up: Z2 by Oli\nCleared: 1\nHold placed: Z4 for Pat\n\n--- HOLD SHELF ---\n[Z3] Ned             - Waiting\n[Z4] Pat             - Ready\nNodes in memory: 2\nNodes still in memory: 0"
+   }
+  ],
+  "tasks": [
+   {
+    "id": "t1",
+    "title": "placeHold: the search and the decision",
+    "instruction": "Write <code>placeHold</code> up to its decision: declare <code>temp</code> and <code>trav</code>, search from <code>h</code> for a record with the same <code>bookID</code>; if found, print <code>Error: Book &lt;bookID&gt; is already on hold.</code>. Then open the <code>else</code>.",
+    "why": "The key is the book, not the patron: same bookID means taken.",
+    "file": "main.c",
+    "scope": "placeHold",
+    "checks": [
+     {
+      "kind": "has",
+      "text": "for(trav = h; *trav != NULL && strcmp((*trav)->data.bookID, newHold.bookID) != 0; trav = &(*trav)->next){}",
+      "alts": [
+       "for(trav = h; *trav != NULL && strcmp((*trav)->data.bookID, newHold.bookID) != 0; trav = &(*trav)->next);"
+      ]
+     },
+     {
+      "kind": "has",
+      "text": "if(*trav != NULL){"
+     },
+     {
+      "kind": "has",
+      "text": "printf(\"Error: Book %s is already on hold.\\n\", newHold.bookID);"
+     },
+     {
+      "kind": "has",
+      "text": "}else{"
+     },
+     {
+      "kind": "mistake",
+      "text": "; trav != NULL",
+      "say": "trav is never NULL: it holds the address of some pointer. Ask whether that pointer is NULL: <code>*trav != NULL</code>."
+     },
+     {
+      "kind": "mistake",
+      "text": "(trav != NULL",
+      "say": "trav is never NULL: it holds the address of some pointer. Ask whether that pointer is NULL: <code>*trav != NULL</code>."
+     },
+     {
+      "kind": "mistake",
+      "text": "trav = (*trav)->next",
+      "say": "<code>(*trav)-&gt;next</code> is a node pointer; trav holds the address of a POINTER: <code>&amp;(*trav)-&gt;next</code>."
+     },
+     {
+      "kind": "mistake",
+      "text": "(trav = &h;",
+      "say": "<code>h</code> is ALREADY the address of main's pointer: <code>trav = h;</code>."
+     },
+     {
+      "kind": "mistake",
+      "text": "(trav = *h;",
+      "say": "<code>*h</code> is the first node, not a link's address: <code>trav = h;</code>."
+     },
+     {
+      "kind": "mistake",
+      "text": "(*trav)->data.bookID != newHold.bookID",
+      "say": "<code>!=</code> on char arrays compares addresses: <code>strcmp(...) != 0</code>."
+     },
+     {
+      "kind": "not",
+      "text": "return;",
+      "say": "SESE: no early return. The insert goes in the <code>else</code>."
+     }
+    ],
+    "order": "after-previous",
+    "run": null,
+    "pass": "Checkpoint: the search and the decision. Still incomplete: the insert, in the else.",
+    "hints": [
+     "enqueueStudent's search, by bookID.",
+     null,
+     null
+    ]
+   },
+   {
+    "id": "t2",
+    "title": "placeHold: the sorted insert",
+    "instruction": "In the else: start trav from <code>h</code> again and walk past every bookID that sorts before or equals the new one, then make the node, link it at <code>*trav</code>, print <code>Hold placed: &lt;bookID&gt; for &lt;patron&gt;</code>, and close the else.",
+    "why": "Sorted by bookID: strcmp(...) &lt;= 0.",
+    "file": "main.c",
+    "scope": "placeHold",
+    "checks": [
+     {
+      "kind": "has",
+      "text": "for(trav = h; *trav != NULL && strcmp((*trav)->data.bookID, newHold.bookID) <= 0; trav = &(*trav)->next){}",
+      "alts": [
+       "for(trav = h; *trav != NULL && strcmp((*trav)->data.bookID, newHold.bookID) <= 0; trav = &(*trav)->next);",
+       "for(trav = h; *trav != NULL && strcmp((*trav)->data.bookID, newHold.bookID) < 0; trav = &(*trav)->next){}",
+       "for(trav = h; *trav != NULL && strcmp((*trav)->data.bookID, newHold.bookID) < 0; trav = &(*trav)->next);"
+      ]
+     },
+     {
+      "kind": "has",
+      "text": "temp = malloc(sizeof(holdNode));",
+      "alts": [
+       "temp = (HoldList)malloc(sizeof(holdNode));",
+       "temp = (holdNode*)malloc(sizeof(holdNode));",
+       "temp = malloc(sizeof(*temp));"
+      ]
+     },
+     {
+      "kind": "has",
+      "text": "if(temp != NULL){"
+     },
+     {
+      "kind": "has",
+      "text": "temp->data = newHold;"
+     },
+     {
+      "kind": "has",
+      "text": "temp->next = *trav;",
+      "alts": []
+     },
+     {
+      "kind": "has",
+      "text": "*trav = temp;"
+     },
+     {
+      "kind": "has",
+      "text": "printf(\"Hold placed: %s for %s\\n\", newHold.bookID, newHold.patron);"
+     },
+     {
+      "kind": "mistake",
+      "text": "trav = (*trav)->next",
+      "say": "<code>(*trav)-&gt;next</code> is a node pointer; trav holds the address of a POINTER: <code>&amp;(*trav)-&gt;next</code>."
+     },
+     {
+      "kind": "mistake",
+      "text": "*trav = temp; temp->next = *trav;",
+      "say": "After <code>*trav = temp;</code>, <code>*trav</code> IS temp: the node points at itself. Point the node first."
+     },
+     {
+      "kind": "mistake",
+      "text": "sizeof(HoldList)",
+      "say": "<code>HoldList</code> is a pointer: room for an address. The node is <code>sizeof(holdNode)</code>."
+     },
+     {
+      "kind": "mistake",
+      "text": "temp->next = NULL;",
+      "say": "In a sorted insert <code>*trav</code> may lead to records that come after: NULL would cut them off. <code>temp-&gt;next = *trav;</code>."
+     }
+    ],
+    "order": "after-previous",
+    "run": null,
+    "pass": "placeHold done.",
+    "hints": [
+     "enqueueStudent's Steps 4-6, by bookID.",
+     null,
+     null
+    ]
+   },
+   {
+    "id": "t3",
+    "title": "clearReady: the loop and the test",
+    "instruction": "Write <code>clearReady</code> as far as its test: declare <code>temp</code> and <code>trav</code> and <code>cleared</code> (starting at 0), loop over every link from <code>h</code> with no step, and test <code>isReady</code> against 1.",
+    "why": "The deleteAll shape: the body decides whether trav moves.",
+    "file": "main.c",
+    "scope": "clearReady",
+    "checks": [
+     {
+      "kind": "has",
+      "text": "for(trav = h; *trav != NULL;){"
+     },
+     {
+      "kind": "has",
+      "text": "if((*trav)->data.isReady == 1){"
+     },
+     {
+      "kind": "mistake",
+      "text": "; trav != NULL",
+      "say": "trav is never NULL: it holds the address of some pointer. Ask whether that pointer is NULL: <code>*trav != NULL</code>."
+     },
+     {
+      "kind": "mistake",
+      "text": "(trav != NULL",
+      "say": "trav is never NULL: it holds the address of some pointer. Ask whether that pointer is NULL: <code>*trav != NULL</code>."
+     },
+     {
+      "kind": "mistake",
+      "text": "(trav = &h;",
+      "say": "<code>h</code> is ALREADY the address of main's pointer: <code>trav = h;</code>."
+     },
+     {
+      "kind": "mistake",
+      "text": "(trav = *h;",
+      "say": "<code>*h</code> is the first node, not a link's address: <code>trav = h;</code>."
+     },
+     {
+      "kind": "not",
+      "text": "*trav != NULL; trav = &(*trav)->next)",
+      "say": "No step in the header: after a delete it would skip the node that slid into place. Step only in the else."
+     }
+    ],
+    "order": "after-previous",
+    "run": null,
+    "pass": "Checkpoint: the loop. Still incomplete: the delete and the else.",
+    "hints": [
+     "for(trav = h; *trav != NULL;){",
+     null,
+     null
+    ]
+   },
+   {
+    "id": "t4",
+    "title": "clearReady: delete, or step past",
+    "instruction": "Hold, unlink, print <code>Picked up: &lt;bookID&gt; by &lt;patron&gt;</code>, free, count it in <code>cleared</code>; else step past. Close the loop, and return <code>cleared</code> once, at the end.",
+    "why": "Print through temp before free; after a delete trav stays, because <code>*trav</code> already holds the next one.",
+    "file": "main.c",
+    "scope": "clearReady",
+    "checks": [
+     {
+      "kind": "has",
+      "text": "temp = *trav;"
+     },
+     {
+      "kind": "has",
+      "text": "*trav = temp->next;",
+      "alts": [
+       "*trav = (*trav)->next;"
+      ]
+     },
+     {
+      "kind": "has",
+      "text": "printf(\"Picked up: %s by %s\\n\", temp->data.bookID, temp->data.patron);"
+     },
+     {
+      "kind": "has",
+      "text": "free(temp);"
+     },
+     {
+      "kind": "has",
+      "text": "cleared++;",
+      "alts": [
+       "++cleared;",
+       "cleared += 1;",
+       "cleared = cleared + 1;"
+      ]
+     },
+     {
+      "kind": "has",
+      "text": "}else{ trav = &(*trav)->next;"
+     },
+     {
+      "kind": "has",
+      "text": "return cleared;"
+     },
+     {
+      "kind": "mistake",
+      "text": "free(temp); *trav = temp->next;",
+      "say": "After <code>free(temp)</code>, <code>temp-&gt;next</code> reads freed memory. Unlink first, free last."
+     },
+     {
+      "kind": "mistake",
+      "text": "free(*trav);",
+      "say": "After the unlink <code>*trav</code> leads to the NEXT node. The one to free is in <code>temp</code>."
+     },
+     {
+      "kind": "mistake",
+      "text": "free(temp); printf(",
+      "say": "After <code>free(temp)</code> the record is gone: print first, then free."
+     },
+     {
+      "kind": "not",
+      "text": "free(temp); trav = &(*trav)->next;",
+      "say": "After a delete <code>*trav</code> already holds the next node, unchecked. Step only in the <code>else</code>."
+     },
+     {
+      "kind": "not",
+      "text": "free(temp); } trav = &(*trav)->next;",
+      "say": "A step after the if runs after a delete too and skips a node. Put it in the <code>else</code>."
+     }
+    ],
+    "order": "after-previous",
+    "run": null,
+    "pass": "clearReady done.",
+    "hints": [
+     "temp = *trav; *trav = temp-&gt;next; printf(...); free(temp);",
+     null,
+     null
+    ]
+   }
+  ],
+  "taskSettings": {
+   "intro": "",
+   "runChecks": true,
+   "recheck": true,
+   "showAnswerAfter": 3
+  }
+ },
+ {
+  "id": "pg-094",
+  "n": 94,
+  "title": "Lv 094 · Rush 6: The course",
+  "name": "Rush 6: The course",
+  "world": 8,
+  "notes": "Both exam items in one (course.h): the waitlist's insert -- a duplicate check, then a sorted\ninsert by studID -- on a list that lives INSIDE a Course, with enrolled kept by hand.\n\nenroll adds newStud. A studID already in the course prints\n\"Error: <studID> is already enrolled in <courseCode>.\"; else it prints\n\"Enrolled: <name> in <courseCode>\" and counts them.\n\ndropUnpaid deletes every student whose hasPaid is 0, printing \"Dropped: <name> (Unpaid)\", and\nkeeps enrolled right.\n\nBoss rush: the function bodies are empty, as on the exam. The tasks are checkpoints -- each\nchecks a finished block, not a line -- with one hint each. The memory counter is on: every node\nyour delete takes out must be freed.",
+  "boss": true,
+  "memcount": true,
+  "write": [
+   "enroll",
+   "dropUnpaid"
+  ],
+  "header": "course.h",
+  "reqs": null,
+  "files": [
+   {
+    "name": "main",
+    "ext": ".c",
+    "starterCode": "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n#include \"course.h\"\n\n/* LEVEL NOTES -- Lv 094 -- Rush 6: The course\n   Both exam items in one (course.h): the waitlist's insert -- a duplicate check, then a sorted\n   insert by studID -- on a list that lives INSIDE a Course, with enrolled kept by hand.\n\n   enroll adds newStud. A studID already in the course prints\n   \"Error: <studID> is already enrolled in <courseCode>.\"; else it prints\n   \"Enrolled: <name> in <courseCode>\" and counts them.\n\n   dropUnpaid deletes every student whose hasPaid is 0, printing \"Dropped: <name> (Unpaid)\", and\n   keeps enrolled right.\n\n   Boss rush: the function bodies are empty, as on the exam. The tasks are checkpoints -- each\n   checks a finished block, not a line -- with one hint each. The memory counter is on: every node\n   your delete takes out must be freed.\n*/\n\n/* The memory counter (read LEVEL NOTES): every malloc adds one node, every free takes one\n   away, and main prints what is left at the end. A node you forget to free shows up there. */\nstatic int nodesInMemory = 0;\nstatic void* countedMalloc(size_t n){ void* p = malloc(n); if(p != NULL){ nodesInMemory++; } return p; }\nstatic void countedFree(void* p){ if(p != NULL){ nodesInMemory--; } free(p); }\n#define malloc(n) countedMalloc(n)\n#define free(p) countedFree(p)\n\nint main(void) {\n    Course cs = {\n        .courseCode = \"CS102\",\n        .title = \"Data_Structures\",\n        .roster = NULL,\n        .enrolled = 0\n    };\n    int numCommands;\n    char command[10];\n    Student tempStud;\n\n    if (scanf(\"%d\", &numCommands) == 1) {\n        for (int i = 0; i < numCommands; i++) {\n            scanf(\"%s\", command);\n\n            if (strcmp(command, \"ENROLL\") == 0) {\n                scanf(\"%s %s %d\", tempStud.studID, tempStud.name, &tempStud.hasPaid);\n                enroll(&cs, tempStud);\n            }\n            else if (strcmp(command, \"DROP\") == 0) {\n                dropUnpaid(&cs);\n            }\n        }\n    }\n\n    displayCourse(cs);\n    printf(\"Nodes in memory: %d\\n\", nodesInMemory);\n    freeEnrolled(&cs);\n    printf(\"Nodes still in memory: %d\\n\", nodesInMemory);\n    return 0;\n}\n\n/* ==========================================\n   --- STUDENT IMPLEMENTATION AREA ---\n   ========================================== */\n\nvoid enroll(Course* c, Student newStud) {\n\n}\n\nvoid dropUnpaid(Course* c) {\n\n}\n\n/* ==========================================\n   --- PROVIDED FUNCTIONS ---\n   ========================================== */\n\nvoid displayCourse(Course c) {\n    EnrollList trav;\n\n    printf(\"\\n--- %s: %s ---\\n\", c.courseCode, c.title);\n    printf(\"Enrolled: %d\\n\", c.enrolled);\n    if (c.roster == NULL) {\n        printf(\"[No students]\\n\");\n    } else {\n        for (trav = c.roster; trav != NULL; trav = trav->next) {\n            printf(\"[%s] %s\\n\", trav->data.studID, trav->data.name);\n        }\n    }\n}\n\nvoid freeEnrolled(Course* c) {\n    EnrollList temp;\n\n    while(c->roster != NULL){\n        temp = c->roster;\n        c->roster = temp->next;\n        free(temp);\n    }\n    c->enrolled = 0;\n}\n",
+    "code": "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n#include \"course.h\"\n\n/* LEVEL NOTES -- Lv 094 -- Rush 6: The course\n   Both exam items in one (course.h): the waitlist's insert -- a duplicate check, then a sorted\n   insert by studID -- on a list that lives INSIDE a Course, with enrolled kept by hand.\n\n   enroll adds newStud. A studID already in the course prints\n   \"Error: <studID> is already enrolled in <courseCode>.\"; else it prints\n   \"Enrolled: <name> in <courseCode>\" and counts them.\n\n   dropUnpaid deletes every student whose hasPaid is 0, printing \"Dropped: <name> (Unpaid)\", and\n   keeps enrolled right.\n\n   Boss rush: the function bodies are empty, as on the exam. The tasks are checkpoints -- each\n   checks a finished block, not a line -- with one hint each. The memory counter is on: every node\n   your delete takes out must be freed.\n*/\n\n/* The memory counter (read LEVEL NOTES): every malloc adds one node, every free takes one\n   away, and main prints what is left at the end. A node you forget to free shows up there. */\nstatic int nodesInMemory = 0;\nstatic void* countedMalloc(size_t n){ void* p = malloc(n); if(p != NULL){ nodesInMemory++; } return p; }\nstatic void countedFree(void* p){ if(p != NULL){ nodesInMemory--; } free(p); }\n#define malloc(n) countedMalloc(n)\n#define free(p) countedFree(p)\n\nint main(void) {\n    Course cs = {\n        .courseCode = \"CS102\",\n        .title = \"Data_Structures\",\n        .roster = NULL,\n        .enrolled = 0\n    };\n    int numCommands;\n    char command[10];\n    Student tempStud;\n\n    if (scanf(\"%d\", &numCommands) == 1) {\n        for (int i = 0; i < numCommands; i++) {\n            scanf(\"%s\", command);\n\n            if (strcmp(command, \"ENROLL\") == 0) {\n                scanf(\"%s %s %d\", tempStud.studID, tempStud.name, &tempStud.hasPaid);\n                enroll(&cs, tempStud);\n            }\n            else if (strcmp(command, \"DROP\") == 0) {\n                dropUnpaid(&cs);\n            }\n        }\n    }\n\n    displayCourse(cs);\n    printf(\"Nodes in memory: %d\\n\", nodesInMemory);\n    freeEnrolled(&cs);\n    printf(\"Nodes still in memory: %d\\n\", nodesInMemory);\n    return 0;\n}\n\n/* ==========================================\n   --- STUDENT IMPLEMENTATION AREA ---\n   ========================================== */\n\nvoid enroll(Course* c, Student newStud) {\n\n    EnrollList temp;\n    EnrollList* trav;\n\n    for(trav = &c->roster; *trav != NULL && strcmp((*trav)->data.studID, newStud.studID) != 0; trav = &(*trav)->next){}\n    if(*trav != NULL){\n        printf(\"Error: %s is already enrolled in %s.\\n\", newStud.studID, c->courseCode);\n    }else{\n        for(trav = &c->roster; *trav != NULL && strcmp((*trav)->data.studID, newStud.studID) <= 0; trav = &(*trav)->next){}\n        temp = malloc(sizeof(enrollNode));\n        if(temp != NULL){\n            temp->data = newStud;\n            temp->next = *trav;\n            *trav = temp;\n            c->enrolled++;\n            printf(\"Enrolled: %s in %s\\n\", newStud.name, c->courseCode);\n        }\n    }\n}\n\nvoid dropUnpaid(Course* c) {\n\n    EnrollList temp;\n    EnrollList* trav;\n\n    for(trav = &c->roster; *trav != NULL;){\n        if((*trav)->data.hasPaid == 0){\n            temp = *trav;\n            *trav = temp->next;\n            printf(\"Dropped: %s (Unpaid)\\n\", temp->data.name);\n            free(temp);\n            c->enrolled--;\n        }else{\n            trav = &(*trav)->next;\n        }\n    }\n}\n\n/* ==========================================\n   --- PROVIDED FUNCTIONS ---\n   ========================================== */\n\nvoid displayCourse(Course c) {\n    EnrollList trav;\n\n    printf(\"\\n--- %s: %s ---\\n\", c.courseCode, c.title);\n    printf(\"Enrolled: %d\\n\", c.enrolled);\n    if (c.roster == NULL) {\n        printf(\"[No students]\\n\");\n    } else {\n        for (trav = c.roster; trav != NULL; trav = trav->next) {\n            printf(\"[%s] %s\\n\", trav->data.studID, trav->data.name);\n        }\n    }\n}\n\nvoid freeEnrolled(Course* c) {\n    EnrollList temp;\n\n    while(c->roster != NULL){\n        temp = c->roster;\n        c->roster = temp->next;\n        free(temp);\n    }\n    c->enrolled = 0;\n}\n"
+   },
+   {
+    "name": "course",
+    "ext": ".h",
+    "starterCode": "#ifndef COURSE_H\n#define COURSE_H\n\ntypedef struct {\n    char studID[9];\n    char name[33];\n    int hasPaid; /* 1 if paid, 0 if unpaid */\n} Student;\n\ntypedef struct enrollNode {\n    Student data;\n    struct enrollNode* next;\n} enrollNode, *EnrollList;\n\ntypedef struct {\n    char courseCode[9];\n    char title[33];\n    EnrollList roster;   /* the list inside the course */\n    int enrolled;        /* kept by hand */\n} Course;\n\n/* --- PROTOTYPES --- */\nvoid displayCourse(Course c);\nvoid enroll(Course* c, Student newStud);\nvoid dropUnpaid(Course* c);\nvoid freeEnrolled(Course* c);\n\n#endif\n",
+    "code": "#ifndef COURSE_H\n#define COURSE_H\n\ntypedef struct {\n    char studID[9];\n    char name[33];\n    int hasPaid; /* 1 if paid, 0 if unpaid */\n} Student;\n\ntypedef struct enrollNode {\n    Student data;\n    struct enrollNode* next;\n} enrollNode, *EnrollList;\n\ntypedef struct {\n    char courseCode[9];\n    char title[33];\n    EnrollList roster;   /* the list inside the course */\n    int enrolled;        /* kept by hand */\n} Course;\n\n/* --- PROTOTYPES --- */\nvoid displayCourse(Course c);\nvoid enroll(Course* c, Student newStud);\nvoid dropUnpaid(Course* c);\nvoid freeEnrolled(Course* c);\n\n#endif\n"
+   }
+  ],
+  "tests": [
+   {
+    "name": "Test 1",
+    "stdin": "5\nENROLL 2402 Bea 0\nENROLL 2404 Dom 1\nENROLL 2401 Al 1\nENROLL 2403 Cy 0\nDROP\n",
+    "expected": "Enrolled: Bea in CS102\nEnrolled: Dom in CS102\nEnrolled: Al in CS102\nEnrolled: Cy in CS102\nDropped: Bea (Unpaid)\nDropped: Cy (Unpaid)\n\n--- CS102: Data_Structures ---\nEnrolled: 2\n[2401] Al\n[2404] Dom\nNodes in memory: 2\nNodes still in memory: 0"
+   },
+   {
+    "name": "Test 2",
+    "stdin": "3\nENROLL 2500 Eve 1\nENROLL 2500 Eve 1\nENROLL 2501 Finn 1\n",
+    "expected": "Enrolled: Eve in CS102\nError: 2500 is already enrolled in CS102.\nEnrolled: Finn in CS102\n\n--- CS102: Data_Structures ---\nEnrolled: 2\n[2500] Eve\n[2501] Finn\nNodes in memory: 2\nNodes still in memory: 0"
+   },
+   {
+    "name": "Test 3",
+    "stdin": "4\nENROLL 1 Gus 0\nENROLL 2 Hal 0\nENROLL 3 Ivy 0\nDROP\n",
+    "expected": "Enrolled: Gus in CS102\nEnrolled: Hal in CS102\nEnrolled: Ivy in CS102\nDropped: Gus (Unpaid)\nDropped: Hal (Unpaid)\nDropped: Ivy (Unpaid)\n\n--- CS102: Data_Structures ---\nEnrolled: 0\n[No students]\nNodes in memory: 0\nNodes still in memory: 0"
+   },
+   {
+    "name": "Test 4",
+    "stdin": "4\nENROLL 9 Jo 1\nENROLL 7 Kim 1\nENROLL 8 Lee 1\nDROP\n",
+    "expected": "Enrolled: Jo in CS102\nEnrolled: Kim in CS102\nEnrolled: Lee in CS102\n\n--- CS102: Data_Structures ---\nEnrolled: 3\n[7] Kim\n[8] Lee\n[9] Jo\nNodes in memory: 3\nNodes still in memory: 0"
+   },
+   {
+    "name": "Test 5",
+    "stdin": "6\nENROLL 51 Max 0\nDROP\nENROLL 52 Ned 1\nENROLL 53 Oli 0\nDROP\nENROLL 54 Pat 1\n",
+    "expected": "Enrolled: Max in CS102\nDropped: Max (Unpaid)\nEnrolled: Ned in CS102\nEnrolled: Oli in CS102\nDropped: Oli (Unpaid)\nEnrolled: Pat in CS102\n\n--- CS102: Data_Structures ---\nEnrolled: 2\n[52] Ned\n[54] Pat\nNodes in memory: 2\nNodes still in memory: 0"
+   }
+  ],
+  "tasks": [
+   {
+    "id": "t1",
+    "title": "enroll: the search and the decision",
+    "instruction": "Write <code>enroll</code> up to its decision: declare <code>temp</code> and <code>trav</code>, search from <code>&amp;c-&gt;roster</code> for a record with the same <code>studID</code>; if found, print <code>Error: &lt;studID&gt; is already enrolled in &lt;courseCode&gt;.</code>. Then open the <code>else</code>.",
+    "why": "Both walks start at <code>&amp;c-&gt;roster</code>: the list's first pointer is in the course.",
+    "file": "main.c",
+    "scope": "enroll",
+    "checks": [
+     {
+      "kind": "has",
+      "text": "for(trav = &c->roster; *trav != NULL && strcmp((*trav)->data.studID, newStud.studID) != 0; trav = &(*trav)->next){}",
+      "alts": [
+       "for(trav = &c->roster; *trav != NULL && strcmp((*trav)->data.studID, newStud.studID) != 0; trav = &(*trav)->next);"
+      ]
+     },
+     {
+      "kind": "has",
+      "text": "if(*trav != NULL){"
+     },
+     {
+      "kind": "has",
+      "text": "printf(\"Error: %s is already enrolled in %s.\\n\", newStud.studID, c->courseCode);"
+     },
+     {
+      "kind": "has",
+      "text": "}else{"
+     },
+     {
+      "kind": "mistake",
+      "text": "; trav != NULL",
+      "say": "trav is never NULL: it holds the address of some pointer. Ask whether that pointer is NULL: <code>*trav != NULL</code>."
+     },
+     {
+      "kind": "mistake",
+      "text": "(trav != NULL",
+      "say": "trav is never NULL: it holds the address of some pointer. Ask whether that pointer is NULL: <code>*trav != NULL</code>."
+     },
+     {
+      "kind": "mistake",
+      "text": "trav = (*trav)->next",
+      "say": "<code>(*trav)-&gt;next</code> is a node pointer; trav holds the address of a POINTER: <code>&amp;(*trav)-&gt;next</code>."
+     },
+     {
+      "kind": "mistake",
+      "text": "(trav = c->roster;",
+      "say": "<code>c-&gt;roster</code> is the first node. trav holds a pointer's ADDRESS: <code>&amp;c-&gt;roster</code>."
+     },
+     {
+      "kind": "mistake",
+      "text": "(trav = &c;",
+      "say": "<code>&amp;c</code> is the address of the pointer to the struct, not a link of its list: <code>&amp;c-&gt;roster</code>."
+     },
+     {
+      "kind": "mistake",
+      "text": "(*trav)->data.studID != newStud.studID",
+      "say": "<code>!=</code> on char arrays compares addresses: <code>strcmp(...) != 0</code>."
+     },
+     {
+      "kind": "not",
+      "text": "return;",
+      "say": "SESE: no early return. The insert goes in the <code>else</code>."
+     }
+    ],
+    "order": "after-previous",
+    "run": null,
+    "pass": "Checkpoint: the search and the decision. Still incomplete: the insert, in the else.",
+    "hints": [
+     "enqueueStudent, from &amp;c-&gt;roster.",
+     null,
+     null
+    ]
+   },
+   {
+    "id": "t2",
+    "title": "enroll: the sorted insert",
+    "instruction": "In the else: start trav from <code>&amp;c-&gt;roster</code> again and walk past every studID that sorts before or equals the new one, then make the node, link it at <code>*trav</code>, count it in <code>c-&gt;enrolled</code>, print <code>Enrolled: &lt;name&gt; in &lt;courseCode&gt;</code>, and close the else.",
+    "why": "The sorted walk, starting inside the struct.",
+    "file": "main.c",
+    "scope": "enroll",
+    "checks": [
+     {
+      "kind": "has",
+      "text": "for(trav = &c->roster; *trav != NULL && strcmp((*trav)->data.studID, newStud.studID) <= 0; trav = &(*trav)->next){}",
+      "alts": [
+       "for(trav = &c->roster; *trav != NULL && strcmp((*trav)->data.studID, newStud.studID) <= 0; trav = &(*trav)->next);",
+       "for(trav = &c->roster; *trav != NULL && strcmp((*trav)->data.studID, newStud.studID) < 0; trav = &(*trav)->next){}",
+       "for(trav = &c->roster; *trav != NULL && strcmp((*trav)->data.studID, newStud.studID) < 0; trav = &(*trav)->next);"
+      ]
+     },
+     {
+      "kind": "has",
+      "text": "temp = malloc(sizeof(enrollNode));",
+      "alts": [
+       "temp = (EnrollList)malloc(sizeof(enrollNode));",
+       "temp = (enrollNode*)malloc(sizeof(enrollNode));",
+       "temp = malloc(sizeof(*temp));"
+      ]
+     },
+     {
+      "kind": "has",
+      "text": "if(temp != NULL){"
+     },
+     {
+      "kind": "has",
+      "text": "temp->data = newStud;"
+     },
+     {
+      "kind": "has",
+      "text": "temp->next = *trav;",
+      "alts": []
+     },
+     {
+      "kind": "has",
+      "text": "*trav = temp;"
+     },
+     {
+      "kind": "has",
+      "text": "c->enrolled++;",
+      "alts": [
+       "++c->enrolled;",
+       "c->enrolled += 1;",
+       "c->enrolled = c->enrolled + 1;"
+      ]
+     },
+     {
+      "kind": "has",
+      "text": "printf(\"Enrolled: %s in %s\\n\", newStud.name, c->courseCode);"
+     },
+     {
+      "kind": "mistake",
+      "text": "trav = (*trav)->next",
+      "say": "<code>(*trav)-&gt;next</code> is a node pointer; trav holds the address of a POINTER: <code>&amp;(*trav)-&gt;next</code>."
+     },
+     {
+      "kind": "mistake",
+      "text": "*trav = temp; temp->next = *trav;",
+      "say": "After <code>*trav = temp;</code>, <code>*trav</code> IS temp: the node points at itself. Point the node first."
+     },
+     {
+      "kind": "mistake",
+      "text": "sizeof(EnrollList)",
+      "say": "<code>EnrollList</code> is a pointer: room for an address. The node is <code>sizeof(enrollNode)</code>."
+     },
+     {
+      "kind": "mistake",
+      "text": "temp->next = NULL;",
+      "say": "In a sorted insert <code>*trav</code> may lead to records that come after: NULL would cut them off. <code>temp-&gt;next = *trav;</code>."
+     },
+     {
+      "kind": "mistake",
+      "text": "} c->enrolled++;",
+      "say": "Count inside the if: only a record that was really added."
+     }
+    ],
+    "order": "after-previous",
+    "run": null,
+    "pass": "enroll done.",
+    "hints": [
+     "Then count it, as addComment.",
+     null,
+     null
+    ]
+   },
+   {
+    "id": "t3",
+    "title": "dropUnpaid: the loop and the test",
+    "instruction": "Write <code>dropUnpaid</code> as far as its test: declare <code>temp</code> and <code>trav</code>, loop over every link from <code>&amp;c-&gt;roster</code> with no step, and test <code>hasPaid</code> against 0.",
+    "why": "The deleteAll shape: the body decides whether trav moves.",
+    "file": "main.c",
+    "scope": "dropUnpaid",
+    "checks": [
+     {
+      "kind": "has",
+      "text": "for(trav = &c->roster; *trav != NULL;){"
+     },
+     {
+      "kind": "has",
+      "text": "if((*trav)->data.hasPaid == 0){"
+     },
+     {
+      "kind": "mistake",
+      "text": "; trav != NULL",
+      "say": "trav is never NULL: it holds the address of some pointer. Ask whether that pointer is NULL: <code>*trav != NULL</code>."
+     },
+     {
+      "kind": "mistake",
+      "text": "(trav != NULL",
+      "say": "trav is never NULL: it holds the address of some pointer. Ask whether that pointer is NULL: <code>*trav != NULL</code>."
+     },
+     {
+      "kind": "mistake",
+      "text": "(trav = c->roster;",
+      "say": "<code>c-&gt;roster</code> is the first node. trav holds a pointer's ADDRESS: <code>&amp;c-&gt;roster</code>."
+     },
+     {
+      "kind": "mistake",
+      "text": "(trav = &c;",
+      "say": "<code>&amp;c</code> is the address of the pointer to the struct, not a link of its list: <code>&amp;c-&gt;roster</code>."
+     },
+     {
+      "kind": "not",
+      "text": "*trav != NULL; trav = &(*trav)->next)",
+      "say": "No step in the header: after a delete it would skip the node that slid into place. Step only in the else."
+     }
+    ],
+    "order": "after-previous",
+    "run": null,
+    "pass": "Checkpoint: the loop. Still incomplete: the delete and the else.",
+    "hints": [
+     "for(trav = &amp;c-&gt;roster; *trav != NULL;){",
+     null,
+     null
+    ]
+   },
+   {
+    "id": "t4",
+    "title": "dropUnpaid: delete, or step past",
+    "instruction": "Hold, unlink, print <code>Dropped: &lt;name&gt; (Unpaid)</code>, free, count down <code>c-&gt;enrolled</code>; else step past. Close the loop.",
+    "why": "Print through temp before free; after a delete trav stays, because <code>*trav</code> already holds the next one.",
+    "file": "main.c",
+    "scope": "dropUnpaid",
+    "checks": [
+     {
+      "kind": "has",
+      "text": "temp = *trav;"
+     },
+     {
+      "kind": "has",
+      "text": "*trav = temp->next;",
+      "alts": [
+       "*trav = (*trav)->next;"
+      ]
+     },
+     {
+      "kind": "has",
+      "text": "printf(\"Dropped: %s (Unpaid)\\n\", temp->data.name);"
+     },
+     {
+      "kind": "has",
+      "text": "free(temp);"
+     },
+     {
+      "kind": "has",
+      "text": "c->enrolled--;",
+      "alts": [
+       "--c->enrolled;",
+       "c->enrolled -= 1;",
+       "c->enrolled = c->enrolled - 1;"
+      ]
+     },
+     {
+      "kind": "has",
+      "text": "}else{ trav = &(*trav)->next;"
+     },
+     {
+      "kind": "mistake",
+      "text": "free(temp); *trav = temp->next;",
+      "say": "After <code>free(temp)</code>, <code>temp-&gt;next</code> reads freed memory. Unlink first, free last."
+     },
+     {
+      "kind": "mistake",
+      "text": "free(*trav);",
+      "say": "After the unlink <code>*trav</code> leads to the NEXT node. The one to free is in <code>temp</code>."
+     },
+     {
+      "kind": "mistake",
+      "text": "free(temp); printf(",
+      "say": "After <code>free(temp)</code> the record is gone: print first, then free."
+     },
+     {
+      "kind": "mistake",
+      "text": "}else{ c->enrolled--;",
+      "say": "The else keeps the record: nothing to count down."
+     },
+     {
+      "kind": "not",
+      "text": "free(temp); trav = &(*trav)->next;",
+      "say": "After a delete <code>*trav</code> already holds the next node, unchecked. Step only in the <code>else</code>."
+     },
+     {
+      "kind": "not",
+      "text": "free(temp); } trav = &(*trav)->next;",
+      "say": "A step after the if runs after a delete too and skips a node. Put it in the <code>else</code>."
+     }
+    ],
+    "order": "after-previous",
+    "run": null,
+    "pass": "dropUnpaid done.",
+    "hints": [
+     "temp = *trav; *trav = temp-&gt;next; printf(...); free(temp);",
+     null,
+     null
+    ]
+   }
+  ],
+  "taskSettings": {
+   "intro": "",
+   "runChecks": true,
+   "recheck": true,
+   "showAnswerAfter": 3
+  }
+ },
+ {
+  "id": "pg-095",
+  "n": 95,
+  "title": "Lv 095 · Rush 7: The inventory",
+  "name": "Rush 7: The inventory",
+  "world": 8,
+  "notes": "A shop's inventory, sorted by code (inventory.h). The twist: a code that is already there\nis not an error -- it is a restock. The search's \"found\" branch changes the record it found.\n\nrestock: if an item with newItem's code is there, add newItem.qty to its qty and print\n\"Restocked: <name> now <qty>\"; else add newItem in code order and print \"New item: <name>\".\n\nremoveEmpty deletes every item whose qty is 0, printing \"Removed: <name> (out of stock)\".\n(sell, given, lowers a qty and never below 0.)\n\nBoss rush: the function bodies are empty, as on the exam. The tasks are checkpoints -- each\nchecks a finished block, not a line -- with one hint each. The memory counter is on: every node\nyour delete takes out must be freed.",
+  "boss": true,
+  "memcount": true,
+  "write": [
+   "restock",
+   "removeEmpty"
+  ],
+  "header": "inventory.h",
+  "reqs": null,
+  "files": [
+   {
+    "name": "main",
+    "ext": ".c",
+    "starterCode": "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n#include \"inventory.h\"\n\n/* LEVEL NOTES -- Lv 095 -- Rush 7: The inventory\n   A shop's inventory, sorted by code (inventory.h). The twist: a code that is already there\n   is not an error -- it is a restock. The search's \"found\" branch changes the record it found.\n\n   restock: if an item with newItem's code is there, add newItem.qty to its qty and print\n   \"Restocked: <name> now <qty>\"; else add newItem in code order and print \"New item: <name>\".\n\n   removeEmpty deletes every item whose qty is 0, printing \"Removed: <name> (out of stock)\".\n   (sell, given, lowers a qty and never below 0.)\n\n   Boss rush: the function bodies are empty, as on the exam. The tasks are checkpoints -- each\n   checks a finished block, not a line -- with one hint each. The memory counter is on: every node\n   your delete takes out must be freed.\n*/\n\n/* The memory counter (read LEVEL NOTES): every malloc adds one node, every free takes one\n   away, and main prints what is left at the end. A node you forget to free shows up there. */\nstatic int nodesInMemory = 0;\nstatic void* countedMalloc(size_t n){ void* p = malloc(n); if(p != NULL){ nodesInMemory++; } return p; }\nstatic void countedFree(void* p){ if(p != NULL){ nodesInMemory--; } free(p); }\n#define malloc(n) countedMalloc(n)\n#define free(p) countedFree(p)\n\nint main(void) {\n    Inventory store = NULL;\n    int numCommands;\n    char command[10];\n    Item tempItem;\n    char code[9];\n    int n;\n\n    if (scanf(\"%d\", &numCommands) == 1) {\n        for (int i = 0; i < numCommands; i++) {\n            scanf(\"%s\", command);\n\n            if (strcmp(command, \"STOCK\") == 0) {\n                scanf(\"%s %s %d\", tempItem.code, tempItem.name, &tempItem.qty);\n                restock(&store, tempItem);\n            }\n            else if (strcmp(command, \"SELL\") == 0) {\n                scanf(\"%s %d\", code, &n);\n                sell(store, code, n);\n            }\n            else if (strcmp(command, \"CLEAN\") == 0) {\n                removeEmpty(&store);\n            }\n        }\n    }\n\n    displayInventory(store);\n    printf(\"Nodes in memory: %d\\n\", nodesInMemory);\n    freeInventory(&store);\n    printf(\"Nodes still in memory: %d\\n\", nodesInMemory);\n    return 0;\n}\n\n/* ==========================================\n   --- STUDENT IMPLEMENTATION AREA ---\n   ========================================== */\n\nvoid restock(Inventory* inv, Item newItem) {\n\n}\n\nvoid removeEmpty(Inventory* inv) {\n\n}\n\n/* ==========================================\n   --- PROVIDED FUNCTIONS ---\n   ========================================== */\n\nvoid displayInventory(Inventory inv) {\n    Inventory trav;\n\n    printf(\"\\n--- INVENTORY ---\\n\");\n    if (inv == NULL) {\n        printf(\"Nothing in stock.\\n\");\n    } else {\n        for (trav = inv; trav != NULL; trav = trav->next) {\n            printf(\"[%s] %-15s x%d\\n\", trav->data.code, trav->data.name, trav->data.qty);\n        }\n    }\n}\n\nvoid sell(Inventory inv, char code[], int n) {\n    /*Changes a record, not a link: a plain walker is enough.*/\n    Inventory trav;\n\n    for(trav = inv; trav != NULL && strcmp(trav->data.code, code) != 0; trav = trav->next){}\n    if(trav != NULL){\n        trav->data.qty = (trav->data.qty > n) ? trav->data.qty - n : 0;\n        printf(\"Sold: %s, %d left\\n\", trav->data.name, trav->data.qty);\n    }\n}\n\nvoid freeInventory(Inventory* inv) {\n    Inventory temp;\n\n    while(*inv != NULL){\n        temp = *inv;\n        *inv = temp->next;\n        free(temp);\n    }\n}\n",
+    "code": "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n#include \"inventory.h\"\n\n/* LEVEL NOTES -- Lv 095 -- Rush 7: The inventory\n   A shop's inventory, sorted by code (inventory.h). The twist: a code that is already there\n   is not an error -- it is a restock. The search's \"found\" branch changes the record it found.\n\n   restock: if an item with newItem's code is there, add newItem.qty to its qty and print\n   \"Restocked: <name> now <qty>\"; else add newItem in code order and print \"New item: <name>\".\n\n   removeEmpty deletes every item whose qty is 0, printing \"Removed: <name> (out of stock)\".\n   (sell, given, lowers a qty and never below 0.)\n\n   Boss rush: the function bodies are empty, as on the exam. The tasks are checkpoints -- each\n   checks a finished block, not a line -- with one hint each. The memory counter is on: every node\n   your delete takes out must be freed.\n*/\n\n/* The memory counter (read LEVEL NOTES): every malloc adds one node, every free takes one\n   away, and main prints what is left at the end. A node you forget to free shows up there. */\nstatic int nodesInMemory = 0;\nstatic void* countedMalloc(size_t n){ void* p = malloc(n); if(p != NULL){ nodesInMemory++; } return p; }\nstatic void countedFree(void* p){ if(p != NULL){ nodesInMemory--; } free(p); }\n#define malloc(n) countedMalloc(n)\n#define free(p) countedFree(p)\n\nint main(void) {\n    Inventory store = NULL;\n    int numCommands;\n    char command[10];\n    Item tempItem;\n    char code[9];\n    int n;\n\n    if (scanf(\"%d\", &numCommands) == 1) {\n        for (int i = 0; i < numCommands; i++) {\n            scanf(\"%s\", command);\n\n            if (strcmp(command, \"STOCK\") == 0) {\n                scanf(\"%s %s %d\", tempItem.code, tempItem.name, &tempItem.qty);\n                restock(&store, tempItem);\n            }\n            else if (strcmp(command, \"SELL\") == 0) {\n                scanf(\"%s %d\", code, &n);\n                sell(store, code, n);\n            }\n            else if (strcmp(command, \"CLEAN\") == 0) {\n                removeEmpty(&store);\n            }\n        }\n    }\n\n    displayInventory(store);\n    printf(\"Nodes in memory: %d\\n\", nodesInMemory);\n    freeInventory(&store);\n    printf(\"Nodes still in memory: %d\\n\", nodesInMemory);\n    return 0;\n}\n\n/* ==========================================\n   --- STUDENT IMPLEMENTATION AREA ---\n   ========================================== */\n\nvoid restock(Inventory* inv, Item newItem) {\n\n    Inventory temp;\n    Inventory* trav;\n\n    for(trav = inv; *trav != NULL && strcmp((*trav)->data.code, newItem.code) != 0; trav = &(*trav)->next){}\n    if(*trav != NULL){\n        (*trav)->data.qty += newItem.qty;\n        printf(\"Restocked: %s now %d\\n\", (*trav)->data.name, (*trav)->data.qty);\n    }else{\n        for(trav = inv; *trav != NULL && strcmp((*trav)->data.code, newItem.code) <= 0; trav = &(*trav)->next){}\n        temp = malloc(sizeof(itemNode));\n        if(temp != NULL){\n            temp->data = newItem;\n            temp->next = *trav;\n            *trav = temp;\n            printf(\"New item: %s\\n\", newItem.name);\n        }\n    }\n}\n\nvoid removeEmpty(Inventory* inv) {\n\n    Inventory temp;\n    Inventory* trav;\n\n    for(trav = inv; *trav != NULL;){\n        if((*trav)->data.qty == 0){\n            temp = *trav;\n            *trav = temp->next;\n            printf(\"Removed: %s (out of stock)\\n\", temp->data.name);\n            free(temp);\n        }else{\n            trav = &(*trav)->next;\n        }\n    }\n}\n\n/* ==========================================\n   --- PROVIDED FUNCTIONS ---\n   ========================================== */\n\nvoid displayInventory(Inventory inv) {\n    Inventory trav;\n\n    printf(\"\\n--- INVENTORY ---\\n\");\n    if (inv == NULL) {\n        printf(\"Nothing in stock.\\n\");\n    } else {\n        for (trav = inv; trav != NULL; trav = trav->next) {\n            printf(\"[%s] %-15s x%d\\n\", trav->data.code, trav->data.name, trav->data.qty);\n        }\n    }\n}\n\nvoid sell(Inventory inv, char code[], int n) {\n    /*Changes a record, not a link: a plain walker is enough.*/\n    Inventory trav;\n\n    for(trav = inv; trav != NULL && strcmp(trav->data.code, code) != 0; trav = trav->next){}\n    if(trav != NULL){\n        trav->data.qty = (trav->data.qty > n) ? trav->data.qty - n : 0;\n        printf(\"Sold: %s, %d left\\n\", trav->data.name, trav->data.qty);\n    }\n}\n\nvoid freeInventory(Inventory* inv) {\n    Inventory temp;\n\n    while(*inv != NULL){\n        temp = *inv;\n        *inv = temp->next;\n        free(temp);\n    }\n}\n"
+   },
+   {
+    "name": "inventory",
+    "ext": ".h",
+    "starterCode": "#ifndef INVENTORY_H\n#define INVENTORY_H\n\ntypedef struct {\n    char code[9];\n    char name[33];\n    int qty;\n} Item;\n\ntypedef struct itemNode {\n    Item data;\n    struct itemNode* next;\n} itemNode, *Inventory;\n\n/* --- PROTOTYPES --- */\nvoid displayInventory(Inventory inv);\nvoid restock(Inventory* inv, Item newItem);\nvoid removeEmpty(Inventory* inv);\nvoid sell(Inventory inv, char code[], int n);\nvoid freeInventory(Inventory* inv);\n\n#endif\n",
+    "code": "#ifndef INVENTORY_H\n#define INVENTORY_H\n\ntypedef struct {\n    char code[9];\n    char name[33];\n    int qty;\n} Item;\n\ntypedef struct itemNode {\n    Item data;\n    struct itemNode* next;\n} itemNode, *Inventory;\n\n/* --- PROTOTYPES --- */\nvoid displayInventory(Inventory inv);\nvoid restock(Inventory* inv, Item newItem);\nvoid removeEmpty(Inventory* inv);\nvoid sell(Inventory inv, char code[], int n);\nvoid freeInventory(Inventory* inv);\n\n#endif\n"
+   }
+  ],
+  "tests": [
+   {
+    "name": "Test 1",
+    "stdin": "6\nSTOCK C03 Cable 5\nSTOCK A01 Adapter 2\nSTOCK B02 Battery 0\nSTOCK A01 Adapter 3\nSELL C03 5\nCLEAN\n",
+    "expected": "New item: Cable\nNew item: Adapter\nNew item: Battery\nRestocked: Adapter now 5\nSold: Cable, 0 left\nRemoved: Battery (out of stock)\nRemoved: Cable (out of stock)\n\n--- INVENTORY ---\n[A01] Adapter         x5\nNodes in memory: 1\nNodes still in memory: 0"
+   },
+   {
+    "name": "Test 2",
+    "stdin": "3\nSTOCK K1 Key 1\nSELL K1 1\nCLEAN\n",
+    "expected": "New item: Key\nSold: Key, 0 left\nRemoved: Key (out of stock)\n\n--- INVENTORY ---\nNothing in stock.\nNodes in memory: 0\nNodes still in memory: 0"
+   },
+   {
+    "name": "Test 3",
+    "stdin": "4\nSTOCK M2 Mouse 4\nSTOCK M1 Mat 0\nSTOCK M2 Mouse 6\nCLEAN\n",
+    "expected": "New item: Mouse\nNew item: Mat\nRestocked: Mouse now 10\nRemoved: Mat (out of stock)\n\n--- INVENTORY ---\n[M2] Mouse           x10\nNodes in memory: 1\nNodes still in memory: 0"
+   },
+   {
+    "name": "Test 4",
+    "stdin": "2\nSTOCK P1 Pen 0\nSTOCK P2 Pad 0\n",
+    "expected": "New item: Pen\nNew item: Pad\n\n--- INVENTORY ---\n[P1] Pen             x0\n[P2] Pad             x0\nNodes in memory: 2\nNodes still in memory: 0"
+   },
+   {
+    "name": "Test 5",
+    "stdin": "5\nSTOCK Q1 Quill 1\nCLEAN\nSELL Q1 3\nSTOCK Q0 Qtip 2\nCLEAN\n",
+    "expected": "New item: Quill\nSold: Quill, 0 left\nNew item: Qtip\nRemoved: Quill (out of stock)\n\n--- INVENTORY ---\n[Q0] Qtip            x2\nNodes in memory: 1\nNodes still in memory: 0"
+   }
+  ],
+  "tasks": [
+   {
+    "id": "t1",
+    "title": "restock: the search and the decision",
+    "instruction": "Write <code>restock</code> up to its decision: declare <code>temp</code> and <code>trav</code>, search from <code>inv</code> for a record with the same <code>code</code>; if found, add <code>newItem.qty</code> to the qty of the item found and print <code>Restocked: &lt;name&gt; now &lt;qty&gt;</code>. Then open the <code>else</code>.",
+    "why": "Found: trav stops on the link to that item, so <code>(*trav)-&gt;data</code> IS the item to restock.",
+    "file": "main.c",
+    "scope": "restock",
+    "checks": [
+     {
+      "kind": "has",
+      "text": "for(trav = inv; *trav != NULL && strcmp((*trav)->data.code, newItem.code) != 0; trav = &(*trav)->next){}",
+      "alts": [
+       "for(trav = inv; *trav != NULL && strcmp((*trav)->data.code, newItem.code) != 0; trav = &(*trav)->next);"
+      ]
+     },
+     {
+      "kind": "has",
+      "text": "if(*trav != NULL){"
+     },
+     {
+      "kind": "has",
+      "text": "(*trav)->data.qty += newItem.qty;",
+      "alts": [
+       "(*trav)->data.qty = (*trav)->data.qty + newItem.qty;"
+      ]
+     },
+     {
+      "kind": "has",
+      "text": "printf(\"Restocked: %s now %d\\n\", (*trav)->data.name, (*trav)->data.qty);"
+     },
+     {
+      "kind": "has",
+      "text": "}else{"
+     },
+     {
+      "kind": "mistake",
+      "text": "; trav != NULL",
+      "say": "trav is never NULL: it holds the address of some pointer. Ask whether that pointer is NULL: <code>*trav != NULL</code>."
+     },
+     {
+      "kind": "mistake",
+      "text": "(trav != NULL",
+      "say": "trav is never NULL: it holds the address of some pointer. Ask whether that pointer is NULL: <code>*trav != NULL</code>."
+     },
+     {
+      "kind": "mistake",
+      "text": "trav = (*trav)->next",
+      "say": "<code>(*trav)-&gt;next</code> is a node pointer; trav holds the address of a POINTER: <code>&amp;(*trav)-&gt;next</code>."
+     },
+     {
+      "kind": "mistake",
+      "text": "(trav = &inv;",
+      "say": "<code>inv</code> is ALREADY the address of main's pointer: <code>trav = inv;</code>."
+     },
+     {
+      "kind": "mistake",
+      "text": "(trav = *inv;",
+      "say": "<code>*inv</code> is the first node, not a link's address: <code>trav = inv;</code>."
+     },
+     {
+      "kind": "mistake",
+      "text": "(*trav)->data.code != newItem.code",
+      "say": "<code>!=</code> on char arrays compares addresses: <code>strcmp(...) != 0</code>."
+     },
+     {
+      "kind": "not",
+      "text": "return;",
+      "say": "SESE: no early return. The insert goes in the <code>else</code>."
+     }
+    ],
+    "order": "after-previous",
+    "run": null,
+    "pass": "Checkpoint: the search and the decision. Still incomplete: the insert, in the else.",
+    "hints": [
+     "The search, then (*trav)-&gt;data.qty += ...",
+     null,
+     null
+    ]
+   },
+   {
+    "id": "t2",
+    "title": "restock: the sorted insert",
+    "instruction": "In the else: start trav from <code>inv</code> again and walk past every code that sorts before or equals the new one, then make the node, link it at <code>*trav</code>, print <code>New item: &lt;name&gt;</code>, and close the else.",
+    "why": "Sorted by code: strcmp(...) &lt;= 0.",
+    "file": "main.c",
+    "scope": "restock",
+    "checks": [
+     {
+      "kind": "has",
+      "text": "for(trav = inv; *trav != NULL && strcmp((*trav)->data.code, newItem.code) <= 0; trav = &(*trav)->next){}",
+      "alts": [
+       "for(trav = inv; *trav != NULL && strcmp((*trav)->data.code, newItem.code) <= 0; trav = &(*trav)->next);",
+       "for(trav = inv; *trav != NULL && strcmp((*trav)->data.code, newItem.code) < 0; trav = &(*trav)->next){}",
+       "for(trav = inv; *trav != NULL && strcmp((*trav)->data.code, newItem.code) < 0; trav = &(*trav)->next);"
+      ]
+     },
+     {
+      "kind": "has",
+      "text": "temp = malloc(sizeof(itemNode));",
+      "alts": [
+       "temp = (Inventory)malloc(sizeof(itemNode));",
+       "temp = (itemNode*)malloc(sizeof(itemNode));",
+       "temp = malloc(sizeof(*temp));"
+      ]
+     },
+     {
+      "kind": "has",
+      "text": "if(temp != NULL){"
+     },
+     {
+      "kind": "has",
+      "text": "temp->data = newItem;"
+     },
+     {
+      "kind": "has",
+      "text": "temp->next = *trav;",
+      "alts": []
+     },
+     {
+      "kind": "has",
+      "text": "*trav = temp;"
+     },
+     {
+      "kind": "has",
+      "text": "printf(\"New item: %s\\n\", newItem.name);"
+     },
+     {
+      "kind": "mistake",
+      "text": "trav = (*trav)->next",
+      "say": "<code>(*trav)-&gt;next</code> is a node pointer; trav holds the address of a POINTER: <code>&amp;(*trav)-&gt;next</code>."
+     },
+     {
+      "kind": "mistake",
+      "text": "*trav = temp; temp->next = *trav;",
+      "say": "After <code>*trav = temp;</code>, <code>*trav</code> IS temp: the node points at itself. Point the node first."
+     },
+     {
+      "kind": "mistake",
+      "text": "sizeof(Inventory)",
+      "say": "<code>Inventory</code> is a pointer: room for an address. The node is <code>sizeof(itemNode)</code>."
+     },
+     {
+      "kind": "mistake",
+      "text": "temp->next = NULL;",
+      "say": "In a sorted insert <code>*trav</code> may lead to records that come after: NULL would cut them off. <code>temp-&gt;next = *trav;</code>."
+     }
+    ],
+    "order": "after-previous",
+    "run": null,
+    "pass": "restock done.",
+    "hints": [
+     "The sorted insert, by code.",
+     null,
+     null
+    ]
+   },
+   {
+    "id": "t3",
+    "title": "removeEmpty: the loop and the test",
+    "instruction": "Write <code>removeEmpty</code> as far as its test: declare <code>temp</code> and <code>trav</code>, loop over every link from <code>inv</code> with no step, and test <code>qty</code> against 0.",
+    "why": "The deleteAll shape: the body decides whether trav moves.",
+    "file": "main.c",
+    "scope": "removeEmpty",
+    "checks": [
+     {
+      "kind": "has",
+      "text": "for(trav = inv; *trav != NULL;){"
+     },
+     {
+      "kind": "has",
+      "text": "if((*trav)->data.qty == 0){"
+     },
+     {
+      "kind": "mistake",
+      "text": "; trav != NULL",
+      "say": "trav is never NULL: it holds the address of some pointer. Ask whether that pointer is NULL: <code>*trav != NULL</code>."
+     },
+     {
+      "kind": "mistake",
+      "text": "(trav != NULL",
+      "say": "trav is never NULL: it holds the address of some pointer. Ask whether that pointer is NULL: <code>*trav != NULL</code>."
+     },
+     {
+      "kind": "mistake",
+      "text": "(trav = &inv;",
+      "say": "<code>inv</code> is ALREADY the address of main's pointer: <code>trav = inv;</code>."
+     },
+     {
+      "kind": "mistake",
+      "text": "(trav = *inv;",
+      "say": "<code>*inv</code> is the first node, not a link's address: <code>trav = inv;</code>."
+     },
+     {
+      "kind": "not",
+      "text": "*trav != NULL; trav = &(*trav)->next)",
+      "say": "No step in the header: after a delete it would skip the node that slid into place. Step only in the else."
+     }
+    ],
+    "order": "after-previous",
+    "run": null,
+    "pass": "Checkpoint: the loop. Still incomplete: the delete and the else.",
+    "hints": [
+     "for(trav = inv; *trav != NULL;){",
+     null,
+     null
+    ]
+   },
+   {
+    "id": "t4",
+    "title": "removeEmpty: delete, or step past",
+    "instruction": "Hold, unlink, print <code>Removed: &lt;name&gt; (out of stock)</code>, free; else step past. Close the loop.",
+    "why": "Print through temp before free; after a delete trav stays, because <code>*trav</code> already holds the next one.",
+    "file": "main.c",
+    "scope": "removeEmpty",
+    "checks": [
+     {
+      "kind": "has",
+      "text": "temp = *trav;"
+     },
+     {
+      "kind": "has",
+      "text": "*trav = temp->next;",
+      "alts": [
+       "*trav = (*trav)->next;"
+      ]
+     },
+     {
+      "kind": "has",
+      "text": "printf(\"Removed: %s (out of stock)\\n\", temp->data.name);"
+     },
+     {
+      "kind": "has",
+      "text": "free(temp);"
+     },
+     {
+      "kind": "has",
+      "text": "}else{ trav = &(*trav)->next;"
+     },
+     {
+      "kind": "mistake",
+      "text": "free(temp); *trav = temp->next;",
+      "say": "After <code>free(temp)</code>, <code>temp-&gt;next</code> reads freed memory. Unlink first, free last."
+     },
+     {
+      "kind": "mistake",
+      "text": "free(*trav);",
+      "say": "After the unlink <code>*trav</code> leads to the NEXT node. The one to free is in <code>temp</code>."
+     },
+     {
+      "kind": "mistake",
+      "text": "free(temp); printf(",
+      "say": "After <code>free(temp)</code> the record is gone: print first, then free."
+     },
+     {
+      "kind": "not",
+      "text": "free(temp); trav = &(*trav)->next;",
+      "say": "After a delete <code>*trav</code> already holds the next node, unchecked. Step only in the <code>else</code>."
+     },
+     {
+      "kind": "not",
+      "text": "free(temp); } trav = &(*trav)->next;",
+      "say": "A step after the if runs after a delete too and skips a node. Put it in the <code>else</code>."
+     }
+    ],
+    "order": "after-previous",
+    "run": null,
+    "pass": "removeEmpty done.",
+    "hints": [
+     "temp = *trav; *trav = temp-&gt;next; printf(...); free(temp);",
+     null,
+     null
+    ]
+   }
+  ],
+  "taskSettings": {
+   "intro": "",
+   "runChecks": true,
+   "recheck": true,
+   "showAnswerAfter": 3
+  }
+ },
+ {
+  "id": "pg-096",
+  "n": 96,
+  "title": "Lv 096 · Rush 8: The bracket",
+  "name": "Rush 8: The bracket",
+  "world": 8,
+  "notes": "The last rehearsal (bracket.h): a list INSIDE a Bracket with teamCount kept by hand, a\nduplicate check by teamID, and a sort by seed -- an int, ties in order of arrival.\n\nregisterTeam adds newTeam. A teamID already registered prints\n\"Error: Team <teamID> is already registered.\"; else it prints\n\"Registered: <name> (seed <seed>)\" and counts the team.\n\ndisqualify deletes every team whose isDisqualified is 1, printing \"Disqualified: <name>\", and\nkeeps teamCount right.\n\nBoss rush: the function bodies are empty, as on the exam. The tasks are checkpoints -- each\nchecks a finished block, not a line -- with one hint each. The memory counter is on: every node\nyour delete takes out must be freed.",
+  "boss": true,
+  "memcount": true,
+  "write": [
+   "registerTeam",
+   "disqualify"
+  ],
+  "header": "bracket.h",
+  "reqs": null,
+  "files": [
+   {
+    "name": "main",
+    "ext": ".c",
+    "starterCode": "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n#include \"bracket.h\"\n\n/* LEVEL NOTES -- Lv 096 -- Rush 8: The bracket\n   The last rehearsal (bracket.h): a list INSIDE a Bracket with teamCount kept by hand, a\n   duplicate check by teamID, and a sort by seed -- an int, ties in order of arrival.\n\n   registerTeam adds newTeam. A teamID already registered prints\n   \"Error: Team <teamID> is already registered.\"; else it prints\n   \"Registered: <name> (seed <seed>)\" and counts the team.\n\n   disqualify deletes every team whose isDisqualified is 1, printing \"Disqualified: <name>\", and\n   keeps teamCount right.\n\n   Boss rush: the function bodies are empty, as on the exam. The tasks are checkpoints -- each\n   checks a finished block, not a line -- with one hint each. The memory counter is on: every node\n   your delete takes out must be freed.\n*/\n\n/* The memory counter (read LEVEL NOTES): every malloc adds one node, every free takes one\n   away, and main prints what is left at the end. A node you forget to free shows up there. */\nstatic int nodesInMemory = 0;\nstatic void* countedMalloc(size_t n){ void* p = malloc(n); if(p != NULL){ nodesInMemory++; } return p; }\nstatic void countedFree(void* p){ if(p != NULL){ nodesInMemory--; } free(p); }\n#define malloc(n) countedMalloc(n)\n#define free(p) countedFree(p)\n\nint main(void) {\n    Bracket cup = {\n        .eventName = \"Spring_Cup\",\n        .teams = NULL,\n        .teamCount = 0\n    };\n    int numCommands;\n    char command[10];\n    Team tempTeam;\n\n    if (scanf(\"%d\", &numCommands) == 1) {\n        for (int i = 0; i < numCommands; i++) {\n            scanf(\"%s\", command);\n\n            if (strcmp(command, \"REG\") == 0) {\n                scanf(\"%s %s %d %d\", tempTeam.teamID, tempTeam.name, &tempTeam.seed, &tempTeam.isDisqualified);\n                registerTeam(&cup, tempTeam);\n            }\n            else if (strcmp(command, \"DQ\") == 0) {\n                disqualify(&cup);\n            }\n        }\n    }\n\n    displayBracket(cup);\n    printf(\"Nodes in memory: %d\\n\", nodesInMemory);\n    freeTeams(&cup);\n    printf(\"Nodes still in memory: %d\\n\", nodesInMemory);\n    return 0;\n}\n\n/* ==========================================\n   --- STUDENT IMPLEMENTATION AREA ---\n   ========================================== */\n\nvoid registerTeam(Bracket* b, Team newTeam) {\n\n}\n\nvoid disqualify(Bracket* b) {\n\n}\n\n/* ==========================================\n   --- PROVIDED FUNCTIONS ---\n   ========================================== */\n\nvoid displayBracket(Bracket b) {\n    TeamList trav;\n\n    printf(\"\\n--- %s ---\\n\", b.eventName);\n    printf(\"Teams: %d\\n\", b.teamCount);\n    if (b.teams == NULL) {\n        printf(\"[No teams]\\n\");\n    } else {\n        for (trav = b.teams; trav != NULL; trav = trav->next) {\n            printf(\"#%d %s (%s)\\n\", trav->data.seed, trav->data.name, trav->data.teamID);\n        }\n    }\n}\n\nvoid freeTeams(Bracket* b) {\n    TeamList temp;\n\n    while(b->teams != NULL){\n        temp = b->teams;\n        b->teams = temp->next;\n        free(temp);\n    }\n    b->teamCount = 0;\n}\n",
+    "code": "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n#include \"bracket.h\"\n\n/* LEVEL NOTES -- Lv 096 -- Rush 8: The bracket\n   The last rehearsal (bracket.h): a list INSIDE a Bracket with teamCount kept by hand, a\n   duplicate check by teamID, and a sort by seed -- an int, ties in order of arrival.\n\n   registerTeam adds newTeam. A teamID already registered prints\n   \"Error: Team <teamID> is already registered.\"; else it prints\n   \"Registered: <name> (seed <seed>)\" and counts the team.\n\n   disqualify deletes every team whose isDisqualified is 1, printing \"Disqualified: <name>\", and\n   keeps teamCount right.\n\n   Boss rush: the function bodies are empty, as on the exam. The tasks are checkpoints -- each\n   checks a finished block, not a line -- with one hint each. The memory counter is on: every node\n   your delete takes out must be freed.\n*/\n\n/* The memory counter (read LEVEL NOTES): every malloc adds one node, every free takes one\n   away, and main prints what is left at the end. A node you forget to free shows up there. */\nstatic int nodesInMemory = 0;\nstatic void* countedMalloc(size_t n){ void* p = malloc(n); if(p != NULL){ nodesInMemory++; } return p; }\nstatic void countedFree(void* p){ if(p != NULL){ nodesInMemory--; } free(p); }\n#define malloc(n) countedMalloc(n)\n#define free(p) countedFree(p)\n\nint main(void) {\n    Bracket cup = {\n        .eventName = \"Spring_Cup\",\n        .teams = NULL,\n        .teamCount = 0\n    };\n    int numCommands;\n    char command[10];\n    Team tempTeam;\n\n    if (scanf(\"%d\", &numCommands) == 1) {\n        for (int i = 0; i < numCommands; i++) {\n            scanf(\"%s\", command);\n\n            if (strcmp(command, \"REG\") == 0) {\n                scanf(\"%s %s %d %d\", tempTeam.teamID, tempTeam.name, &tempTeam.seed, &tempTeam.isDisqualified);\n                registerTeam(&cup, tempTeam);\n            }\n            else if (strcmp(command, \"DQ\") == 0) {\n                disqualify(&cup);\n            }\n        }\n    }\n\n    displayBracket(cup);\n    printf(\"Nodes in memory: %d\\n\", nodesInMemory);\n    freeTeams(&cup);\n    printf(\"Nodes still in memory: %d\\n\", nodesInMemory);\n    return 0;\n}\n\n/* ==========================================\n   --- STUDENT IMPLEMENTATION AREA ---\n   ========================================== */\n\nvoid registerTeam(Bracket* b, Team newTeam) {\n\n    TeamList temp;\n    TeamList* trav;\n\n    for(trav = &b->teams; *trav != NULL && strcmp((*trav)->data.teamID, newTeam.teamID) != 0; trav = &(*trav)->next){}\n    if(*trav != NULL){\n        printf(\"Error: Team %s is already registered.\\n\", newTeam.teamID);\n    }else{\n        for(trav = &b->teams; *trav != NULL && (*trav)->data.seed <= newTeam.seed; trav = &(*trav)->next){}\n        temp = malloc(sizeof(teamNode));\n        if(temp != NULL){\n            temp->data = newTeam;\n            temp->next = *trav;\n            *trav = temp;\n            b->teamCount++;\n            printf(\"Registered: %s (seed %d)\\n\", newTeam.name, newTeam.seed);\n        }\n    }\n}\n\nvoid disqualify(Bracket* b) {\n\n    TeamList temp;\n    TeamList* trav;\n\n    for(trav = &b->teams; *trav != NULL;){\n        if((*trav)->data.isDisqualified == 1){\n            temp = *trav;\n            *trav = temp->next;\n            printf(\"Disqualified: %s\\n\", temp->data.name);\n            free(temp);\n            b->teamCount--;\n        }else{\n            trav = &(*trav)->next;\n        }\n    }\n}\n\n/* ==========================================\n   --- PROVIDED FUNCTIONS ---\n   ========================================== */\n\nvoid displayBracket(Bracket b) {\n    TeamList trav;\n\n    printf(\"\\n--- %s ---\\n\", b.eventName);\n    printf(\"Teams: %d\\n\", b.teamCount);\n    if (b.teams == NULL) {\n        printf(\"[No teams]\\n\");\n    } else {\n        for (trav = b.teams; trav != NULL; trav = trav->next) {\n            printf(\"#%d %s (%s)\\n\", trav->data.seed, trav->data.name, trav->data.teamID);\n        }\n    }\n}\n\nvoid freeTeams(Bracket* b) {\n    TeamList temp;\n\n    while(b->teams != NULL){\n        temp = b->teams;\n        b->teams = temp->next;\n        free(temp);\n    }\n    b->teamCount = 0;\n}\n"
+   },
+   {
+    "name": "bracket",
+    "ext": ".h",
+    "starterCode": "#ifndef BRACKET_H\n#define BRACKET_H\n\ntypedef struct {\n    char teamID[9];\n    char name[33];\n    int seed;            /* 1 = top seed */\n    int isDisqualified;  /* 1 if disqualified, 0 if not */\n} Team;\n\ntypedef struct teamNode {\n    Team data;\n    struct teamNode* next;\n} teamNode, *TeamList;\n\ntypedef struct {\n    char eventName[33];\n    TeamList teams;   /* the list inside the bracket */\n    int teamCount;    /* kept by hand */\n} Bracket;\n\n/* --- PROTOTYPES --- */\nvoid displayBracket(Bracket b);\nvoid registerTeam(Bracket* b, Team newTeam);\nvoid disqualify(Bracket* b);\nvoid freeTeams(Bracket* b);\n\n#endif\n",
+    "code": "#ifndef BRACKET_H\n#define BRACKET_H\n\ntypedef struct {\n    char teamID[9];\n    char name[33];\n    int seed;            /* 1 = top seed */\n    int isDisqualified;  /* 1 if disqualified, 0 if not */\n} Team;\n\ntypedef struct teamNode {\n    Team data;\n    struct teamNode* next;\n} teamNode, *TeamList;\n\ntypedef struct {\n    char eventName[33];\n    TeamList teams;   /* the list inside the bracket */\n    int teamCount;    /* kept by hand */\n} Bracket;\n\n/* --- PROTOTYPES --- */\nvoid displayBracket(Bracket b);\nvoid registerTeam(Bracket* b, Team newTeam);\nvoid disqualify(Bracket* b);\nvoid freeTeams(Bracket* b);\n\n#endif\n"
+   }
+  ],
+  "tests": [
+   {
+    "name": "Test 1",
+    "stdin": "5\nREG T3 Comets 2 0\nREG T1 Arrows 1 1\nREG T2 Bolts 2 1\nREG T4 Drakes 3 0\nDQ\n",
+    "expected": "Registered: Comets (seed 2)\nRegistered: Arrows (seed 1)\nRegistered: Bolts (seed 2)\nRegistered: Drakes (seed 3)\nDisqualified: Arrows\nDisqualified: Bolts\n\n--- Spring_Cup ---\nTeams: 2\n#2 Comets (T3)\n#3 Drakes (T4)\nNodes in memory: 2\nNodes still in memory: 0"
+   },
+   {
+    "name": "Test 2",
+    "stdin": "3\nREG T9 Hawks 1 0\nREG T9 Hawks 1 0\nREG T8 Owls 2 0\n",
+    "expected": "Registered: Hawks (seed 1)\nError: Team T9 is already registered.\nRegistered: Owls (seed 2)\n\n--- Spring_Cup ---\nTeams: 2\n#1 Hawks (T9)\n#2 Owls (T8)\nNodes in memory: 2\nNodes still in memory: 0"
+   },
+   {
+    "name": "Test 3",
+    "stdin": "4\nREG A Ants 1 1\nREG B Bees 1 1\nREG C Cats 1 1\nDQ\n",
+    "expected": "Registered: Ants (seed 1)\nRegistered: Bees (seed 1)\nRegistered: Cats (seed 1)\nDisqualified: Ants\nDisqualified: Bees\nDisqualified: Cats\n\n--- Spring_Cup ---\nTeams: 0\n[No teams]\nNodes in memory: 0\nNodes still in memory: 0"
+   },
+   {
+    "name": "Test 4",
+    "stdin": "4\nREG X Xen 3 0\nREG Y Yaks 2 0\nREG Z Zeds 1 0\nDQ\n",
+    "expected": "Registered: Xen (seed 3)\nRegistered: Yaks (seed 2)\nRegistered: Zeds (seed 1)\n\n--- Spring_Cup ---\nTeams: 3\n#1 Zeds (Z)\n#2 Yaks (Y)\n#3 Xen (X)\nNodes in memory: 3\nNodes still in memory: 0"
+   },
+   {
+    "name": "Test 5",
+    "stdin": "6\nREG M Moles 2 1\nDQ\nREG N Newts 2 0\nREG O Orcas 1 1\nDQ\nREG P Pumas 2 0\n",
+    "expected": "Registered: Moles (seed 2)\nDisqualified: Moles\nRegistered: Newts (seed 2)\nRegistered: Orcas (seed 1)\nDisqualified: Orcas\nRegistered: Pumas (seed 2)\n\n--- Spring_Cup ---\nTeams: 2\n#2 Newts (N)\n#2 Pumas (P)\nNodes in memory: 2\nNodes still in memory: 0"
+   }
+  ],
+  "tasks": [
+   {
+    "id": "t1",
+    "title": "registerTeam: the search and the decision",
+    "instruction": "Write <code>registerTeam</code> up to its decision: declare <code>temp</code> and <code>trav</code>, search from <code>&amp;b-&gt;teams</code> for a record with the same <code>teamID</code>; if found, print <code>Error: Team &lt;teamID&gt; is already registered.</code>. Then open the <code>else</code>.",
+    "why": "From <code>&amp;b-&gt;teams</code>; the duplicate is by teamID (strcmp).",
+    "file": "main.c",
+    "scope": "registerTeam",
+    "checks": [
+     {
+      "kind": "has",
+      "text": "for(trav = &b->teams; *trav != NULL && strcmp((*trav)->data.teamID, newTeam.teamID) != 0; trav = &(*trav)->next){}",
+      "alts": [
+       "for(trav = &b->teams; *trav != NULL && strcmp((*trav)->data.teamID, newTeam.teamID) != 0; trav = &(*trav)->next);"
+      ]
+     },
+     {
+      "kind": "has",
+      "text": "if(*trav != NULL){"
+     },
+     {
+      "kind": "has",
+      "text": "printf(\"Error: Team %s is already registered.\\n\", newTeam.teamID);"
+     },
+     {
+      "kind": "has",
+      "text": "}else{"
+     },
+     {
+      "kind": "mistake",
+      "text": "; trav != NULL",
+      "say": "trav is never NULL: it holds the address of some pointer. Ask whether that pointer is NULL: <code>*trav != NULL</code>."
+     },
+     {
+      "kind": "mistake",
+      "text": "(trav != NULL",
+      "say": "trav is never NULL: it holds the address of some pointer. Ask whether that pointer is NULL: <code>*trav != NULL</code>."
+     },
+     {
+      "kind": "mistake",
+      "text": "trav = (*trav)->next",
+      "say": "<code>(*trav)-&gt;next</code> is a node pointer; trav holds the address of a POINTER: <code>&amp;(*trav)-&gt;next</code>."
+     },
+     {
+      "kind": "mistake",
+      "text": "(trav = b->teams;",
+      "say": "<code>b-&gt;teams</code> is the first node. trav holds a pointer's ADDRESS: <code>&amp;b-&gt;teams</code>."
+     },
+     {
+      "kind": "mistake",
+      "text": "(trav = &b;",
+      "say": "<code>&amp;b</code> is the address of the pointer to the struct, not a link of its list: <code>&amp;b-&gt;teams</code>."
+     },
+     {
+      "kind": "mistake",
+      "text": "(*trav)->data.teamID != newTeam.teamID",
+      "say": "<code>!=</code> on char arrays compares addresses: <code>strcmp(...) != 0</code>."
+     },
+     {
+      "kind": "not",
+      "text": "return;",
+      "say": "SESE: no early return. The insert goes in the <code>else</code>."
+     }
+    ],
+    "order": "after-previous",
+    "run": null,
+    "pass": "Checkpoint: the search and the decision. Still incomplete: the insert, in the else.",
+    "hints": [
+     "Rush 6's shape, with Rush 3's int sort.",
+     null,
+     null
+    ]
+   },
+   {
+    "id": "t2",
+    "title": "registerTeam: the sorted insert",
+    "instruction": "In the else: start trav from <code>&amp;b-&gt;teams</code> again and walk past every team whose seed is &lt;= the new one's, then make the node, link it at <code>*trav</code>, count it in <code>b-&gt;teamCount</code>, print <code>Registered: &lt;name&gt; (seed &lt;seed&gt;)</code>, and close the else.",
+    "why": "An int sort with ties in arrival order: <code>&lt;=</code>.",
+    "file": "main.c",
+    "scope": "registerTeam",
+    "checks": [
+     {
+      "kind": "has",
+      "text": "for(trav = &b->teams; *trav != NULL && (*trav)->data.seed <= newTeam.seed; trav = &(*trav)->next){}",
+      "alts": [
+       "for(trav = &b->teams; *trav != NULL && (*trav)->data.seed <= newTeam.seed; trav = &(*trav)->next);"
+      ]
+     },
+     {
+      "kind": "has",
+      "text": "temp = malloc(sizeof(teamNode));",
+      "alts": [
+       "temp = (TeamList)malloc(sizeof(teamNode));",
+       "temp = (teamNode*)malloc(sizeof(teamNode));",
+       "temp = malloc(sizeof(*temp));"
+      ]
+     },
+     {
+      "kind": "has",
+      "text": "if(temp != NULL){"
+     },
+     {
+      "kind": "has",
+      "text": "temp->data = newTeam;"
+     },
+     {
+      "kind": "has",
+      "text": "temp->next = *trav;",
+      "alts": []
+     },
+     {
+      "kind": "has",
+      "text": "*trav = temp;"
+     },
+     {
+      "kind": "has",
+      "text": "b->teamCount++;",
+      "alts": [
+       "++b->teamCount;",
+       "b->teamCount += 1;",
+       "b->teamCount = b->teamCount + 1;"
+      ]
+     },
+     {
+      "kind": "has",
+      "text": "printf(\"Registered: %s (seed %d)\\n\", newTeam.name, newTeam.seed);"
+     },
+     {
+      "kind": "mistake",
+      "text": "trav = (*trav)->next",
+      "say": "<code>(*trav)-&gt;next</code> is a node pointer; trav holds the address of a POINTER: <code>&amp;(*trav)-&gt;next</code>."
+     },
+     {
+      "kind": "mistake",
+      "text": "(*trav)->data.seed < newTeam.seed",
+      "say": "With <code>&lt;</code>, a new team goes in FRONT of equal seeds. Arrival order needs <code>&lt;=</code>."
+     },
+     {
+      "kind": "mistake",
+      "text": "*trav = temp; temp->next = *trav;",
+      "say": "After <code>*trav = temp;</code>, <code>*trav</code> IS temp: the node points at itself. Point the node first."
+     },
+     {
+      "kind": "mistake",
+      "text": "sizeof(TeamList)",
+      "say": "<code>TeamList</code> is a pointer: room for an address. The node is <code>sizeof(teamNode)</code>."
+     },
+     {
+      "kind": "mistake",
+      "text": "temp->next = NULL;",
+      "say": "In a sorted insert <code>*trav</code> may lead to records that come after: NULL would cut them off. <code>temp-&gt;next = *trav;</code>."
+     },
+     {
+      "kind": "mistake",
+      "text": "} b->teamCount++;",
+      "say": "Count inside the if: only a record that was really added."
+     }
+    ],
+    "order": "after-previous",
+    "run": null,
+    "pass": "registerTeam done.",
+    "hints": [
+     "(*trav)-&gt;data.seed &lt;= newTeam.seed",
+     null,
+     null
+    ]
+   },
+   {
+    "id": "t3",
+    "title": "disqualify: the loop and the test",
+    "instruction": "Write <code>disqualify</code> as far as its test: declare <code>temp</code> and <code>trav</code>, loop over every link from <code>&amp;b-&gt;teams</code> with no step, and test <code>isDisqualified</code> against 1.",
+    "why": "The deleteAll shape: the body decides whether trav moves.",
+    "file": "main.c",
+    "scope": "disqualify",
+    "checks": [
+     {
+      "kind": "has",
+      "text": "for(trav = &b->teams; *trav != NULL;){"
+     },
+     {
+      "kind": "has",
+      "text": "if((*trav)->data.isDisqualified == 1){"
+     },
+     {
+      "kind": "mistake",
+      "text": "; trav != NULL",
+      "say": "trav is never NULL: it holds the address of some pointer. Ask whether that pointer is NULL: <code>*trav != NULL</code>."
+     },
+     {
+      "kind": "mistake",
+      "text": "(trav != NULL",
+      "say": "trav is never NULL: it holds the address of some pointer. Ask whether that pointer is NULL: <code>*trav != NULL</code>."
+     },
+     {
+      "kind": "mistake",
+      "text": "(trav = b->teams;",
+      "say": "<code>b-&gt;teams</code> is the first node. trav holds a pointer's ADDRESS: <code>&amp;b-&gt;teams</code>."
+     },
+     {
+      "kind": "mistake",
+      "text": "(trav = &b;",
+      "say": "<code>&amp;b</code> is the address of the pointer to the struct, not a link of its list: <code>&amp;b-&gt;teams</code>."
+     },
+     {
+      "kind": "not",
+      "text": "*trav != NULL; trav = &(*trav)->next)",
+      "say": "No step in the header: after a delete it would skip the node that slid into place. Step only in the else."
+     }
+    ],
+    "order": "after-previous",
+    "run": null,
+    "pass": "Checkpoint: the loop. Still incomplete: the delete and the else.",
+    "hints": [
+     "for(trav = &amp;b-&gt;teams; *trav != NULL;){",
+     null,
+     null
+    ]
+   },
+   {
+    "id": "t4",
+    "title": "disqualify: delete, or step past",
+    "instruction": "Hold, unlink, print <code>Disqualified: &lt;name&gt;</code>, free, count down <code>b-&gt;teamCount</code>; else step past. Close the loop.",
+    "why": "Print through temp before free; after a delete trav stays, because <code>*trav</code> already holds the next one.",
+    "file": "main.c",
+    "scope": "disqualify",
+    "checks": [
+     {
+      "kind": "has",
+      "text": "temp = *trav;"
+     },
+     {
+      "kind": "has",
+      "text": "*trav = temp->next;",
+      "alts": [
+       "*trav = (*trav)->next;"
+      ]
+     },
+     {
+      "kind": "has",
+      "text": "printf(\"Disqualified: %s\\n\", temp->data.name);"
+     },
+     {
+      "kind": "has",
+      "text": "free(temp);"
+     },
+     {
+      "kind": "has",
+      "text": "b->teamCount--;",
+      "alts": [
+       "--b->teamCount;",
+       "b->teamCount -= 1;",
+       "b->teamCount = b->teamCount - 1;"
+      ]
+     },
+     {
+      "kind": "has",
+      "text": "}else{ trav = &(*trav)->next;"
+     },
+     {
+      "kind": "mistake",
+      "text": "free(temp); *trav = temp->next;",
+      "say": "After <code>free(temp)</code>, <code>temp-&gt;next</code> reads freed memory. Unlink first, free last."
+     },
+     {
+      "kind": "mistake",
+      "text": "free(*trav);",
+      "say": "After the unlink <code>*trav</code> leads to the NEXT node. The one to free is in <code>temp</code>."
+     },
+     {
+      "kind": "mistake",
+      "text": "free(temp); printf(",
+      "say": "After <code>free(temp)</code> the record is gone: print first, then free."
+     },
+     {
+      "kind": "mistake",
+      "text": "}else{ b->teamCount--;",
+      "say": "The else keeps the record: nothing to count down."
+     },
+     {
+      "kind": "not",
+      "text": "free(temp); trav = &(*trav)->next;",
+      "say": "After a delete <code>*trav</code> already holds the next node, unchecked. Step only in the <code>else</code>."
+     },
+     {
+      "kind": "not",
+      "text": "free(temp); } trav = &(*trav)->next;",
+      "say": "A step after the if runs after a delete too and skips a node. Put it in the <code>else</code>."
+     }
+    ],
+    "order": "after-previous",
+    "run": null,
+    "pass": "disqualify done.",
+    "hints": [
+     "temp = *trav; *trav = temp-&gt;next; printf(...); free(temp);",
+     null,
+     null
+    ]
+   }
+  ],
+  "taskSettings": {
+   "intro": "",
+   "runChecks": true,
+   "recheck": true,
+   "showAnswerAfter": 3
+  }
+ },
+ {
+  "id": "pg-097",
+  "n": 97,
+  "title": "Lv 097 · BOSS: University Waitlist",
+  "name": "BOSS: University Waitlist",
+  "world": 8,
+  "notes": "The Finals exam, item 1: University Waitlist. waitlist.h holds the types.\n\nenqueueStudent adds newStud to the waitlist, kept sorted by studID. If a student with that\nstudID is already on it, print \"Error: Student <studID> is already on the waitlist.\" and add\nnothing; else add them and print \"Success: <name> added to waitlist.\"\n\npurgeUnpaid deletes every student whose hasPaid is 0, printing \"Purged: <name> (Unpaid fees)\"\nfor each.\n\nSESE: no break, no early return.\n\nThese are the exam's own files. The tasks are checkpoints, one hint each.",
+  "boss": true,
+  "memcount": false,
+  "write": [
+   "enqueueStudent",
+   "purgeUnpaid"
+  ],
+  "header": "waitlist.h",
+  "reqs": null,
+  "files": [
+   {
+    "name": "main",
+    "ext": ".c",
+    "starterCode": "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n#include \"waitlist.h\"\n\n/* LEVEL NOTES -- Lv 097 -- BOSS: University Waitlist\n   The Finals exam, item 1: University Waitlist. waitlist.h holds the types.\n\n   enqueueStudent adds newStud to the waitlist, kept sorted by studID. If a student with that\n   studID is already on it, print \"Error: Student <studID> is already on the waitlist.\" and add\n   nothing; else add them and print \"Success: <name> added to waitlist.\"\n\n   purgeUnpaid deletes every student whose hasPaid is 0, printing \"Purged: <name> (Unpaid fees)\"\n   for each.\n\n   SESE: no break, no early return.\n\n   These are the exam's own files. The tasks are checkpoints, one hint each.\n*/\n\nint main(void) {\n    Waitlist progClass = NULL;\n    int numCommands;\n    char command[10];\n    Student tempStud;\n\n    if (scanf(\"%d\", &numCommands) == 1) {\n        for (int i = 0; i < numCommands; i++) {\n            scanf(\"%s\", command);\n\n            if (strcmp(command, \"ADD\") == 0) {\n                scanf(\"%s %s %d\", tempStud.studID, tempStud.name, &tempStud.hasPaid);\n                enqueueStudent(&progClass, tempStud);\n            }\n            else if (strcmp(command, \"PURGE\") == 0) {\n                purgeUnpaid(&progClass);\n            }\n        }\n    }\n\n    displayWaitlist(progClass);\n    return 0;\n}\n\n/* ==========================================\n   --- STUDENT IMPLEMENTATION AREA ---\n   ========================================== */\n\nvoid enqueueStudent(Waitlist* wl, Student newStud) {\n\n}\n\nvoid purgeUnpaid(Waitlist* wl) {\n\n}\n\n/* ==========================================\n   --- PROVIDED FUNCTIONS ---\n   ========================================== */\n\nvoid displayWaitlist(Waitlist wl) {\n    Waitlist trav;\n\n    printf(\"\\n--- FINAL WAITLIST ---\\n\");\n    if (wl == NULL) {\n        printf(\"The waitlist is empty.\\n\");\n    } else {\n        for (trav = wl; trav != NULL; trav = trav->next) {\n            printf(\"[%s] %-15s - %s\\n\", trav->data.studID, trav->data.name,\n                   (trav->data.hasPaid == 1) ? \"Cleared\" : \"Unpaid\");\n        }\n    }\n}\n",
+    "code": "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n#include \"waitlist.h\"\n\n/* LEVEL NOTES -- Lv 097 -- BOSS: University Waitlist\n   The Finals exam, item 1: University Waitlist. waitlist.h holds the types.\n\n   enqueueStudent adds newStud to the waitlist, kept sorted by studID. If a student with that\n   studID is already on it, print \"Error: Student <studID> is already on the waitlist.\" and add\n   nothing; else add them and print \"Success: <name> added to waitlist.\"\n\n   purgeUnpaid deletes every student whose hasPaid is 0, printing \"Purged: <name> (Unpaid fees)\"\n   for each.\n\n   SESE: no break, no early return.\n\n   These are the exam's own files. The tasks are checkpoints, one hint each.\n*/\n\nint main(void) {\n    Waitlist progClass = NULL;\n    int numCommands;\n    char command[10];\n    Student tempStud;\n\n    if (scanf(\"%d\", &numCommands) == 1) {\n        for (int i = 0; i < numCommands; i++) {\n            scanf(\"%s\", command);\n\n            if (strcmp(command, \"ADD\") == 0) {\n                scanf(\"%s %s %d\", tempStud.studID, tempStud.name, &tempStud.hasPaid);\n                enqueueStudent(&progClass, tempStud);\n            }\n            else if (strcmp(command, \"PURGE\") == 0) {\n                purgeUnpaid(&progClass);\n            }\n        }\n    }\n\n    displayWaitlist(progClass);\n    return 0;\n}\n\n/* ==========================================\n   --- STUDENT IMPLEMENTATION AREA ---\n   ========================================== */\n\nvoid enqueueStudent(Waitlist* wl, Student newStud) {\n\n    Waitlist temp;\n    Waitlist* trav;\n\n    for(trav = wl; *trav != NULL && strcmp((*trav)->data.studID, newStud.studID) != 0; trav = &(*trav)->next){}\n    if(*trav != NULL){\n        printf(\"Error: Student %s is already on the waitlist.\\n\", newStud.studID);\n    }else{\n        for(trav = wl; *trav != NULL && strcmp((*trav)->data.studID, newStud.studID) <= 0; trav = &(*trav)->next){}\n        temp = malloc(sizeof(waitlistNode));\n        if(temp != NULL){\n            temp->data = newStud;\n            temp->next = *trav;\n            *trav = temp;\n            printf(\"Success: %s added to waitlist.\\n\", newStud.name);\n        }\n    }\n}\n\nvoid purgeUnpaid(Waitlist* wl) {\n\n    Waitlist temp;\n    Waitlist* trav;\n\n    for(trav = wl; *trav != NULL;){\n        if((*trav)->data.hasPaid == 0){\n            temp = *trav;\n            *trav = temp->next;\n            printf(\"Purged: %s (Unpaid fees)\\n\", temp->data.name);\n            free(temp);\n        }else{\n            trav = &(*trav)->next;\n        }\n    }\n}\n\n/* ==========================================\n   --- PROVIDED FUNCTIONS ---\n   ========================================== */\n\nvoid displayWaitlist(Waitlist wl) {\n    Waitlist trav;\n\n    printf(\"\\n--- FINAL WAITLIST ---\\n\");\n    if (wl == NULL) {\n        printf(\"The waitlist is empty.\\n\");\n    } else {\n        for (trav = wl; trav != NULL; trav = trav->next) {\n            printf(\"[%s] %-15s - %s\\n\", trav->data.studID, trav->data.name,\n                   (trav->data.hasPaid == 1) ? \"Cleared\" : \"Unpaid\");\n        }\n    }\n}\n"
+   },
+   {
+    "name": "waitlist",
+    "ext": ".h",
+    "starterCode": "#ifndef WAITLIST_H\n#define WAITLIST_H\n\ntypedef struct {\n    char studID[9];\n    char name[33];\n    int hasPaid; /* 1 if paid, 0 if unpaid */\n} Student;\n\ntypedef struct waitlistNode {\n    Student data;\n    struct waitlistNode* next;\n} waitlistNode, *Waitlist;\n\n/* --- PROTOTYPES --- */\nvoid displayWaitlist(Waitlist wl);\nvoid enqueueStudent(Waitlist* wl, Student newStud);\nvoid purgeUnpaid(Waitlist* wl);\n\n#endif\n",
+    "code": "#ifndef WAITLIST_H\n#define WAITLIST_H\n\ntypedef struct {\n    char studID[9];\n    char name[33];\n    int hasPaid; /* 1 if paid, 0 if unpaid */\n} Student;\n\ntypedef struct waitlistNode {\n    Student data;\n    struct waitlistNode* next;\n} waitlistNode, *Waitlist;\n\n/* --- PROTOTYPES --- */\nvoid displayWaitlist(Waitlist wl);\nvoid enqueueStudent(Waitlist* wl, Student newStud);\nvoid purgeUnpaid(Waitlist* wl);\n\n#endif\n"
+   }
+  ],
+  "tests": [
+   {
+    "name": "Test case 1",
+    "stdin": "5\nADD 20230002 Bob 0\nADD 20230004 Diana 1\nADD 20230001 Alice 1\nADD 20230003 Charlie 0\nPURGE\n",
+    "expected": "Success: Bob added to waitlist.\nSuccess: Diana added to waitlist.\nSuccess: Alice added to waitlist.\nSuccess: Charlie added to waitlist.\nPurged: Bob (Unpaid fees)\nPurged: Charlie (Unpaid fees)\n\n--- FINAL WAITLIST ---\n[20230001] Alice           - Cleared\n[20230004] Diana           - Cleared"
+   },
+   {
+    "name": "Test case 2",
+    "stdin": "3\nADD 19101010 Edward 1\nADD 19101010 Edward 1\nADD 19101011 Frank 1\n",
+    "expected": "Success: Edward added to waitlist.\nError: Student 19101010 is already on the waitlist.\nSuccess: Frank added to waitlist.\n\n--- FINAL WAITLIST ---\n[19101010] Edward          - Cleared\n[19101011] Frank           - Cleared"
+   },
+   {
+    "name": "Test case 3",
+    "stdin": "5\nADD 1001 Greg 0\nADD 1002 Hannah 0\nADD 1003 Ian 0\nADD 1004 Jenny 0\nPURGE\n",
+    "expected": "Success: Greg added to waitlist.\nSuccess: Hannah added to waitlist.\nSuccess: Ian added to waitlist.\nSuccess: Jenny added to waitlist.\nPurged: Greg (Unpaid fees)\nPurged: Hannah (Unpaid fees)\nPurged: Ian (Unpaid fees)\nPurged: Jenny (Unpaid fees)\n\n--- FINAL WAITLIST ---\nThe waitlist is empty."
+   },
+   {
+    "name": "Test case 4",
+    "stdin": "4\nADD 8888 Kara 1\nADD 9999 Liam 1\nADD 7777 Mia 1\nPURGE\n",
+    "expected": "Success: Kara added to waitlist.\nSuccess: Liam added to waitlist.\nSuccess: Mia added to waitlist.\n\n--- FINAL WAITLIST ---\n[7777] Mia             - Cleared\n[8888] Kara            - Cleared\n[9999] Liam            - Cleared"
+   },
+   {
+    "name": "Test case 5",
+    "stdin": "6\nADD 5001 Ned 0\nPURGE\nADD 5002 Olive 1\nADD 5003 Pete 0\nPURGE\nADD 5004 Quinn 1\n",
+    "expected": "Success: Ned added to waitlist.\nPurged: Ned (Unpaid fees)\nSuccess: Olive added to waitlist.\nSuccess: Pete added to waitlist.\nPurged: Pete (Unpaid fees)\nSuccess: Quinn added to waitlist.\n\n--- FINAL WAITLIST ---\n[5002] Olive           - Cleared\n[5004] Quinn           - Cleared"
+   }
+  ],
+  "tasks": [
+   {
+    "id": "t1",
+    "title": "enqueueStudent: the search and the decision",
+    "instruction": "Write <code>enqueueStudent</code> up to its decision: declare <code>temp</code> and <code>trav</code>, search from <code>wl</code> for a record with the same <code>studID</code>; if found, print <code>Error: Student &lt;studID&gt; is already on the waitlist.</code>. Then open the <code>else</code>.",
+    "why": "A search that stops on a student means the ID is taken; SESE puts the insert in the else.",
+    "file": "main.c",
+    "scope": "enqueueStudent",
+    "checks": [
+     {
+      "kind": "has",
+      "text": "for(trav = wl; *trav != NULL && strcmp((*trav)->data.studID, newStud.studID) != 0; trav = &(*trav)->next){}",
+      "alts": [
+       "for(trav = wl; *trav != NULL && strcmp((*trav)->data.studID, newStud.studID) != 0; trav = &(*trav)->next);"
+      ]
+     },
+     {
+      "kind": "has",
+      "text": "if(*trav != NULL){"
+     },
+     {
+      "kind": "has",
+      "text": "printf(\"Error: Student %s is already on the waitlist.\\n\", newStud.studID);"
+     },
+     {
+      "kind": "has",
+      "text": "}else{"
+     },
+     {
+      "kind": "mistake",
+      "text": "; trav != NULL",
+      "say": "trav is never NULL: it holds the address of some pointer. Ask whether that pointer is NULL: <code>*trav != NULL</code>."
+     },
+     {
+      "kind": "mistake",
+      "text": "(trav != NULL",
+      "say": "trav is never NULL: it holds the address of some pointer. Ask whether that pointer is NULL: <code>*trav != NULL</code>."
+     },
+     {
+      "kind": "mistake",
+      "text": "trav = (*trav)->next",
+      "say": "<code>(*trav)-&gt;next</code> is a node pointer; trav holds the address of a POINTER: <code>&amp;(*trav)-&gt;next</code>."
+     },
+     {
+      "kind": "mistake",
+      "text": "(trav = &wl;",
+      "say": "<code>wl</code> is ALREADY the address of main's pointer: <code>trav = wl;</code>."
+     },
+     {
+      "kind": "mistake",
+      "text": "(trav = *wl;",
+      "say": "<code>*wl</code> is the first node, not a link's address: <code>trav = wl;</code>."
+     },
+     {
+      "kind": "mistake",
+      "text": "(*trav)->data.studID != newStud.studID",
+      "say": "<code>!=</code> on char arrays compares addresses: <code>strcmp(...) != 0</code>."
+     },
+     {
+      "kind": "not",
+      "text": "return;",
+      "say": "SESE: no early return. The insert goes in the <code>else</code>."
+     }
+    ],
+    "order": "after-previous",
+    "run": null,
+    "pass": "Checkpoint: the search and the decision. Still incomplete: the insert, in the else.",
+    "hints": [
+     "Levels 76-78.",
+     null,
+     null
+    ]
+   },
+   {
+    "id": "t2",
+    "title": "enqueueStudent: the sorted insert",
+    "instruction": "In the else: start trav from <code>wl</code> again and walk past every studID that sorts before or equals the new one, then make the node, link it at <code>*trav</code>, print <code>Success: &lt;name&gt; added to waitlist.</code>, and close the else.",
+    "why": "Sorted by studID: strcmp(...) &lt;= 0, as insertSorted.",
+    "file": "main.c",
+    "scope": "enqueueStudent",
+    "checks": [
+     {
+      "kind": "has",
+      "text": "for(trav = wl; *trav != NULL && strcmp((*trav)->data.studID, newStud.studID) <= 0; trav = &(*trav)->next){}",
+      "alts": [
+       "for(trav = wl; *trav != NULL && strcmp((*trav)->data.studID, newStud.studID) <= 0; trav = &(*trav)->next);",
+       "for(trav = wl; *trav != NULL && strcmp((*trav)->data.studID, newStud.studID) < 0; trav = &(*trav)->next){}",
+       "for(trav = wl; *trav != NULL && strcmp((*trav)->data.studID, newStud.studID) < 0; trav = &(*trav)->next);"
+      ]
+     },
+     {
+      "kind": "has",
+      "text": "temp = malloc(sizeof(waitlistNode));",
+      "alts": [
+       "temp = (Waitlist)malloc(sizeof(waitlistNode));",
+       "temp = (waitlistNode*)malloc(sizeof(waitlistNode));",
+       "temp = malloc(sizeof(*temp));"
+      ]
+     },
+     {
+      "kind": "has",
+      "text": "if(temp != NULL){"
+     },
+     {
+      "kind": "has",
+      "text": "temp->data = newStud;"
+     },
+     {
+      "kind": "has",
+      "text": "temp->next = *trav;",
+      "alts": []
+     },
+     {
+      "kind": "has",
+      "text": "*trav = temp;"
+     },
+     {
+      "kind": "has",
+      "text": "printf(\"Success: %s added to waitlist.\\n\", newStud.name);"
+     },
+     {
+      "kind": "mistake",
+      "text": "trav = (*trav)->next",
+      "say": "<code>(*trav)-&gt;next</code> is a node pointer; trav holds the address of a POINTER: <code>&amp;(*trav)-&gt;next</code>."
+     },
+     {
+      "kind": "mistake",
+      "text": "newStud.studID) > 0",
+      "say": "That walks past the IDs that sort AFTER: backwards. <code>&lt;= 0</code>."
+     },
+     {
+      "kind": "mistake",
+      "text": "*trav = temp; temp->next = *trav;",
+      "say": "After <code>*trav = temp;</code>, <code>*trav</code> IS temp: the node points at itself. Point the node first."
+     },
+     {
+      "kind": "mistake",
+      "text": "sizeof(Waitlist)",
+      "say": "<code>Waitlist</code> is a pointer: room for an address. The node is <code>sizeof(waitlistNode)</code>."
+     },
+     {
+      "kind": "mistake",
+      "text": "temp->next = NULL;",
+      "say": "In a sorted insert <code>*trav</code> may lead to records that come after: NULL would cut them off. <code>temp-&gt;next = *trav;</code>."
+     }
+    ],
+    "order": "after-previous",
+    "run": null,
+    "pass": "enqueueStudent done.",
+    "hints": [
+     "Levels 79-81.",
+     null,
+     null
+    ]
+   },
+   {
+    "id": "t3",
+    "title": "purgeUnpaid: the loop and the test",
+    "instruction": "Write <code>purgeUnpaid</code> as far as its test: declare <code>temp</code> and <code>trav</code>, loop over every link from <code>wl</code> with no step, and test <code>hasPaid</code> against 0.",
+    "why": "The deleteAll shape: the body decides whether trav moves.",
+    "file": "main.c",
+    "scope": "purgeUnpaid",
+    "checks": [
+     {
+      "kind": "has",
+      "text": "for(trav = wl; *trav != NULL;){"
+     },
+     {
+      "kind": "has",
+      "text": "if((*trav)->data.hasPaid == 0){"
+     },
+     {
+      "kind": "mistake",
+      "text": "; trav != NULL",
+      "say": "trav is never NULL: it holds the address of some pointer. Ask whether that pointer is NULL: <code>*trav != NULL</code>."
+     },
+     {
+      "kind": "mistake",
+      "text": "(trav != NULL",
+      "say": "trav is never NULL: it holds the address of some pointer. Ask whether that pointer is NULL: <code>*trav != NULL</code>."
+     },
+     {
+      "kind": "mistake",
+      "text": "(trav = &wl;",
+      "say": "<code>wl</code> is ALREADY the address of main's pointer: <code>trav = wl;</code>."
+     },
+     {
+      "kind": "mistake",
+      "text": "(trav = *wl;",
+      "say": "<code>*wl</code> is the first node, not a link's address: <code>trav = wl;</code>."
+     },
+     {
+      "kind": "not",
+      "text": "*trav != NULL; trav = &(*trav)->next)",
+      "say": "No step in the header: after a delete it would skip the node that slid into place. Step only in the else."
+     }
+    ],
+    "order": "after-previous",
+    "run": null,
+    "pass": "Checkpoint: the loop. Still incomplete: the delete and the else.",
+    "hints": [
+     "for(trav = wl; *trav != NULL;){",
+     null,
+     null
+    ]
+   },
+   {
+    "id": "t4",
+    "title": "purgeUnpaid: delete, or step past",
+    "instruction": "Hold, unlink, print <code>Purged: &lt;name&gt; (Unpaid fees)</code>, free; else step past. Close the loop.",
+    "why": "Print through temp before free; after a delete trav stays, because <code>*trav</code> already holds the next one.",
+    "file": "main.c",
+    "scope": "purgeUnpaid",
+    "checks": [
+     {
+      "kind": "has",
+      "text": "temp = *trav;"
+     },
+     {
+      "kind": "has",
+      "text": "*trav = temp->next;",
+      "alts": [
+       "*trav = (*trav)->next;"
+      ]
+     },
+     {
+      "kind": "has",
+      "text": "printf(\"Purged: %s (Unpaid fees)\\n\", temp->data.name);"
+     },
+     {
+      "kind": "has",
+      "text": "free(temp);"
+     },
+     {
+      "kind": "has",
+      "text": "}else{ trav = &(*trav)->next;"
+     },
+     {
+      "kind": "mistake",
+      "text": "free(temp); *trav = temp->next;",
+      "say": "After <code>free(temp)</code>, <code>temp-&gt;next</code> reads freed memory. Unlink first, free last."
+     },
+     {
+      "kind": "mistake",
+      "text": "free(*trav);",
+      "say": "After the unlink <code>*trav</code> leads to the NEXT node. The one to free is in <code>temp</code>."
+     },
+     {
+      "kind": "mistake",
+      "text": "free(temp); printf(",
+      "say": "After <code>free(temp)</code> the record is gone: print first, then free."
+     },
+     {
+      "kind": "not",
+      "text": "free(temp); trav = &(*trav)->next;",
+      "say": "After a delete <code>*trav</code> already holds the next node, unchecked. Step only in the <code>else</code>."
+     },
+     {
+      "kind": "not",
+      "text": "free(temp); } trav = &(*trav)->next;",
+      "say": "A step after the if runs after a delete too and skips a node. Put it in the <code>else</code>."
+     }
+    ],
+    "order": "after-previous",
+    "run": null,
+    "pass": "purgeUnpaid done.",
+    "hints": [
+     "temp = *trav; *trav = temp-&gt;next; printf(...); free(temp);",
+     null,
+     null
+    ]
+   }
+  ],
+  "taskSettings": {
+   "intro": "",
+   "runChecks": true,
+   "recheck": true,
+   "showAnswerAfter": 3
+  }
+ },
+ {
+  "id": "pg-098",
+  "n": 98,
+  "title": "Lv 098 · BOSS: Content Moderation",
+  "name": "BOSS: Content Moderation",
+  "world": 8,
+  "notes": "The Finals exam, item 2: Content Moderation. post.h holds the types; the comments\nare a list INSIDE the Post, and commentCount must be updated by hand.\n\naddComment adds newComment at the end of the post's comments, counts it, and prints\n\"Success: Comment added by <username>.\"\n\ndeleteFlagged deletes every comment whose isOffensive is 1, printing\n\"Deleted flagged comment by: <username>\" for each, and keeps commentCount right.\n\nSESE: no break, no early return.\n\nThese are the exam's own files. The tasks are checkpoints, one hint each.",
+  "boss": true,
+  "memcount": false,
+  "write": [
+   "addComment",
+   "deleteFlagged"
+  ],
+  "header": "post.h",
+  "reqs": null,
+  "files": [
+   {
+    "name": "main",
+    "ext": ".c",
+    "starterCode": "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n#include \"post.h\"\n\n/* LEVEL NOTES -- Lv 098 -- BOSS: Content Moderation\n   The Finals exam, item 2: Content Moderation. post.h holds the types; the comments\n   are a list INSIDE the Post, and commentCount must be updated by hand.\n\n   addComment adds newComment at the end of the post's comments, counts it, and prints\n   \"Success: Comment added by <username>.\"\n\n   deleteFlagged deletes every comment whose isOffensive is 1, printing\n   \"Deleted flagged comment by: <username>\" for each, and keeps commentCount right.\n\n   SESE: no break, no early return.\n\n   These are the exam's own files. The tasks are checkpoints, one hint each.\n*/\n\nint main(void) {\n    // 1. Initialize the Parent Structure\n    Post myPost = {\n        .postID = \"P001\",\n        .author = \"CrisMilitante\",\n        .content = \"Just_finished_coding_my_Linked_List_project!\",\n        .comments = NULL,\n        .commentCount = 0\n    };\n\n    int numCommands;\n    char command[15];\n    CommentDetails tempComm;\n\n    if (scanf(\"%d\", &numCommands) == 1) {\n        for (int i = 0; i < numCommands; i++) {\n            scanf(\"%s\", command);\n\n            if (strcmp(command, \"ADD\") == 0) {\n                // Read: ID, Username, OffenseFlag, Text (use underscores for spaces)\n                scanf(\"%s %s %d %s\", tempComm.commentID, tempComm.username, &tempComm.isOffensive, tempComm.text);\n                addComment(&myPost, tempComm);\n            }\n            else if (strcmp(command, \"MODERATE\") == 0) {\n                deleteFlagged(&myPost);\n            }\n        }\n    }\n\n    displayPost(myPost);\n    return 0;\n}\n\n/* ==========================================\n   --- STUDENT IMPLEMENTATION AREA ---\n   ========================================== */\n\nvoid addComment(Post* p, CommentDetails newComment) {\n\n}\n\nvoid deleteFlagged(Post* p) {\n\n}\n\n/* ==========================================\n   --- PROVIDED FUNCTIONS ---\n   ========================================== */\n\nvoid displayPost(Post p) {\n    CommentList trav;\n\n    printf(\"\\n--- POST DETAILS ---\\n\");\n    printf(\"Author: %s\\n\", p.author);\n    printf(\"Content: %s\\n\", p.content);\n    printf(\"Total Comments: %d\\n\", p.commentCount);\n    printf(\"--- COMMENT SECTION ---\\n\");\n    if (p.comments == NULL) {\n        printf(\"[No comments yet]\\n\");\n    } else {\n        for (trav = p.comments; trav != NULL; trav = trav->next) {\n            printf(\"%s: %s\\n\", trav->comment.username, trav->comment.text);\n        }\n    }\n}\n",
+    "code": "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n#include \"post.h\"\n\n/* LEVEL NOTES -- Lv 098 -- BOSS: Content Moderation\n   The Finals exam, item 2: Content Moderation. post.h holds the types; the comments\n   are a list INSIDE the Post, and commentCount must be updated by hand.\n\n   addComment adds newComment at the end of the post's comments, counts it, and prints\n   \"Success: Comment added by <username>.\"\n\n   deleteFlagged deletes every comment whose isOffensive is 1, printing\n   \"Deleted flagged comment by: <username>\" for each, and keeps commentCount right.\n\n   SESE: no break, no early return.\n\n   These are the exam's own files. The tasks are checkpoints, one hint each.\n*/\n\nint main(void) {\n    // 1. Initialize the Parent Structure\n    Post myPost = {\n        .postID = \"P001\",\n        .author = \"CrisMilitante\",\n        .content = \"Just_finished_coding_my_Linked_List_project!\",\n        .comments = NULL,\n        .commentCount = 0\n    };\n\n    int numCommands;\n    char command[15];\n    CommentDetails tempComm;\n\n    if (scanf(\"%d\", &numCommands) == 1) {\n        for (int i = 0; i < numCommands; i++) {\n            scanf(\"%s\", command);\n\n            if (strcmp(command, \"ADD\") == 0) {\n                // Read: ID, Username, OffenseFlag, Text (use underscores for spaces)\n                scanf(\"%s %s %d %s\", tempComm.commentID, tempComm.username, &tempComm.isOffensive, tempComm.text);\n                addComment(&myPost, tempComm);\n            }\n            else if (strcmp(command, \"MODERATE\") == 0) {\n                deleteFlagged(&myPost);\n            }\n        }\n    }\n\n    displayPost(myPost);\n    return 0;\n}\n\n/* ==========================================\n   --- STUDENT IMPLEMENTATION AREA ---\n   ========================================== */\n\nvoid addComment(Post* p, CommentDetails newComment) {\n\n    CommentList temp;\n    CommentList* trav;\n\n    for(trav = &p->comments; *trav != NULL; trav = &(*trav)->next){}\n    temp = malloc(sizeof(commentNode));\n    if(temp != NULL){\n        temp->comment = newComment;\n        temp->next = *trav;\n        *trav = temp;\n        p->commentCount++;\n        printf(\"Success: Comment added by %s.\\n\", newComment.username);\n    }\n}\n\nvoid deleteFlagged(Post* p) {\n\n    CommentList temp;\n    CommentList* trav;\n\n    for(trav = &p->comments; *trav != NULL;){\n        if((*trav)->comment.isOffensive == 1){\n            temp = *trav;\n            *trav = temp->next;\n            printf(\"Deleted flagged comment by: %s\\n\", temp->comment.username);\n            free(temp);\n            p->commentCount--;\n        }else{\n            trav = &(*trav)->next;\n        }\n    }\n}\n\n/* ==========================================\n   --- PROVIDED FUNCTIONS ---\n   ========================================== */\n\nvoid displayPost(Post p) {\n    CommentList trav;\n\n    printf(\"\\n--- POST DETAILS ---\\n\");\n    printf(\"Author: %s\\n\", p.author);\n    printf(\"Content: %s\\n\", p.content);\n    printf(\"Total Comments: %d\\n\", p.commentCount);\n    printf(\"--- COMMENT SECTION ---\\n\");\n    if (p.comments == NULL) {\n        printf(\"[No comments yet]\\n\");\n    } else {\n        for (trav = p.comments; trav != NULL; trav = trav->next) {\n            printf(\"%s: %s\\n\", trav->comment.username, trav->comment.text);\n        }\n    }\n}\n"
+   },
+   {
+    "name": "post",
+    "ext": ".h",
+    "starterCode": "#ifndef POST_H\n#define POST_H\n\ntypedef struct {\n    char commentID[9];\n    char username[33];\n    char text[100];\n    int isOffensive; /* 1 if flagged, 0 if clean */\n} CommentDetails;\n\ntypedef struct commentNode {\n    CommentDetails comment;\n    struct commentNode* next;\n} commentNode, *CommentList;\n\ntypedef struct {\n    char postID[9];\n    char author[33];\n    char content[100];\n    CommentList comments;  /* The nested Linked List */\n    int commentCount;      /* Must be updated manually! */\n} Post;\n\n/* --- PROTOTYPES --- */\nvoid displayPost(Post p);\nvoid addComment(Post* p, CommentDetails newComment);\nvoid deleteFlagged(Post* p);\n\n#endif\n",
+    "code": "#ifndef POST_H\n#define POST_H\n\ntypedef struct {\n    char commentID[9];\n    char username[33];\n    char text[100];\n    int isOffensive; /* 1 if flagged, 0 if clean */\n} CommentDetails;\n\ntypedef struct commentNode {\n    CommentDetails comment;\n    struct commentNode* next;\n} commentNode, *CommentList;\n\ntypedef struct {\n    char postID[9];\n    char author[33];\n    char content[100];\n    CommentList comments;  /* The nested Linked List */\n    int commentCount;      /* Must be updated manually! */\n} Post;\n\n/* --- PROTOTYPES --- */\nvoid displayPost(Post p);\nvoid addComment(Post* p, CommentDetails newComment);\nvoid deleteFlagged(Post* p);\n\n#endif\n"
+   }
+  ],
+  "tests": [
+   {
+    "name": "Test case 1",
+    "stdin": "4\nADD C01 Hater1 1 Awful_code\nADD C02 Hater2 1 Uninstall_plz\nADD C03 Hater3 1 Trash\nMODERATE\n",
+    "expected": "Success: Comment added by Hater1.\nSuccess: Comment added by Hater2.\nSuccess: Comment added by Hater3.\nDeleted flagged comment by: Hater1\nDeleted flagged comment by: Hater2\nDeleted flagged comment by: Hater3\n\n--- POST DETAILS ---\nAuthor: CrisMilitante\nContent: Just_finished_coding_my_Linked_List_project!\nTotal Comments: 0\n--- COMMENT SECTION ---\n[No comments yet]"
+   },
+   {
+    "name": "Test case 2",
+    "stdin": "5\nADD C01 Alice 0 Great_job!\nADD C02 Bob 0 Keep_it_up!\nADD C03 Troll99 1 U_suck_lol\nADD C04 Charlie 0 Nice_work!\nMODERATE\n",
+    "expected": "Success: Comment added by Alice.\nSuccess: Comment added by Bob.\nSuccess: Comment added by Troll99.\nSuccess: Comment added by Charlie.\nDeleted flagged comment by: Troll99\n\n--- POST DETAILS ---\nAuthor: CrisMilitante\nContent: Just_finished_coding_my_Linked_List_project!\nTotal Comments: 3\n--- COMMENT SECTION ---\nAlice: Great_job!\nBob: Keep_it_up!\nCharlie: Nice_work!"
+   },
+   {
+    "name": "Test case 3",
+    "stdin": "5\nADD C01 GoodGuy 0 First!\nADD C02 Spammer1 1 Buy_crypto!\nADD C03 Spammer2 1 Scam_link_here\nADD C04 Spammer3 1 Follow_me_plz\nMODERATE\n",
+    "expected": "Success: Comment added by GoodGuy.\nSuccess: Comment added by Spammer1.\nSuccess: Comment added by Spammer2.\nSuccess: Comment added by Spammer3.\nDeleted flagged comment by: Spammer1\nDeleted flagged comment by: Spammer2\nDeleted flagged comment by: Spammer3\n\n--- POST DETAILS ---\nAuthor: CrisMilitante\nContent: Just_finished_coding_my_Linked_List_project!\nTotal Comments: 1\n--- COMMENT SECTION ---\nGoodGuy: First!"
+   },
+   {
+    "name": "Test case 4",
+    "stdin": "4\nADD X01 HappyDev 0 Looks_great!\nADD X02 Student 0 Helped_me_a_lot!\nMODERATE\nADD X03 Mentor 0 Clean_logic!\n",
+    "expected": "Success: Comment added by HappyDev.\nSuccess: Comment added by Student.\nSuccess: Comment added by Mentor.\n\n--- POST DETAILS ---\nAuthor: CrisMilitante\nContent: Just_finished_coding_my_Linked_List_project!\nTotal Comments: 3\n--- COMMENT SECTION ---\nHappyDev: Looks_great!\nStudent: Helped_me_a_lot!\nMentor: Clean_logic!"
+   },
+   {
+    "name": "Test case 5",
+    "stdin": "6\nADD 001 UserA 0 Hello\nADD 002 UserB 1 Spam\nMODERATE\nADD 003 UserC 1 More_Spam\nMODERATE\nADD 004 UserD 0 Bye\n",
+    "expected": "Success: Comment added by UserA.\nSuccess: Comment added by UserB.\nDeleted flagged comment by: UserB\nSuccess: Comment added by UserC.\nDeleted flagged comment by: UserC\nSuccess: Comment added by UserD.\n\n--- POST DETAILS ---\nAuthor: CrisMilitante\nContent: Just_finished_coding_my_Linked_List_project!\nTotal Comments: 2\n--- COMMENT SECTION ---\nUserA: Hello\nUserD: Bye"
+   }
+  ],
+  "tasks": [
+   {
+    "id": "t1",
+    "title": "addComment: the walk",
+    "instruction": "Write <code>addComment</code> as far as its walk: declare <code>temp</code> and <code>trav</code>, then walk trav from <code>&amp;p-&gt;comments</code> to the NULL at the end.",
+    "why": "Comments go at the end; the list starts at the pointer inside the post.",
+    "file": "main.c",
+    "scope": "addComment",
+    "checks": [
+     {
+      "kind": "has",
+      "text": "for(trav = &p->comments; *trav != NULL; trav = &(*trav)->next){}",
+      "alts": [
+       "for(trav = &p->comments; *trav != NULL; trav = &(*trav)->next);"
+      ]
+     },
+     {
+      "kind": "mistake",
+      "text": "; trav != NULL",
+      "say": "trav is never NULL: it holds the address of some pointer. Ask whether that pointer is NULL: <code>*trav != NULL</code>."
+     },
+     {
+      "kind": "mistake",
+      "text": "(trav != NULL",
+      "say": "trav is never NULL: it holds the address of some pointer. Ask whether that pointer is NULL: <code>*trav != NULL</code>."
+     },
+     {
+      "kind": "mistake",
+      "text": "trav = (*trav)->next",
+      "say": "<code>(*trav)-&gt;next</code> is a node pointer; trav holds the address of a POINTER: <code>&amp;(*trav)-&gt;next</code>."
+     },
+     {
+      "kind": "mistake",
+      "text": "(trav = p->comments;",
+      "say": "<code>p-&gt;comments</code> is the first node. trav holds a pointer's ADDRESS: <code>&amp;p-&gt;comments</code>."
+     },
+     {
+      "kind": "mistake",
+      "text": "(trav = &p;",
+      "say": "<code>&amp;p</code> is the address of the pointer to the struct, not a link of its list: <code>&amp;p-&gt;comments</code>."
+     }
+    ],
+    "order": "after-previous",
+    "run": null,
+    "pass": "Checkpoint: the walk. Still incomplete: the node.",
+    "hints": [
+     "Level 85.",
+     null,
+     null
+    ]
+   },
+   {
+    "id": "t2",
+    "title": "addComment: the node, counted",
+    "instruction": "Make the node, check it, fill it, link it at <code>*trav</code>, count it in <code>p-&gt;commentCount</code>, and print <code>Success: Comment added by &lt;username&gt;.</code>.",
+    "why": "commentCount is kept by hand, inside the if.",
+    "file": "main.c",
+    "scope": "addComment",
+    "checks": [
+     {
+      "kind": "has",
+      "text": "temp = malloc(sizeof(commentNode));",
+      "alts": [
+       "temp = (CommentList)malloc(sizeof(commentNode));",
+       "temp = (commentNode*)malloc(sizeof(commentNode));",
+       "temp = malloc(sizeof(*temp));"
+      ]
+     },
+     {
+      "kind": "has",
+      "text": "if(temp != NULL){"
+     },
+     {
+      "kind": "has",
+      "text": "temp->comment = newComment;"
+     },
+     {
+      "kind": "has",
+      "text": "temp->next = *trav;",
+      "alts": [
+       "temp->next = NULL;"
+      ]
+     },
+     {
+      "kind": "has",
+      "text": "*trav = temp;"
+     },
+     {
+      "kind": "has",
+      "text": "p->commentCount++;",
+      "alts": [
+       "++p->commentCount;",
+       "p->commentCount += 1;",
+       "p->commentCount = p->commentCount + 1;"
+      ]
+     },
+     {
+      "kind": "has",
+      "text": "printf(\"Success: Comment added by %s.\\n\", newComment.username);"
+     },
+     {
+      "kind": "mistake",
+      "text": "*trav = temp; temp->next = *trav;",
+      "say": "After <code>*trav = temp;</code>, <code>*trav</code> IS temp: the node points at itself. Point the node first."
+     },
+     {
+      "kind": "mistake",
+      "text": "sizeof(CommentList)",
+      "say": "<code>CommentList</code> is a pointer: room for an address. The node is <code>sizeof(commentNode)</code>."
+     },
+     {
+      "kind": "mistake",
+      "text": "} p->commentCount++;",
+      "say": "Count inside the if: only a record that was really added."
+     }
+    ],
+    "order": "after-previous",
+    "run": null,
+    "pass": "addComment done.",
+    "hints": [
+     "Level 86.",
+     null,
+     null
+    ]
+   },
+   {
+    "id": "t3",
+    "title": "deleteFlagged: the loop and the test",
+    "instruction": "Write <code>deleteFlagged</code> as far as its test: declare <code>temp</code> and <code>trav</code>, loop over every link from <code>&amp;p-&gt;comments</code> with no step, and test <code>isOffensive</code> against 1.",
+    "why": "The deleteAll shape: the body decides whether trav moves.",
+    "file": "main.c",
+    "scope": "deleteFlagged",
+    "checks": [
+     {
+      "kind": "has",
+      "text": "for(trav = &p->comments; *trav != NULL;){"
+     },
+     {
+      "kind": "has",
+      "text": "if((*trav)->comment.isOffensive == 1){"
+     },
+     {
+      "kind": "mistake",
+      "text": "; trav != NULL",
+      "say": "trav is never NULL: it holds the address of some pointer. Ask whether that pointer is NULL: <code>*trav != NULL</code>."
+     },
+     {
+      "kind": "mistake",
+      "text": "(trav != NULL",
+      "say": "trav is never NULL: it holds the address of some pointer. Ask whether that pointer is NULL: <code>*trav != NULL</code>."
+     },
+     {
+      "kind": "mistake",
+      "text": "(trav = p->comments;",
+      "say": "<code>p-&gt;comments</code> is the first node. trav holds a pointer's ADDRESS: <code>&amp;p-&gt;comments</code>."
+     },
+     {
+      "kind": "mistake",
+      "text": "(trav = &p;",
+      "say": "<code>&amp;p</code> is the address of the pointer to the struct, not a link of its list: <code>&amp;p-&gt;comments</code>."
+     },
+     {
+      "kind": "not",
+      "text": "*trav != NULL; trav = &(*trav)->next)",
+      "say": "No step in the header: after a delete it would skip the node that slid into place. Step only in the else."
+     }
+    ],
+    "order": "after-previous",
+    "run": null,
+    "pass": "Checkpoint: the loop. Still incomplete: the delete and the else.",
+    "hints": [
+     "for(trav = &amp;p-&gt;comments; *trav != NULL;){",
+     null,
+     null
+    ]
+   },
+   {
+    "id": "t4",
+    "title": "deleteFlagged: delete, or step past",
+    "instruction": "Hold, unlink, print <code>Deleted flagged comment by: &lt;username&gt;</code>, free, count down <code>p-&gt;commentCount</code>; else step past. Close the loop.",
+    "why": "Print through temp before free; after a delete trav stays, because <code>*trav</code> already holds the next one.",
+    "file": "main.c",
+    "scope": "deleteFlagged",
+    "checks": [
+     {
+      "kind": "has",
+      "text": "temp = *trav;"
+     },
+     {
+      "kind": "has",
+      "text": "*trav = temp->next;",
+      "alts": [
+       "*trav = (*trav)->next;"
+      ]
+     },
+     {
+      "kind": "has",
+      "text": "printf(\"Deleted flagged comment by: %s\\n\", temp->comment.username);"
+     },
+     {
+      "kind": "has",
+      "text": "free(temp);"
+     },
+     {
+      "kind": "has",
+      "text": "p->commentCount--;",
+      "alts": [
+       "--p->commentCount;",
+       "p->commentCount -= 1;",
+       "p->commentCount = p->commentCount - 1;"
+      ]
+     },
+     {
+      "kind": "has",
+      "text": "}else{ trav = &(*trav)->next;"
+     },
+     {
+      "kind": "mistake",
+      "text": "free(temp); *trav = temp->next;",
+      "say": "After <code>free(temp)</code>, <code>temp-&gt;next</code> reads freed memory. Unlink first, free last."
+     },
+     {
+      "kind": "mistake",
+      "text": "free(*trav);",
+      "say": "After the unlink <code>*trav</code> leads to the NEXT node. The one to free is in <code>temp</code>."
+     },
+     {
+      "kind": "mistake",
+      "text": "free(temp); printf(",
+      "say": "After <code>free(temp)</code> the record is gone: print first, then free."
+     },
+     {
+      "kind": "mistake",
+      "text": "}else{ p->commentCount--;",
+      "say": "The else keeps the record: nothing to count down."
+     },
+     {
+      "kind": "not",
+      "text": "free(temp); trav = &(*trav)->next;",
+      "say": "After a delete <code>*trav</code> already holds the next node, unchecked. Step only in the <code>else</code>."
+     },
+     {
+      "kind": "not",
+      "text": "free(temp); } trav = &(*trav)->next;",
+      "say": "A step after the if runs after a delete too and skips a node. Put it in the <code>else</code>."
+     }
+    ],
+    "order": "after-previous",
+    "run": null,
+    "pass": "deleteFlagged done.",
+    "hints": [
+     "temp = *trav; *trav = temp-&gt;next; printf(...); free(temp);",
+     null,
+     null
+    ]
+   }
+  ],
+  "taskSettings": {
+   "intro": "",
+   "runChecks": true,
+   "recheck": true,
+   "showAnswerAfter": 3
+  }
+ },
+ {
+  "id": "pg-099",
+  "n": 99,
+  "title": "Lv 099 · FINAL: University Waitlist",
+  "name": "FINAL: University Waitlist",
+  "world": 8,
+  "notes": "The Finals exam, item 1: University Waitlist. waitlist.h holds the types.\n\nenqueueStudent adds newStud to the waitlist, kept sorted by studID. If a student with that\nstudID is already on it, print \"Error: Student <studID> is already on the waitlist.\" and add\nnothing; else add them and print \"Success: <name> added to waitlist.\"\n\npurgeUnpaid deletes every student whose hasPaid is 0, printing \"Purged: <name> (Unpaid fees)\"\nfor each.\n\nSESE: no break, no early return.\n\nThe real thing: the exam's files, no tasks, no hints. Run it, Check it, Finish it.",
+  "boss": true,
+  "memcount": false,
+  "write": [
+   "enqueueStudent",
+   "purgeUnpaid"
+  ],
+  "header": "waitlist.h",
+  "reqs": null,
+  "files": [
+   {
+    "name": "main",
+    "ext": ".c",
+    "starterCode": "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n#include \"waitlist.h\"\n\n/* LEVEL NOTES -- Lv 099 -- FINAL: University Waitlist\n   The Finals exam, item 1: University Waitlist. waitlist.h holds the types.\n\n   enqueueStudent adds newStud to the waitlist, kept sorted by studID. If a student with that\n   studID is already on it, print \"Error: Student <studID> is already on the waitlist.\" and add\n   nothing; else add them and print \"Success: <name> added to waitlist.\"\n\n   purgeUnpaid deletes every student whose hasPaid is 0, printing \"Purged: <name> (Unpaid fees)\"\n   for each.\n\n   SESE: no break, no early return.\n\n   The real thing: the exam's files, no tasks, no hints. Run it, Check it, Finish it.\n*/\n\nint main(void) {\n    Waitlist progClass = NULL;\n    int numCommands;\n    char command[10];\n    Student tempStud;\n\n    if (scanf(\"%d\", &numCommands) == 1) {\n        for (int i = 0; i < numCommands; i++) {\n            scanf(\"%s\", command);\n\n            if (strcmp(command, \"ADD\") == 0) {\n                scanf(\"%s %s %d\", tempStud.studID, tempStud.name, &tempStud.hasPaid);\n                enqueueStudent(&progClass, tempStud);\n            }\n            else if (strcmp(command, \"PURGE\") == 0) {\n                purgeUnpaid(&progClass);\n            }\n        }\n    }\n\n    displayWaitlist(progClass);\n    return 0;\n}\n\n/* ==========================================\n   --- STUDENT IMPLEMENTATION AREA ---\n   ========================================== */\n\nvoid enqueueStudent(Waitlist* wl, Student newStud) {\n\n}\n\nvoid purgeUnpaid(Waitlist* wl) {\n\n}\n\n/* ==========================================\n   --- PROVIDED FUNCTIONS ---\n   ========================================== */\n\nvoid displayWaitlist(Waitlist wl) {\n    Waitlist trav;\n\n    printf(\"\\n--- FINAL WAITLIST ---\\n\");\n    if (wl == NULL) {\n        printf(\"The waitlist is empty.\\n\");\n    } else {\n        for (trav = wl; trav != NULL; trav = trav->next) {\n            printf(\"[%s] %-15s - %s\\n\", trav->data.studID, trav->data.name,\n                   (trav->data.hasPaid == 1) ? \"Cleared\" : \"Unpaid\");\n        }\n    }\n}\n",
+    "code": "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n#include \"waitlist.h\"\n\n/* LEVEL NOTES -- Lv 099 -- FINAL: University Waitlist\n   The Finals exam, item 1: University Waitlist. waitlist.h holds the types.\n\n   enqueueStudent adds newStud to the waitlist, kept sorted by studID. If a student with that\n   studID is already on it, print \"Error: Student <studID> is already on the waitlist.\" and add\n   nothing; else add them and print \"Success: <name> added to waitlist.\"\n\n   purgeUnpaid deletes every student whose hasPaid is 0, printing \"Purged: <name> (Unpaid fees)\"\n   for each.\n\n   SESE: no break, no early return.\n\n   The real thing: the exam's files, no tasks, no hints. Run it, Check it, Finish it.\n*/\n\nint main(void) {\n    Waitlist progClass = NULL;\n    int numCommands;\n    char command[10];\n    Student tempStud;\n\n    if (scanf(\"%d\", &numCommands) == 1) {\n        for (int i = 0; i < numCommands; i++) {\n            scanf(\"%s\", command);\n\n            if (strcmp(command, \"ADD\") == 0) {\n                scanf(\"%s %s %d\", tempStud.studID, tempStud.name, &tempStud.hasPaid);\n                enqueueStudent(&progClass, tempStud);\n            }\n            else if (strcmp(command, \"PURGE\") == 0) {\n                purgeUnpaid(&progClass);\n            }\n        }\n    }\n\n    displayWaitlist(progClass);\n    return 0;\n}\n\n/* ==========================================\n   --- STUDENT IMPLEMENTATION AREA ---\n   ========================================== */\n\nvoid enqueueStudent(Waitlist* wl, Student newStud) {\n\n    Waitlist temp;\n    Waitlist* trav;\n\n    for(trav = wl; *trav != NULL && strcmp((*trav)->data.studID, newStud.studID) != 0; trav = &(*trav)->next){}\n    if(*trav != NULL){\n        printf(\"Error: Student %s is already on the waitlist.\\n\", newStud.studID);\n    }else{\n        for(trav = wl; *trav != NULL && strcmp((*trav)->data.studID, newStud.studID) <= 0; trav = &(*trav)->next){}\n        temp = malloc(sizeof(waitlistNode));\n        if(temp != NULL){\n            temp->data = newStud;\n            temp->next = *trav;\n            *trav = temp;\n            printf(\"Success: %s added to waitlist.\\n\", newStud.name);\n        }\n    }\n}\n\nvoid purgeUnpaid(Waitlist* wl) {\n\n    Waitlist temp;\n    Waitlist* trav;\n\n    for(trav = wl; *trav != NULL;){\n        if((*trav)->data.hasPaid == 0){\n            temp = *trav;\n            *trav = temp->next;\n            printf(\"Purged: %s (Unpaid fees)\\n\", temp->data.name);\n            free(temp);\n        }else{\n            trav = &(*trav)->next;\n        }\n    }\n}\n\n/* ==========================================\n   --- PROVIDED FUNCTIONS ---\n   ========================================== */\n\nvoid displayWaitlist(Waitlist wl) {\n    Waitlist trav;\n\n    printf(\"\\n--- FINAL WAITLIST ---\\n\");\n    if (wl == NULL) {\n        printf(\"The waitlist is empty.\\n\");\n    } else {\n        for (trav = wl; trav != NULL; trav = trav->next) {\n            printf(\"[%s] %-15s - %s\\n\", trav->data.studID, trav->data.name,\n                   (trav->data.hasPaid == 1) ? \"Cleared\" : \"Unpaid\");\n        }\n    }\n}\n"
+   },
+   {
+    "name": "waitlist",
+    "ext": ".h",
+    "starterCode": "#ifndef WAITLIST_H\n#define WAITLIST_H\n\ntypedef struct {\n    char studID[9];\n    char name[33];\n    int hasPaid; /* 1 if paid, 0 if unpaid */\n} Student;\n\ntypedef struct waitlistNode {\n    Student data;\n    struct waitlistNode* next;\n} waitlistNode, *Waitlist;\n\n/* --- PROTOTYPES --- */\nvoid displayWaitlist(Waitlist wl);\nvoid enqueueStudent(Waitlist* wl, Student newStud);\nvoid purgeUnpaid(Waitlist* wl);\n\n#endif\n",
+    "code": "#ifndef WAITLIST_H\n#define WAITLIST_H\n\ntypedef struct {\n    char studID[9];\n    char name[33];\n    int hasPaid; /* 1 if paid, 0 if unpaid */\n} Student;\n\ntypedef struct waitlistNode {\n    Student data;\n    struct waitlistNode* next;\n} waitlistNode, *Waitlist;\n\n/* --- PROTOTYPES --- */\nvoid displayWaitlist(Waitlist wl);\nvoid enqueueStudent(Waitlist* wl, Student newStud);\nvoid purgeUnpaid(Waitlist* wl);\n\n#endif\n"
+   }
+  ],
+  "tests": [
+   {
+    "name": "Test case 1",
+    "stdin": "5\nADD 20230002 Bob 0\nADD 20230004 Diana 1\nADD 20230001 Alice 1\nADD 20230003 Charlie 0\nPURGE\n",
+    "expected": "Success: Bob added to waitlist.\nSuccess: Diana added to waitlist.\nSuccess: Alice added to waitlist.\nSuccess: Charlie added to waitlist.\nPurged: Bob (Unpaid fees)\nPurged: Charlie (Unpaid fees)\n\n--- FINAL WAITLIST ---\n[20230001] Alice           - Cleared\n[20230004] Diana           - Cleared"
+   },
+   {
+    "name": "Test case 2",
+    "stdin": "3\nADD 19101010 Edward 1\nADD 19101010 Edward 1\nADD 19101011 Frank 1\n",
+    "expected": "Success: Edward added to waitlist.\nError: Student 19101010 is already on the waitlist.\nSuccess: Frank added to waitlist.\n\n--- FINAL WAITLIST ---\n[19101010] Edward          - Cleared\n[19101011] Frank           - Cleared"
+   },
+   {
+    "name": "Test case 3",
+    "stdin": "5\nADD 1001 Greg 0\nADD 1002 Hannah 0\nADD 1003 Ian 0\nADD 1004 Jenny 0\nPURGE\n",
+    "expected": "Success: Greg added to waitlist.\nSuccess: Hannah added to waitlist.\nSuccess: Ian added to waitlist.\nSuccess: Jenny added to waitlist.\nPurged: Greg (Unpaid fees)\nPurged: Hannah (Unpaid fees)\nPurged: Ian (Unpaid fees)\nPurged: Jenny (Unpaid fees)\n\n--- FINAL WAITLIST ---\nThe waitlist is empty."
+   },
+   {
+    "name": "Test case 4",
+    "stdin": "4\nADD 8888 Kara 1\nADD 9999 Liam 1\nADD 7777 Mia 1\nPURGE\n",
+    "expected": "Success: Kara added to waitlist.\nSuccess: Liam added to waitlist.\nSuccess: Mia added to waitlist.\n\n--- FINAL WAITLIST ---\n[7777] Mia             - Cleared\n[8888] Kara            - Cleared\n[9999] Liam            - Cleared"
+   },
+   {
+    "name": "Test case 5",
+    "stdin": "6\nADD 5001 Ned 0\nPURGE\nADD 5002 Olive 1\nADD 5003 Pete 0\nPURGE\nADD 5004 Quinn 1\n",
+    "expected": "Success: Ned added to waitlist.\nPurged: Ned (Unpaid fees)\nSuccess: Olive added to waitlist.\nSuccess: Pete added to waitlist.\nPurged: Pete (Unpaid fees)\nSuccess: Quinn added to waitlist.\n\n--- FINAL WAITLIST ---\n[5002] Olive           - Cleared\n[5004] Quinn           - Cleared"
+   }
+  ],
+  "tasks": [],
+  "taskSettings": null
+ },
+ {
+  "id": "pg-100",
+  "n": 100,
+  "title": "Lv 100 · FINAL: Content Moderation",
+  "name": "FINAL: Content Moderation",
+  "world": 8,
+  "notes": "The Finals exam, item 2: Content Moderation. post.h holds the types; the comments\nare a list INSIDE the Post, and commentCount must be updated by hand.\n\naddComment adds newComment at the end of the post's comments, counts it, and prints\n\"Success: Comment added by <username>.\"\n\ndeleteFlagged deletes every comment whose isOffensive is 1, printing\n\"Deleted flagged comment by: <username>\" for each, and keeps commentCount right.\n\nSESE: no break, no early return.\n\nThe real thing: the exam's files, no tasks, no hints. Level 100 of 100.",
+  "boss": true,
+  "memcount": false,
+  "write": [
+   "addComment",
+   "deleteFlagged"
+  ],
+  "header": "post.h",
+  "reqs": null,
+  "files": [
+   {
+    "name": "main",
+    "ext": ".c",
+    "starterCode": "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n#include \"post.h\"\n\n/* LEVEL NOTES -- Lv 100 -- FINAL: Content Moderation\n   The Finals exam, item 2: Content Moderation. post.h holds the types; the comments\n   are a list INSIDE the Post, and commentCount must be updated by hand.\n\n   addComment adds newComment at the end of the post's comments, counts it, and prints\n   \"Success: Comment added by <username>.\"\n\n   deleteFlagged deletes every comment whose isOffensive is 1, printing\n   \"Deleted flagged comment by: <username>\" for each, and keeps commentCount right.\n\n   SESE: no break, no early return.\n\n   The real thing: the exam's files, no tasks, no hints. Level 100 of 100.\n*/\n\nint main(void) {\n    // 1. Initialize the Parent Structure\n    Post myPost = {\n        .postID = \"P001\",\n        .author = \"CrisMilitante\",\n        .content = \"Just_finished_coding_my_Linked_List_project!\",\n        .comments = NULL,\n        .commentCount = 0\n    };\n\n    int numCommands;\n    char command[15];\n    CommentDetails tempComm;\n\n    if (scanf(\"%d\", &numCommands) == 1) {\n        for (int i = 0; i < numCommands; i++) {\n            scanf(\"%s\", command);\n\n            if (strcmp(command, \"ADD\") == 0) {\n                // Read: ID, Username, OffenseFlag, Text (use underscores for spaces)\n                scanf(\"%s %s %d %s\", tempComm.commentID, tempComm.username, &tempComm.isOffensive, tempComm.text);\n                addComment(&myPost, tempComm);\n            }\n            else if (strcmp(command, \"MODERATE\") == 0) {\n                deleteFlagged(&myPost);\n            }\n        }\n    }\n\n    displayPost(myPost);\n    return 0;\n}\n\n/* ==========================================\n   --- STUDENT IMPLEMENTATION AREA ---\n   ========================================== */\n\nvoid addComment(Post* p, CommentDetails newComment) {\n\n}\n\nvoid deleteFlagged(Post* p) {\n\n}\n\n/* ==========================================\n   --- PROVIDED FUNCTIONS ---\n   ========================================== */\n\nvoid displayPost(Post p) {\n    CommentList trav;\n\n    printf(\"\\n--- POST DETAILS ---\\n\");\n    printf(\"Author: %s\\n\", p.author);\n    printf(\"Content: %s\\n\", p.content);\n    printf(\"Total Comments: %d\\n\", p.commentCount);\n    printf(\"--- COMMENT SECTION ---\\n\");\n    if (p.comments == NULL) {\n        printf(\"[No comments yet]\\n\");\n    } else {\n        for (trav = p.comments; trav != NULL; trav = trav->next) {\n            printf(\"%s: %s\\n\", trav->comment.username, trav->comment.text);\n        }\n    }\n}\n",
+    "code": "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n#include \"post.h\"\n\n/* LEVEL NOTES -- Lv 100 -- FINAL: Content Moderation\n   The Finals exam, item 2: Content Moderation. post.h holds the types; the comments\n   are a list INSIDE the Post, and commentCount must be updated by hand.\n\n   addComment adds newComment at the end of the post's comments, counts it, and prints\n   \"Success: Comment added by <username>.\"\n\n   deleteFlagged deletes every comment whose isOffensive is 1, printing\n   \"Deleted flagged comment by: <username>\" for each, and keeps commentCount right.\n\n   SESE: no break, no early return.\n\n   The real thing: the exam's files, no tasks, no hints. Level 100 of 100.\n*/\n\nint main(void) {\n    // 1. Initialize the Parent Structure\n    Post myPost = {\n        .postID = \"P001\",\n        .author = \"CrisMilitante\",\n        .content = \"Just_finished_coding_my_Linked_List_project!\",\n        .comments = NULL,\n        .commentCount = 0\n    };\n\n    int numCommands;\n    char command[15];\n    CommentDetails tempComm;\n\n    if (scanf(\"%d\", &numCommands) == 1) {\n        for (int i = 0; i < numCommands; i++) {\n            scanf(\"%s\", command);\n\n            if (strcmp(command, \"ADD\") == 0) {\n                // Read: ID, Username, OffenseFlag, Text (use underscores for spaces)\n                scanf(\"%s %s %d %s\", tempComm.commentID, tempComm.username, &tempComm.isOffensive, tempComm.text);\n                addComment(&myPost, tempComm);\n            }\n            else if (strcmp(command, \"MODERATE\") == 0) {\n                deleteFlagged(&myPost);\n            }\n        }\n    }\n\n    displayPost(myPost);\n    return 0;\n}\n\n/* ==========================================\n   --- STUDENT IMPLEMENTATION AREA ---\n   ========================================== */\n\nvoid addComment(Post* p, CommentDetails newComment) {\n\n    CommentList temp;\n    CommentList* trav;\n\n    for(trav = &p->comments; *trav != NULL; trav = &(*trav)->next){}\n    temp = malloc(sizeof(commentNode));\n    if(temp != NULL){\n        temp->comment = newComment;\n        temp->next = *trav;\n        *trav = temp;\n        p->commentCount++;\n        printf(\"Success: Comment added by %s.\\n\", newComment.username);\n    }\n}\n\nvoid deleteFlagged(Post* p) {\n\n    CommentList temp;\n    CommentList* trav;\n\n    for(trav = &p->comments; *trav != NULL;){\n        if((*trav)->comment.isOffensive == 1){\n            temp = *trav;\n            *trav = temp->next;\n            printf(\"Deleted flagged comment by: %s\\n\", temp->comment.username);\n            free(temp);\n            p->commentCount--;\n        }else{\n            trav = &(*trav)->next;\n        }\n    }\n}\n\n/* ==========================================\n   --- PROVIDED FUNCTIONS ---\n   ========================================== */\n\nvoid displayPost(Post p) {\n    CommentList trav;\n\n    printf(\"\\n--- POST DETAILS ---\\n\");\n    printf(\"Author: %s\\n\", p.author);\n    printf(\"Content: %s\\n\", p.content);\n    printf(\"Total Comments: %d\\n\", p.commentCount);\n    printf(\"--- COMMENT SECTION ---\\n\");\n    if (p.comments == NULL) {\n        printf(\"[No comments yet]\\n\");\n    } else {\n        for (trav = p.comments; trav != NULL; trav = trav->next) {\n            printf(\"%s: %s\\n\", trav->comment.username, trav->comment.text);\n        }\n    }\n}\n"
+   },
+   {
+    "name": "post",
+    "ext": ".h",
+    "starterCode": "#ifndef POST_H\n#define POST_H\n\ntypedef struct {\n    char commentID[9];\n    char username[33];\n    char text[100];\n    int isOffensive; /* 1 if flagged, 0 if clean */\n} CommentDetails;\n\ntypedef struct commentNode {\n    CommentDetails comment;\n    struct commentNode* next;\n} commentNode, *CommentList;\n\ntypedef struct {\n    char postID[9];\n    char author[33];\n    char content[100];\n    CommentList comments;  /* The nested Linked List */\n    int commentCount;      /* Must be updated manually! */\n} Post;\n\n/* --- PROTOTYPES --- */\nvoid displayPost(Post p);\nvoid addComment(Post* p, CommentDetails newComment);\nvoid deleteFlagged(Post* p);\n\n#endif\n",
+    "code": "#ifndef POST_H\n#define POST_H\n\ntypedef struct {\n    char commentID[9];\n    char username[33];\n    char text[100];\n    int isOffensive; /* 1 if flagged, 0 if clean */\n} CommentDetails;\n\ntypedef struct commentNode {\n    CommentDetails comment;\n    struct commentNode* next;\n} commentNode, *CommentList;\n\ntypedef struct {\n    char postID[9];\n    char author[33];\n    char content[100];\n    CommentList comments;  /* The nested Linked List */\n    int commentCount;      /* Must be updated manually! */\n} Post;\n\n/* --- PROTOTYPES --- */\nvoid displayPost(Post p);\nvoid addComment(Post* p, CommentDetails newComment);\nvoid deleteFlagged(Post* p);\n\n#endif\n"
+   }
+  ],
+  "tests": [
+   {
+    "name": "Test case 1",
+    "stdin": "4\nADD C01 Hater1 1 Awful_code\nADD C02 Hater2 1 Uninstall_plz\nADD C03 Hater3 1 Trash\nMODERATE\n",
+    "expected": "Success: Comment added by Hater1.\nSuccess: Comment added by Hater2.\nSuccess: Comment added by Hater3.\nDeleted flagged comment by: Hater1\nDeleted flagged comment by: Hater2\nDeleted flagged comment by: Hater3\n\n--- POST DETAILS ---\nAuthor: CrisMilitante\nContent: Just_finished_coding_my_Linked_List_project!\nTotal Comments: 0\n--- COMMENT SECTION ---\n[No comments yet]"
+   },
+   {
+    "name": "Test case 2",
+    "stdin": "5\nADD C01 Alice 0 Great_job!\nADD C02 Bob 0 Keep_it_up!\nADD C03 Troll99 1 U_suck_lol\nADD C04 Charlie 0 Nice_work!\nMODERATE\n",
+    "expected": "Success: Comment added by Alice.\nSuccess: Comment added by Bob.\nSuccess: Comment added by Troll99.\nSuccess: Comment added by Charlie.\nDeleted flagged comment by: Troll99\n\n--- POST DETAILS ---\nAuthor: CrisMilitante\nContent: Just_finished_coding_my_Linked_List_project!\nTotal Comments: 3\n--- COMMENT SECTION ---\nAlice: Great_job!\nBob: Keep_it_up!\nCharlie: Nice_work!"
+   },
+   {
+    "name": "Test case 3",
+    "stdin": "5\nADD C01 GoodGuy 0 First!\nADD C02 Spammer1 1 Buy_crypto!\nADD C03 Spammer2 1 Scam_link_here\nADD C04 Spammer3 1 Follow_me_plz\nMODERATE\n",
+    "expected": "Success: Comment added by GoodGuy.\nSuccess: Comment added by Spammer1.\nSuccess: Comment added by Spammer2.\nSuccess: Comment added by Spammer3.\nDeleted flagged comment by: Spammer1\nDeleted flagged comment by: Spammer2\nDeleted flagged comment by: Spammer3\n\n--- POST DETAILS ---\nAuthor: CrisMilitante\nContent: Just_finished_coding_my_Linked_List_project!\nTotal Comments: 1\n--- COMMENT SECTION ---\nGoodGuy: First!"
+   },
+   {
+    "name": "Test case 4",
+    "stdin": "4\nADD X01 HappyDev 0 Looks_great!\nADD X02 Student 0 Helped_me_a_lot!\nMODERATE\nADD X03 Mentor 0 Clean_logic!\n",
+    "expected": "Success: Comment added by HappyDev.\nSuccess: Comment added by Student.\nSuccess: Comment added by Mentor.\n\n--- POST DETAILS ---\nAuthor: CrisMilitante\nContent: Just_finished_coding_my_Linked_List_project!\nTotal Comments: 3\n--- COMMENT SECTION ---\nHappyDev: Looks_great!\nStudent: Helped_me_a_lot!\nMentor: Clean_logic!"
+   },
+   {
+    "name": "Test case 5",
+    "stdin": "6\nADD 001 UserA 0 Hello\nADD 002 UserB 1 Spam\nMODERATE\nADD 003 UserC 1 More_Spam\nMODERATE\nADD 004 UserD 0 Bye\n",
+    "expected": "Success: Comment added by UserA.\nSuccess: Comment added by UserB.\nDeleted flagged comment by: UserB\nSuccess: Comment added by UserC.\nDeleted flagged comment by: UserC\nSuccess: Comment added by UserD.\n\n--- POST DETAILS ---\nAuthor: CrisMilitante\nContent: Just_finished_coding_my_Linked_List_project!\nTotal Comments: 2\n--- COMMENT SECTION ---\nUserA: Hello\nUserD: Bye"
+   }
+  ],
+  "tasks": [],
+  "taskSettings": null
  }
 ];

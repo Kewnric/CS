@@ -10,7 +10,15 @@
    line after the Step comment its `at` names, indented to the body (plus the
    code's own indentation). Tasks at the same slot follow each other; one
    marked `grow` replaces the slot's last line instead (the same line built up
-   in parts) and is checked from where that line starts (`same`).
+   in parts) and is checked from where that line starts (`same`). `at: ''` is the one slot of an
+   empty body (World 6 and the exam levels); `at: '$end'` goes after the body's last line, to
+   close a block the given code sits in (level 78's else).
+
+   A level may also give: `theme` as an object (a world file's own theme), `protoOrder` (the
+   header's prototype order -- the exam's waitlist.h lists displayWaitlist first), `noTasks`
+   (built and checked with its tasks, shipped with none: the real exam), `reqs`, `maxTasks`, and
+   `starterError` (the declarations level: the given code uses names only the student declares,
+   so the starter must stop compiling, with that message and no other).
 
    Every level is built and then CHECKED; any failure stops the build:
      - gcc -std=c11 -Wall -Wextra: the reference must not warn (-Werror); the
@@ -84,6 +92,7 @@ static void countedFree(void* p){ if(p != NULL){ nodesInMemory--; } free(p); }
 /* ── Slots ─────────────────────────────────────────────────── */
 /** The body line a slot's code goes after: the marker line, or the end of the comment it opens. */
 function slotLine(lines, at, where) {
+  if (at === '$end') return lines.length - 1;          // after the body's last line (closing a block the given code opened)
   let i = lines.findIndex(l => l.indexOf(at) !== -1);
   if (i === -1) throw new Error(where + ': no line in the body contains "' + at + '"');
   const open = lines[i].lastIndexOf('/*');
@@ -123,15 +132,25 @@ function protoOf(fnText) {
   return first.replace(/\s*\{\s*$/, '') + ';';
 }
 
+/** A level's theme: a name from themes.js, or a theme object a world file defines for itself. */
+const themeOf = (L) => (L.theme && typeof L.theme === 'object') ? L.theme : THEMES[L.theme];
+
 function levelFiles(L, k) {
-  const theme = THEMES[L.theme];
+  const theme = themeOf(L);
   if (!theme) throw new Error('Lv ' + L.n + ': no theme "' + L.theme + '"');
   const hdr = L.hdr || theme.hdr;
   const provided = (L.provided || []).map(p => (theme.lib[p] || p));
   const written = L.write.map(w => fillFunction(w, L.tasks, k, 'Lv ' + L.n));
   const guard = hdr.toUpperCase() + '_H';
+  /* Prototypes: the functions to write, then the provided ones -- or the order L.protoOrder names
+     (the exam's own header lists displayWaitlist first). */
+  let protos = written.concat(provided);
+  if (L.protoOrder) {
+    const rank = (f) => { const i = L.protoOrder.indexOf(fnName(f)); return i === -1 ? L.protoOrder.length : i; };
+    protos = protos.slice().sort((a, b) => rank(a) - rank(b));
+  }
   const header = ['#ifndef ' + guard, '#define ' + guard, '', theme.types, '', '/* --- PROTOTYPES --- */']
-    .concat(written.concat(provided).map(protoOf), ['', '#endif', '']).join('\n');
+    .concat(protos.map(protoOf), ['', '#endif', '']).join('\n');
   const notes = String(L.notes).replace(/\s+$/, '').split('\n').map(l => (l.trim() ? '   ' + l : '')).join('\n');
   const main = [
     '#include <stdio.h>',
@@ -239,7 +258,12 @@ levels.forEach(L => {
   const ref = compile(reference, true);
   if (!ref.ok) { fail(L, 'the reference does not compile cleanly\n' + ref.msg); return; }
   const st = compile(starter, false);
-  if (!st.ok) fail(L, 'the starter does not compile\n' + st.msg);
+  if (L.starterError) {
+    /* A level about the declarations: the given code uses names only the student declares, so
+       the starter stops at them on purpose -- and must stop there, not anywhere else. */
+    if (st.ok) fail(L, 'the starter compiles, but it is meant to stop at: ' + L.starterError);
+    else if (st.msg.indexOf(L.starterError) === -1) fail(L, 'the starter stops for another reason than "' + L.starterError + '"\n' + st.msg);
+  } else if (!st.ok) fail(L, 'the starter does not compile\n' + st.msg);
   seseProblems(reference[0].code).forEach(p => fail(L, 'SESE: ' + p));
 
   /* tests */
@@ -284,7 +308,7 @@ levels.forEach(L => {
     }
   }
 
-  const theme = THEMES[L.theme];
+  const theme = themeOf(L);
   built.push({
     id: 'pg-' + pad3(L.n), n: L.n, title: 'Lv ' + pad3(L.n) + ' · ' + L.title, name: L.title, world: worldOf(L.n),
     notes: String(L.notes).replace(/\s+$/, ''), boss: !!L.boss, memcount: !!L.memcount,
