@@ -111,7 +111,7 @@ function getAdminFormHTML() {
       </div>
 
       <!-- Section: Variants -->
-      <div class="af-section" data-step="2 3">
+      <div class="af-section" data-step="2 3 4">
         <div class="af-section-header" style="color:var(--color-accent);">
           <i data-lucide="layers" class="af-section-icon" style="color:var(--color-accent);"></i>
           <span>Versions / Variants</span>
@@ -128,7 +128,7 @@ function getAdminFormHTML() {
         </div>
       </div>
 
-      <div class="af-section" data-step="4">
+      <div class="af-section" data-step="5">
         <div class="af-section-header">
           <i data-lucide="clipboard-check" class="af-section-icon" style="color:var(--color-success);"></i>
           <span>Review</span>
@@ -138,7 +138,7 @@ function getAdminFormHTML() {
 
       <div class="admin-form-footer">
         <div class="af-footer-hint">
-          <span id="af-step-of">Step 1 of 4</span>
+          <span id="af-step-of">Step 1 of 5</span>
         </div>
         <div class="af-footer-actions">
           <!-- Arrows, not shortcuts. -->

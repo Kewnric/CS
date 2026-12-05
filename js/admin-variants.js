@@ -222,6 +222,9 @@ function renderAdminVariantForm() {
           </div>
         `).join('') + ((activeVar.tests || []).length === 0 ? '<p style="font-size:0.75rem; color:var(--text-tertiary); font-style:italic;">No test cases — submissions are graded by reference-code match. Add a test to grade by running the code.</p>' : '')}
       </div>
+
+      <!-- Guided tasks (js/admin-tasks.js): the attempt's Tasks tab. -->
+      <div id="af-tasks-block" data-step="4">${typeof afTasksHTML === 'function' ? afTasksHTML(activeVar) : ''}</div>
     </div>
   `;
 

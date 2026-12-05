@@ -5,7 +5,7 @@
    of scrolling through 45 controls with no navigation of any kind, no sense of
    where you were, and nothing saying what was still missing.
 
-   The same fields are now dealt out across four steps with a rail you can click
+   The same fields are now dealt out across five steps with a rail you can click
    and arrows in the footer. Nothing is removed from the DOM when you move —
    every step stays mounted and is only hidden — so Ctrl+S still saves the whole
    program from wherever you are, and a field you never visited still counts.
@@ -15,7 +15,8 @@ const AF_STEPS = [
   { n: 1, key: 'basics',  label: 'Basics',   icon: 'info' },
   { n: 2, key: 'code',    label: 'Code',     icon: 'code-2' },
   { n: 3, key: 'tests',   label: 'Examples & Tests', icon: 'flask-conical' },
-  { n: 4, key: 'review',  label: 'Review',   icon: 'clipboard-check' }
+  { n: 4, key: 'tasks',   label: 'Tasks',    icon: 'list-checks' },       // js/admin-tasks.js
+  { n: 5, key: 'review',  label: 'Review',   icon: 'clipboard-check' }
 ];
 
 let _afStep = 1;
@@ -25,7 +26,7 @@ let _afStep = 1;
    never opened is still judged on its real contents. */
 function afStepIssues() {
   const st = (typeof adminState !== 'undefined' && adminState) ? adminState : null;
-  const out = { 1: [], 2: [], 3: [] };
+  const out = { 1: [], 2: [], 3: [], 4: [] };
   if (!st) return out;
 
   if (!(st.title || '').trim()) out[1].push('Program needs a title');
@@ -46,6 +47,8 @@ function afStepIssues() {
 
   if (!(v.samples || []).length) out[3].push('No sample shown to the student');
   if (!(v.tests || []).length) out[3].push('No test cases — the attempt cannot be scored');
+  // Tasks are optional: none is fine, but ones that fail on the target are not.
+  if (typeof afTaskIssues === 'function') out[4] = afTaskIssues(v);
   return out;
 }
 
@@ -92,7 +95,7 @@ window.afGoToStep = function (n) {
     el.classList.toggle('af-step-hidden', !steps.includes(String(_afStep)));
   });
 
-  if (_afStep === 4) afRenderReview();
+  if (AF_STEPS[_afStep - 1].key === 'review') afRenderReview();
   afRenderRail();
   afUpdateStepButtons();
 
@@ -196,12 +199,12 @@ function afRenderRail() {
     // which is exactly when you want to know.
     const classes = [
       s.n === _afStep ? 'current' : '',
-      s.n === 4 ? '' : (bad ? 'warn' : 'ok')
+      s.key === 'review' ? '' : (bad ? 'warn' : 'ok')
     ].filter(Boolean).join(' ');
     const tip = bad ? (issues[s.n] || []).join(' · ') : 'Nothing missing here';
     return `
       <button class="af-step ${classes}" onclick="afGoToStep(${s.n})" title="${escapeHTML(tip)}">
-        <span class="af-step-dot"><i data-lucide="${bad ? 'alert-circle' : (s.n === 4 ? s.icon : 'check')}"></i></span>
+        <span class="af-step-dot"><i data-lucide="${bad ? 'alert-circle' : (s.key === 'review' ? s.icon : 'check')}"></i></span>
         <span class="af-step-label">${escapeHTML(s.label)}</span>
       </button>`;
   }).join('');
@@ -217,7 +220,7 @@ function afUpdateStepButtons() {
   if (label) label.textContent = 'Step ' + _afStep + ' of ' + AF_STEPS.length;
 }
 
-/* ── Step 4: is this program actually ready ───────────────── */
+/* ── Review (the last step): is this program actually ready ── */
 
 function afRenderReview() {
   const host = document.getElementById('af-review-body');
@@ -241,6 +244,9 @@ function afRenderReview() {
     { ok: (v.tests || []).length > 0, label: 'Has test cases', hint: 'Without these the attempt cannot be scored' },
     { ok: !!st._verifiedAt, label: 'Verified against the target', hint: 'Run Verify Solution on step 3' }
   ];
+  if ((v.tasks || []).length && typeof afTaskIssues === 'function') {
+    checks.push({ ok: !afTaskIssues(v).length, label: 'Tasks pass on the target', hint: 'Run Test tasks on step 4' });
+  }
   const done = checks.filter(c => c.ok).length;
 
   host.innerHTML = `

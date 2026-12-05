@@ -2199,6 +2199,9 @@ function shareChallenge(challengeId) {
       })),
       minRequirements: (v.minRequirements || []).map(r => ({ type: r.type })),
       hints: (v.hints || []).slice(),
+      // Guided tasks (js/guided-tasks.js) travel with the program.
+      tasks: v.tasks || [],
+      taskSettings: v.taskSettings || null,
       files: (v.files || []).map(f => ({
         name: f.name,
         ext: f.ext,
@@ -2279,6 +2282,8 @@ function importSharedChallenge(shared) {
       tests: v.tests || [],
       minRequirements: v.minRequirements || [],
       hints: Array.isArray(v.hints) ? v.hints.slice() : [],
+      ...(Array.isArray(v.tasks) && v.tasks.length ? { tasks: v.tasks } : {}),
+      ...(v.taskSettings ? { taskSettings: v.taskSettings } : {}),
       activeFileIndex: 0,
       // Older links carry no files array; rebuild one from the flat code so the
       // editor always has something to open.
