@@ -303,6 +303,7 @@ function initPractice() {
       },
       onSwitch: () => {},
       tests: () => (state.activeVariant && state.activeVariant.tests) || [],
+      tasks: () => (state.activeVariant && state.activeVariant.tasks) || [],   // Guided tasks (js/guided-tasks.js)
       minReqs: () => (state.activeVariant && state.activeVariant.minRequirements) || [],
       code: () => (typeof _buildSubmissionSource === 'function') ? _buildSubmissionSource() : (document.getElementById('editor-textarea') || {}).value || '',
       getCheck: () => _practiceCheck,
@@ -333,6 +334,8 @@ function initPractice() {
   _syncFullscreenBtn();   // the template renders fresh; carry over any active full screen
   _renderSavedState();
   _practiceApplyJump();
+  // Guided tasks: restore this attempt's progress, open the Tasks tab, greet.
+  if (typeof gtOnOpen === 'function') gtOnOpen();
 
   const practiceRoot = document.getElementById('practice-view') || document.getElementById('main-content');
   if (typeof lucide !== 'undefined') lucide.createIcons(practiceRoot ? { root: practiceRoot } : undefined);
@@ -460,7 +463,11 @@ function _practiceWriteDraft() {
     if (!state.activeChallenge || !state.activeVariant) return;
     if (state.activeChallenge.isFreeground || state.activeChallenge.notAttempt) return;   // see _practiceAutoSave
     const map = practiceDraftMap();
-    map[_practiceDraftKey(state.activeChallenge.id, state.activeVariant.id)] = {
+    const draftKey = _practiceDraftKey(state.activeChallenge.id, state.activeVariant.id);
+    // Guided-task progress, or (before js/guided-tasks.js has loaded this
+    // attempt's) whatever the draft already had, so an early save cannot drop it.
+    const gtTasks = (typeof gtDraftFields === 'function' && gtDraftFields()) || (map[draftKey] && map[draftKey].gtTasks) || null;
+    map[draftKey] = {
       challengeId: state.activeChallenge.id,
       variantId: state.activeVariant.id,
       title: state.activeChallenge.title || '',
@@ -475,7 +482,9 @@ function _practiceWriteDraft() {
       // the variant file it came from, and so keep its starter code. `slk` is
       // which characters are the locked starter's (js/starter-lock.js).
       files: (state.userFiles || []).map(f => ({ id: f.id, name: f.name, ext: f.ext, userCode: f.userCode || '',
-        ...(f.slk ? { slk: f.slk } : {}) }))
+        ...(f.slk ? { slk: f.slk } : {}) })),
+      // Guided tasks: which are done, the misses, which had the answer shown.
+      ...(gtTasks ? { gtTasks } : {})
     };
     practiceDraftStore(map);
   } catch (e) { /* quota — the session copy still covers a reload */ }
@@ -1994,6 +2003,7 @@ function retryPractice() {
      attempt — only the tally resets. */
   if (typeof examResetRuns === 'function') examResetRuns();
   if (typeof mistakeResetAttempt === 'function') mistakeResetAttempt();
+  if (typeof gtReset === 'function') gtReset();   // a new attempt starts at task 1
 
   const variant = state.activeVariant;
   if (!variant) return;
@@ -4649,6 +4659,8 @@ async function _termRunStep() {
   if (session.sample) _termCheckSample(session);
   _termAnnounce(note.line);
   _termRender();
+  // Guided tasks: a finished run checks the current task too (Feel > Tutor can turn it off).
+  if (document.body.dataset.route === 'practice' && typeof gtAfterRun === 'function') gtAfterRun(session);
 }
 
 /* " · compiled 41 ms · ran 3 ms" for the in-browser compiler (which can tell

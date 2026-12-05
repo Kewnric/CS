@@ -1,0 +1,464 @@
+/* ============================================================
+   GUIDED-TASKS.JS — the Tasks tab, and the tutor walking you through it
+   ------------------------------------------------------------
+   A program version can carry an ordered list of tasks (variant.tasks), each
+   one line or one block. The next task stays locked until the current one
+   passes. Check Code, Run Code and the tab's own Check task button verify:
+
+     1. the task's row says VERIFYING;
+     2. the editor turns to the task's file and scrolls its lines into view;
+     3. a sweep runs down those lines, then they glow green or red;
+     4. the tutor (js/tutor-dialog.js) says how it went.
+
+   A pass: "Good. ... Next: <the next task>". A miss: a hint, sharper each
+   time -- the author's hint, then your own line with the wrong tokens marked,
+   then the line's shape with the names blank -- and, after enough misses,
+   Show answer, which shows the line in the dialogue and never types it. A
+   task you already passed that breaks becomes the current one again.
+
+   What decides pass or miss is js/guided-tasks-engine.js. Progress (done,
+   misses, assisted) rides in the attempt draft. Single-program attempts only.
+   Tests: node tools/test-guided-tasks-ui.js
+   ============================================================ */
+
+let _gt = { key: '', done: [], misses: {}, assisted: [], log: [], busy: false };
+
+const GT_SCAN_MS = 450;
+const GT_MARK_MS = 1600;
+
+function gtHasTasks() {
+  const v = state && state.activeVariant;
+  const c = state && state.activeChallenge;
+  return !!(v && Array.isArray(v.tasks) && v.tasks.length && !(c && (c.isFreeground || c.notAttempt)));
+}
+
+function _gtTasks() { return (gtHasTasks() && state.activeVariant.tasks) || []; }
+
+/* Progress belongs to one attempt: program + version. Anything that reads it
+   for another (the previous program's, still in memory) loads this one's from
+   the draft first. */
+function _gtKeyNow() {
+  const c = state && state.activeChallenge, v = state && state.activeVariant;
+  return c && v ? c.id + '|' + v.id : '';
+}
+function _gtFresh() { return { key: _gtKeyNow(), done: [], misses: {}, assisted: [], log: [], busy: false }; }
+function _gtEnsure() {
+  if (_gt.key === _gtKeyNow()) return;
+  _gt = _gtFresh();
+  if (typeof _practiceReadDraft === 'function' && state.activeChallenge && state.activeVariant) {
+    const d = _practiceReadDraft(state.activeChallenge.id, state.activeVariant.id);
+    if (d && d.gtTasks) gtRestore(d.gtTasks);
+  }
+}
+
+function _gtSettings() {
+  return Object.assign({ intro: '', runChecks: true, recheck: true, showAnswerAfter: 3 },
+    (state && state.activeVariant && state.activeVariant.taskSettings) || {});
+}
+
+const _gtEsc = (s) => (typeof escapeHTML === 'function' ? escapeHTML(String(s == null ? '' : s)) : String(s == null ? '' : s));
+
+/** The student's files as the engine reads them: { name: 'main.c', code }. */
+function gtFiles() {
+  if (typeof savePracticeFileCode === 'function') { try { savePracticeFileCode(); } catch (e) { /* no editor */ } }
+  return (state.userFiles || []).map(f => {
+    const name = String(f.name || ''), ext = String(f.ext || '');
+    return { name: ext && !name.endsWith(ext) ? name + ext : name, code: f.userCode || '' };
+  });
+}
+
+/* ── Progress ─────────────────────────────────────────────── */
+
+function gtProgress() {
+  _gtEnsure();
+  const tasks = _gtTasks();
+  let n = 0;
+  while (n < tasks.length && _gt.done.indexOf(tasks[n].id) !== -1) n++;
+  return { done: n, total: tasks.length, current: Math.min(n, tasks.length) };
+}
+
+/** For the draft: null when there is nothing of this attempt's to save. */
+function gtDraftFields() {
+  if (!gtHasTasks() || _gt.key !== _gtKeyNow()) return null;
+  return { done: _gt.done.slice(), misses: Object.assign({}, _gt.misses), assisted: _gt.assisted.slice() };
+}
+
+function gtRestore(f) {
+  const x = f || {};
+  _gt.key = _gtKeyNow();
+  _gt.done = Array.isArray(x.done) ? x.done.slice() : [];
+  _gt.misses = (x.misses && typeof x.misses === 'object') ? Object.assign({}, x.misses) : {};
+  _gt.assisted = Array.isArray(x.assisted) ? x.assisted.slice() : [];
+}
+
+function gtReset() {
+  _gt = _gtFresh();
+  _gtRefreshTab();
+}
+
+/* ── The editor: turning to a task, the sweep, the glow ───── */
+
+function _gtFocusFile(fileName) {
+  const files = state.userFiles || [];
+  const fi = files.findIndex(f => {
+    const n = String(f.name || ''), e = String(f.ext || '');
+    return (e && !n.endsWith(e) ? n + e : n) === fileName;
+  });
+  if (fi >= 0 && fi !== (state.activeFileIndex || 0) && typeof loadPracticeFile === 'function') {
+    try { loadPracticeFile(fi); } catch (e) { /* the editor is not up */ }
+  }
+}
+
+/* File line -> line on screen, or 0 when it is folded away. */
+function _gtViewLine(line) {
+  if (typeof edFoldsFor === 'function' && typeof edRealToView === 'function') {
+    try { if (edFoldsFor().length) return edRealToView(line); } catch (e) { return line; }
+  }
+  return line;
+}
+
+/** Scroll to a result's lines and sweep them; resolves when it is done. */
+function _gtScan(r, kind) {
+  const ta = document.getElementById('editor-textarea');
+  const pre = document.getElementById('editor-pre');
+  if (!ta || !pre || !r || !r.lines) return Promise.resolve(null);
+  _gtFocusFile(r.file);
+  const v1 = _gtViewLine(r.lines[0]), v2 = _gtViewLine(r.lines[1]);
+  if (!(v1 > 0)) return Promise.resolve(null);            // folded away: nothing on screen to sweep
+  // With word wrap a line is not one row, so a band would land on the wrong one.
+  if (typeof edGetWrap === 'function' && edGetWrap()) return Promise.resolve(null);
+  const cs = typeof getComputedStyle === 'function' ? getComputedStyle(pre) : { lineHeight: '21px' };
+  const lh = parseFloat(cs.lineHeight) || 21;
+  const padTop = parseFloat(cs.paddingTop) || 0;
+  ta.scrollTop = Math.max(0, (v1 - 1) * lh - (ta.clientHeight || 300) / 3);
+  try { ta.dispatchEvent(new Event('scroll')); } catch (e) { /* stub */ }
+
+  let layer = pre.querySelector('.gt-scan-layer');
+  if (!layer) {
+    layer = document.createElement('div');
+    layer.className = 'gt-scan-layer';
+    pre.appendChild(layer);
+  }
+  const band = document.createElement('div');
+  band.className = 'gt-band';
+  band.style.top = (padTop + (v1 - 1) * lh) + 'px';
+  band.style.height = (Math.max(1, (v2 > 0 ? v2 : v1) - v1 + 1) * lh) + 'px';
+  layer.appendChild(band);
+
+  const reduce = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const sweep = (typeof tdSettings === 'function' ? tdSettings().scan : true) && !reduce;
+  const ms = sweep ? GT_SCAN_MS : 0;
+  if (sweep) band.classList.add('is-scanning');
+  return new Promise(res => setTimeout(() => {
+    band.classList.remove('is-scanning');
+    band.classList.add(kind === 'ok' ? 'is-ok' : 'is-miss');
+    setTimeout(() => band.remove(), GT_MARK_MS);
+    res(band.getBoundingClientRect ? band.getBoundingClientRect() : null);
+  }, ms));
+}
+
+/* ── What the tutor says ──────────────────────────────────── */
+
+function _gtPlain(html) { return String(html || '').replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim(); }
+
+function _gtFirstHas(task) {
+  const c = (task.checks || []).find(x => x.kind === 'has');
+  return c ? c.text : '';
+}
+
+/* Your line with what differs marked: a wrong or extra token underlined, a
+   missing one a gap. The missing token itself is not shown -- that would be
+   the answer. */
+function _gtNearHtml(near) {
+  if (!near) return '';
+  return '<code>' + near.toks.map(t => {
+    if (t.kind === 'missing') return '<span class="gt-gap"></span>';
+    return t.bad ? '<span class="gt-bad">' + _gtEsc(t.v) + '</span>' : _gtEsc(t.v);
+  }).join(' ') + '</code>';
+}
+
+/* The hint for this many misses on this task. */
+function _gtHint(task, r, misses) {
+  const h = task.hints || [];
+  if (r.reason === 'mistake' || r.reason === 'not' || r.reason === 'order' || r.reason === 'noscope') {
+    let s = _gtEsc(r.say);
+    if (misses >= 2 && h[misses - 1]) s += '<br>' + h[misses - 1];
+    return s;
+  }
+  if (r.reason === 'run') return r.say;
+  if (misses <= 1) return h[0] || ('Not there yet. ' + _gtEsc(_gtPlain(task.instruction) || task.title));
+  if (misses === 2) {
+    const near = r.near ? 'Close. Your line: ' + _gtNearHtml(r.near) : 'I can\'t find anything like it here. It goes around line ' + r.lines[0] + '.';
+    return (h[1] ? h[1] + '<br>' : '') + near;
+  }
+  return h[2] || ('It looks like this: <code>' + _gtEsc(typeof gtShape === 'function' ? gtShape(_gtFirstHas(task)) : '') + '</code>');
+}
+
+function _gtSay(o) {
+  _gt.log.push({ mood: o.mood, text: _gtPlain(o.html) });
+  if (_gt.log.length > 20) _gt.log.shift();
+  if (typeof tdSay === 'function') tdSay(o);
+  _gtRefreshTab();
+}
+
+function _gtWhy(task) {
+  _gtSay({ mood: 'info', html: '<b>Why?</b> ' + (task.why || 'This task has no note yet.'),
+           choices: [{ label: 'Got it', run: () => { if (typeof tdClose === 'function') tdClose(); } }] });
+}
+
+function gtShowMe(id) {
+  const task = _gtTasks().find(t => t.id === id);
+  if (!task) return;
+  const r = gtCheckTask(task, gtFiles(), _gtPrevFor(id));
+  _gtScan(r, r.pass ? 'ok' : 'miss');
+}
+
+function gtShowAnswer(id) {
+  const task = _gtTasks().find(t => t.id === id);
+  if (!task) return;
+  if (_gt.assisted.indexOf(id) === -1) _gt.assisted.push(id);
+  _gtSay({ mood: 'info', html: 'Here it is: <code>' + _gtEsc(_gtFirstHas(task)) + '</code><br>Type it yourself, then check again.',
+           choices: [{ label: 'Why?', run: () => _gtWhy(task) }] });
+  if (typeof _practiceAutoSave === 'function') { try { _practiceAutoSave(); } catch (e) { /* no editor */ } }
+}
+
+function _gtMissChoices(task) {
+  const out = [
+    { label: 'Hint', run: () => { _gt.misses[task.id] = (_gt.misses[task.id] || 0) + 1; gtVerify({ from: 'hint' }); } },
+    { label: 'Show me where', run: () => gtShowMe(task.id) },
+    { label: 'Why?', run: () => _gtWhy(task) }
+  ];
+  const after = _gtSettings().showAnswerAfter;
+  if (after > 0 && (_gt.misses[task.id] || 0) >= after) out.push({ label: 'Show answer', run: () => gtShowAnswer(task.id) });
+  return out;
+}
+
+/* The match the task before this one made, for the order check. */
+function _gtPrevFor(id) {
+  const tasks = _gtTasks();
+  const i = tasks.findIndex(t => t.id === id);
+  if (i <= 0) return null;
+  const res = gtCheckAll(tasks.slice(0, i), gtFiles());
+  const r = res[res.length - 1];
+  return r && r.pass ? { file: r.file, scope: tasks[i - 1].scope || '', start: r.match.start, end: r.match.end } : null;
+}
+
+/* ── Verifying ────────────────────────────────────────────── */
+
+async function _gtRunCheck(task) {
+  if (!task.run || typeof runTestCases !== 'function') return { pass: true };
+  const src = typeof _buildSubmissionSource === 'function' ? _buildSubmissionSource() : '';
+  let res;
+  try { res = await runTestCases([{ stdin: task.run.stdin || '', expected: task.run.output || '' }], src); }
+  catch (e) { return { pass: false, say: 'I couldn\'t run it: ' + _gtEsc(e && e.message || e) }; }
+  const r = (res && res[0]) || {};
+  if (r.error) return { pass: false, say: 'It doesn\'t build yet: <code>' + _gtEsc(String(r.actual || r.error).split('\n')[0]) + '</code>' };
+  const ok = task.run.expect === 'contains' ? String(r.actual || '').indexOf(task.run.output || '') !== -1 : !!r.passed;
+  return ok ? { pass: true } : { pass: false, say: 'The line is right, but running it printed something else. It should print <code>'
+    + _gtEsc(String(task.run.output || '').split('\n')[0]) + '</code>.' };
+}
+
+/**
+ * Verify the tasks. True when every one passes (Check Code then goes on to
+ * the tests). from: 'check' | 'run' | 'button' | 'hint'.
+ */
+async function gtVerify(opts) {
+  const from = (opts && opts.from) || 'button';
+  if (!gtHasTasks()) return true;
+  _gtEnsure();
+  if (_gt.busy) return false;
+  _gt.busy = true;
+  try {
+    const tasks = _gtTasks();
+    const set = _gtSettings();
+    const files = gtFiles();
+    const before = gtProgress().done;
+
+    // Every task in order, chaining each to the last one that passed.
+    const res = [];
+    let prev = null;
+    tasks.forEach(t => {
+      const r = gtCheckTask(t, files, prev);
+      res.push(r);
+      if (r.pass) prev = { file: r.file, scope: t.scope || '', start: r.match.start, end: r.match.end };
+    });
+
+    let k = set.recheck === false ? before : 0;
+    while (k < tasks.length && res[k].pass) k++;
+    // A run check is only asked of a task that is passing for the first time.
+    for (let j = before; j < k; j++) {
+      const rc = await _gtRunCheck(tasks[j]);
+      if (!rc.pass) { res[j] = Object.assign({}, res[j], { pass: false, reason: 'run', say: rc.say }); k = j; break; }
+    }
+
+    _gt.done = tasks.slice(0, k).map(t => t.id);
+    _gtRefreshTab();
+
+    // The editor shows it: each new pass, then the line that is not there yet.
+    for (let j = before; j < k; j++) await _gtScan(res[j], 'ok');
+    const broke = set.recheck !== false && k < before;
+    if (k >= tasks.length) {
+      if (k > before) {
+        _gtSay({ mood: 'pass', html: (k - before > 1 ? 'Tasks ' + (before + 1) + '–' + k + ' done. ' : '')
+          + (tasks[k - 1].pass || 'Good.') + '<br><b>Every task is done.</b>'
+          + (from === 'check' ? ' Now the tests.' : ' Press Check Code to run the tests.') });
+      } else if (from === 'button') {
+        _gtSay({ mood: 'info', html: 'Every task is done. Press Check Code to run the tests.' });
+      }
+      return true;
+    }
+
+    const cur = tasks[k], r = res[k];
+    if (!broke && k > before) {
+      // Progress: say so, and what is next. Not a miss -- task k was never tried.
+      _gtSay({ mood: 'pass', html: (k - before > 1 ? 'Tasks ' + (before + 1) + '–' + k + ' done. ' : '')
+        + (tasks[k - 1].pass || 'Good.') + ' Still incomplete, though.<br><b>Next:</b> ' + _gtEsc(cur.title),
+        choices: [{ label: 'Next task', run: () => gtSayTask(cur.id) }, { label: 'Why?', run: () => _gtWhy(tasks[k - 1]) }] });
+      return false;
+    }
+
+    const rect = await _gtScan(r, 'miss');
+    if (from !== 'hint') _gt.misses[cur.id] = (_gt.misses[cur.id] || 0) + 1;
+    const m = Math.max(1, _gt.misses[cur.id] || 0);
+    const head = broke
+      ? '<b>Task ' + (k + 1) + ' · ' + _gtEsc(cur.title) + '</b> was done, but it isn\'t anymore. '
+      : '<b>Task ' + (k + 1) + ' · ' + _gtEsc(cur.title) + '.</b> ';
+    _gtSay({ mood: 'fail', html: head + _gtHint(cur, r, m), choices: _gtMissChoices(cur), avoid: rect });
+    return false;
+  } finally {
+    _gt.busy = false;
+    if (typeof _practiceAutoSave === 'function') { try { _practiceAutoSave(); } catch (e) { /* no editor */ } }
+  }
+}
+
+/** The tutor reads out a task: its title and what to do. */
+function gtSayTask(id) {
+  const tasks = _gtTasks();
+  const i = tasks.findIndex(t => t.id === id);
+  if (i < 0) return;
+  const t = tasks[i];
+  _gtSay({ mood: 'info', html: '<b>Task ' + (i + 1) + ' of ' + tasks.length + ' · ' + _gtEsc(t.title) + '.</b> ' + (t.instruction || ''),
+           choices: [{ label: 'Show me where', run: () => gtShowMe(t.id) }, { label: 'Why?', run: () => _gtWhy(t) }] });
+}
+
+/** After a run finishes (not while it waits for input). */
+async function gtAfterRun(session) {
+  if (!gtHasTasks() || !session || !session.completed) return;
+  if (_gtSettings().runChecks === false) return;
+  if (typeof tdSettings === 'function' && tdSettings().runChecks === false) return;
+  await gtVerify({ from: 'run' });
+}
+
+/* ── The level is cleared: every task, every test ─────────── */
+
+function _gtNextProgram() {
+  const cur = state.activeChallenge;
+  if (!cur) return null;
+  const byOrder = (a, b) => {
+    const oa = typeof programOrder === 'function' ? programOrder(a) : null;
+    const ob = typeof programOrder === 'function' ? programOrder(b) : null;
+    if (oa != null && ob != null && oa !== ob) return oa - ob;
+    return String(a.title || '').localeCompare(String(b.title || ''), undefined, { numeric: true });
+  };
+  const inFolder = (pid) => (state.challenges || []).filter(c => (c.parentId || null) === (pid || null)).sort(byOrder);
+  const sibs = inFolder(cur.parentId);
+  const i = sibs.findIndex(c => c.id === cur.id);
+  if (i >= 0 && i + 1 < sibs.length) return sibs[i + 1];
+  // The end of a folder: the first program of the next folder beside it.
+  const node = (state.nodes || []).find(n => n.id === cur.parentId);
+  if (!node) return null;
+  const folders = (state.nodes || []).filter(n => n.type === 'folder' && n.scope === node.scope && (n.parentId || null) === (node.parentId || null))
+    .sort((a, b) => (a.order || 0) - (b.order || 0));
+  const fi = folders.findIndex(n => n.id === node.id);
+  for (let j = fi + 1; j < folders.length; j++) {
+    const first = inFolder(folders[j].id)[0];
+    if (first) return first;
+  }
+  return null;
+}
+
+function gtNextLevel() {
+  const next = _gtNextProgram();
+  if (!next) return;
+  if (typeof browseOpenProgram === 'function') browseOpenProgram(next.id);
+  if (typeof spaNavigate === 'function') spaNavigate('browse');
+}
+
+/** Check Code finished (the tasks had all passed to get there). */
+function gtAfterChecks(check) {
+  if (!gtHasTasks() || !check) return;
+  if (gtProgress().done < _gtTasks().length) return;
+  if (!check.allPass) {
+    _gtSay({ mood: 'info', html: 'Every task is done. The tests still fail, so read the output in the Tests tab.' });
+    return;
+  }
+  const next = _gtNextProgram();
+  const choices = [{ label: 'Finish level', run: () => { if (typeof confirmFinishAttempt === 'function') confirmFinishAttempt(); } }];
+  if (next) choices.push({ label: 'Next level', run: gtNextLevel });
+  choices.push({ label: 'Stay here', run: () => { if (typeof tdClose === 'function') tdClose(); } });
+  _gtSay({ mood: 'clear', html: '<b>LEVEL CLEARED.</b> Every task done, every test passing.'
+    + (_gt.assisted.length ? ' (' + _gt.assisted.length + ' with a shown answer.)' : '')
+    + (next ? '<br>Next: ' + _gtEsc(next.title) : ''), choices });
+}
+
+/* ── Opening the attempt ──────────────────────────────────── */
+
+function gtOnOpen() {
+  _gt.key = '';               // whatever is in memory, the draft says where this attempt is
+  _gtEnsure();
+  if (!gtHasTasks()) return;
+  if (typeof _ppActiveTab !== 'undefined') { _ppActiveTab = 'tasks'; if (typeof renderPracticePanel === 'function') renderPracticePanel(); }
+  const set = _gtSettings();
+  const tasks = _gtTasks();
+  const p = gtProgress();
+  if (typeof tdSettings === 'function' && !tdSettings().intro) return;
+  if (p.done >= tasks.length) return;
+  const cur = tasks[p.current];
+  _gtSay({ mood: 'info', html: (set.intro ? set.intro + '<br>' : tasks.length + ' tasks. ')
+      + (p.done ? 'You\'re on task ' + (p.current + 1) + '. ' : '')
+      + '<b>Task ' + (p.current + 1) + ' · ' + _gtEsc(cur.title) + '.</b> ' + (cur.instruction || ''),
+    choices: [{ label: 'Let\'s go', run: () => { if (typeof tdClose === 'function') tdClose(); } },
+              { label: 'Show me where', run: () => gtShowMe(cur.id) }, { label: 'Why?', run: () => _gtWhy(cur) }] });
+}
+
+/* ── The Tasks tab ────────────────────────────────────────── */
+
+function gtTabHtml() {
+  _gtEnsure();
+  const tasks = _gtTasks();
+  if (!tasks.length) return '';
+  const p = gtProgress();
+  const pct = Math.round((p.done / tasks.length) * 100);
+  const rows = tasks.map((t, i) => {
+    const title = '<span class="gt-num">' + (i + 1) + '</span><span class="gt-title">' + _gtEsc(t.title) + '</span>';
+    if (i < p.done) {
+      const helped = _gt.assisted.indexOf(t.id) !== -1;
+      return '<li class="gt-row is-done' + (helped ? ' is-assisted' : '') + '" title="' + (helped ? 'Done, with the answer shown' : 'Done') + '">'
+        + '<i data-lucide="' + (helped ? 'life-buoy' : 'check') + '" class="gt-ic"></i>' + title + '</li>';
+    }
+    if (i === p.current) {
+      return '<li class="gt-row is-current"><div class="gt-row-head">' + title + '</div>'
+        + '<div class="gt-instr">' + (t.instruction || '') + '</div>'
+        + (t.why ? '<details class="gt-why"><summary>Why?</summary><div>' + t.why + '</div></details>' : '')
+        + '<div class="gt-actions">'
+        + '<button type="button" class="btn btn-secondary gt-check-btn" onclick="gtVerify({ from: \'button\' })"><i data-lucide="scan-line"></i> Check task</button>'
+        + '<button type="button" class="btn btn-ghost gt-where-btn" onclick="gtShowMe(\'' + _gtEsc(t.id) + '\')"><i data-lucide="crosshair"></i> Show me where</button>'
+        + '</div></li>';
+    }
+    return '<li class="gt-row is-locked" title="Finish the task before it first"><i data-lucide="lock" class="gt-ic"></i>' + title + '</li>';
+  }).join('');
+  const allDone = p.done >= tasks.length;
+  const log = _gt.log.slice(-4).reverse().map(l => '<li class="gt-log-' + l.mood + '">' + _gtEsc(l.text) + '</li>').join('');
+  return '<div class="gt-tab">'
+    + '<div class="gt-progress"><b>' + (allDone ? 'All ' + tasks.length + ' tasks done' : 'Task ' + (p.current + 1) + ' of ' + tasks.length) + '</b>'
+    + '<span class="gt-bar"><i style="width:' + pct + '%"></i></span></div>'
+    + '<ol class="gt-list">' + rows + '</ol>'
+    + (allDone ? '<p class="gt-alldone">Every task is done. Check Code runs the tests.</p>' : '')
+    + (log ? '<div class="gt-log"><div class="gt-log-head">The tutor said</div><ul>' + log + '</ul></div>' : '')
+    + '</div>';
+}
+
+function _gtRefreshTab() {
+  if (typeof _ppActiveTab === 'undefined' || _ppActiveTab !== 'tasks') return;
+  if (typeof _ppRenderTabBody === 'function') { try { _ppRenderTabBody(); } catch (e) { /* no panel */ } }
+}

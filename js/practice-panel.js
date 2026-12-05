@@ -98,6 +98,7 @@ function renderPracticePanel() {
       <div class="pp-problem-grid" id="pp-problem-grid"></div>
     </div>` : ''}
     <div class="pp-tabs">
+      ${_ppHasTasks() ? `<button class="pp-tab ${_ppActiveTab === 'tasks' ? 'active' : ''}" onclick="ppSwitchTab('tasks')"><i data-lucide="list-checks" style="width:13px;height:13px;"></i> Tasks</button>` : ''}
       <button class="pp-tab ${_ppActiveTab === 'tests' ? 'active' : ''}" onclick="ppSwitchTab('tests')"><i data-lucide="flask-conical" style="width:13px;height:13px;"></i> Tests</button>
       <button class="pp-tab ${_ppActiveTab === 'exec' ? 'active' : ''}" onclick="ppSwitchTab('exec')"><i data-lucide="git-commit-horizontal" style="width:13px;height:13px;"></i> Executions</button>
     </div>
@@ -149,6 +150,12 @@ function ppSwitchProblem(i) {
   _ppCtx.onSwitch(i);
 }
 
+/* Guided tasks (js/guided-tasks.js): the Tasks tab, first in the row, when the
+   program version has any. */
+function _ppHasTasks() {
+  return !!(_ppCtx && _ppCtx.tasks && (_ppCtx.tasks() || []).length && typeof gtTabHtml === 'function');
+}
+
 function ppSwitchTab(tab) {
   _ppActiveTab = tab;
   const host = document.getElementById('practice-panel');
@@ -160,7 +167,9 @@ function ppSwitchTab(tab) {
 function _ppRenderTabBody() {
   const body = document.getElementById('pp-tab-body');
   if (!body || !_ppCtx) return;
-  body.innerHTML = _ppActiveTab === 'exec' ? _ppExecHtml() : _ppTestsHtml();
+  if (_ppActiveTab === 'tasks' && !_ppHasTasks()) _ppActiveTab = 'tests';
+  body.innerHTML = _ppActiveTab === 'exec' ? _ppExecHtml()
+    : _ppActiveTab === 'tasks' ? gtTabHtml() : _ppTestsHtml();
   if (typeof lucide !== 'undefined') lucide.createIcons({ root: body });
   // The rebuilt toggles take their :hover without a transition (see .pp-fresh).
   setTimeout(() => body.querySelectorAll('.pp-row-toggle.pp-fresh')
@@ -372,6 +381,18 @@ async function _ppRunAllChecksNow() {
       if (typeof lucide !== 'undefined') lucide.createIcons({ root: checkBtn });
     }
   };
+  /* Guided tasks (js/guided-tasks.js): Check Code verifies them first, and goes
+     on to the tests only once every task passes. A verifier that throws must not
+     stand between the person and the tests, so that counts as passing. */
+  if (ctx.mode === 'practice' && typeof gtHasTasks === 'function' && gtHasTasks()) {
+    let tasksDone = true;
+    try { tasksDone = await gtVerify({ from: 'check' }); } catch (e) { tasksDone = true; }
+    if (!tasksDone) {
+      restoreBtn();
+      if (typeof psfxWorkStop === 'function') psfxWorkStop();
+      return;
+    }
+  }
   let check, reqs, tests, testResults, testsPassed;
   try {
     reqs = (_ppCtx.minReqs() || []).map(r => ({ type: r.type, ok: evalMinRequirement(r.type, codeNow) }));
@@ -453,6 +474,14 @@ async function _ppRunAllChecksNow() {
   if (check.allPass && typeof bossCorrectnessWin === 'function') {
     const lead = reqLead + (tests.length ? tests.length * 90 : 0) + 220;
     setTimeout(() => bossCorrectnessWin(), lead);
+  }
+
+  // Guided tasks: the tutor has the last word -- LEVEL CLEARED once the break has played.
+  if (ctx.mode === 'practice' && typeof gtAfterChecks === 'function') {
+    const lead = reqLead + (tests.length ? tests.length * 90 : 0) + 220;
+    setTimeout(() => {
+      if (_ppCtx === ctx && document.body.dataset.route === 'practice') gtAfterChecks(check);
+    }, check.allPass ? lead + 2900 : lead);
   }
 }
 
