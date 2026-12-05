@@ -4404,6 +4404,40 @@ body.is-resizing .practice-panel { transition: none; }
 }
 .line-fold.closed::before { transform: rotate(-45deg) translate(-1px, -1px); }
 .line-fold.closed { color: #22d3ee; }
+/* A comment's arrow (fold.js, edHideComment): the same chevron, green when
+   pointed at -- green is what a hidden comment leaves behind. */
+.line-fold.cmt:hover { color: #34d399; }
+/* Where a hidden comment was: a green closed chevron on the seam between the
+   rows around it -- the top edge of the row under it, or the bottom edge of
+   the last row. It rides on the row rather than in the fold column, which is
+   clipped to one line and may hold the row's own block arrow. */
+.editor-line-numbers .cmt-seam {
+  position: absolute;
+  right: 4px;
+  top: 0;
+  transform: translateY(-50%);
+  width: 15px;
+  height: 12px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: #34d399;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 2;
+}
+.editor-line-numbers .cmt-seam.below { top: auto; bottom: 0; transform: translateY(50%); }
+.editor-line-numbers .cmt-seam::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-right: 1.6px solid currentColor;
+  border-bottom: 1.6px solid currentColor;
+  transform: rotate(-45deg) translate(-1px, -1px);
+}
+.editor-line-numbers .cmt-seam:hover { color: #6ee7b7; filter: drop-shadow(0 0 3px rgba(52, 211, 153, 0.75)); }
 .editor-line-numbers .line-num.folded { color: #7fe6f5; }
 
 /* The `⋯ }` marker that stands in for the collapsed block, and the tint behind

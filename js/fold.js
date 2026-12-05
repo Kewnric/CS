@@ -742,7 +742,7 @@ function _edCommentFold(real, lines, text) {
  * comment in the file (those inside a folded block too, which stay hidden once
  * it opens).
  */
-function edToggleComment(view, all) {
+function edHideComment(view, all) {
   const ta = document.getElementById('editor-textarea');
   const v = parseInt(view, 10);
   if (!ta || !(v > 0)) return;

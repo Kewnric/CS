@@ -707,6 +707,14 @@ function updateLineNumbers(textarea) {
   const folding = typeof edFoldMarkers === 'function';
   const foldMap = folding ? edFoldMarkers(textarea.value) : {};
   const realOf = folding ? edViewToReal : (v) => v;
+  /* Comments (fold.js, edCommentMarkers): an arrow on the first row of each
+     one, which hides it completely, and a green arrow on the seam where a
+     hidden one was, which brings it back. The seam rides on the row's top
+     edge, outside the fold column, so it never sits on a block's own arrow. */
+  const cmt = typeof edCommentMarkers === 'function' ? edCommentMarkers() : { open: {}, seams: [] };
+  const seamAt = {};
+  cmt.seams.forEach(s => { (seamAt[s.view] = seamAt[s.view] || []).push(s); });
+  const seamHtml = (s) => `<button class="cmt-seam${s.below ? ' below' : ''}" data-cmt-show="${s.real}" tabindex="-1" aria-label="Show the hidden comment" title="${s.lines} comment line${s.lines === 1 ? '' : 's'} hidden here: click to show (Shift: every comment)"></button>`;
   let html = '';
   let foldCount = 0;
   for (let i = 1; i <= lineCount; i++) {
@@ -714,14 +722,17 @@ function updateLineNumbers(textarea) {
     const marked = marks.has(real);
     const fresh = marked && !seen.has(real);
     const fold = foldMap[i];
-    if (fold) foldCount++;
+    const cmtOpen = !fold && cmt.open[i];
+    if (fold || cmtOpen) foldCount++;
     // Three partitions, each its own box: marker | number | fold. They used to
     // be one text node with two absolutely-positioned children sitting on top
     // of it, which is why the chevron landed on the digits.
     html += `<span class="line-num${i === activeLine ? ' active' : ''}${marked ? ' marked' : ''}${fold === 'folded' ? ' folded' : ''}" data-line="${real}" data-view="${i}">` +
             `<span class="ln-mark-col">${marked ? `<span class="line-mark${fresh ? ' just-added' : ''}" aria-hidden="true"></span>` : ''}</span>` +
             `<span class="ln-no">${real}</span>` +
-            `<span class="ln-fold-col">${fold ? `<button class="line-fold${fold === 'folded' ? ' closed' : ''}" data-fold="${i}" tabindex="-1" aria-label="${fold === 'folded' ? 'Expand' : 'Collapse'} block" title="${fold === 'folded' ? 'Expand this block' : 'Collapse this block'}"></button>` : ''}</span>` +
+            `<span class="ln-fold-col">${fold ? `<button class="line-fold${fold === 'folded' ? ' closed' : ''}" data-fold="${i}" tabindex="-1" aria-label="${fold === 'folded' ? 'Expand' : 'Collapse'} block" title="${fold === 'folded' ? 'Expand this block' : 'Collapse this block'}"></button>`
+              : cmtOpen ? `<button class="line-fold cmt" data-cmt="${i}" tabindex="-1" aria-label="Hide comment" title="Hide this comment (Shift: every comment)"></button>` : ''}</span>` +
+            (seamAt[i] ? seamAt[i].map(seamHtml).join('') : '') +
             `</span>`;
   }
   gutter.innerHTML = html;
@@ -730,7 +741,7 @@ function updateLineNumbers(textarea) {
   gutter.classList.toggle('has-folds', foldCount > 0);
   // A file that CAN fold is not the same as one that IS folded: only a live
   // fold keeps the third partition open after the pointer leaves.
-  gutter.classList.toggle('has-folded', Object.keys(foldMap).some(k => foldMap[k] === 'folded'));
+  gutter.classList.toggle('has-folded', Object.keys(foldMap).some(k => foldMap[k] === 'folded') || cmt.seams.length > 0);
   gutter.scrollTop = textarea.scrollTop;
   // And the drawn text with them: this runs on every caret move (click, keyup,
   // input), which is every way the editor can scroll without a scroll event.
@@ -742,10 +753,19 @@ function updateLineNumbers(textarea) {
   // Delegated, and attached once — the rows above are rebuilt on every keystroke.
   if (!gutter._markClick) {
     gutter._markClick = (e) => {
+      // A hidden comment's green arrow: show it (Shift: every hidden comment).
+      const seam = e.target.closest && e.target.closest('.cmt-seam');
+      if (seam) {
+        e.stopPropagation();
+        if (typeof edShowComment === 'function') edShowComment(seam.dataset.cmtShow, !!e.shiftKey);
+        return;
+      }
       const chevron = e.target.closest && e.target.closest('.line-fold');
       if (chevron) {
         e.stopPropagation();
-        if (typeof edToggleFold === 'function') edToggleFold(chevron.dataset.fold);
+        // A comment's arrow hides it (Shift: every comment); a block's folds it.
+        if (chevron.dataset.cmt) { if (typeof edHideComment === 'function') edHideComment(chevron.dataset.cmt, !!e.shiftKey); }
+        else if (typeof edToggleFold === 'function') edToggleFold(chevron.dataset.fold);
         return;
       }
       const row = e.target.closest && e.target.closest('.line-num');
