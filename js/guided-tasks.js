@@ -58,6 +58,11 @@ function _gtSettings() {
 
 const _gtEsc = (s) => (typeof escapeHTML === 'function' ? escapeHTML(String(s == null ? '' : s)) : String(s == null ? '' : s));
 
+/* A task's own HTML (instruction, Why, hints, pass line, greeting). A shared
+   link brings tasks someone else wrote, so it is cleaned the way a shared
+   description is (sanitizeHTML, js/utils.js); with no cleaner, it is text. */
+const _gtHtml = (s) => (s == null || s === '' ? '' : typeof sanitizeHTML === 'function' ? sanitizeHTML(String(s)) : _gtEsc(s));
+
 /** The student's files as the engine reads them: { name: 'main.c', code }. */
 function gtFiles() {
   if (typeof savePracticeFileCode === 'function') { try { savePracticeFileCode(); } catch (e) { /* no editor */ } }
@@ -182,16 +187,16 @@ function _gtHint(task, r, misses) {
   const h = task.hints || [];
   if (r.reason === 'mistake' || r.reason === 'not' || r.reason === 'order' || r.reason === 'noscope') {
     let s = _gtEsc(r.say);
-    if (misses >= 2 && h[misses - 1]) s += '<br>' + h[misses - 1];
+    if (misses >= 2 && h[misses - 1]) s += '<br>' + _gtHtml(h[misses - 1]);
     return s;
   }
   if (r.reason === 'run') return r.say;
-  if (misses <= 1) return h[0] || ('Not there yet. ' + _gtEsc(_gtPlain(task.instruction) || task.title));
+  if (misses <= 1) return _gtHtml(h[0]) || ('Not there yet. ' + _gtEsc(_gtPlain(task.instruction) || task.title));
   if (misses === 2) {
     const near = r.near ? 'Close. Your line: ' + _gtNearHtml(r.near) : 'I can\'t find anything like it here. It goes around line ' + r.lines[0] + '.';
-    return (h[1] ? h[1] + '<br>' : '') + near;
+    return (h[1] ? _gtHtml(h[1]) + '<br>' : '') + near;
   }
-  return h[2] || ('It looks like this: <code>' + _gtEsc(typeof gtShape === 'function' ? gtShape(_gtFirstHas(task)) : '') + '</code>');
+  return _gtHtml(h[2]) || ('It looks like this: <code>' + _gtEsc(typeof gtShape === 'function' ? gtShape(_gtFirstHas(task)) : '') + '</code>');
 }
 
 function _gtSay(o) {
@@ -202,7 +207,7 @@ function _gtSay(o) {
 }
 
 function _gtWhy(task) {
-  _gtSay({ mood: 'info', html: '<b>Why?</b> ' + (task.why || 'This task has no note yet.'),
+  _gtSay({ mood: 'info', html: '<b>Why?</b> ' + (_gtHtml(task.why) || 'This task has no note yet.'),
            choices: [{ label: 'Got it', run: () => { if (typeof tdClose === 'function') tdClose(); } }] });
 }
 
@@ -300,7 +305,7 @@ async function gtVerify(opts) {
     if (k >= tasks.length) {
       if (k > before) {
         _gtSay({ mood: 'pass', html: (k - before > 1 ? 'Tasks ' + (before + 1) + '–' + k + ' done. ' : '')
-          + (tasks[k - 1].pass || 'Good.') + '<br><b>Every task is done.</b>'
+          + (_gtHtml(tasks[k - 1].pass) || 'Good.') + '<br><b>Every task is done.</b>'
           + (from === 'check' ? ' Now the tests.' : ' Press Check Code to run the tests.') });
       } else if (from === 'button') {
         _gtSay({ mood: 'info', html: 'Every task is done. Press Check Code to run the tests.' });
@@ -312,7 +317,7 @@ async function gtVerify(opts) {
     if (!broke && k > before) {
       // Progress: say so, and what is next. Not a miss -- task k was never tried.
       _gtSay({ mood: 'pass', html: (k - before > 1 ? 'Tasks ' + (before + 1) + '–' + k + ' done. ' : '')
-        + (tasks[k - 1].pass || 'Good.') + ' Still incomplete, though.<br><b>Next:</b> ' + _gtEsc(cur.title),
+        + (_gtHtml(tasks[k - 1].pass) || 'Good.') + ' Still incomplete, though.<br><b>Next:</b> ' + _gtEsc(cur.title),
         choices: [{ label: 'Next task', run: () => gtSayTask(cur.id) }, { label: 'Why?', run: () => _gtWhy(tasks[k - 1]) }] });
       return false;
     }
@@ -337,7 +342,7 @@ function gtSayTask(id) {
   const i = tasks.findIndex(t => t.id === id);
   if (i < 0) return;
   const t = tasks[i];
-  _gtSay({ mood: 'info', html: '<b>Task ' + (i + 1) + ' of ' + tasks.length + ' · ' + _gtEsc(t.title) + '.</b> ' + (t.instruction || ''),
+  _gtSay({ mood: 'info', html: '<b>Task ' + (i + 1) + ' of ' + tasks.length + ' · ' + _gtEsc(t.title) + '.</b> ' + _gtHtml(t.instruction),
            choices: [{ label: 'Show me where', run: () => gtShowMe(t.id) }, { label: 'Why?', run: () => _gtWhy(t) }] });
 }
 
@@ -414,9 +419,9 @@ function gtOnOpen() {
   if (typeof tdSettings === 'function' && !tdSettings().intro) return;
   if (p.done >= tasks.length) return;
   const cur = tasks[p.current];
-  _gtSay({ mood: 'info', html: (set.intro ? set.intro + '<br>' : tasks.length + ' tasks. ')
+  _gtSay({ mood: 'info', html: (set.intro ? _gtHtml(set.intro) + '<br>' : tasks.length + ' tasks. ')
       + (p.done ? 'You\'re on task ' + (p.current + 1) + '. ' : '')
-      + '<b>Task ' + (p.current + 1) + ' · ' + _gtEsc(cur.title) + '.</b> ' + (cur.instruction || ''),
+      + '<b>Task ' + (p.current + 1) + ' · ' + _gtEsc(cur.title) + '.</b> ' + _gtHtml(cur.instruction),
     choices: [{ label: 'Let\'s go', run: () => { if (typeof tdClose === 'function') tdClose(); } },
               { label: 'Show me where', run: () => gtShowMe(cur.id) }, { label: 'Why?', run: () => _gtWhy(cur) }] });
 }
@@ -438,8 +443,8 @@ function gtTabHtml() {
     }
     if (i === p.current) {
       return '<li class="gt-row is-current"><div class="gt-row-head">' + title + '</div>'
-        + '<div class="gt-instr">' + (t.instruction || '') + '</div>'
-        + (t.why ? '<details class="gt-why"><summary>Why?</summary><div>' + t.why + '</div></details>' : '')
+        + '<div class="gt-instr">' + _gtHtml(t.instruction) + '</div>'
+        + (t.why ? '<details class="gt-why"><summary>Why?</summary><div>' + _gtHtml(t.why) + '</div></details>' : '')
         + '<div class="gt-actions">'
         + '<button type="button" class="btn btn-secondary gt-check-btn" onclick="gtVerify({ from: \'button\' })"><i data-lucide="scan-line"></i> Check task</button>'
         + '<button type="button" class="btn btn-ghost gt-where-btn" onclick="gtShowMe(\'' + _gtEsc(t.id) + '\')"><i data-lucide="crosshair"></i> Show me where</button>'

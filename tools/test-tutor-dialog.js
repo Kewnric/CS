@@ -89,5 +89,15 @@ test('the CSS has no showcase page rules and defines every animation it uses', (
   used.forEach(n => { if (!defined.has(n)) throw new Error('animation ' + n + ' is not defined'); });
 });
 
+test('a miss has a red accent in Link Interface and Reactor Glass', () => {
+  // Awakened System has its Red warning window; the other two keep the style
+  // you chose, so the box itself has to say "miss" (spec A3).
+  const css = fs.readFileSync(path.join(ROOT, 'css', 'tutor-dialog.css'), 'utf8');
+  ['link', 'reactor'].forEach(t => {
+    const re = new RegExp('\\.td-host\\.th-' + t + '\\.td-mood-fail \\.box[^{]*\\{[^}]*#ff5d6c');
+    if (!re.test(css)) throw new Error(t + ': a miss looks like a pass');
+  });
+});
+
 console.log(failed ? failed + ' failed, ' + passed + ' passed' : 'all passed (' + passed + ')');
 process.exit(failed ? 1 : 0);

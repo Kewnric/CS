@@ -238,6 +238,9 @@
 .td-host .tx code{font:500 .92em/1.3 'JetBrains Mono',ui-monospace,monospace;padding:0 .25em;border-radius:3px;background:rgba(127,160,220,.16)}
 .td-host .gt-bad{text-decoration:underline wavy #ff5d6c;text-underline-offset:3px}
 .td-host .gt-gap{display:inline-block;min-width:.7em;border-bottom:2px solid #ff5d6c;margin:0 .1em}
+/* A miss: Awakened System switches to its Red warning window; the other two
+   keep the chosen style and ring its box in red. */
+.td-host.th-link.td-mood-fail .box,.td-host.th-reactor.td-mood-fail .box{outline:2px solid #ff5d6c;outline-offset:2px}
 
 @keyframes td-sys-dx{from{transform:scaleX(0)}}
 @keyframes td-sys-dy{from{transform:scaleY(0)}}

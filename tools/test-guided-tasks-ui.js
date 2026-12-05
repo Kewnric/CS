@@ -184,6 +184,32 @@ const last = () => said[said.length - 1] || {};
     eq(await run("gtVerify({ from: 'check' })"), true, 'verify lets Check Code carry on');
   });
 
+  await test('task HTML is cleaned before it is shown', async () => {
+    // A shared link brings tasks someone else wrote. Their HTML goes through
+    // the app's own sanitizer (js/utils.js), like a shared description does.
+    vm.runInContext(fs.readFileSync(path.join(ROOT, 'js/utils.js'), 'utf8'), sb, { filename: 'js/utils.js' });
+    const bad = (n) => ' <img src=x onerror="alert(' + n + ')">';
+    const tasks = JSON.parse(JSON.stringify(T));
+    tasks[0].instruction = 'Declare temp.' + bad(1);
+    tasks[0].why = 'Because.' + bad(2);
+    tasks[0].hints = ['Step 1.' + bad(3), null, null];
+    tasks[0].pass = 'Good.' + bad(4);
+    setup(FN(''), { taskSettings: { intro: 'Hello.' + bad(5) } });
+    sb.state.activeVariant.tasks = tasks;
+    run('gtReset()');
+    const shown = [];
+    run('gtOnOpen()'); shown.push(last().html);                           // intro + instruction
+    shown.push(run('gtTabHtml()'));                                       // instruction + why
+    last().choices.find(c => c.label === 'Why?').run(); shown.push(last().html);
+    await run("gtVerify({ from: 'button' })"); shown.push(last().html);   // a miss: hint 1
+    sb.state.userFiles[0].userCode = FN('    LinkedList temp;\n');
+    await run("gtVerify({ from: 'button' })"); shown.push(last().html);   // a pass
+    shown.forEach((h, i) => { if (/onerror|alert\(/i.test(h)) throw new Error('shown #' + i + ' kept the handler: ' + h); });
+    ['Hello.', 'Because.', 'Because.', 'Step 1.', 'Good.'].forEach((w, i) => {
+      if (String(shown[i]).indexOf(w) === -1) throw new Error('shown #' + i + ' lost its text "' + w + '"');
+    });
+  });
+
   console.log(failed ? failed + ' failed, ' + passed + ' passed' : 'all passed (' + passed + ')');
   process.exit(failed ? 1 : 0);
 })();
