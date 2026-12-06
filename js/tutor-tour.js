@@ -125,18 +125,22 @@ function _ttResolve() {
 }
 
 function _ttOnClick(e) {
-  if (!_tt || _tt.paused || _tt.resolved) return;
+  if (!_tt) return;
+  const t = e && e.target;
+  // The tutor's x closes its box, a stop or a message holding the tour: either way the tour ends.
+  if (t && typeof t.closest === 'function' && t.closest('.td-x')) { ttStop(true); return; }
+  if (_tt.paused || _tt.resolved) return;
   const step = TT_STEPS[_tt.i];
   if (!step || step.wait !== 'click') return;
   let el = null;
   try { el = document.querySelector(step.sel); } catch (x) { return; }
-  const t = e && e.target;
   if (el && t && (t === el || (typeof el.contains === 'function' && el.contains(t)))) _ttResolve();
 }
 
 function _ttOnKey(e) {
   if (!_tt || !e) return;
-  if (e.key === 'Escape' && !_tt.paused) { ttStop(true); return; }
+  // Esc closes the tutor's box, held message or stop alike, and ends the tour with it.
+  if (e.key === 'Escape') { ttStop(true); return; }
   if (_tt.paused || _tt.resolved) return;
   const step = TT_STEPS[_tt.i];
   if (step && step.wait === 'key:ctrl+space' && e.ctrlKey && (e.code === 'Space' || e.key === ' ')) _ttResolve();

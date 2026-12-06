@@ -187,6 +187,28 @@ test('other words hold the tour and offer to continue it, at the same stop', () 
   run('ttStop()');
 });
 
+test('Esc on a message holding the tour ends the tour', () => {
+  page([1, 7]);
+  run('ttStart()');
+  run("ttDecorate({ html: 'Not there yet.', choices: [] })");
+  fire('keydown', { key: 'Escape' });
+  eq(run('ttActive()'), false, 'touring');
+  eq(run("ttDecorate({ html: 'Later.', choices: [] })").choices, [], 'a later message still offers to continue');
+});
+
+test('closing the tutor\'s box with its x ends the tour, held or not', () => {
+  const x = el('close');
+  x.closest = (sel) => (sel === '.td-x' ? x : null);
+  page([1, 7]);
+  run('ttStart()');
+  fire('click', { target: x });
+  eq(run('ttActive()'), false, 'x on a stop');
+  run('ttStart()');
+  run("ttDecorate({ html: 'Not there yet.', choices: [] })");
+  fire('click', { target: x });
+  eq(run('ttActive()'), false, 'x on a held message');
+});
+
 test('leaving the page ends the tour and takes its box away', () => {
   page([1, 7]);
   let closed = 0;
