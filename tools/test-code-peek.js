@@ -164,6 +164,31 @@ run('a lone half-typed word is its line being written', () => {
   check('a word that starts no line stays its own', !rowsOf('x = 1;\nzq\n', 'x = 1;\ny = 2;\n').some(r => r.startsWith('pair|')));
 });
 
+/* A line begun below a comment that the target has inside it: you wrote `if(temp !=)` under Step 4, the target
+   has Step 4 inside the if. The comment matched first, so the if was drawn missing above it and yours stood
+   alone below. A line being written outweighs a comment when lines are first matched (never a line of code). */
+run('a begun line below a comment the target has inside it', () => {
+  const top = 'void insertLast(LinkedList* head, int data) {\n    /*Step 1: Declare temp and trav.*/\n'
+    + '    LinkedList temp;\n    LinkedList *trav;\n    /*Step 2: Walk trav to the NULL link.*/\n'
+    + '    for(trav = head; *trav != NULL; trav = &(*trav)->next){}\n    /*Step 3: Make a node and check it.*/\n'
+    + '    temp = malloc(sizeof(node));\n';
+  const step4 = '/*Step 4: Fill it, hang it on the link, and close the if.*/\n';
+  const target = top + '    if(temp != NULL){\n        ' + step4
+    + '        temp->data = data;\n        temp->next = NULL;\n        *trav = temp;\n    }\n}\n';
+  for (const typed of ['i', 'if(', 'if(te', 'if(temp !=)', 'if(temp != NULL)']) {
+    const rows = rowsOf(top + '    ' + step4 + '    ' + typed + '\n}\n', target);
+    const plain = rows.map(r => r.replace(/[⟦⟧⟪⟫]/g, ''));
+    check('pairs with the if: ' + typed, plain.includes('pair|    if(temp != NULL){'), rows.join('  /  '));
+    check('the if is not drawn missing too: ' + typed, !plain.some(r => r.startsWith('ghost|') && r.includes('if(temp')),
+          rows.join('  /  '));
+    check('Step 4 drawn once: ' + typed, plain.filter(r => r.includes('Step 4')).length === 1, rows.join('  /  '));
+    check('nothing of yours stands alone: ' + typed, !rows.some(r => r.startsWith('extra|')), rows.join('  /  '));
+  }
+  // A comment is still worth more than two of them lost: the begun line does not reach past two comments.
+  const far = rowsOf('a = 1;\n// one\n// two\nb\n', 'a = 1;\nbb = 2;\n// one\n// two\n');
+  check('a begun line does not pull two comments out of place', !far.some(r => r.startsWith('pair|')), far.join('  /  '));
+});
+
 /* Task 2: brackets by depth, only code underlined, an honest badge. */
 run('brackets, underline, badge', () => {
   eq('closing bracket lands at its own depth',

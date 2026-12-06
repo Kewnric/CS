@@ -281,6 +281,34 @@ function peekMatchWeighted(n, m, weight) {
 /** Tokens that close what a line opened; the editor types the brackets ahead of you. */
 const PEEK_CLOSERS = new Set([')', ']', '}', ';']);
 
+/** A line's code tokens, as text. */
+const peekCodeTexts = toks => toks.filter(t => t.k === 'x').map(t => t.t);
+
+/**
+ * Your line a (code token texts) is the target's line b being written: b's start, its last token maybe still
+ * being typed (`printf("%d is` starts `printf("%d is the last\n", ...`, `tem` starts `temp->next = NULL;`), then
+ * maybe closers -- `)`, `]`, `}`, `;` -- that b has later, in that order: `for(trav = he)`, `memmove(L->elems);`.
+ */
+function peekBegun(a, b) {
+  if (!a.length || !b.length) return false;
+  let lead = 0;
+  while (lead < a.length && lead < b.length && a[lead] === b[lead]) lead++;
+  if (lead === a.length) return b.length > a.length;
+  let k = lead;
+  if (k < b.length && peekTokStarts(a[k], b[k])) k++;
+  if (k < 1) return false;
+  const tail = a.slice(k);
+  if (!tail.every(t => PEEK_CLOSERS.has(t))) return false;
+  let j = k;
+  for (const t of tail) { while (j < b.length && b[j] !== t) j++; j++; }
+  return j <= b.length;
+}
+
+/* What a line being written is worth when lines are first matched: more than a comment, less than two, and far
+   less than a line of code. Its line can reach past one comment the target has elsewhere (`if(temp !=)` written
+   below Step 4, which the target has inside the if), never past code or two comments. */
+const PEEK_BEGUN_WORTH = 150;
+
 /** How deep in braces each line starts (code braces only, moved ones too). */
 function peekDepths(lines) {
   let d = 0;
@@ -323,23 +351,11 @@ function peekDepths(lines) {
  * missing line that begins so is the one being written.
  */
 function peekPairScore(u, r) {
-  const a = u.filter(t => t.k === 'x').map(t => t.t);
-  const b = r.filter(t => t.k === 'x').map(t => t.t);
+  const a = peekCodeTexts(u), b = peekCodeTexts(r);
   if (!a.length || !b.length) return -1;          // blank or comment-only: matched whole, never merged
+  if (peekBegun(a, b)) return 0.9;
   let lead = 0;
   while (lead < a.length && lead < b.length && a[lead] === b[lead]) lead++;
-  if (lead === a.length && b.length > a.length) return 0.9;
-  /* The start, its last token maybe still being typed (`printf("%d is` starts `printf("%d is the last\n", ...`,
-     `tem` starts `temp->next = NULL;`), then maybe closers -- `)`, `]`, `}`, `;` -- that the target line has
-     later, in that order: `for(trav = he)`, `memmove(L->elems);`. */
-  let k = lead;
-  if (k < a.length && k < b.length && peekTokStarts(a[k], b[k])) k++;
-  const tail = a.slice(k);
-  if (k >= 1 && (k > lead || tail.length) && tail.every(t => PEEK_CLOSERS.has(t))) {
-    let j = k;
-    for (const t of tail) { while (j < b.length && b[j] !== t) j++; j++; }
-    if (j <= b.length) return 0.9;
-  }
   const c = peekLCS(a, b, (x, y) => x === y).length;
   const dice = (2 * c) / (a.length + b.length);
   if (dice >= 0.34) return dice;
@@ -450,10 +466,14 @@ function peekMerge(userSrc, refSrc, opts) {
   const uct = U.map((toks, i) => uk[i] === '\u0002' ? peekLineComment(toks) : null);
   const rct = R.map((toks, j) => rk[j] === '\u0002' ? peekLineComment(toks) : null);
   const uSaid = new Set(uct.filter(t => t != null)), rSaid = new Set(rct.filter(t => t != null));
+  /* A line you are writing counts here too (PEEK_BEGUN_WORTH), so a comment it sits below cannot hold it away
+     from its line: lines are only paired between the lines matched here. Brace lines keep their own rule. */
+  const ux = U.map(peekCodeTexts), rx = R.map(peekCodeTexts);
+  const begun = (i, j) => !closer(uk[i]) && rk[j] !== '\u0003' && !hiddenOnly[j] && peekBegun(ux[i], rx[j]);
   const matched = peekMatchWeighted(uk.length, rk.length, (i, j) => {
     const a = uk[i], b = rk[j], level = ud[i] === rd[j];
     if (closer(a) && (a === b || b.startsWith(a + '\u0001'))) return level ? 1001 : 300;
-    if (a !== b) return 0;
+    if (a !== b) return begun(i, j) ? PEEK_BEGUN_WORTH + (level ? 1 : 0) : 0;
     if (a === '\u0002' && uct[i] !== rct[j] && (rSaid.has(uct[i]) || uSaid.has(rct[j]))) return 0;
     return worth(a) + (level ? 1 : 0);
   });
