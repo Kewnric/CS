@@ -365,7 +365,7 @@ function tlCardHtml(o) {
       : o.before || o.after ? '<div class="tl-panes">'
       + _tlPaneHtml(o.beforeLabel || 'Before', o.before, 'tlb', 'tl-before')
       + (o.hideAfter ? '<section class="tl-pane tl-after is-hidden"><div class="tl-pane-h">After</div><div class="tl-mem tl-guess">?</div></section>'
-        : _tlPaneHtml(o.afterLabel || 'After', o.after, 'tla', 'tl-after'))
+        : _tlPaneHtml(o.afterLabel || 'After', o.after, 'tla', 'tl-after' + (o.afterCls ? ' ' + o.afterCls : '')))
       + '</div>' : '')
     + (o.notes && o.notes.length ? '<ul class="tl-notes">' + o.notes.map(n => '<li>' + n + '</li>').join('') + '</ul>' : '');
 }
@@ -522,6 +522,292 @@ function tlPredict(task, ba) {
   _tlSay({ mood: 'info', html: _tlTaskHead(task) + 'Before I run it: after this line, what changes?',
     choices: p.choices.map((c, i) => ({ label: c, run: () => tlReveal(task, ba, { right: i === p.right }) })), avoid: _tlRect() });
   return true;
+}
+
+/* ── What if I get it wrong? ───────────────────────────────── */
+
+const _TL_PAIR = { '(': ')', '[': ']', '{': '}' };
+// A slip takes the place of a whole piece of the line: one that starts after
+// one of these tokens (or at the line's start)...
+const _TL_FROM = new Set(['(', '[', '{', '}', ';', ',', '&&', '||', '=', '?', ':', 'return']);
+// ...and ends before one of these (or at the line's end).
+const _TL_TO = new Set([')', ']', '{', '}', ';', ',', '&&', '||', '=', '?', ':']);
+
+/** The places of the brackets in toks that have no partner (or the wrong one). */
+function _tlUnmatched(toks) {
+  const open = [], bad = new Set();
+  toks.forEach((t, i) => {
+    if (_TL_PAIR[t.v]) open.push(i);
+    else if (t.v === ')' || t.v === ']' || t.v === '}') {
+      const j = open.length ? open[open.length - 1] : -1;
+      if (j >= 0 && _TL_PAIR[toks[j].v] === t.v) open.pop(); else bad.add(i);
+    }
+  });
+  open.forEach(i => bad.add(i));
+  return bad;
+}
+
+/**
+ * A mistake's own tokens, without what only anchors it to the code around:
+ * a leading ';' or '&&' ('; head = temp;' is "head = temp;" as a whole
+ * statement) and a bracket at either end without its partner ('(trav != NULL').
+ * null when a bracket inside still has no partner.
+ */
+function _tlSlipToks(text) {
+  const m = typeof gtTokenize === 'function' ? gtTokenize(String(text || '')) : [];
+  const bad = _tlUnmatched(m);
+  const lead = (t) => t.v === ';' || t.v === ',' || t.v === '&&' || t.v === '||';
+  let a = 0, b = m.length;
+  // An opening ( or [ anchors only the front and a closing one only the end
+  // (a slip ending in 'printf(' goes on into code we cannot see); a brace is
+  // the line's own shape, '} else {', and may go at either end.
+  const front = (t) => t.v === '(' || t.v === '[' || t.v === '{' || t.v === '}';
+  const back = (t) => t.v === ')' || t.v === ']' || t.v === '{' || t.v === '}';
+  while (a < b && ((bad.has(a) && front(m[a])) || (!bad.has(a) && lead(m[a])))) a++;
+  while (b > a && bad.has(b - 1) && back(m[b - 1])) b--;
+  for (let k = a; k < b; k++) if (bad.has(k)) return null;
+  return b > a ? m.slice(a, b) : null;
+}
+
+const _tlTokEnd = (t) => t.pos + String(t.v).length;
+
+/** The slip as the learner would write it: the fragment without its anchors. */
+function _tlSlipText(text) {
+  const M = _tlSlipToks(text);
+  return M ? String(text).slice(M[0].pos, _tlTokEnd(M[M.length - 1])) : String(text || '').trim();
+}
+
+/**
+ * How alike two token lists are, 0..1: the tokens they share, counted once
+ * order aside (a swapped condition is the same piece) and once in order (so
+ * a slip's `trav = &(*trav)->next` is not taken for the line's `trav = head`).
+ */
+function _tlAlike(a, b) {
+  const left = new Map();
+  a.forEach(v => left.set(v, (left.get(v) || 0) + 1));
+  let both = 0;
+  b.forEach(v => { const n = left.get(v); if (n) { both++; left.set(v, n - 1); } });
+  let prev = new Array(b.length + 1).fill(0);
+  for (let i = 1; i <= a.length; i++) {
+    const cur = [0];
+    for (let j = 1; j <= b.length; j++) cur[j] = a[i - 1] === b[j - 1] ? prev[j - 1] + 1 : Math.max(prev[j], cur[j - 1]);
+    prev = cur;
+  }
+  return (both + prev[b.length]) / Math.max(1, a.length + b.length);
+}
+
+const _TL_KEYWORDS = new Set(['for', 'if', 'while', 'else', 'do', 'switch', 'return']);
+// Tokens that only ever come after a value: a slip starting with one is a tail.
+const _TL_TAIL = new Set(['!=', '==', '<=', '>=', '<', '>', '=', '+=', '-=', '*=', '/=', '%=', '/', '%', '.', '->', '?', ':', '&&', '||', '<<', '>>']);
+
+/** Token edit distance. */
+function _tlEdits(a, b) {
+  let prev = [0].concat(b.map((_, j) => j + 1));
+  for (let i = 1; i <= a.length; i++) {
+    const cur = [i];
+    for (let j = 1; j <= b.length; j++) cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+    prev = cur;
+  }
+  return prev[b.length];
+}
+
+/**
+ * The right line with the slip written into it, or null when the slip fits
+ * nowhere for sure. It takes the place of the whole piece of the line most
+ * alike (the same tokens, order aside: a swapped condition is the same piece),
+ * fewest token edits breaking a tie. Never a piece that would leave a bracket
+ * without its partner; and null when two different pieces fit equally well.
+ */
+function tlWrongLine(rightText, mistakeText) {
+  if (typeof gtTokenize !== 'function') return null;
+  const right = String(rightText || ''), slip = String(mistakeText || '');
+  const R = gtTokenize(right), M = _tlSlipToks(slip);
+  if (!R.length || !M) return null;
+  const rv = R.map(t => t.v), mv = M.map(t => t.v), same = rv.join(' ');
+  const frag = slip.slice(M[0].pos, _tlTokEnd(M[M.length - 1]));
+  // A slip that starts mid-expression ('!= 0 && ...') is a tail: no telling what it follows.
+  if (_TL_TAIL.has(mv[0])) return null;
+  // A slip with no for/if/while of its own never takes the place of one.
+  const slipKw = mv.some(v => _TL_KEYWORDS.has(v));
+  const semis = (vs) => vs.filter(v => v === ';').length;
+  const slipSemis = semis(mv);
+  // How deep in brackets each token of the line is (0: the statement itself).
+  const depth = [];
+  rv.reduce((d, v) => { depth.push(Math.max(0, d)); return d + (_TL_PAIR[v] ? 1 : (v === ')' || v === ']' || v === '}') ? -1 : 0); }, 0);
+  let best = null;
+  for (let i = 0; i < R.length; i++) {
+    if (i > 0 && !_TL_FROM.has(rv[i - 1])) continue;
+    for (let j = i + 1; j <= R.length; j++) {
+      // A piece ends before a separator, or with a ';' of its own (a slip
+      // ending in ';' takes the line's ';' with it).
+      if (j < R.length && !_TL_TO.has(rv[j]) && rv[j - 1] !== ';') continue;
+      if (_tlUnmatched(R.slice(i, j)).size) continue;
+      const span = rv.slice(i, j);
+      if (!slipKw && span.some(v => _TL_KEYWORDS.has(v))) continue;
+      // Inside brackets a slip brings no more statements than the piece holds
+      // (free(*trav); is never a condition); a whole statement is replaced
+      // only by one that ends as a statement does.
+      if (depth[i] > 0 ? slipSemis > semis(span) : ((span[span.length - 1] === ';') !== (mv[mv.length - 1] === ';'))) continue;
+      // ...and a statement takes the place of whole statements, never of what follows an '='.
+      if (depth[i] === 0 && slipSemis && i > 0 && !/^[;{}]$/.test(rv[i - 1])) continue;
+      const alike = _tlAlike(span, mv);
+      if (alike < 0.5) continue;
+      if (rv.slice(0, i).concat(mv, rv.slice(j)).join(' ') === same) continue;   // no slip at all here
+      const out = right.slice(0, R[i].pos) + frag + right.slice(_tlTokEnd(R[j - 1]));
+      const edits = _tlEdits(span, mv);
+      if (!best || alike > best.alike || (alike === best.alike && edits < best.edits)) best = { alike, edits, out, tie: false };
+      else if (alike === best.alike && edits === best.edits && out !== best.out) best.tie = true;
+    }
+  }
+  return best && !best.tie ? best.out : null;
+}
+
+/** The lines where block b differs from block a, each side dedented: { right, wrong }. */
+function _tlChangedLines(a, b) {
+  const A = String(a).split('\n'), B = String(b).split('\n');
+  let s = 0;
+  while (s < A.length - 1 && s < B.length - 1 && A[s] === B[s]) s++;
+  let ea = A.length - 1, eb = B.length - 1;
+  while (ea > s && eb > s && A[ea] === B[eb]) { ea--; eb--; }
+  const dedent = (ls) => {
+    const pads = ls.filter(l => l.trim()).map(l => l.match(/^[ \t]*/)[0].length);
+    const pad = pads.length ? Math.min.apply(null, pads) : 0;
+    return ls.map(l => l.slice(pad).replace(/\s+$/, '')).join('\n');
+  };
+  return { right: dedent(A.slice(s, ea + 1)), wrong: dedent(B.slice(s, eb + 1)) };
+}
+
+function _tlSlips(task) { return ((task && task.checks) || []).filter(c => c && c.kind === 'mistake'); }
+
+/** Read the files: { prog } or { error } in the reader's own words. */
+function _tlBuild(files) {
+  try { return { prog: CVM.parseProgram(files) }; } catch (e) { return { error: String((e && e.message) || e) }; }
+}
+
+/** Run to the end: { stdout, error }. */
+function _tlRunAll(prog, stdin) {
+  try {
+    const r = CVM.runProgram(prog, { stdin: stdin || '', maxSteps: 1000000, timeMs: 400 });
+    return { stdout: r.stdout || '', error: r.error ? r.error.message : null };
+  } catch (e) { return { stdout: '', error: String((e && e.message) || e) }; }
+}
+
+/**
+ * The reference run with the task's mistake i written into its line:
+ * { right, wrong (null: it fits nowhere), frag, say, kind, message, stdin,
+ *   rightAfter, wrongAfter, wrongStopped, rightChanges, wrongChanges,
+ *   rightOut, wrongOut, same, control }. kind: 'build' (it doesn't read),
+ * 'stop' (the interpreter stopped it), 'runs', or 'none' (not run).
+ */
+function tlWhatIfRun(task, i) {
+  const m = _tlSlips(task)[i];
+  if (!m) return null;
+  const ba = tlLessonFor(task);
+  const files = tlRefFiles();
+  const tasks = (typeof _gtTasks === 'function' && _gtTasks()) || (state.activeVariant && state.activeVariant.tasks) || [task];
+  const info = ba ? ba.info : tlLineInfo(task, tasks, files);
+  const res = { say: String(m.say || ''), frag: _tlSlipText(m.text), right: info ? info.text : '', wrong: null, kind: 'none' };
+  if (!info || typeof CVM === 'undefined' || !CVM.parseProgram) return res;
+  const fi = info.fileIndex, code = files[fi].code;
+  // The slip goes where it fits in the task's whole block of lines: a task of
+  // three lines has slips about its third.
+  const from = info.lineStart;
+  let to = code.indexOf('\n', info.end);
+  if (to < 0) to = code.length;
+  const block = code.slice(from, to);
+  const wblock = tlWrongLine(block, m.text);
+  if (!wblock) return res;
+  const shown = _tlChangedLines(block, wblock);
+  res.right = shown.right; res.wrong = shown.wrong;
+  const shift = wblock.length - block.length;
+  const wfiles = files.map((f, k) => (k === fi ? { name: f.name, code: code.slice(0, from) + wblock + code.slice(to) } : f));
+  const wb = _tlBuild(wfiles);
+  if (wb.error) { res.kind = 'build'; res.message = wb.error; return res; }
+  const rb = _tlBuild(files);
+  res.control = !!tlControlWords(info.match);
+
+  // The first input that shows the slip (a stop, or other output); else the lesson's.
+  const v = state.activeVariant || {};
+  const inputs = [ba ? ba.stdin : tlStdin()].concat((v.tests || []).map(t => (t && typeof t.stdin === 'string' ? t.stdin : '')))
+    .filter((x, k, a) => a.indexOf(x) === k).slice(0, 6);
+  let pick = null;
+  for (const s of inputs) {
+    const w = _tlRunAll(wb.prog, s), r = rb.prog ? _tlRunAll(rb.prog, s) : { stdout: '', error: null };
+    const shows = !!w.error || w.stdout !== r.stdout;
+    if (shows || !pick) pick = { s, w, r, same: !shows };
+    if (shows) break;
+  }
+  res.stdin = pick.s;
+  res.rightOut = pick.r.stdout; res.wrongOut = pick.w.stdout; res.same = pick.same;
+  if (pick.w.error) { res.kind = 'stop'; res.message = pick.w.error; } else res.kind = 'runs';
+
+  // Memory just after the line, the right way and the wrong way.
+  if (!res.control) {
+    const before = tlMemory(files, fi, info.lineStart, pick.s);
+    const ra = tlMemory(files, fi, info.end, pick.s);
+    const wa = tlMemory(wfiles, fi, info.end + shift, pick.s);
+    const from0 = before ? before.outLen : 0;
+    const printed = (x) => (x.outLen > from0 ? x.stdout.slice(from0, x.outLen) : '');
+    if (ra && ra.ran && ra.view) {
+      res.rightAfter = ra.view;
+      if (before && before.view) res.rightChanges = tlChanges(before.view, ra.view, { printed: printed(ra), match: info.match });
+    }
+    if (wa && wa.view) {
+      res.wrongAfter = wa.view;
+      res.wrongStopped = !wa.ran;
+      if (wa.ran && before && before.view) res.wrongChanges = tlChanges(before.view, wa.view, { printed: printed(wa), match: res.wrong });
+    }
+  }
+  return res;
+}
+
+const _tlOut = (s) => {
+  const t = String(s || '').replace(/\n$/, '').split('\n').join(' / ');
+  return t ? _tlCode(t.length > 80 ? t.slice(0, 79) + '…' : t) : 'nothing';
+};
+
+/** What running the wrong version did, in one sentence (HTML). */
+function _tlWhatIfResult(r) {
+  if (r.kind === 'build') return 'It doesn\'t build: ' + _tlEsc(r.message);
+  if (r.kind === 'stop') return 'Where it stopped: ' + _tlEsc(r.message);
+  if (r.kind === 'runs' && !r.same) return 'It runs, but prints ' + _tlOut(r.wrongOut) + ' where the right line prints ' + _tlOut(r.rightOut) + '.';
+  if (r.kind === 'runs') {
+    const mem = r.wrongChanges && (!r.rightChanges || r.wrongChanges.join(' ') !== r.rightChanges.join(' '));
+    return 'It runs and prints the same with every test\'s input here' + (mem ? ', but memory is not the same.' : ': the difference doesn\'t show with this input.');
+  }
+  if (!r.right) return 'I can\'t find this line in the solution to run it.';
+  return 'I can\'t fit the slip into the line to run it, so here it is on its own.';
+}
+
+/** What if I get it wrong: the right line, the wrong one, why, and what the wrong one does. */
+function tlWhatIf(task, i) {
+  const r = tlWhatIfRun(task, i);
+  if (!r) return;
+  const lines = (r.right ? [{ label: 'Right', code: r.right }] : []).concat([{ label: 'Wrong', code: r.wrong || r.frag, cls: 'is-wrong' }]);
+  const result = _tlWhatIfResult(r);
+  const notes = [];
+  if (r.rightChanges) notes.push('The right line: ' + r.rightChanges.join(' '));
+  if (r.wrongChanges) notes.push('The wrong line: ' + r.wrongChanges.join(' '));
+  notes.push(result);
+  if (r.stdin && String(r.stdin).trim()) notes.push('Run with the input ' + _tlCode(String(r.stdin).trim().split(/\r?\n/).join(' / ')) + '.');
+  tlOpenCard({ kicker: 'What if I get it wrong?', title: _tlPlainHead(task), lines,
+    before: r.rightAfter || null, after: r.wrongAfter || null, beforeLabel: 'After the right line',
+    afterLabel: r.wrongStopped ? 'Where the wrong line stopped' : 'After the wrong line', afterCls: 'is-wrong', notes });
+  const more = [];
+  if (_tlSlips(task).length > 1) more.push({ label: 'Another slip', run: () => tlWhatIfMenu(task) });
+  if (tlLessonFor(task)) more.push({ label: 'Show me the right one', run: () => tlShowMe(task) });
+  more.push(_tlBack(task));
+  _tlSay({ mood: 'info', html: _tlTaskHead(task) + (r.say ? _tlEsc(r.say) + ' ' : '') + result, choices: more, avoid: _tlRect() });
+}
+
+/** Which slip? One goes straight to it. */
+function tlWhatIfMenu(task) {
+  const slips = _tlSlips(task);
+  if (!slips.length) return;
+  if (slips.length === 1) { tlWhatIf(task, 0); return; }
+  const label = (m) => { const s = _tlSlipText(m.text); return s.length > 48 ? s.slice(0, 47) + '…' : s; };
+  _tlSay({ mood: 'info', html: _tlTaskHead(task) + 'Which slip do you want to see?',
+    choices: slips.map((m, k) => ({ label: label(m), run: () => tlWhatIf(task, k) })).concat([_tlBack(task)]) });
 }
 
 // Esc puts the card away, like the tutor's box.

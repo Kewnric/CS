@@ -305,5 +305,141 @@ test('predict off: Show me goes straight to After', () => {
   } finally { sb._dom = false; run('tlClose()'); }
 });
 
+/* ── What if I get it wrong? ── */
+
+const wrong = (r, m) => { sb._a = r; sb._b = m; return run('tlWrongLine(_a, _b)'); };
+// What is left open (or closed against the wrong kind) after reading the brackets in order.
+const brackets = (s) => {
+  sb._a = s;
+  const st = [];
+  run('gtTokenize(_a)').forEach(t => {
+    if (t.v === '(' || t.v === '[' || t.v === '{') st.push(t.v);
+    else if (t.v === ')' || t.v === ']' || t.v === '}') {
+      const want = { ')': '(', ']': '[', '}': '{' }[t.v];
+      if (st[st.length - 1] === want) st.pop(); else st.push('X' + t.v);
+    }
+  });
+  return st.join('');
+};
+
+test('the wrong line puts the slip where it fits: (*p).data becomes *p.data', () => {
+  eq(wrong('printf("before: %d\\n", (*p).data);', '*p.data'), 'printf("before: %d\\n", *p.data);');
+  eq(wrong('temp->data = 5;', 'temp.data'), 'temp.data = 5;', 'a member through a pointer');
+  eq(wrong('temp = malloc(sizeof(node));', 'sizeof(temp)'), 'temp = malloc(sizeof(temp));', 'inside a call');
+  eq(wrong('*head = temp;', '; head = temp;'), 'head = temp;', 'the anchor ; is dropped');
+  eq(wrong('for(trav = head; *trav != NULL && (*trav)->data <= data;', '(trav != NULL'),
+    'for(trav = head; trav != NULL && (*trav)->data <= data;', 'the anchor ( is dropped');
+});
+
+test('a slip ending in ; takes its piece with the ;, and a swap takes the whole piece', () => {
+  eq(wrong('for(trav = &pl->songs; *trav != NULL;){', '(trav = pl->songs;'), 'for(trav = pl->songs; *trav != NULL;){', 'no ;;');
+  eq(wrong('for(trav = h; *trav != NULL && x != 0; trav = &(*trav)->next){}', '(trav = *h;'),
+    'for(trav = *h; *trav != NULL && x != 0; trav = &(*trav)->next){}', 'the first part only');
+  eq(wrong('for(trav = head; trav != NULL && trav->data != data;', 'trav->data != data && trav != NULL'),
+    'for(trav = head; trav->data != data && trav != NULL;', 'the two tests swapped');
+  eq(wrong('for(trav = head; *trav != NULL;){', '*trav != NULL; trav = &(*trav)->next)'),
+    'for(trav = head; *trav != NULL; trav = &(*trav)->next){', 'a step added, the start kept');
+});
+
+test('a slip never swallows the for, if or while of its line', () => {
+  eq(wrong('for(trav = head; *trav != NULL;){', 'free(temp); *trav = temp->next;'), null);
+  eq(wrong('while(trav != NULL){', 'if(trav != NULL){'), 'if(trav != NULL){', 'unless it has its own');
+});
+
+test('a statement slip never goes inside brackets, and a cut-off slip is not a line', () => {
+  eq(wrong('if((*trav)->data == data){', 'free(*trav);'), null, 'a statement in a condition');
+  eq(wrong('for(trav = r; *trav != NULL && x <= 0; trav = &(*trav)->next){}', '*trav = temp; temp->next = *trav;'), null, 'two statements in a for');
+  eq(wrong('printf("Purged: %s\\n", temp->data.name);', 'free(temp); printf('), null, 'a statement cut short');
+  eq(wrong('for(trav = wl; *trav != NULL && strcmp(a, b) != 0; trav = &(*trav)->next){}', '!= 0 && *trav != NULL'), null, 'a slip that starts mid-expression');
+  eq(wrong('*head = temp->next;', 'free(temp); *head = temp->next;'), 'free(temp); *head = temp->next;', 'a statement before a statement is fine');
+  eq(wrong('}\n    pl->songCount--;', '} pl->songCount--;'), null, 'a slip about where a line goes, not what it says');
+  eq(wrong('free(temp);', 'free(temp); printf('), null, 'a slip cut off in the middle of a call');
+});
+
+test('a wrong line that prints the same says whether memory differs', () => {
+  sb._r = { kind: 'runs', same: true, wrongChanges: ['<code>n</code> is now 1.'], rightChanges: ['<code>n</code> is now 1.'] };
+  const same = plain(run('_tlWhatIfResult(_r)'));
+  if (/memory is not the same/.test(same)) throw new Error('same memory called different: ' + same);
+  has(same, 'doesn\'t show');
+  sb._r.wrongChanges = ['<code>n</code> is now 2.'];
+  has(plain(run('_tlWhatIfResult(_r)')), 'memory is not the same');
+});
+
+test('a replacement that unbalances brackets is never used', () => {
+  eq(wrong('x = (a + b) * c;', 'a + b) * c'), null, 'a slip with a stray bracket');
+  const p = path.join(ROOT, 'js/coding-starter-progressive-files.js');
+  vm.runInContext(fs.readFileSync(p, 'utf8'), sb, { filename: 'progressive' });
+  let all = 0, made = 0;
+  Object.values(run('CSPG_LEVELS')).forEach(lv => (lv.variants || [lv]).forEach(v => (v.tasks || []).forEach(t => {
+    const right = ((t.checks || []).find(c => c.kind === 'has') || {}).text;
+    if (!right) return;
+    (t.checks || []).filter(c => c.kind === 'mistake').forEach(m => {
+      all++;
+      const w = wrong(right, m.text);
+      if (w == null) return;
+      made++;
+      if (brackets(w) !== brackets(right)) throw new Error('brackets changed: ' + right + '  ->  ' + w + '  (slip ' + m.text + ')');
+      if (w === right) throw new Error('the "wrong" line is the right one: ' + right);
+    });
+  })));
+  if (all < 100) throw new Error('only ' + all + ' mistakes in the pack');
+  if (made < all / 2) throw new Error('a wrong line for only ' + made + ' of ' + all);
+});
+
+test('a run of the wrong version gives an error or memory', () => {
+  setupLevel();
+  sb._dom = true;
+  const card = () => editorBox.children.find(c => /tl-card/.test(c.className));
+  try {
+    run('tlWhatIf(state.activeVariant.tasks[1], 0)');
+    has(card().innerHTML, 'temp.data = 5;', 'the wrong line');
+    has(card().innerHTML, 'is-wrong', 'marked wrong');
+    has(card().innerHTML, 'temp-&gt;data = 5;', 'the right line');
+    has(plain(last().html), 'temp is a pointer: use the arrow.', 'the author says why');
+    has(plain(last().html), 'Where it stopped:', 'the run');
+
+    const t4 = sb.state.activeVariant.tasks[3];
+    t4.checks.push({ kind: 'mistake', text: '; temp = head;', say: 'That copies the wrong way.' });
+    run('tlWhatIf(state.activeVariant.tasks[3], 0)');
+    has(card().innerHTML, 'After the wrong line', 'a picture of it');
+    has(plain(last().html) + ' ' + plain(card().innerHTML), 'temp is now NULL', 'what it did');
+
+    const t5 = sb.state.activeVariant.tasks[4];
+    t5.checks.push({ kind: 'mistake', text: 'count = count 1;', say: 'The plus is missing.' });
+    run('tlWhatIf(state.activeVariant.tasks[4], 0)');
+    has(plain(last().html), "It doesn't build:", 'a line that cannot be read');
+  } finally { sb._dom = false; run('tlClose()'); }
+});
+
+test('a task of several lines: the slip lands on the line it is about', () => {
+  setupLevel();
+  const t = { id: 'b2', title: 'Link and move', instruction: 'x', file: 'main.c', scope: 'main', hints: [],
+    checks: [{ kind: 'has', text: 'temp->next = head;' }, { kind: 'has', text: 'head = temp;' },
+      { kind: 'mistake', text: 'head = &temp;', say: 'head holds a node\'s address.' },
+      { kind: 'mistake', text: 'head = temp; temp->next = head;', say: 'Link first, then move head.' }] };
+  sb.state.activeVariant.tasks = [sb.state.activeVariant.tasks[0], sb.state.activeVariant.tasks[1], t];
+  run('tlForget()');
+  const a = run('tlWhatIfRun(state.activeVariant.tasks[2], 0)');
+  eq([a.right, a.wrong], ['head = temp;', 'head = &temp;'], 'the second line');
+  const b = run('tlWhatIfRun(state.activeVariant.tasks[2], 1)');
+  eq([b.right, b.wrong], ['temp->next = head;\nhead = temp;', 'head = temp; temp->next = head;'], 'both lines, swapped');
+});
+
+test('the What if menu lists each mistake', () => {
+  setupLevel();
+  const t = sb.state.activeVariant.tasks[3];
+  t.checks.push({ kind: 'mistake', text: '; temp = head;', say: 'That copies the wrong way.' },
+    { kind: 'mistake', text: 'head = &temp;', say: 'head holds a node\'s address, not temp\'s own.' });
+  const teach = run('tlLessonChoices(state.activeVariant.tasks[3])').map(c => c.label);
+  if (teach.indexOf('What if I get it wrong?') === -1) throw new Error('Teach me: ' + teach);
+  run('tlWhatIfMenu(state.activeVariant.tasks[3])');
+  eq((last().choices || []).map(c => c.label), ['temp = head;', 'head = &temp;', 'Back']);
+  sb._dom = true;
+  try {
+    last().choices[1].run();
+    has(plain(last().html), 'head holds a node', 'the picked one');
+  } finally { sb._dom = false; run('tlClose()'); }
+});
+
 console.log(failed ? failed + ' failed, ' + passed + ' passed' : 'all passed (' + passed + ')');
 process.exit(failed ? 1 : 0);
