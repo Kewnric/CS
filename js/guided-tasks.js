@@ -487,6 +487,7 @@ function gtAfterChecks(check) {
   const next = _gtNextProgram();
   const choices = [{ label: 'Finish level', run: () => { if (typeof confirmFinishAttempt === 'function') confirmFinishAttempt(); } }];
   if (next) choices.push({ label: 'Next level', run: gtNextLevel });
+  if (typeof tlReplay === 'function') choices.push({ label: 'Replay', run: () => tlReplay(0) });
   choices.push({ label: 'Stay here', run: () => { if (typeof tdClose === 'function') tdClose(); } });
   _gtSay({ mood: 'clear', html: '<b>LEVEL CLEARED.</b> Every task done, every test passing.'
     + (_gt.assisted.length ? ' (' + _gt.assisted.length + ' with a shown answer.)' : '')

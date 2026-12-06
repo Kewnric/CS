@@ -441,5 +441,69 @@ test('the What if menu lists each mistake', () => {
   } finally { sb._dom = false; run('tlClose()'); }
 });
 
+/* ── Replay ── */
+
+function clearedLevel(code) {
+  setupLevel();
+  sb.state.userFiles[0].userCode = code == null ? PROG : code;
+  sb.state.activeVariant.tasks.forEach((t, k) => { t.pass = 'Pass line ' + (k + 1) + '.'; });
+  run("gtRestore({ done: state.activeVariant.tasks.map(t => t.id) })");
+}
+const card = () => editorBox.children.find(c => /tl-card/.test(c.className));
+const labels = () => (last().choices || []).map(c => c.label);
+const pick = (label) => { const c = (last().choices || []).find(x => x.label === label); if (!c) throw new Error('no ' + label + ': ' + labels()); c.run(); };
+
+test('LEVEL CLEARED has Replay', () => {
+  clearedLevel();
+  run('gtAfterChecks({ allPass: true })');
+  has(plain(last().html), 'LEVEL CLEARED');
+  if (labels().indexOf('Replay') === -1) throw new Error('choices: ' + labels());
+});
+
+test('a step shows that task\'s pass line, and Next/Back move', () => {
+  clearedLevel();
+  sb._dom = true;
+  try {
+    run('gtAfterChecks({ allPass: true })');
+    pick('Replay');
+    has(plain(last().html), 'Task 1', 'first step');
+    has(plain(last().html), 'Pass line 1.', 'its pass line');
+    ['Before', 'After', 'temp = malloc(sizeof(node));'].forEach(w => has(card().innerHTML, w, 'card'));
+    if (labels().indexOf('Back') !== -1) throw new Error('Back on the first step: ' + labels());
+    pick('Next');
+    has(plain(last().html), 'Pass line 2.', 'Next');
+    has(card().innerHTML, 'temp-&gt;data = 5;', 'the second task\'s line');
+    pick('Back');
+    has(plain(last().html), 'Pass line 1.', 'Back');
+  } finally { sb._dom = false; run('tlClose()'); }
+});
+
+test('the last step\'s Next is Done', () => {
+  clearedLevel();
+  sb._dom = true;
+  try {
+    run('tlReplay(6)');
+    has(plain(last().html), 'Pass line 7.');
+    if (labels().indexOf('Next') !== -1) throw new Error('Next on the last step: ' + labels());
+    const c = card();
+    pick('Done');
+    if (!c.removed) throw new Error('Done left the card up');
+  } finally { sb._dom = false; run('tlClose()'); }
+});
+
+test('Replay runs the learner\'s own code, and a step it cannot follow shows the line alone', () => {
+  clearedLevel(PROG.replace('int count = 0;', 'int count = 10;'));   // a line no task checks
+  sb._dom = true;
+  try {
+    run('tlReplay(4)');
+    has(plain(card().innerHTML), 'count is now 11', 'their value, not the reference\'s');
+    clearedLevel(PROG.replace('    return 0;', '    int y = ;\n    return 0;'));
+    run('tlReplay(0)');
+    has(card().innerHTML, 'temp = malloc(sizeof(node));', 'the line');
+    if (/tl-pane/.test(card().innerHTML)) throw new Error('memory drawn for code the interpreter cannot read');
+    has(plain(last().html), 'Pass line 1.', 'still the pass line');
+  } finally { sb._dom = false; run('tlClose()'); }
+});
+
 console.log(failed ? failed + ' failed, ' + passed + ' passed' : 'all passed (' + passed + ')');
 process.exit(failed ? 1 : 0);

@@ -662,6 +662,13 @@ function tlWrongLine(rightText, mistakeText) {
   return best && !best.tie ? best.out : null;
 }
 
+/** Lines with their shared indent taken off, joined. */
+function _tlDedent(ls) {
+  const pads = ls.filter(l => l.trim()).map(l => l.match(/^[ \t]*/)[0].length);
+  const pad = pads.length ? Math.min.apply(null, pads) : 0;
+  return ls.map(l => l.slice(pad).replace(/\s+$/, '')).join('\n');
+}
+
 /** The lines where block b differs from block a, each side dedented: { right, wrong }. */
 function _tlChangedLines(a, b) {
   const A = String(a).split('\n'), B = String(b).split('\n');
@@ -669,12 +676,7 @@ function _tlChangedLines(a, b) {
   while (s < A.length - 1 && s < B.length - 1 && A[s] === B[s]) s++;
   let ea = A.length - 1, eb = B.length - 1;
   while (ea > s && eb > s && A[ea] === B[eb]) { ea--; eb--; }
-  const dedent = (ls) => {
-    const pads = ls.filter(l => l.trim()).map(l => l.match(/^[ \t]*/)[0].length);
-    const pad = pads.length ? Math.min.apply(null, pads) : 0;
-    return ls.map(l => l.slice(pad).replace(/\s+$/, '')).join('\n');
-  };
-  return { right: dedent(A.slice(s, ea + 1)), wrong: dedent(B.slice(s, eb + 1)) };
+  return { right: _tlDedent(A.slice(s, ea + 1)), wrong: _tlDedent(B.slice(s, eb + 1)) };
 }
 
 function _tlSlips(task) { return ((task && task.checks) || []).filter(c => c && c.kind === 'mistake'); }
@@ -808,6 +810,49 @@ function tlWhatIfMenu(task) {
   const label = (m) => { const s = _tlSlipText(m.text); return s.length > 48 ? s.slice(0, 47) + '…' : s; };
   _tlSay({ mood: 'info', html: _tlTaskHead(task) + 'Which slip do you want to see?',
     choices: slips.map((m, k) => ({ label: label(m), run: () => tlWhatIf(task, k) })).concat([_tlBack(task)]) });
+}
+
+/* ── Replay ────────────────────────────────────────────────── */
+
+/**
+ * Replay, from LEVEL CLEARED: the learner's own finished code, a task at a
+ * time (k from 0): its lines, memory before and after them, and its pass line.
+ * Code the interpreter cannot follow shows the lines alone.
+ */
+function tlReplay(k) {
+  const tasks = typeof _gtTasks === 'function' ? _gtTasks() : [];
+  if (!tasks.length) return;
+  const i = Math.max(0, Math.min(tasks.length - 1, Number(k) || 0));
+  const task = tasks[i];
+  const files = typeof gtFiles === 'function' ? gtFiles() : [];
+  const v = state.activeVariant || {};
+  const inputs = [tlStdin()].concat((v.tests || []).map(t => (t && typeof t.stdin === 'string' ? t.stdin : '')))
+    .filter((x, j, a) => a.indexOf(x) === j).slice(0, 6);
+  let ba = null;
+  for (const s of inputs) {
+    try { ba = tlBeforeAfter(task, tasks, files, s); } catch (e) { ba = null; }
+    if (ba) break;
+  }
+  let info = ba ? ba.info : null;
+  if (!info) { try { info = tlLineInfo(task, tasks, files); } catch (e) { info = null; } }
+  // All of the task's lines, as the learner wrote them.
+  let text = '';
+  if (info) {
+    const code = files[info.fileIndex].code;
+    let to = code.indexOf('\n', info.end);
+    if (to < 0) to = code.length;
+    text = _tlDedent(code.slice(info.lineStart, to).split('\n'));
+  }
+  tlOpenCard({ kicker: 'Replay · ' + (i + 1) + ' of ' + tasks.length, title: _tlPlainHead(task),
+    lines: text ? [{ code: text }] : [],
+    before: ba ? ba.before.view : null, after: ba && !ba.control ? ba.after.view : null,
+    beforeLabel: ba && ba.control ? 'Memory here' : 'Before', notes: ba ? ba.changes : [] });
+  const pass = (typeof _gtHtml === 'function' ? _gtHtml(task.pass) : _tlEsc(task.pass || '')) || 'Done.';
+  const choices = [];
+  if (i > 0) choices.push({ label: 'Back', run: () => tlReplay(i - 1) });
+  if (i < tasks.length - 1) choices.push({ label: 'Next', run: () => tlReplay(i + 1) });
+  choices.push({ label: 'Done', run: () => { tlClose(); if (typeof tdClose === 'function') tdClose(); } });
+  _tlSay({ mood: i === tasks.length - 1 ? 'clear' : 'pass', html: _tlTaskHead(task) + pass, choices, avoid: _tlRect() });
 }
 
 // Esc puts the card away, like the tutor's box.
