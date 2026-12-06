@@ -314,6 +314,13 @@ function peekDepths(lines) {
  * is the start of the for line plus its `)`. Scored by similarity it lost (0.34)
  * to the short `*trav = temp;` (0.5), which only shares `trav = ... ;`, and was
  * drawn merged into it.
+ *
+ * Its last token may still be being typed, and that may be its only one: `tem`
+ * is `temp->next = NULL;` begun. Lone fragments were refused once (`mem` "too
+ * little to say which line it is"), so `tem` stood as a line of its own with
+ * the target's drawn missing above it until `temp` was whole. Lines are only
+ * paired inside the stretch between lines that already match, where the next
+ * missing line that begins so is the one being written.
  */
 function peekPairScore(u, r) {
   const a = u.filter(t => t.k === 'x').map(t => t.t);
@@ -322,20 +329,16 @@ function peekPairScore(u, r) {
   let lead = 0;
   while (lead < a.length && lead < b.length && a[lead] === b[lead]) lead++;
   if (lead === a.length && b.length > a.length) return 0.9;
-  // The same, with your last token still being typed: `printf("%d is` starts `printf("%d is the last\n", ...`.
-  // Not a fragment alone: `mem` is too little to say which line it is.
-  if (lead >= 1 && lead === a.length - 1 && lead < b.length && peekTokStarts(a[lead], b[lead])) return 0.9;
-  // A start (its last token maybe still being typed) followed only by closers -- `)`, `]`, `}`, `;` -- that the
-  // target line has later, in that order: `for(trav = he)`, `memmove(L->elems);`.
-  if (lead >= 1) {
-    let k = lead;
-    if (k < a.length && k < b.length && peekTokStarts(a[k], b[k])) k++;
-    const tail = a.slice(k);
-    if (tail.length && tail.every(t => PEEK_CLOSERS.has(t))) {
-      let j = k;
-      for (const t of tail) { while (j < b.length && b[j] !== t) j++; j++; }
-      if (j <= b.length) return 0.9;
-    }
+  /* The start, its last token maybe still being typed (`printf("%d is` starts `printf("%d is the last\n", ...`,
+     `tem` starts `temp->next = NULL;`), then maybe closers -- `)`, `]`, `}`, `;` -- that the target line has
+     later, in that order: `for(trav = he)`, `memmove(L->elems);`. */
+  let k = lead;
+  if (k < a.length && k < b.length && peekTokStarts(a[k], b[k])) k++;
+  const tail = a.slice(k);
+  if (k >= 1 && (k > lead || tail.length) && tail.every(t => PEEK_CLOSERS.has(t))) {
+    let j = k;
+    for (const t of tail) { while (j < b.length && b[j] !== t) j++; j++; }
+    if (j <= b.length) return 0.9;
   }
   const c = peekLCS(a, b, (x, y) => x === y).length;
   const dice = (2 * c) / (a.length + b.length);

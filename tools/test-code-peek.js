@@ -103,10 +103,10 @@ const T = 'memmove(L->elems+i+1, L->elems+i, sizeof(Fan) * (L->count-i));';
 /* Task 1: a half-typed line merges into its target line. */
 run('pairing', () => {
   const pairs = l => rowsOf(l + '\n', T + '\n')[0].startsWith('pair|');
-  for (const l of ['memmove', 'memmove(', 'memmove(L', 'memmove(L->elems', 'memmove(L->elems)',
+  for (const l of ['m', 'mem', 'memmove', 'memmove(', 'memmove(L', 'memmove(L->elems', 'memmove(L->elems)',
                    'memmove(L->elems);', 'memmove(L->elems+', 'memmove(L->elems+i)'])
     check('pairs: ' + l, pairs(l), rowsOf(l + '\n', T + '\n').join('  /  '));
-  check('gibberish does not pair', !pairs('mem'));
+  check('gibberish does not pair', !pairs('xyz'));
   check('lone brace does not pair', !pairs('}'));
   check('lone semicolon does not pair', !pairs(';'));
   eq('prefix takes the next missing line',
@@ -137,6 +137,31 @@ run('a started line with its closing bracket typed ahead', () => {
   // The bracket typed ahead must be one the target has after that start.
   check('a start with a wrong token after it is not a start',
         G('peekPairScore')(G('peekTokenize')('for(trav = head; x)')[0], G('peekTokenize')(target.split('\n')[3])[0]) < 0.9);
+});
+
+/* A line that is only its first word, half typed: `tem` between Step 1 and Step 2 is `temp->next = NULL;` being
+   written. It was drawn as a line of its own with the target's drawn missing above it, until `temp` was whole. */
+run('a lone half-typed word is its line being written', () => {
+  const top = 'void insertLast(LinkedList* head, int data) {\n    LinkedList temp;\n    LinkedList* trav;\n\n'
+    + '    for(trav = head; *trav != NULL; trav = &(*trav)->next){}\n    temp = malloc(sizeof(node));\n'
+    + '    if(temp != NULL){\n        temp->data = data;\n'
+    + '        /*Step 1: The new node will be the last: nothing after it.*/\n';
+  const step2 = '        /*Step 2: Hang it on the NULL link trav is on.*/\n';
+  const target = top + '        temp->next = NULL;\n' + step2 + '        *trav = temp;\n    }\n}\n';
+  for (const typed of ['t', 'te', 'tem', 'temp']) {
+    const rows = rowsOf(top + '        ' + typed + '\n' + step2 + '    }\n}\n', target);
+    const at = rows.findIndex(r => r.startsWith('pair|'));
+    check('pairs with temp->next = NULL;: ' + typed,
+          at >= 0 && rows[at].replace(/[⟦⟧⟪⟫]/g, '') === '|        temp->next = NULL;'.replace('|', 'pair|'), rows.join('  /  '));
+    check('not drawn missing as well: ' + typed, !rows.some(r => r.startsWith('ghost|') && r.includes('temp->next')),
+          rows.join('  /  '));
+    check('*trav = temp; still missing under Step 2: ' + typed,
+          rows.findIndex(r => r.startsWith('ghost|') && r.includes('*trav = temp;')) > at, rows.join('  /  '));
+  }
+  eq('counts: a half-typed word is incomplete, not different',
+     countsOf(top + '        tem\n' + step2 + '        *trav = temp;\n    }\n}\n', target),
+     { missing: 0, incomplete: 1, different: 0 });
+  check('a word that starts no line stays its own', !rowsOf('x = 1;\nzq\n', 'x = 1;\ny = 2;\n').some(r => r.startsWith('pair|')));
 });
 
 /* Task 2: brackets by depth, only code underlined, an honest badge. */
