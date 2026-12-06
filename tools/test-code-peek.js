@@ -326,5 +326,42 @@ run('hidden comments', () => {
   eq('only the paired copy goes', texts(two, two, { hidden: new Set([3]) }), ['int a;', '// note', 'int b;', 'int c;', '']);
 });
 
+/* Reported: `printf("%d is the last", ...)` -- right but for its \n -- was
+   underlined whole with the target's whole string drawn after it, and a string
+   or a name still being typed pushed the rest of the target's line out to the
+   right of it. A string, or a word, that is the target's one being written is
+   that token, compared character by character. */
+run('a token being written merges with the target\'s', () => {
+  const T1 = 'printf("%d is the last\\n", (*trav)->data);\n';
+  eq('the missing \\n is drawn inside your string',
+     rowsOf('printf("%d is the last", (*trav)->data);\n', T1)[0], 'pair|printf("%d is the last⟦\\n⟧", (*trav)->data);');
+  eq('a string short of its \\n is incomplete, not different',
+     countsOf('printf("%d is the last", (*trav)->data);\n', T1), { missing: 0, incomplete: 1, different: 0 });
+  eq('a string still being typed carries on in place',
+     rowsOf('printf("%d is the\n', T1)[0], 'pair|printf("%d is the⟦ last\\n"⟧⟦, (*trav)->data);⟧');
+  eq('a wrong letter in a string is underlined in place',
+     rowsOf('printf("%d is the lasT\\n", (*trav)->data);\n', T1)[0], 'pair|printf("%d is the las⟪T⟫⟦t⟧\\n", (*trav)->data);');
+  eq('...and makes the line different',
+     countsOf('printf("%d is the lasT\\n", (*trav)->data);\n', T1), { missing: 0, incomplete: 0, different: 1 });
+  eq('a string with nothing in common is still a different string',
+     rowsOf('printf("hello", (*trav)->data);\n', T1)[0], 'pair|printf(⟪"hello"⟫⟦"%d is the last\\n"⟧, (*trav)->data);');
+  eq('a name half typed carries on in place',
+     rowsOf('if((*trav)->nex\n', 'if((*trav)->next != NULL){\n')[0], 'pair|if((*trav)->nex⟦t⟧⟦ != NULL){⟧');
+  eq('another name is not merged letter by letter',
+     rowsOf('x = cnt;\n', 'x = count;\n')[0], 'pair|x = ⟪cnt⟫⟦ count⟧;');
+  eq('a half-typed string picks the line it is the start of',
+     rowsOf('printf("%d is\n', 'printf("%d comes before %d\\n", a, b);\nprintf("%d is the last\\n", a);\n').slice(0, 2),
+     ['ghost|printf("%d comes before %d\\n", a, b);', 'pair|printf("%d is⟦ the last\\n"⟧⟦, a);⟧']);
+  // The reported screen, Progressive level 37.
+  const target = '    if((*trav)->next != NULL){\n        printf("%d comes before %d\\n", (*trav)->data, (*trav)->next->data);\n'
+    + '    }else{\n        printf("%d is the last\\n", (*trav)->data);\n    }\n';
+  const mine = '    if((*trav)->next != NULL){\n        printf("%d comes before %d", (*trav)->data, (*trav)->next->data);\n'
+    + '    }else {\n        printf("%d is the last", (*trav)->data);\n    }\n';
+  eq('the reported lines: only the \\n is missing',
+     rowsOf(mine, target).filter(r => /printf/.test(r)),
+     ['pair|        printf("%d comes before %d⟦\\n⟧", (*trav)->data, (*trav)->next->data);',
+      'pair|        printf("%d is the last⟦\\n⟧", (*trav)->data);']);
+});
+
 console.log(`${pass}/${pass + fail} passed`);
 process.exit(fail ? 1 : 0);

@@ -17,8 +17,10 @@
 
    Lines are compared as C tokens, not characters: spacing and comments do
    not count as differences, so `x=5;` matches `x = 5;` and a starter's
-   `// TODO` is never marked wrong. It is off in Recall mode, which exists to
-   hide exactly this.
+   `// TODO` is never marked wrong. A string or a name you are still writing
+   (`"%d is the last"` short of its \n, `nex` for `next`) is the target's
+   token compared by character, the missing part faint inside it. It is off
+   in Recall mode, which exists to hide exactly this.
 
    Read-only and display-only: nothing here touches the editor, the draft or
    the boss bar.
@@ -312,11 +314,75 @@ function peekPairScore(u, r) {
   let lead = 0;
   while (lead < a.length && lead < b.length && a[lead] === b[lead]) lead++;
   if (lead === a.length && b.length > a.length) return 0.9;
+  // The same, with your last token still being typed: `printf("%d is` starts `printf("%d is the last\n", ...`.
+  // Not a fragment alone: `mem` is too little to say which line it is.
+  if (lead >= 1 && lead === a.length - 1 && lead < b.length && peekTokStarts(a[lead], b[lead])) return 0.9;
   const c = peekLCS(a, b, (x, y) => x === y).length;
   const dice = (2 * c) / (a.length + b.length);
   if (dice >= 0.34) return dice;
   if (lead >= 2 && c / a.length >= 0.6) return 0.34;
   return -1;
+}
+
+/* ── A token being written ─────────────────────────────────────
+   Lines are compared as tokens, and a string literal is ONE token, so
+   `"%d is the last"` against the target's `"%d is the last\n"` was simply a
+   different token: underlined whole, with the target's whole string drawn
+   after it. Still typing it (`"%d is the`, unclosed) or a name (`nex` for
+   `next`) was the same, and the rest of the target's line came out to the
+   right of it. A token of yours that is the target's being written is now that
+   token, compared character by character (peekCharOps). */
+
+const PEEK_WORD = /^\w+$/;
+const PEEK_LIT_CLOSED = { '"': /^"(?:[^"\\]|\\.)*"$/, "'": /^'(?:[^'\\]|\\.)*'$/ };
+
+/** A word or a string / character literal: what may be half written. */
+const peekTokTyped = t => PEEK_WORD.test(t) || t[0] === '"' || t[0] === "'";
+
+/** Your token is the start of the target's, as typed so far. */
+const peekTokStarts = (u, r) => peekTokTyped(u) && r.length > u.length && r.startsWith(u);
+
+/**
+ * How surely your token u is the target's token r being written: a score in
+ * (0, 1], or -1 for "another token". A name only when one is the start of the
+ * other (`nex` / `next`; `cnt` is not `count`). A string or character literal
+ * when its text is the start of the target's, or mostly the same text.
+ */
+function peekNearTok(u, r) {
+  if (u === r) return -1;
+  if (PEEK_WORD.test(u) && PEEK_WORD.test(r)) {
+    return (r.startsWith(u) || u.startsWith(r)) ? Math.min(u.length, r.length) / Math.max(u.length, r.length) : -1;
+  }
+  const q = u[0];
+  if ((q !== '"' && q !== "'") || r[0] !== q) return -1;
+  const inner = s => s.slice(1, PEEK_LIT_CLOSED[q].test(s) ? -1 : undefined);
+  const a = inner(u), b = inner(r);
+  const dice = (a.length + b.length) ? 2 * peekLCS(a, b, (x, y) => x === y).length / (a.length + b.length) : 1;
+  if (b.startsWith(a)) return Math.max(dice, 0.01);
+  return dice >= 0.5 ? dice : -1;
+}
+
+/**
+ * Your token against the target's, character by character, as runs
+ * { k, a, b }: 'same' and 'wrong' are columns [a, b) of yours, 'ghost' of the
+ * target's. In a gap yours comes first, then the target's, as with tokens.
+ */
+function peekCharOps(u, r) {
+  const ops = [];
+  const add = (k, a, b) => {
+    if (b <= a) return;
+    const last = ops[ops.length - 1];
+    if (last && last.k === k && last.b === a) last.b = b;
+    else ops.push({ k, a, b });
+  };
+  let i = 0, j = 0;
+  peekLCS(u, r, (x, y) => x === y).concat([[u.length, r.length]]).forEach(([pi, pj]) => {
+    add('wrong', i, pi);
+    add('ghost', j, pj);
+    if (pi < u.length) add('same', pi, pi + 1);
+    i = pi + 1; j = pj + 1;
+  });
+  return ops;
 }
 
 /* ── Merging your code with the target ─────────────────────── */
@@ -535,21 +601,63 @@ function peekDepthKeys(toks, idx) {
 /**
  * How a line of yours lines up with its target line, token by token.
  *   uToR      your token index -> the target token it is
- *   rMatched  target token indexes you have
- *   wrong     your code tokens the target does not have there
- *   ghost     target code tokens you do not have yet
+ *   near      your token index -> { r, ops }: the target token r it is,
+ *             still being written (peekNearTok), and how, by character
+ *   rMatched  target token indexes you have (near ones too)
+ *   wrong     your code tokens the target does not have there (a near one
+ *             counts only when it has a character the target's does not)
+ *   ghost     target code tokens you do not have yet (near ones too, while
+ *             anything of them is missing)
  */
 function peekPairAlign(uToks, rToks) {
   const uc = [], rc = [];
   uToks.forEach((t, i) => { if (t.k === 'x') uc.push(i); });
   rToks.forEach((t, j) => { if (t.k === 'x') rc.push(j); });
   const pairs = peekLCS(peekDepthKeys(uToks, uc), peekDepthKeys(rToks, rc), (a, b) => a === b);
+  // Between two tokens that match, your other tokens against the target's other tokens.
+  const near = new Map();
+  let pu = -1, pr = -1;
+  pairs.concat([[uc.length, rc.length]]).forEach(([a, b]) => {
+    const u0 = pu + 1, r0 = pr + 1;
+    peekMatchWeighted(a - u0, b - r0, (i, j) => Math.max(0, peekNearTok(uToks[uc[u0 + i]].t, rToks[rc[r0 + j]].t)))
+      .forEach(([i, j]) => {
+        const ui = uc[u0 + i], rj = rc[r0 + j];
+        near.set(ui, { r: rj, ops: peekCharOps(uToks[ui].t, rToks[rj].t) });
+      });
+    pu = a; pr = b;
+  });
+  let nearRight = 0, nearDone = 0;
+  near.forEach(n => {
+    if (!n.ops.some(o => o.k === 'wrong')) nearRight++;
+    if (!n.ops.some(o => o.k === 'ghost')) nearDone++;
+  });
+  const rMatched = new Set(pairs.map(([, b]) => rc[b]));
+  near.forEach(n => rMatched.add(n.r));
   return {
     uToR: new Map(pairs.map(([a, b]) => [uc[a], rc[b]])),
-    rMatched: new Set(pairs.map(([, b]) => rc[b])),
-    wrong: uc.length - pairs.length,
-    ghost: rc.length - pairs.length
+    near,
+    rMatched,
+    wrong: uc.length - pairs.length - nearRight,
+    ghost: rc.length - pairs.length - nearDone
   };
+}
+
+/** A token of yours that is the target's being written, drawn by character:
+    yours as you wrote it, what is missing faint, what is not the target's
+    underlined. Returns its HTML and the last character drawn. */
+function peekNearParts(ut, rt, ops, u, r, paintU, paintR) {
+  let html = '', last = '';
+  ops.forEach(o => {
+    if (o.k === 'ghost') {
+      html += '<span class="cp-ghost">' + paintR(r, rt.c + o.a, rt.c + o.b) + '</span>';
+      last = rt.t[o.b - 1];
+      return;
+    }
+    const piece = paintU(u, ut.c + o.a, ut.c + o.b);
+    html += o.k === 'wrong' ? '<span class="cp-wrong">' + piece + '</span>' : piece;
+    last = ut.t[o.b - 1];
+  });
+  return { html, last };
 }
 
 /** A paired line: yours, with the target's missing pieces faint in place and
@@ -582,6 +690,14 @@ function peekPairParts(uToks, rToks, u, r, paintU, paintR) {
       ghosts(uToR.get(i));
       rPos = uToR.get(i) + 1;
       html += peekPaintToks(paintU, u, [t]);
+    } else if (al.near.has(i)) {
+      const n = al.near.get(i);
+      ghosts(n.r);
+      rPos = n.r + 1;
+      const part = peekNearParts(t, rToks[n.r], n.ops, u, r, paintU, paintR);
+      html += part.html;
+      lastChar = part.last;
+      return;
     } else if (t.v) {
       return;                                  // a moved brace: compared, not drawn
     } else if (t.k === 'x') {

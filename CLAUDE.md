@@ -256,7 +256,8 @@ against the *whole* file so a folded partner is not mismatched), `editor-fx.js`
 `code-peek.js` (hold Ctrl+Space, or click the toolbar eye to toggle it -- `codePeekToggle`; a toggled
 peek also goes on Esc, typing, or a click outside it: your code merged with the
 reference `code` -- missing lines faint, wrong tokens wavy-red, compared as C
-tokens so spacing and comments never count; off in Recall mode). While it is up,
+tokens so spacing and comments never count, though a string or name still being written is merged by
+character, `peekNearTok`; off in Recall mode). While it is up,
 Ctrl+A selects the target and Ctrl+C copies the target file as written. Its merge is
 pure (`peekRender`); after any change to it run `node tools/test-code-peek.js .`
 and, for the eye / keys, `node tools/test-peek-toggle.js`.
