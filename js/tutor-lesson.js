@@ -178,6 +178,13 @@ function _tlNodes(view) {
     if (!b._tlDone && b.node) visit(b.node, 'the block A' + b.addr, 'heap');
     delete b._tlDone;
   });
+  // A box a stack pointer points at exactly reads as *trav, the way it was
+  // written, rather than head->next->next->next.
+  out.forEach(x => {
+    if (x.where !== 'heap') return;
+    const y = out.find(z => z.where !== 'heap' && z.node.kind === 'ptr' && z.node.target === x.node.addr && z.node.toSize === x.node.size);
+    if (y && ('*' + y.path).length < x.path.length) x.path = '*' + y.path;
+  });
   return out;
 }
 
@@ -186,6 +193,7 @@ function _tlPtrWords(x, all, newBlocks) {
   if (n.isNull) return P + ' is now NULL';
   if (n.unset) return null;
   if (n.literal) return P + ' now points at the text ' + _tlEsc(n.note || '');
+  if (n.dangling === 'freed') return P + ' still holds the address of the freed block (a dangling pointer: never use it again)';
   const t = n.target;
   if (t == null) return P + ' is now ' + _tlEsc(n.value);
   const nb = newBlocks.find(b => t >= b.addr && t < b.addr + Math.max(1, b.size));
@@ -208,6 +216,15 @@ function tlChanges(before, after, opts) {
   const o = opts || {};
   const out = [];
   const add = (s) => { if (s && out.indexOf(s) === -1) out.push(s); };
+  // free(): the block going back is the point of the line, and the pointer
+  // that still holds its address is the trap. Both first.
+  if (/\bfree\s*\(/.test(o.match || '')) {
+    const kept = new Set((after.heap || []).map(b => b.addr));
+    (before.heap || []).forEach(b => { if (!kept.has(b.addr)) add('The block at A' + b.addr + ' goes back (freed)'); });
+    _tlNodes(after).forEach(x => {
+      if (x.where !== 'heap' && x.node.kind === 'ptr' && x.node.dangling === 'freed') add(_tlCode(x.path) + ' still holds the address of the freed block (a dangling pointer: never use it again)');
+    });
+  }
   const all = _tlNodes(after);
   const beforeHeap = new Set((before.heap || []).map(b => b.addr));
   const newBlocks = (after.heap || []).filter(b => !beforeHeap.has(b.addr));
@@ -216,6 +233,19 @@ function tlChanges(before, after, opts) {
   // A variable that is new in its frame: declared on this line.
   const had = new Set();
   (before.frames || []).forEach(f => f.vars.forEach(v => had.add(f.fn + ':' + v.name)));
+
+  // What a line changed is what differs, address by address: a task of
+  // several lines changes more than its last statement wrote.
+  const prevAt = new Map();
+  _tlNodes(before).forEach(y => { const k = y.node.addr + ':' + y.node.size; if (!prevAt.has(k)) prevAt.set(k, y.node); });
+  all.forEach(x => {
+    const n = x.node;
+    if (n.kind === 'struct' || n.kind === 'array' || n.addr == null) return;
+    const p = prevAt.get(n.addr + ':' + n.size);
+    const differs = p ? (String(p.value) !== String(n.value) || p.target !== n.target || !!p.unset !== !!n.unset)
+      : (x.where === 'heap' && !n.unset);
+    if (differs) n.changed = true;          // and it glows in the After picture
+  });
 
   all.forEach(x => {
     const n = x.node;
@@ -401,6 +431,97 @@ function _tlPlainHead(task) {
   const tasks = typeof _gtTasks === 'function' ? _gtTasks() : [];
   const i = tasks.findIndex(t => t.id === task.id);
   return 'Task ' + (i + 1) + ' · ' + String(task.title || '');
+}
+
+/* ── Predict first ─────────────────────────────────────────── */
+
+const _tlPlainText = (h) => String(h || '').replace(/<[^>]*>/g, '').replace(/&lt;/g, '<').replace(/&gt;/g, '>')
+  .replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, '&');
+
+function _tlSeed(s) {
+  let h = 7;
+  String(s || '').split('').forEach(c => { h = (h * 31 + c.charCodeAt(0)) >>> 0; });
+  return h;
+}
+
+/* Names in the top frame, by kind ('ptr' or 'scalar'), as a learner writes them. */
+function _tlNames(view, kind) {
+  const f = view && view.frames && view.frames[0];
+  return f ? f.vars.filter(v => (kind === 'ptr' ? v.kind === 'ptr' : v.kind === 'scalar' || v.kind === 'char')).map(v => v.name) : [];
+}
+
+function _tlValueOf(view, path) {
+  const x = view ? _tlNodes(view).find(y => y.path === path) : null;
+  return x ? String(x.node.value) : null;
+}
+
+/**
+ * The question before the After picture: three answers, one true, the other
+ * two made from this program's own names and the classic slips (a pointer
+ * thought NULL, a format string thought printed as is, free thought to
+ * clear the pointer). { choices: [text], right }, or null when two good
+ * wrong answers cannot be made.
+ */
+function tlPredictChoices(changes, before, after, seed, lineText) {
+  if (!changes || !changes.length) return null;
+  const truths = changes.map(_tlPlainText);
+  const truth = truths[0];
+  const memoryChanged = truths.some(t => !/^(It prints|Nothing in memory|This line)/.test(t));
+  const pool = [];
+  const other = (kind, not) => _tlNames(after, kind).concat(_tlNames(before, kind)).filter(n => n && n !== not && n.indexOf(not + '.') !== 0);
+  let m;
+  if ((m = truth.match(/^(\S+) is now (.+)\.$/))) {
+    const [, subj, val] = m;
+    if (val === 'NULL') pool.push(subj + ' now points at a new block on the heap.');
+    else {
+      const old = _tlValueOf(before, subj);
+      if (old && old !== val && old !== '?') pool.push(subj + ' is now ' + old + '.');
+      const n = Number(val);
+      if (val !== '' && !isNaN(n)) pool.push(subj + ' is now ' + (n + 1) + '.');
+    }
+    other(val === 'NULL' ? 'ptr' : 'scalar', subj).forEach(y => pool.push(y + ' is now ' + val + '.'));
+  } else if ((m = truth.match(/^(\S+) now points at (.+)$/))) {
+    pool.push(m[1] + ' is now NULL.');
+    other('ptr', m[1]).forEach(y => { if (m[2].indexOf(y) === -1) pool.push(y + ' now points at ' + m[2]); });
+  } else if ((m = truth.match(/^It prints (.+?)\.?$/))) {
+    const lit = (String(lineText || '').match(/"((?:[^"\\]|\\.)*)"/) || [])[1];
+    if (lit && lit.indexOf('%') !== -1) {
+      const said = lit.replace(/\\n$/, '').replace(/\\n/g, ' / ');
+      pool.push('It prints ' + said + (/[.!?]$/.test(said) ? '' : '.'));
+    }
+    const bumped = m[1].replace(/-?\d+/, (d) => String(Number(d) + 1));
+    if (bumped !== m[1]) pool.push('It prints ' + bumped + '.');
+    pool.push('It prints nothing; it only stores a value.');
+  } else if ((m = truth.match(/^(\S+) is made, with no value yet\.$/))) {
+    pool.push(m[1] + ' is made, and it starts at 0.');
+    pool.push(m[1] + ' is made, and it starts as NULL.');
+  } else if (/goes back \(freed\)/.test(truth)) {
+    other('ptr', '').forEach(y => pool.push(y + ' is now NULL.'));
+  }
+  if (memoryChanged) pool.push('Nothing in memory changes; this line only reads.');
+  other('ptr', '').forEach(y => pool.push(y + ' is now NULL.'));
+  const decoys = [];
+  pool.forEach(d => { if (truths.indexOf(d) === -1 && decoys.indexOf(d) === -1 && d !== truth) decoys.push(d); });
+  if (decoys.length < 2) return null;
+  const h = _tlSeed(seed);
+  // The classic slip first, every time; the second wrong answer varies by task.
+  const two = [decoys[0], decoys.slice(1)[(h >>> 3) % (decoys.length - 1)]];
+  const right = h % 3;
+  const choices = two.slice();
+  choices.splice(right, 0, truth);
+  return { choices, right };
+}
+
+/** Ask before showing. False when there is no question to ask (go straight to After). */
+function tlPredict(task, ba) {
+  if (ba.control) return false;
+  const p = tlPredictChoices(ba.changes, ba.before.view, ba.after.view, task.id, ba.info.text);
+  if (!p) return false;
+  tlOpenCard({ kicker: 'Predict first', title: _tlPlainHead(task), lines: [{ code: ba.info.text }],
+    before: ba.before.view, hideAfter: true });
+  _tlSay({ mood: 'info', html: _tlTaskHead(task) + 'Before I run it: after this line, what changes?',
+    choices: p.choices.map((c, i) => ({ label: c, run: () => tlReveal(task, ba, { right: i === p.right }) })), avoid: _tlRect() });
+  return true;
 }
 
 // Esc puts the card away, like the tutor's box.

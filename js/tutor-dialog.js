@@ -233,6 +233,7 @@ function tdFeelRows() {
     + onOff('intro', 'Greeting', 'says what the level is when it opens', 'quiet until you check')
     + onOff('runChecks', 'Run Code checks tasks', 'a run also checks the current task', 'only Check Code checks tasks')
     + onOff('autoCheck', 'Auto-check tasks', 'a pause in your typing checks the current task', 'only when you check')
+    + onOff('predict', 'Predict first', 'Show me asks what a line will do before showing it', 'Show me shows it straight away')
     + onOff('scan', 'Scan animation', 'a sweep over the lines being checked', 'no sweep')
     + (typeof tvFeelRows === 'function' ? tvFeelRows(s, onOff) : '');
 }

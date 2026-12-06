@@ -65,6 +65,7 @@ test('autoCheck is kept, and a bad value falls back', () => {
   const rows = run('tdFeelRows()');
   delete sb._feelOpt;
   if (rows.indexOf('Auto-check tasks') === -1) throw new Error('no Auto-check tasks row on the Tutor page');
+  if (rows.indexOf('Predict first') === -1) throw new Error('no Predict first row on the Tutor page');
 });
 
 test('a setting is kept, and a bad value falls back', () => {

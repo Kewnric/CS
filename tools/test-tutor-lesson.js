@@ -183,6 +183,21 @@ test('a line that decides says so, with one picture', () => {
   has(r.changes[0], 'sets up a loop');
 });
 
+test('free: the block goes back first, then the dangling pointer', () => {
+  const code = ['#include <stdlib.h>', 'typedef struct node { int data; struct node *next; } node;', 'int main(void) {',
+    '    node *p = malloc(sizeof(node));', '    node *q;', '    p->data = 1;', '    q = p;', '    p = NULL;', '    free(q);', '    return 0;', '}', ''].join('\n');
+  const F = [{ name: 'main.c', code }];
+  const T = [{ id: 'b1', title: 'Hand over', file: 'main.c', scope: 'main', checks: [{ kind: 'has', text: 'q = p;' }, { kind: 'has', text: 'p = NULL;' }] },
+             { id: 'f1', title: 'Give it back', file: 'main.c', scope: 'main', checks: [{ kind: 'has', text: 'free(q);' }] }];
+  sb._T = T; sb._F = F;
+  const blk = run('tlBeforeAfter(_T[0], _T, _F, "")').changes.map(plain).join(' ');
+  has(blk, 'q now points at', 'a task of two lines: the first line');
+  has(blk, 'p is now NULL', 'and the second');
+  const fr = run('tlBeforeAfter(_T[1], _T, _F, "")').changes.map(plain);
+  if (!/goes back \(freed\)/.test(fr[0])) throw new Error('first: ' + fr.join(' / '));
+  has(fr.join(' '), 'q still holds the address of the freed block');
+});
+
 test('skViewHtml with a prefix has no sk-arrows id', () => {
   const v = ba(0).after.view;
   sb._v = v;
@@ -223,6 +238,71 @@ test('the card has Before and After panes and the line; Esc closes it', () => {
     (listeners.keydown || []).forEach(f => f({ key: 'Escape' }));
     if (!card.removed) throw new Error('Esc left the card up');
   } finally { sb._dom = false; }
+});
+
+/* ── Predict first ── */
+
+const predict = (i) => { const r = ba(i); sb._r = r; sb._seed = TASKS[i].id; return { r, p: run('tlPredictChoices(_r.changes, _r.before.view, _r.after.view, _seed, _r.info.text)') }; };
+
+test('predict: three choices, one true, a stable order for a seed', () => {
+  const { r, p } = predict(0);
+  eq(p.choices.length, 3, 'choices');
+  eq(p.choices[p.right], plain(r.changes[0]), 'the true one');
+  eq(predict(0).p, p, 'same seed, same order');
+});
+
+test('predict: no decoy is true, and the three differ', () => {
+  [0, 1, 2, 3, 4, 5, 6].forEach(i => {
+    const { r, p } = predict(i);
+    if (!p) throw new Error('task ' + (i + 1) + ': no question');
+    const truths = r.changes.map(plain);
+    p.choices.forEach((c, j) => { if (j !== p.right && truths.indexOf(c) !== -1) throw new Error('task ' + (i + 1) + ': a decoy is true: ' + c); });
+    if (new Set(p.choices).size !== 3) throw new Error('task ' + (i + 1) + ': repeats: ' + p.choices.join(' | '));
+  });
+});
+
+test('predict: "Nothing changes" is a decoy only when memory changed', () => {
+  const { p } = predict(5);                 // printf: memory really does not change
+  if (p.choices.some(c => /Nothing in memory changes/.test(c))) throw new Error('offered a true "nothing" as wrong: ' + p.choices.join(' | '));
+  // Where memory does change, "nothing changes" is one of the wrong answers somewhere.
+  if (![0, 1, 2, 3, 4].some(i => predict(i).p.choices.some(c => /Nothing in memory changes/.test(c)))) throw new Error('never offered');
+});
+
+test('predict: a print offers its format string as the classic wrong answer', () => {
+  const { p } = predict(5);
+  if (!p.choices.some(c => c.indexOf('count: %d') !== -1)) throw new Error('choices: ' + p.choices.join(' | '));
+});
+
+test('predict on: Show me asks first; the right pick reveals After with "Right."', () => {
+  setupLevel();
+  settings = Object.assign({}, settings, { predict: true });
+  sb._dom = true;
+  try {
+    run("tlShowMe(state.activeVariant.tasks[0])");
+    const card = editorBox.children.find(c => /tl-card/.test(c.className));
+    has(card.innerHTML, 'tl-guess', 'After is hidden');
+    const ch = last().choices || [];
+    eq(ch.length, 3, 'three answers');
+    const right = ch.find(c => /points at a new block/.test(c.label));
+    right.run();
+    const card2 = editorBox.children.find(c => /tl-card/.test(c.className));
+    if (/tl-guess/.test(card2.innerHTML)) throw new Error('After still hidden');
+    has(plain(last().html), 'Right.', 'verdict');
+    run("tlShowMe(state.activeVariant.tasks[0])");
+    last().choices.find(c => !/points at a new block/.test(c.label)).run();
+    has(plain(last().html), 'Not quite.', 'a wrong pick');
+    eq(run('gtDraftFields().misses'), {}, 'a wrong guess is never a miss');
+  } finally { sb._dom = false; settings = Object.assign({}, settings, { predict: false }); run('tlClose()'); }
+});
+
+test('predict off: Show me goes straight to After', () => {
+  setupLevel();
+  sb._dom = true;
+  try {
+    run("tlShowMe(state.activeVariant.tasks[0])");
+    const card = editorBox.children.find(c => /tl-card/.test(c.className));
+    if (/tl-guess/.test(card.innerHTML)) throw new Error('asked anyway');
+  } finally { sb._dom = false; run('tlClose()'); }
 });
 
 console.log(failed ? failed + ' failed, ' + passed + ' passed' : 'all passed (' + passed + ')');
