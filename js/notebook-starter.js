@@ -10,13 +10,27 @@
    notebook is self-contained, so it simply sits beside your own.
 
    A pack's questions are notebook-import text (see notebook-import.js), kept
-   in their own data file and parsed when the pack is added. Raise `ver` when
+   in their own data file and parsed when the pack is added, or, for a pack
+   whose questions carry code (`questions`), records built in the data file. Raise `ver` when
    the questions change: an older copy is offered the update, never
    overwritten silently, because it may hold your edits.
    Check after any change: node tools/test-notebook-starter.js
    ============================================================ */
 
 const NB_STARTER_PACKS = [
+  {
+    id: 'prog2-finals',
+    ver: 1,
+    folder: 'Starter pack',
+    title: 'Finals',
+    section: 'Finals Written Exam',
+    description: 'Programming 2 Finals written exam, in the midterm format: 47 questions on linked lists in the class style (List* trav, SESE, unlink-print-free, the malloc check), the five Finals coding items (kickLaggers, addComment/deleteFlagged, enqueueStudent/purgeUnpaid, removeAt/cancel, findBudgetFlights), and midterm review (arrays, pointers, strings, structs, memmove).',
+    tags: ['Prog 2', 'Finals', 'Linked List', 'C'],
+    icon: 'graduation-cap',
+    short: 'Prog 2 Finals (47)',
+    // Records, not import text: the questions carry C code (notebook-starter-finals.js).
+    questions: () => (typeof NB_STARTER_FINALS !== 'undefined' && Array.isArray(NB_STARTER_FINALS) ? NB_STARTER_FINALS : [])
+  },
   {
     id: 'srwe-final',
     ver: 1,
@@ -55,7 +69,9 @@ function _nbStarterFind(id) { return (NB_STARTER_PACKS || []).find(p => p.id ===
 
 /** The pack's section, built the way the Import window builds one. */
 function nbStarterSection(pack) {
-  const parsed = nbParseImport(pack.text()).questions;
+  // A pack is import text, or (when its questions carry code, which the import
+  // format cannot hold) ready records in the same shape.
+  const parsed = pack.questions ? pack.questions() : nbParseImport(pack.text()).questions;
   const sec = { id: 'sec_' + _nbStarterId(pack), label: pack.section, questions: [], answerKey: '', answerKeysData: [] };
   nbCommitQuestions(sec, parsed.map(p => ({
     qNum: 0, type: p.type, question: p.question || '',

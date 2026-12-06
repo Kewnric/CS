@@ -16,17 +16,29 @@ for (const f of files) {
   vm.runInContext(fs.readFileSync(path.join(root, f), 'utf8'), ctx, { filename: f });
 }
 
-const EXPECT = { 'srwe-final': 56, 'srwe-final-exam': 174 };
+const EXPECT = { 'prog2-finals': 47, 'srwe-final': 56, 'srwe-final-exam': 174 };
 let fails = 0;
 const fail = (m) => { fails++; console.log('FAIL ' + m); };
 
 const packs = vm.runInContext('NB_STARTER_PACKS', ctx);
 for (const pack of packs) {
-  const raw = vm.runInContext('nbParseImport', ctx)(pack.text());
-  if (raw.skipped.length) fail(pack.id + ': skipped lines: ' + JSON.stringify(raw.skipped));
-  const report = vm.runInContext('nbImportReport', ctx)(raw.questions, raw.skipped);
-  if (report.problems.length) fail(pack.id + ': ' + report.problems.join('; '));
-  raw.questions.forEach((q, i) => { if (q.qNum !== i + 1) fail(pack.id + ': question ' + (i + 1) + ' is numbered ' + q.qNum); });
+  if (pack.questions) {
+    // A pack of ready records (its questions carry code): no import text to
+    // parse, but every code block must be closed, or the rest of the question
+    // would be drawn as code.
+    pack.questions().forEach((q, i) => {
+      ['question', 'explanation'].forEach(f => {
+        const fences = String(q[f] || '').split(/\r?\n/).filter(l => /^\s*(```|~~~)/.test(l)).length;
+        if (fences % 2) fail(pack.id + ' Q' + (i + 1) + ': a code block in its ' + f + ' is not closed');
+      });
+    });
+  } else {
+    const raw = vm.runInContext('nbParseImport', ctx)(pack.text());
+    if (raw.skipped.length) fail(pack.id + ': skipped lines: ' + JSON.stringify(raw.skipped));
+    const report = vm.runInContext('nbImportReport', ctx)(raw.questions, raw.skipped);
+    if (report.problems.length) fail(pack.id + ': ' + report.problems.join('; '));
+    raw.questions.forEach((q, i) => { if (q.qNum !== i + 1) fail(pack.id + ': question ' + (i + 1) + ' is numbered ' + q.qNum); });
+  }
 
   const sec = vm.runInContext('nbStarterSection', ctx)(pack);
   const want = EXPECT[pack.id];

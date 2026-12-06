@@ -764,7 +764,7 @@ function formatAnswerDisplay(answer, type, keyEntry) {
   // Named by the letter it was shown under, so "You answered B" points at the
   // second option on screen even when the choices were shuffled.
   const withText = (letter) => {
-    const t = choices && choices[letter] ? choices[letter] : '';
+    const t = choices && choices[letter] ? npPlainText(choices[letter]) : '';
     const shown = npShownLetter(keyEntry, letter);
     return t ? `${shown} — ${t}` : shown;
   };
@@ -1572,6 +1572,65 @@ function npHoverSpeak(el) {
   if (said) speak(said);
 }
 
+/* ----------------------------------------------------------
+   CODE IN QUESTIONS
+   A question, choice or explanation may carry Markdown-style code: a block
+   between two ``` (or ~~~) lines shows as a code panel that keeps its
+   indentation, C coloured, and `inline` spans show as code. Everything else
+   is escaped text with its newlines kept. Text with neither is drawn as it
+   always was (typed out by the animator); text with code is shown at once,
+   because the animator types plain characters.
+   ---------------------------------------------------------- */
+
+/** The text split into prose and fenced code, in order. */
+function npRichParts(text) {
+  const lines = String(text == null ? '' : text).replace(/\r\n?/g, '\n').split('\n');
+  const parts = [];
+  let buf = [], fence = '';
+  const flush = (kind) => {
+    if (kind === 'code' || buf.some(l => l.trim())) parts.push({ kind, text: buf.join('\n') });
+    buf = [];
+  };
+  lines.forEach(line => {
+    const m = line.match(/^\s*(```|~~~)/);
+    if (!fence && m) { flush('text'); fence = m[1]; return; }
+    if (fence && m && m[1] === fence && !line.trim().slice(3).trim()) { flush('code'); fence = ''; return; }
+    buf.push(line);
+  });
+  flush(fence ? 'code' : 'text');
+  return parts;
+}
+
+/** Whether the text has any code to draw. */
+function npHasRich(text) {
+  return /`|~~~/.test(String(text == null ? '' : text));
+}
+
+/** `inline` spans in text that is already escaped. */
+function npInlineCode(escaped) {
+  return String(escaped).replace(/`([^`\n]+)`/g, '<code class="np-inline-code">$1</code>');
+}
+
+/** The text as HTML: prose escaped (newlines kept), code blocks as panels. */
+function npRichText(text) {
+  return npRichParts(text).map(p => {
+    if (p.kind === 'code') {
+      const body = typeof syntaxHighlight === 'function' ? syntaxHighlight(p.text) : escapeHTML(p.text);
+      return '<pre class="np-code"><code>' + body + '</code></pre>';
+    }
+    const prose = p.text.replace(/^\s*\n+|\n+\s*$/g, '');
+    return '<span class="np-prose">' + npInlineCode(escapeHTML(prose)).replace(/\n/g, '<br>') + '</span>';
+  }).join('');
+}
+
+/** The text without its code markup, for speech, labels and one-line answers.
+    A code block becomes "…", so "Given the code below: … What is printed?" */
+function npPlainText(text) {
+  return npRichParts(text)
+    .map(p => p.kind === 'code' ? '…' : p.text.replace(/`([^`\n]+)`/g, '$1'))
+    .join(' ').replace(/\s+/g, ' ').trim();
+}
+
 function renderQuestion() {
   const heading = document.getElementById('np-q-heading');
   const reviewStatus = document.getElementById('np-review-status');
@@ -1626,7 +1685,7 @@ function renderQuestion() {
   const practiceResult = !reviewMode && sessionStatus[currentSectionIdx][currentQuestionNum] === 'answered'
     ? gradeResults[currentSectionIdx][currentQuestionNum] : null;
   const explanationHtml = correctObj && correctObj.explanation && String(correctObj.explanation).trim() !== ''
-    ? `<div class="np-text-compare" style="margin-top:0.75rem;"><span class="np-text-compare-label" style="color:var(--color-primary);">Explanation</span>${escapeHTML(String(correctObj.explanation)).replace(/\n/g, '<br/>')}</div>`
+    ? `<div class="np-text-compare" style="margin-top:0.75rem;"><span class="np-text-compare-label" style="color:var(--color-primary);">Explanation</span>${npRichText(String(correctObj.explanation))}</div>`
     : '';
 
   if (reviewMode || practiceResult) {
@@ -1693,7 +1752,7 @@ function renderQuestion() {
   // Read it as it arrives, if that is switched on. Guarded on the question id,
   // so the repaints for a selection, a grade or the clock do not restart it.
   if (typeof npSpeakQuestion === 'function') {
-    npSpeakQuestion(correctObj && correctObj.question);
+    npSpeakQuestion(correctObj && npPlainText(correctObj.question));
   }
 
   const qTextDiv = document.getElementById('np-q-text');
@@ -1708,7 +1767,14 @@ function renderQuestion() {
         // The reveal is a display preference: Off shows the question at once.
         const reveal = typeof npUiPrefs === 'function' ? npUiPrefs().reveal : 'normal';
         const speed = { fast: 3, normal: 7, slow: 16 }[reveal];
-        if (!speed || typeof TextAnimator === 'undefined') {
+        // Code in the question: drawn at once, as panels (see npRichText).
+        const rich = npHasRich(correctObj.question);
+        qTextDiv.classList.toggle('np-q-rich', rich);
+        if (rich) {
+          window.npQuestionAnimator = null;
+          qTextDiv.style.minHeight = '';
+          qTextDiv.innerHTML = npRichText(correctObj.question);
+        } else if (!speed || typeof TextAnimator === 'undefined') {
           window.npQuestionAnimator = null;
           qTextDiv.style.minHeight = '';
           qTextDiv.textContent = correctObj.question;
@@ -2072,14 +2138,16 @@ function _npChoiceHTML(o) {
   const shown = String.fromCharCode(65 + o.pos);
   const onclick = o.locked ? '' : `onclick="selectAnswer('${o.letter}')"`;
   const mark = o.mark ? `<i data-lucide="${o.mark}"></i>` : '';
-  const label = escapeHTML(o.text || o.letter);
+  // `code` in a choice is drawn as code; the label read out stays plain text.
+  const label = escapeHTML(npPlainText(o.text || o.letter));
+  const shownText = npInlineCode(escapeHTML(o.text || o.letter));
   return `
     <button type="button" ${onclick} class="np-choice np-sp${o.kind === 'checkbox' ? ' np-choice-multi' : ''} ${o.state || ''}${o.locked ? ' is-locked' : ''}"
             style="--i:${o.pos}" aria-pressed="${/\bis-selected\b/.test(o.state || '')}"
             aria-label="${shown}: ${label}"
             onpointerenter="if(event.pointerType==='mouse') npHoverSpeak(this)">
       <span class="np-choice-key" title="Press ${shown} or ${o.pos + 1}">${shown}</span>
-      <span class="np-choice-text">${label}</span>
+      <span class="np-choice-text">${shownText}</span>
       <span class="np-choice-mark" aria-hidden="true">${mark}</span>
     </button>`;
 }

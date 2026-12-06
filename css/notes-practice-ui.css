@@ -2912,3 +2912,47 @@
   .np-res-actions { grid-template-columns: 1fr; }
   .np-sheet-actions { flex-direction: column-reverse; }
 }
+
+/* ── Code in questions (npRichText, notes-practice.js) ──────────────
+   A question with a fenced code block is drawn a size down and left-aligned,
+   like the code under it; the panel keeps every line and indent and scrolls
+   sideways when a line is too wide. Last in the file so it wins over the
+   System skin's question size. `inline` spans are small code chips, also in
+   choices and explanations. */
+#np-layout .np-q-text.np-q-rich {
+  font-size: calc(1.08rem * var(--np-fs));
+  text-align: left;
+  text-wrap: wrap;
+}
+.np-q-rich .np-prose { display: block; }
+.np-code {
+  display: block;
+  margin: 0.65rem 0;
+  padding: 0.8rem 1rem;
+  overflow-x: auto;
+  text-align: left;
+  white-space: pre;
+  overflow-wrap: normal;
+  tab-size: 4;
+  font-family: var(--font-mono, monospace);
+  font-size: calc(0.86rem * var(--np-fs, 1));
+  font-weight: 500;
+  line-height: 1.6;
+  letter-spacing: 0;
+  color: #d4d4d4;
+  background: #0d1117;
+  border: 1px solid rgba(148, 163, 184, 0.18);
+  border-radius: 12px;
+  text-shadow: none;
+}
+.np-code code { font: inherit; color: inherit; background: none; padding: 0; white-space: inherit; }
+.np-inline-code {
+  font-family: var(--font-mono, monospace);
+  font-size: 0.86em;
+  font-weight: 500;
+  letter-spacing: 0;
+  padding: 0.08em 0.38em;
+  border-radius: 6px;
+  background: rgba(148, 163, 184, 0.16);
+  color: inherit;
+}

@@ -393,11 +393,23 @@ button in the Notes Library header (`nbStarterButtonTemplate`, route-study.js) a
 (id `nbstarter_<pack id>`) in a top-level "Starter pack" folder and opens it; pressed again it opens it, or adds it
 back if deleted. No library swap as in the Coding Library. A pack's questions are notebook-import text parsed when
 added (`nbStarterSection`); raise the pack's `ver` when they change and an older copy is offered the update (never
-overwritten silently). With more than one pack the button asks which (`_showThreeButtonDialog`). Packs: CCNA 2
+overwritten silently). With more than one pack the button asks which (`_showThreeButtonDialog`). Packs: **Finals**
+(`prog2-finals`, first in the list), the Prog 2 Finals written exam in the midterm's format, 47 questions on linked
+lists, the five Finals coding items and midterm topics, in `notebook-starter-finals.js`; CCNA 2
 SRWE Practice Final, 56 questions (`srwe-final`); CCNA 2 SRWE Final Exam, 174 questions in four data files
 `notebook-starter-srwe2-a..d.js`, numbered like the public final exam list (`srwe-final-exam`). Both are written in
 our own words; commands, feature names, numbers and the correct answers stay as the exam has them.
-After any change: `node tools/test-notebook-starter.js` (count, every question gradable, choose-N matches).
+**A pack whose questions carry code gives `questions: () => [records]`** instead of `text`: the import format trims
+every line and reads `a -> b` as a matching pair. Finals' records write code blocks between `~~~` lines and inline
+code as `«x»` (a String.raw template cannot hold a backtick; the file turns them into backticks), and spread the
+right answers over A-D with a fixed seed, so its explanations name choices by text, never by letter. Every
+"what is printed" answer there was run with gcc (the coding-item ones on `tools/finalboss/`'s files).
+**Code in any notebook question** (`npRichText`, notes-practice.js): a block between ``` or ~~~ lines is a
+`.np-code` panel (C coloured by `syntaxHighlight`, indentation kept) and `` `x` `` is `.np-inline-code`, in the
+question, choices and explanations; such a question is shown at once (`.np-q-rich`, left-aligned), not typed out.
+`npPlainText` is the same text without markup, for speech, the wrong sheet and "You answered" lines.
+After any change: `node tools/test-notebook-starter.js` (count, every question gradable, choose-N matches, code
+blocks closed).
 
 **Execution stack** (the layers button in the attempt's editor toolbar): memory as it
 stands when the program reaches the cursor's line — frames, globals, heap — redrawn a

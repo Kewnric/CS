@@ -514,7 +514,7 @@ function npUiShowWrong(o) {
   }
   const expl = o.explanation && String(o.explanation).trim()
     ? '<div class="np-wrong-expl"><div class="np-wrong-expl-title"><i data-lucide="lightbulb"></i> Explanation</div>'
-      + '<div class="np-wrong-expl-body">' + esc(o.explanation).replace(/\n/g, '<br>') + '</div></div>'
+      + '<div class="np-wrong-expl-body">' + (typeof npRichText === 'function' ? npRichText(String(o.explanation)) : esc(o.explanation).replace(/\n/g, '<br>')) + '</div></div>'
     : '';
   const ov = document.createElement('div');
   ov.id = 'np-wrong';
@@ -527,7 +527,8 @@ function npUiShowWrong(o) {
     + '<svg viewBox="0 0 48 48"><path d="M16 16 L32 32 M32 16 L16 32" /></svg></div>'
     + '<div class="np-wrong-kicker">Question ' + esc(o.position) + '</div>'
     + '<h2 class="np-wrong-title" id="np-wrong-title">Incorrect</h2>'
-    + (o.question ? '<p class="np-wrong-q">' + esc(o.question) + '</p>' : '')
+    // Three lines at most here, so a code block is shown as "…" (npPlainText).
+    + (o.question ? '<p class="np-wrong-q">' + esc(typeof npPlainText === 'function' ? npPlainText(o.question) : o.question) + '</p>' : '')
     + body + expl
     + '<div class="np-wrong-actions">'
     + '<button type="button" class="np-wrong-stay" onclick="npUiCloseWrong()">Stay here <kbd>Esc</kbd></button>'
