@@ -1,5 +1,6 @@
 {
-  "files": ["main.c", "flightNetwork.h", "flightSearch.c", "flightNetwork.c"],
+  "files": ["main.c", "flightNetwork.h", "flightSearch.c"],
+  "ver": 3,
   "write": "flightSearch.c",
   "provided": "flightNetwork.c",
   "lock": false,

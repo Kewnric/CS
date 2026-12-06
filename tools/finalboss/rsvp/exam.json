@@ -1,5 +1,6 @@
 {
-  "files": ["main.c", "listUtils.h", "cancel.c", "listUtils.c"],
+  "files": ["main.c", "listUtils.h", "cancel.c"],
+  "ver": 3,
   "write": "cancel.c",
   "provided": "listUtils.c",
   "lock": false,

@@ -1,5 +1,6 @@
 {
-  "files": ["server.h", "main.c", "server.c"],
+  "files": ["server.h", "main.c"],
+  "ver": 3,
   "write": "main.c",
   "provided": "server.c",
   "lock": true,

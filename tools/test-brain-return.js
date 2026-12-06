@@ -136,13 +136,75 @@ test('passing it again does nothing more', () => {
   eq(p.calls.toasts.length, 1, 'no second word');
 });
 
-test('another program passing, or one not played from a note, checks nothing', () => {
-  const p = page({ route: 'practice' });
-  p.run("brainRefRun('bn_rsvp')");
-  eq(p.run("brainRefAttemptPassed('coding', 'starter-fb-lobby')"), false, 'another program');
+test('a program not played from a note checks nothing when it passes', () => {
   const q = page({ route: 'practice' });
   eq(q.run("brainRefAttemptPassed('coding', 'starter-fb-rsvp')"), false, 'no note played it');
-  eq(p.v.nodes.some((n) => n.refDone) || q.v.nodes.some((n) => n.refDone), false, 'nothing checked');
+  eq(q.v.nodes.some((n) => n.refDone), false, 'nothing checked');
+});
+
+test('the next level, reached in the same trip, checks its own note on that canvas', () => {
+  const p = page({ route: 'practice' });
+  p.run("brainRefRun('bn_rsvp')");
+  eq(p.run("brainRefAttemptPassed('coding', 'starter-fb-lobby')"), true, 'checked');
+  eq(p.v.nodes.find((n) => n.id === 'bn_lobby').refDone, true, 'the lobby note');
+  eq(p.v.nodes.find((n) => n.id === 'bn_rsvp').refDone, undefined, 'not the note that was played');
+});
+
+/* ── Done from history: finished at 100% once, wherever it was played from ── */
+
+/** A history entry for a finished attempt. */
+function attempt(id, score, at, extra) {
+  return Object.assign({ id: 'h' + at, challengeId: id, score, submitTime: at }, extra || {});
+}
+
+test('a note whose program was finished at 100% once shows as done', () => {
+  const p = page();
+  p.ctx.state.history = [attempt('starter-fb-lobby', 100, 1000)];
+  eq(p.run("brainRefIsDone(brain.nodes.find(n => n.id === 'bn_lobby'))"), true, 'lobby');
+  eq(p.run("brainRefIsDone(brain.nodes.find(n => n.id === 'bn_rsvp'))"), false, 'rsvp, never finished');
+});
+
+test('an attempt under 100%, or an archived 100%, does not', () => {
+  const p = page();
+  p.ctx.state.history = [attempt('starter-fb-lobby', 95, 1000), attempt('starter-fb-rsvp', 100, 900, { isArchived: true })];
+  eq(p.run("brainRefIsDone(brain.nodes.find(n => n.id === 'bn_lobby'))"), false, '95%');
+  eq(p.run("brainRefIsDone(brain.nodes.find(n => n.id === 'bn_rsvp'))"), false, 'archived');
+});
+
+test('a 100% finished after the note was played shows on the note when Brain draws it', () => {
+  const p = page();
+  p.ctx.state.history = [];
+  eq(p.run("brainRefIsDone(brain.nodes.find(n => n.id === 'bn_rsvp'))"), false, 'before');
+  p.ctx.state.history.unshift(attempt('starter-fb-rsvp', 100, 2000));
+  eq(p.run("brainRefIsDone(brain.nodes.find(n => n.id === 'bn_rsvp'))"), true, 'after');
+});
+
+test('the drawn note carries the green check', () => {
+  const p = page();
+  p.ctx.state.history = [attempt('starter-fb-lobby', 100, 1000)];
+  const drawn = (id) => {
+    const html = [], cls = new Set();
+    const body = { insertAdjacentHTML: (w, h) => html.push(h), querySelector: () => ({ addEventListener() {} }) };
+    const el = { classList: { add: (c) => cls.add(c), toggle: (c, on) => (on ? cls.add(c) : cls.delete(c)) },
+      style: { setProperty() {} }, insertAdjacentHTML: (w, h) => html.push(h),
+      querySelector: (s) => (s === '.viz-comment-body' ? body : null) };
+    p.ctx.escapeHTML = (s) => String(s);
+    p.run('brainRefDecorate')(el, p.run("brain.nodes.find(n => n.id === '" + id + "')"));
+    return { check: html.some((h) => h.includes('brain-ref-done')), faded: cls.has('is-libref-done') };
+  };
+  eq(drawn('bn_lobby'), { check: true, faded: true }, 'finished at 100%');
+  eq(drawn('bn_rsvp'), { check: false, faded: false }, 'not finished');
+});
+
+test('marking it not done by hand holds until the next 100%', () => {
+  const p = page();
+  p.ctx.state.history = [attempt('starter-fb-lobby', 100, 1000)];
+  p.run("brainPushUndo = function () {}; brain.contextNodeId = 'bn_lobby'; brainRefToggleDone();");
+  eq(p.run("brainRefIsDone(brain.nodes.find(n => n.id === 'bn_lobby'))"), false, 'unmarked');
+  p.ctx.state.history.unshift(attempt('starter-fb-lobby', 100, Date.now() + 5000));
+  eq(p.run("brainRefIsDone(brain.nodes.find(n => n.id === 'bn_lobby'))"), true, 'the next 100%');
+  p.run("brain.contextNodeId = 'bn_rsvp'; brainRefToggleDone();");   // never finished: marked by hand
+  eq(p.run("brainRefIsDone(brain.nodes.find(n => n.id === 'bn_rsvp'))"), true, 'marked by hand');
 });
 
 test('a note inside a directory is checked too', () => {

@@ -14,11 +14,14 @@
    The target is main.c with each function of answer.c spliced over its stub.
 
    OR, for an item in more files (the Finals' FDE items), exam.json says so:
-     files        the tabs in order, each a file in the folder, verbatim from
-                  the exam: e.g. main.c, listUtils.h, cancel.c, listUtils.c
+     files        the tabs in order, exactly the exam's (its screenshots), each
+                  a file in the folder, verbatim: e.g. main.c, listUtils.h, cancel.c
      write        the file you write in (its stubs may hold a // TODO)
-     provided     the helpers the exam keeps hidden, written here to print
-                  exactly what the exam shows; read-only in the app
+     provided     a .c of the helpers the exam keeps hidden, written here to
+                  print exactly what the exam shows. NOT a tab: its functions
+                  go at the end of `hideIn` (default main.c) under a banner
+     ver          the variant number (raise it when the files change, so old
+                  drafts stay with the old variant)
      lock         lock the write file's given code (starter lock)
      reqs         minimum requirements (default loop + pointer)
      echoAfter    exam-out/<n>.txt is the exam's own expected output for
@@ -150,13 +153,30 @@ function seseProblems(answer) {
   return bad;
 }
 
+/** The provided helpers as the end of another file (main.c): the exam keeps them in a file you
+    cannot see, so they get no tab here either, and the tabs are exactly the exam's. */
+function hiddenHelpers(base, file) {
+  const src = read(path.join(base, file)).replace(/\r\n/g, '\n')
+    .replace(/^\/\*[\s\S]*?\*\/\s*/, '').replace(/^#include[^\n]*\n/gm, '').replace(/^\s+/, '').replace(/\s+$/, '');
+  return '\n\n/* ==========================================\n'
+    + '   --- THE EXAM\'S HIDDEN HELPERS (' + file + ') ---\n'
+    + '   In the exam these are in a file you cannot see. Here they\n'
+    + '   are read-only, so the program builds and runs as it does there.\n'
+    + '   ========================================== */\n\n' + src + '\n';
+}
+
 function multiExamProgram(dir, id, base, cfg) {
   const answer = read(path.join(base, 'answer.c'));
+  const hideIn = cfg.hideIn || 'main.c';
+  const helpers = cfg.provided ? hiddenHelpers(base, cfg.provided) : '';
+  if (cfg.provided && cfg.files.indexOf(hideIn) === -1) throw new Error(id + ': exam.json hideIn is not one of its files');
   const build = (ans) => cfg.files.map((file) => {
-    const starter = read(path.join(base, file));
+    const given = read(path.join(base, file));
+    const tail = file === hideIn ? helpers : '';
+    const starter = tail ? given.replace(/\s+$/, '') + tail : given;
     const dot = file.lastIndexOf('.');
     return { name: file.slice(0, dot), ext: file.slice(dot), starterCode: starter,
-             code: file === cfg.write ? spliceByName(id, starter, ans) : starter };
+             code: file === cfg.write ? spliceByName(id, given, ans).replace(/\s+$/, '') + tail : starter };
   });
   if (cfg.files.indexOf(cfg.write) === -1) throw new Error(id + ': exam.json write is not one of its files');
   const tests = JSON.parse(read(path.join(base, 'tests.json')));
@@ -166,7 +186,7 @@ function multiExamProgram(dir, id, base, cfg) {
   });
   return {
     id: id, files: build(answer), tests: tests, multi: cfg, answer: answer, rebuild: build,
-    meta: { active: cfg.files.indexOf(cfg.write), lock: cfg.lock !== false, reqs: cfg.reqs || ['loop', 'pointer'], ver: 2 }
+    meta: { active: cfg.files.indexOf(cfg.write), lock: cfg.lock !== false, reqs: cfg.reqs || ['loop', 'pointer'], ver: cfg.ver || 2 }
   };
 }
 
@@ -503,7 +523,7 @@ programs.forEach((p) => {
   const bin = compile(target, p.id);
   /* An item in more files keeps the exam's own files as they are: only a
      warning in what is written here (the answer, the provided helpers) fails. */
-  const ours = p.multi ? [p.multi.write, p.multi.provided] : null;
+  const ours = p.multi ? [p.multi.write, p.multi.provided ? (p.multi.hideIn || 'main.c') : null] : null;
   const warnedOurs = !ours ? !!bin.warn
     : (bin.warn.match(/^[^\s:]+(?=:\d+:\d+: warning)/gm) || []).some((f) => ours.indexOf(f) !== -1);
   if (bin.warn && !warnedOurs) console.log(p.id + ': the exam\'s own code warns (kept as given):\n' + bin.warn);

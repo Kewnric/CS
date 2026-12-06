@@ -250,21 +250,59 @@ function brainReturnViewTake(versionId) {
  */
 function brainRefAttemptPassed(libKey, itemId) {
   const trip = _brainReturnRead();
-  if (!trip || !trip.nodeId || trip.lib !== libKey || trip.itemId !== itemId) return false;
+  if (!trip || !trip.nodeId || trip.lib !== libKey) return false;
   if (!(brain.versions || []).length && typeof brainLoad === 'function') brainLoad();
   const v = (brain.versions || []).find(x => x.id === trip.versionId);
   if (!v) return false;
+  // Every note on that canvas that plays this item: the one pressed, or the
+  // next level's, when the attempt went on to it.
+  const plays = n => n && n.ref && n.ref.lib === libKey && n.ref.id === itemId;
   const boxes = [v].concat(v.dirs && typeof v.dirs === 'object' ? Object.values(v.dirs) : []);
-  let stored = null;
-  boxes.some(b => (stored = (b && b.nodes || []).find(n => n.id === trip.nodeId) || null));
-  if (!stored || stored.refDone) return false;
-  stored.refDone = true;
+  const fresh = [];
+  boxes.forEach(b => (b && b.nodes || []).forEach(n => { if (plays(n) && !n.refDone) fresh.push(n); }));
+  if (!fresh.length) return false;
+  const ids = new Set(fresh.map(n => n.id));
   // The working copy too, so the next save of the canvas does not undo it.
-  const live = brain.activeVersionId === v.id ? (brain.nodes || []).find(n => n.id === trip.nodeId) : null;
-  if (live) live.refDone = true;
+  const live = brain.activeVersionId === v.id ? (brain.nodes || []).filter(n => ids.has(n.id)) : [];
+  fresh.concat(live).forEach(n => { n.refDone = true; delete n.refUndoneAt; });
   if (typeof brainSave === 'function') brainSave();
   if (typeof toast === 'function') toast('Done: checked off on your canvas.', { type: 'success' });
   return true;
+}
+
+/* ── Done from history ──────────────────────────────────────────
+   A program's note is done once that program has been finished at 100% at
+   least once, from anywhere: its own Play, the next level, the library, an
+   attempt before the note existed. The mark is read from the attempt history
+   every time the note is drawn, so no save can lose it. Unchecking the note
+   by hand (refUndoneAt) holds until the next 100%. */
+let _brainRefPerfect = null, _brainRefPerfectKey = '', _brainRefPerfectAt = 0;
+
+/** When each program was last finished at 100% (not archived): id -> time. */
+function _brainRefPerfectIndex() {
+  const hist = (typeof state !== 'undefined' && state && state.history) || [];
+  const key = hist.length + ':' + ((hist[0] && hist[0].id) || '');
+  const now = Date.now();
+  // Built once per draw, not once per note: new attempts change the key, and
+  // an archive (which does not) is picked up within a second.
+  if (_brainRefPerfect && key === _brainRefPerfectKey && now - _brainRefPerfectAt < 1000) return _brainRefPerfect;
+  const idx = new Map();
+  hist.forEach(h => {
+    if (!h || h.isArchived || h.score !== 100) return;
+    const t = h.submitTime || h.startTime || 1;
+    if (t > (idx.get(h.challengeId) || 0)) idx.set(h.challengeId, t);
+  });
+  _brainRefPerfect = idx; _brainRefPerfectKey = key; _brainRefPerfectAt = now;
+  return idx;
+}
+
+/** Is this link note done: marked, or its program finished at 100% since it was last unmarked? */
+function brainRefIsDone(node) {
+  if (!node || !node.ref) return false;
+  if (node.refDone) return true;
+  if (node.ref.lib !== 'coding') return false;
+  const at = _brainRefPerfectIndex().get(node.ref.id) || 0;
+  return at > 0 && at > (node.refUndoneAt || 0);
 }
 function _brainReturnRead() {
   try { return JSON.parse(sessionStorage.getItem(BRAIN_RETURN_KEY) || 'null'); } catch (e) { return null; }
@@ -366,10 +404,12 @@ function brainRefDecorate(el, node) {
     `<button class="brain-ref-btn${goto ? ' is-goto' : ''}" type="button" title="${escapeHTML(label)}" aria-label="${escapeHTML(label)}">
        <i data-lucide="${!it ? 'unlink' : goto ? 'locate-fixed' : 'play'}"></i>
      </button>`);
-  // Done (set by hand from the menu): the note fades like a finished card in
-  // its library and a green check sits on its corner, outside the faded part.
-  el.classList.toggle('is-libref-done', !!node.refDone);
-  if (node.refDone) {
+  // Done (by hand from the menu, or its program finished at 100%): the note
+  // fades like a finished card in its library and a green check sits on its
+  // corner, outside the faded part.
+  const done = brainRefIsDone(node);
+  el.classList.toggle('is-libref-done', done);
+  if (done) {
     el.insertAdjacentHTML('beforeend', '<span class="brain-ref-done" title="Done" aria-label="Done"><i data-lucide="check"></i></span>');
   }
   const btn = body.querySelector(':scope > .brain-ref-btn');
@@ -444,7 +484,7 @@ function brainRefSyncCtx(node) {
   });
   const done = document.getElementById('brain-ctx-ref-done');
   if (done) {
-    const on = !!node.refDone;
+    const on = brainRefIsDone(node);
     done.classList.toggle('is-on', on);
     done.setAttribute('aria-pressed', String(on));
     done.title = on ? 'Done · press to mark it not done' : 'Mark as done';
@@ -473,13 +513,16 @@ function brainRefSetMode(mode) {
 }
 
 /* Done is a mark you set yourself, and only a library link has one; a program
-   played from the note and passed in full sets it too (brainRefAttemptPassed).
-   Keeps the menu open, like the mode switch. */
+   played from the note and passed in full sets it too (brainRefAttemptPassed),
+   and a program finished at 100% shows it (brainRefIsDone). Unmarking one that
+   history checks holds until the next 100%. Keeps the menu open, like the mode
+   switch. */
 function brainRefToggleDone() {
   const node = brain.contextNodeId && brain.nodes.find(n => n.id === brain.contextNodeId);
   if (!node || !node.ref) return;
   brainPushUndo();
-  if (node.refDone) delete node.refDone; else node.refDone = true;
+  if (brainRefIsDone(node)) { delete node.refDone; node.refUndoneAt = Date.now(); }
+  else { node.refDone = true; delete node.refUndoneAt; }
   brainRenderCanvas(); brainSaveCurrentVersion();
   brainRefSyncCtx(node);
 }
