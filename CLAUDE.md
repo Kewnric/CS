@@ -431,11 +431,11 @@ Every `answer.c` is written in the teacher's style, kept in `tools/prefinal/teac
 insert, one `return` at the end. It is the boss bar's target, so match it.
 
 **Final Boss folder** (`coding-starter-finalboss.js`, after Pre-Final): the Finals practice
-exam's two items (University Waitlist, Content Moderation), three items rebuilt from the user's
-notes on the real Finals (Restaurant RSVP: cancel + promotion from the waiting list; Plane Fare
-Checker: src/dst hub within a budget; Game Server Ping Kick: nodes MOVED to a kicked list, in
-`tools/finalboss/rsvp|flights|lobby`; their tests were checked by breaking each answer on
-purpose, not by the build), and a "Boilerplate" subfolder that
+exam's two items (University Waitlist, Content Moderation), the real Finals' three items as the
+user pasted them (FDE B1 Workshop RSVP & Waitlist: removeAt + cancel in cancel.c; B3 Flight
+Connections Budget Search: findBudgetFlights in flightSearch.c; A2 Gaming Server Cleanup:
+kickLaggers in main.c; in `tools/finalboss/rsvp|flights|lobby`, ids `fb-rsvp|fb-flights|fb-lobby`
+kept so the pack's Update refreshes them, variant `-v2`), and a "Boilerplate" subfolder that
 takes the teacher's `linkedList.c` apart. Every program is two files, main.c first (driver, the
 functions to write EMPTY, the rest under PROVIDED FUNCTIONS; starter locked) and a read-only
 header named after the problem. Exam sources are real C in `tools/finalboss/<dir>/` (header,
@@ -445,7 +445,13 @@ from `CSFB_THEMES` / `CSFB_BP_LIST` by `_csfbFiles` (each has its own themed str
 for member/deleteElem, an int for insertSorted/deleteAll/deleteMultiples). Targets follow the
 boilerplate (a `List* trav` pointing at the pointer, empty-body for, its Step comments) under the
 exam's SESE rule: no break, no early return (deleteMultiples' 0 guard and displayList's empty
-case are an if around the work). `node tools/build-finalboss.js` writes each drill's tests
+case are an if around the work). The Finals' three are not two-file: an `exam.json` lists the
+exam's files in tab order, the one to `write` (its stub verbatim), and the `provided` .c the
+exam keeps hidden (written by us, read-only in the attempt; the app links any .c without a main),
+plus `lock`, `reqs`, `echoAfter` (the prompt after which the exam's sample shows the typed
+input) and `slips`. Their `exam-out/<n>.txt` are the exam's own expected outputs: the build
+fails unless gcc's output, with the input echoed, equals each one, and every slip must fail a
+test. `node tools/build-finalboss.js` writes each drill's tests
 (seeded), compiles every target and starter with gcc `-Wall -Wextra` (a warning fails), runs the
 tests into `coding-starter-finalboss-files.js`, and breaks each drill on purpose (skip after
 delete, `<` for `<=`, wrong end, no 0 guard, ...) -- every slip must fail a test. Run it after

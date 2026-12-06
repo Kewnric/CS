@@ -1,0 +1,28 @@
+--- Flight Network ---
+Src 6 -> Dst 0, cost 500
+Src 5 -> Dst 6, cost 100
+Src 4 -> Dst 5, cost 250
+Src 3 -> Dst 5, cost 150
+Src 2 -> Dst 4, cost 350
+Src 2 -> Dst 3, cost 100
+Src 1 -> Dst 4, cost 400
+Src 1 -> Dst 3, cost 250
+Src 0 -> Dst 3, cost 180
+Src 0 -> Dst 3, cost 200
+Src 0 -> Dst 2, cost 300
+Src 0 -> Dst 1, cost 150
+------------------------------------
+
+Flight Budget Search Menu
+  1 – Test 1 (under budget, single match)
+  2 – Test 2 (exact match)
+  3 – Test 3 (multiple matches)
+  4 – Test 4 (non‑existent route)
+  5 – Test 5 (out‑of‑bounds source)
+  0 – Exit
+Enter your choice: 3
+
+--- Test 3 ---
+Src=0, Dest=3, Budget=200 =>   Route 1: cost $180
+  Route 2: cost $200
+Goodbye.

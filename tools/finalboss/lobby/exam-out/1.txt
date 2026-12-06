@@ -1,0 +1,13 @@
+100
+4
+P01 NoobSlayer 45
+P02 LagKing 250
+P03 TryHard 12
+P04 WifiDrop 105
+--- SERVER CLEANUP LOG ---
+Kicked: LagKing (Ping: 250)
+Kicked: WifiDrop (Ping: 105)
+
+--- ACTIVE LOBBY ---
+[P01] NoobSlayer      - 45 ms
+[P03] TryHard         - 12 ms

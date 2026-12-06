@@ -1,78 +1,43 @@
-void rsvpGuest(Restaurant* r, Guest newGuest) {
-    /*Step 1: Declare temp and trav.*/
-    GuestList temp;
-    GuestList* trav;
+bool removeAt(ArrayList *list, int index) {
+    /*Step 1: The result starts as false; it only becomes true if the index is inside the list.
+              SESE: one return at the end, no early return for a bad index.*/
+    bool removed = false;
 
-    /*Step 2: Allocate memory for a node using temp, and check if the malloc succeeded.*/
-    temp = malloc(sizeof(guestNode));
-    if(temp != NULL){
-        temp->data = newGuest;
-
-        /*Step 3: A free seat? Insert the guest at the END of the registered list (like
-                  insertLast(), started at &r->registered), then the count goes up, by hand.*/
-        if(r->regCount < r->capacity){
-            for(trav = &r->registered; *trav != NULL; trav = &(*trav)->next){}
-            temp->next = *trav;
-            *trav = temp;
-            r->regCount++;
-            printf("Confirmed: %s has a seat.\n", newGuest.name);
-        }else{
-
-            /*Step 4: No seat: insert the guest at the END of the waiting list instead.
-                      The count does not change: regCount is seats taken.*/
-            for(trav = &r->waiting; *trav != NULL; trav = &(*trav)->next){}
-            temp->next = *trav;
-            *trav = temp;
-            printf("Waitlisted: %s is on the waiting list.\n", newGuest.name);
-        }
+    if(index >= 0 && index < list->length){
+        /*Step 2: Shorten the list first, then shift everything after index one place left
+                  with memmove. After the decrement, list->length - index elements are left
+                  to move (the ones that were after index).*/
+        list->length--;
+        memmove(list->items + index, list->items + index + 1, sizeof(Participant) * (list->length - index));
+        removed = true;
     }
+    return removed;
 }
 
-void cancelRSVP(Restaurant* r, char guestID[]) {
-    /*Step 1: Declare temp and trav.*/
-    GuestList temp;
-    GuestList* trav;
+void cancel(ArrayList *regList, ArrayList *waitList, const char *name) {
+    /*Step 1: Search the registered list first.*/
+    int i = findParticipant(regList, name);
 
-    /*Step 2: Assign trav to &r->registered, and search it for the guestID (like deleteElem()).*/
-    for(trav = &r->registered; *trav != NULL && strcmp((*trav)->data.guestID, guestID) != 0; trav = &(*trav)->next){}
-
-    if(*trav != NULL){
-
-        /*Step 3: The guest has a seat: delete the node. Print before free: temp is gone after.*/
-        temp = *trav;
-        *trav = temp->next;
-        printf("Cancelled: %s gave up a seat.\n", temp->data.name);
-        free(temp);
-
-        /*Step 4: Promotion. If someone is waiting, the FIRST one on the waiting list takes the
-                  seat: unlink that node from the front of waiting (like deleteFirst(), but no
-                  free) and link the SAME node at the end of registered (like insertLast()).
-                  A seat was given up and a seat was taken, so the count stays.
-                  If no one is waiting, the seat stays empty: the count goes down.*/
-        if(r->waiting != NULL){
-            temp = r->waiting;
-            r->waiting = temp->next;
-            for(trav = &r->registered; *trav != NULL; trav = &(*trav)->next){}
-            temp->next = *trav;
-            *trav = temp;
-            printf("Promoted: %s now has a seat.\n", temp->data.name);
-        }else{
-            r->regCount--;
+    if(i != -1){
+        /*Step 2: Found in registered: remove the name, then promote the FIRST person on the
+                  waitlist (index 0), if there is anyone. Append copies the name into
+                  registered, so it is printed and removed from the waitlist after.*/
+        removeAt(regList, i);
+        printf("%s removed from registered list.\n", name);
+        if(waitList->length > 0){
+            appendItem(regList, waitList->items[0].name);
+            printf("%s promoted from waitlist to registered.\n", waitList->items[0].name);
+            removeAt(waitList, 0);
         }
     }else{
-
-        /*Step 5: Not registered: search the waiting list for the guestID instead.*/
-        for(trav = &r->waiting; *trav != NULL && strcmp((*trav)->data.guestID, guestID) != 0; trav = &(*trav)->next){}
-
-        /*Step 6: Found on the waiting list: delete the node (no seat changes hands). Not found
-                  anywhere: an error, and nothing changes.*/
-        if(*trav != NULL){
-            temp = *trav;
-            *trav = temp->next;
-            printf("Cancelled: %s left the waiting list.\n", temp->data.name);
-            free(temp);
+        /*Step 3: Not registered: search the waitlist instead.*/
+        i = findParticipant(waitList, name);
+        if(i != -1){
+            removeAt(waitList, i);
+            printf("%s removed from waitlist.\n", name);
         }else{
-            printf("Error: Guest %s has no reservation.\n", guestID);
+            /*Step 4: In neither list.*/
+            printf("Error: %s is not registered or waitlisted.\n", name);
         }
     }
 }

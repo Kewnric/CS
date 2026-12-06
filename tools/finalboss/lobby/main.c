@@ -1,26 +1,46 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include "lobby.h"
+#include "server.h"
+
+void displayServer(PlayerList server) {
+    PlayerList trav;
+    int count = 0;
+
+    printf("\n--- ACTIVE LOBBY ---\n");
+    for (trav = server; trav != NULL; trav = trav->nextPlayer) {
+        printf("[%s] %-15s - %d ms\n", trav->player.playerID, trav->player.username, trav->player.ping);
+        count++;
+    }
+
+    if (count == 0) {
+        printf("The server is completely empty.\n");
+    }
+}
 
 int main(void) {
-    PlayerList active = NULL;
-    PlayerList kicked = NULL;
-    int maxPing, numPlayers;
-    Player tempPlayer;
+    PlayerList lobby = NULL;
+    int numPlayers, threshold;
+    PlayerDetails temp;
 
-    // Read: the max ping, then how many players are on screen, then each player
-    if (scanf("%d %d", &maxPing, &numPlayers) == 2) {
+    // 1. Read maxPing threshold
+    if (scanf("%d", &threshold) != 1) return 0;
+
+    // 2. Read number of players and populate the server
+    if (scanf("%d", &numPlayers) == 1) {
         for (int i = 0; i < numPlayers; i++) {
-            scanf("%s %d", tempPlayer.username, &tempPlayer.ping);
-            joinLobby(&active, tempPlayer);
+            scanf("%s %s %d", temp.playerID, temp.username, &temp.ping);
+            addPlayer(&lobby, temp); // Handled by hidden helper
         }
     }
 
-    displayLobby("ACTIVE LOBBY", active);
-    kickHighPing(&active, &kicked, maxPing);
-    displayLobby("KICKED LOBBY", kicked);
-    displayLobby("ACTIVE LOBBY", active);
+    // 3. Process the cleanup
+    printf("--- SERVER CLEANUP LOG ---\n");
+    kickLaggers(&lobby, threshold);
+
+    // 4. Output remaining players
+    displayServer(lobby);
+
     return 0;
 }
 
@@ -28,29 +48,6 @@ int main(void) {
    --- STUDENT IMPLEMENTATION AREA ---
    ========================================== */
 
-void joinLobby(PlayerList* lobby, Player newPlayer) {
+void kickLaggers(PlayerList* server, int maxPing) {
 
-}
-
-void kickHighPing(PlayerList* active, PlayerList* kicked, int maxPing) {
-
-}
-
-/* ==========================================
-   --- PROVIDED FUNCTIONS ---
-   ========================================== */
-
-void displayLobby(const char title[], PlayerList lobby) {
-    PlayerList trav;
-    int num = 1;
-
-    printf("\n--- %s ---\n", title);
-    if (lobby == NULL) {
-        printf("[Lobby is empty]\n");
-    } else {
-        for (trav = lobby; trav != NULL; trav = trav->next) {
-            printf("P%d %s -- %d ms\n", num, trav->data.username, trav->data.ping);
-            num++;
-        }
-    }
 }

@@ -1,0 +1,12 @@
+50
+3
+P01 HeavyLag 800
+P02 Spike 400
+P03 Disconnect 999
+--- SERVER CLEANUP LOG ---
+Kicked: HeavyLag (Ping: 800)
+Kicked: Spike (Ping: 400)
+Kicked: Disconnect (Ping: 999)
+
+--- ACTIVE LOBBY ---
+The server is completely empty.

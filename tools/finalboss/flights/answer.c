@@ -1,55 +1,46 @@
-void addFlight(FlightList* fl, Flight newFlight) {
-    /*Step 1: Declare temp and trav.*/
-    FlightList temp;
-    FlightList* trav;
+FlightSearchResult findBudgetFlights(FlightNode **network,
+                                     int totalHubs,
+                                     int sourceHub,
+                                     int destHub,
+                                     int maxBudget) {
+    /*Step 1: Declare the result as "nothing found" (count 0, flights NULL), and trav.
+              Read-only, so a plain FlightNode* is enough (like member()).*/
+    FlightSearchResult result = { NULL, 0 };
+    FlightNode *trav;
+    int i;
 
-    /*Step 2: Assign trav to fl, and traverse the list until you find the right place for
-              insertion (sorted by fare, cheapest first, like insertSorted()). Using <= places a
-              flight AFTER the flights with the same fare that were added before it.*/
-    for(trav = fl; *trav != NULL && (*trav)->data.fare <= newFlight.fare; trav = &(*trav)->next){}
+    /*Step 2: Validate every input. SESE: the search goes inside the if instead of returning
+              early, so a bad input falls through to the one return with count 0.*/
+    if(network != NULL && totalHubs > 0 && sourceHub >= 0 && sourceHub < totalHubs
+       && destHub >= 0 && destHub < totalHubs && maxBudget >= 0){
 
-    /*Step 3: Allocate memory for a node using temp. After which, check if the malloc succeeded.*/
-    temp = malloc(sizeof(flightNode));
-    if(temp != NULL){
-
-        /*Step 4: Assign the data of temp to be the flight which is to be inserted, then insert
-                  the new node.*/
-        temp->data = newFlight;
-        temp->next = *trav;
-        *trav = temp;
-        printf("Added: %s (Hub %d -> Hub %d) PHP %d\n", newFlight.flightCode,
-               newFlight.srcHub, newFlight.dstHub, newFlight.fare);
-    }
-}
-
-void findFlights(FlightList fl, int src, int dst, int budget) {
-    /*Read-only, so a plain FlightList is enough (like member()). trav is a normal node pointer.*/
-    FlightList trav;
-    int total = 0;
-
-    /*Step 1: Check both hubs first. SESE: the search goes inside the else instead of
-              returning early.*/
-    if(src < 1 || src > HUB_COUNT || dst < 1 || dst > HUB_COUNT){
-        printf("Error: Invalid hub code.\n");
-    }else{
-
-        /*Step 2: Visit EVERY flight (no early stop: there can be more than one choice). A flight
-                  fits if it leaves from src, lands at dst, and its fare is within the budget:
-                  <= budget, so a fare equal to the budget fits. The list is sorted, so the
-                  choices come out cheapest first.*/
-        printf("Flights from Hub %d to Hub %d within PHP %d:\n", src, dst, budget);
-        for(trav = fl; trav != NULL; trav = trav->next){
-            if(trav->data.srcHub == src && trav->data.dstHub == dst && trav->data.fare <= budget){
-                printf("  [%s] PHP %d\n", trav->data.flightCode, trav->data.fare);
-                total++;
+        /*Step 3: Visit EVERY flight and count the ones that fit: from sourceHub, to destHub,
+                  and a cost at or below the budget (<=, so a cost equal to it fits).*/
+        for(trav = *network; trav != NULL; trav = trav->next){
+            if(trav->sourceHubId == sourceHub && trav->destinationHubId == destHub
+               && trav->flightCostUsd <= maxBudget){
+                result.count++;
             }
         }
 
-        /*Step 3: The total checking: none fit, or how many did.*/
-        if(total == 0){
-            printf("  No flights found.\n");
-        }else{
-            printf("  Total: %d flight(s)\n", total);
+        /*Step 4: If any fit, allocate an array of that many POINTERS, check the malloc, then
+                  walk the list again and store a pointer to each matching node, in list order.
+                  The nodes themselves are not copied or changed.*/
+        if(result.count > 0){
+            result.flights = malloc(sizeof(FlightNode *) * result.count);
+            if(result.flights != NULL){
+                i = 0;
+                for(trav = *network; trav != NULL; trav = trav->next){
+                    if(trav->sourceHubId == sourceHub && trav->destinationHubId == destHub
+                       && trav->flightCostUsd <= maxBudget){
+                        result.flights[i] = trav;
+                        i++;
+                    }
+                }
+            }else{
+                result.count = 0;
+            }
         }
     }
+    return result;
 }

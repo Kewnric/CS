@@ -1,0 +1,29 @@
+Enter test case number (1-5):
+  1 - Cancel registered with waitlist promotion
+  2 - Cancel registered with empty waitlist
+  3 - Cancel waitlisted person
+  4 - Cancel non-existent person
+  5 - Cancel last person in waitlist
+Choice: 5
+=== Test 5: Cancel Last Person in Waitlist ===
+Before:
+Registered List (5/5):
+  1. P1
+  2. P2
+  3. P3
+  4. P4
+  5. P5
+Waitlist (1/5):
+  1. Only
+Only removed from waitlist.
+
+After cancelling Only:
+Registered List (5/5):
+  1. P1
+  2. P2
+  3. P3
+  4. P4
+  5. P5
+Waitlist (0/5):
+  (empty)
+(Expected: Waitlist empty, reg unchanged)

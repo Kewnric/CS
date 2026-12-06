@@ -1,0 +1,13 @@
+80
+4
+P01 RubberBand 150
+P02 FrameDrop 99
+P03 RageQuit 300
+P04 SmoothPing 20
+--- SERVER CLEANUP LOG ---
+Kicked: RubberBand (Ping: 150)
+Kicked: FrameDrop (Ping: 99)
+Kicked: RageQuit (Ping: 300)
+
+--- ACTIVE LOBBY ---
+[P04] SmoothPing      - 20 ms

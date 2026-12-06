@@ -1,0 +1,22 @@
+Enter test case number (1-5):
+  1 - Cancel registered with waitlist promotion
+  2 - Cancel registered with empty waitlist
+  3 - Cancel waitlisted person
+  4 - Cancel non-existent person
+  5 - Cancel last person in waitlist
+Choice: 4
+=== Test 4: Cancel Non-Existent Person ===
+Before:
+Registered List (1/5):
+  1. Alice
+Waitlist (1/5):
+  1. Bob
+Attempting to cancel 'Charlie':
+Error: Charlie is not registered or waitlisted.
+
+After attempt:
+Registered List (1/5):
+  1. Alice
+Waitlist (1/5):
+  1. Bob
+(Expected: Error message, lists unchanged)

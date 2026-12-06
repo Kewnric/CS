@@ -1,0 +1,15 @@
+{
+  "files": ["server.h", "main.c", "server.c"],
+  "write": "main.c",
+  "provided": "server.c",
+  "lock": true,
+  "reqs": ["loop", "pointer"],
+  "echoAfter": "",
+  "slips": [
+    { "label": ">= instead of > (a ping equal to the max kicked)", "from": "(*trav)->player.ping > maxPing", "to": "(*trav)->player.ping >= maxPing" },
+    { "label": "moves trav after a delete (skips the next player)", "from": "            free(temp);\n        }else{\n            trav = &(*trav)->nextPlayer;\n        }", "to": "            free(temp);\n        }\n        if(*trav != NULL){\n            trav = &(*trav)->nextPlayer;\n        }" },
+    { "label": "no Kicked line", "from": "printf(\"Kicked: %s", "to": "if(0) printf(\"Kicked: %s" },
+    { "label": "padded name in the Kicked line (%-15s)", "from": "\"Kicked: %s (Ping", "to": "\"Kicked: %-15s (Ping" },
+    { "label": "never unlinks the node", "from": "            *trav = temp->nextPlayer;\n", "to": "            trav = &temp->nextPlayer;\n" }
+  ]
+}

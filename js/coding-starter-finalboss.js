@@ -5,10 +5,13 @@
 
    1. The Finals practice exam's two items, as given: a read-only header
       (waitlist.h / post.h) and main.c with the driver, the provided display
-      function and two EMPTY functions to write. Then three items rebuilt
-      from the user's notes on the real Finals, in the same shape: rsvp.h,
-      flight.h, lobby.h. Sources are real C in tools/finalboss/<id>/
-      (header, main.c with the stubs, answer.c, tests).
+      function and two EMPTY functions to write. Then the real Finals' three
+      items (FDE B1 RSVP & Waitlist, B3 Flight Connections, A2 Gaming Server
+      Cleanup) as the exam gives them: its own files, each in a tab, and the
+      helpers the exam keeps hidden as a read-only .c of their own. Sources
+      are real C in tools/finalboss/<id>/ (header, main.c with the stubs,
+      answer.c, tests; the Finals' three also exam.json and exam-out/, the
+      exam's own expected outputs, which the build must match).
 
    2. "Boilerplate": the teacher's linked-list boilerplate (linkedList.c)
       taken apart. Every function it shows is a drill of its own, and every
@@ -31,7 +34,7 @@
    C cannot drift from one theme to the next. tools/build-finalboss.js runs
    the same generator, writes each drill's tests, compiles every target with
    gcc, runs the tests and writes coding-starter-finalboss-files.js
-   (CSFB_EXAM_FILES, CSFB_TESTS) -- every expected output is what gcc's build
+   (CSFB_EXAM_FILES, CSFB_EXAM_META, CSFB_TESTS) -- every expected output is what gcc's build
    printed. After changing anything here: node tools/build-finalboss.js, then
    node tools/verify-pack.js .
    ============================================================ */
@@ -89,96 +92,91 @@ const CSFB_EXAM = [
       + 'condition <code>isOffensive == 1</code>, minus the count.'
   },
 
-  /* The Finals' three items, rebuilt from the user's notes (tools/finalboss/rsvp, flights, lobby). */
+  /* The Finals' three items, as given (tools/finalboss/rsvp, flights, lobby; exam.json):
+     the exam's own files, each in its own tab, and the helpers it keeps hidden as a
+     read-only file of their own, written to print exactly what the exam expects. */
   {
     id: 'fb-rsvp',
-    title: 'Prog 2 - Finals Exam: The Restaurant RSVP System',
+    title: 'Prog 2 - Finals Exam: Workshop RSVP & Waitlist Manager (Cancellation)',
     description:
-      '<em>Rebuilt from your notes on the Finals</em><br><br>'
-      + '<strong>Scenario:</strong> You are programming the reservations for <code>Bistro_Lumiere</code>, a '
-      + 'restaurant with only a few seats. Every <code>Restaurant</code> structure holds two Linked Lists, the '
-      + 'guests with a seat (<code>registered</code>) and the <code>waiting</code> list, and an integer '
-      + '<code>regCount</code> tracking the seats taken.<br>'
-      + '• When a guest RSVPs, they get a seat if one is free. If not, they join the end of the waiting list.<br>'
-      + '• When a guest with a seat cancels, the first guest on the waiting list is promoted into that seat. '
-      + 'If no one is waiting, the seat stays empty and the count goes down.<br><br>'
-      + '<strong>The Task:</strong> Implement <code>rsvpGuest()</code> and <code>cancelRSVP()</code>. '
-      + '<strong>Strict Rules: Single Entry, Single Exit (SESE) ONLY.</strong> No <strong>return</strong> inside '
-      + '<strong>if-else</strong> blocks, and no <strong>break</strong> statements anywhere in your code.<br><br>'
-      + '1. <strong>rsvpGuest()</strong>: If <code>regCount</code> is less than <code>capacity</code>, insert the '
-      + 'guest at the end of <code>registered</code>, increment <code>regCount</code> and print exactly: '
-      + '<code>"Confirmed: [Name] has a seat.\\n"</code>. Otherwise insert the guest at the end of '
-      + '<code>waiting</code> and print: <code>"Waitlisted: [Name] is on the waiting list.\\n"</code>.<br>'
-      + '2. <strong>cancelRSVP()</strong>: Searches <code>registered</code> for the <code>guestID</code>. If found, '
-      + 'the node is deleted, memory is freed, and it prints: <code>"Cancelled: [Name] gave up a seat.\\n"</code>. '
-      + 'Then, if the waiting list is not empty, its <em>first</em> guest moves to the end of '
-      + '<code>registered</code> (the count stays) and it prints: <code>"Promoted: [Name] now has a seat.\\n"</code>; '
-      + 'if the waiting list is empty, <code>regCount</code> is decremented. If the guest is not registered, '
-      + 'search <code>waiting</code> instead: if found, delete the node and print '
-      + '<code>"Cancelled: [Name] left the waiting list.\\n"</code>; if not, print '
-      + '<code>"Error: Guest [ID] has no reservation.\\n"</code>.<br><br>'
-      + '<strong>Input:</strong> the number of seats, the number of commands, then the commands: '
-      + '<code>RSVP [ID] [Name]</code> and <code>CANCEL [ID]</code>.<br><br>'
-      + '<strong>From the boilerplate:</strong> rsvpGuest is <code>insertLast()</code> into one of two lists '
-      + '(started at <code>&amp;r-&gt;registered</code> or <code>&amp;r-&gt;waiting</code>), plus the count; '
-      + 'cancelRSVP is <code>deleteElem()</code> on registered, then the promotion: <code>deleteFirst()</code> on '
-      + 'waiting without the free, and <code>insertLast()</code> of that same node into registered.'
+      '<em>PROG 2 FDE B1 &middot; by Edwin Bartlett</em><br><br>'
+      + 'You are given a header file <code>listUtils.h</code> that defines the <code>ArrayList</code> structure. '
+      + 'The following utility functions are already implemented for you: <code>initList</code>, '
+      + '<code>findParticipant</code>, <code>appendItem</code>, <code>displayList</code> and <code>signUp</code> '
+      + '(in <code>listUtils.c</code>, read-only here; the exam keeps that file hidden).<br><br>'
+      + 'Your task is to implement two functions in the file <code>cancel.c</code>:<br>'
+      + '1. <code>bool removeAt(ArrayList *list, int index)</code>: deletes the element at the given index from '
+      + 'the list. Shifts all subsequent elements left by one position. Returns <code>true</code> on success, '
+      + '<code>false</code> if the index is out of bounds.<br>'
+      + '2. <code>void cancel(ArrayList *regList, ArrayList *waitList, const char *name)</code>: cancels a '
+      + 'participant\'s registration.<br>'
+      + '&bull; Search the registered list first. If found: remove the name from <code>regList</code> and print '
+      + '<code>"%s removed from registered list.\\n"</code>, then promote the first person from the waitlist '
+      + '(if any) into the registered list, printing <code>"%s promoted from waitlist to registered.\\n"</code>.<br>'
+      + '&bull; If not found in the registered list, search the waitlist. If found, remove the name from '
+      + '<code>waitList</code> and print <code>"%s removed from waitlist.\\n"</code>.<br>'
+      + '&bull; If not found in either list, print <code>"Error: %s is not registered or waitlisted.\\n"</code>.<br><br>'
+      + 'You may freely call any of the provided utility functions (especially <code>findParticipant</code> and '
+      + '<code>appendItem</code>) within your implementation. Assume that <code>MAX</code> is defined as 5 and all '
+      + 'input names are unique and non-empty.<br><br>'
+      + '<strong>Input:</strong> the test case number, 1 to 5. <code>main.c</code> builds the lists for that case, '
+      + 'shows them, calls <code>cancel</code> and shows them again.<br><br>'
+      + '<strong>The ADT List way:</strong> removeAt is the array delete: <code>length--</code> first, then one '
+      + '<code>memmove</code> of the elements after <code>index</code>. The promotion is '
+      + '<code>appendItem(regList, waitList-&gt;items[0].name)</code>, then <code>removeAt(waitList, 0)</code>.'
   },
   {
     id: 'fb-flights',
-    title: 'Prog 2 - Finals Exam: Plane Fare Checker (Source Hub to Destination Hub)',
+    title: 'Prog 2 - Finals Exam: Flight Connections Budget Search',
     description:
-      '<em>Rebuilt from your notes on the Finals</em><br><br>'
-      + '<strong>Scenario:</strong> You are building the fare search for a small airline. Its hubs are numbered '
-      + '<code>1</code> to <code>HUB_COUNT</code> (5). Every <code>Flight</code> has a code, a source hub, a '
-      + 'destination hub and its total fare, and the flights are kept in a Linked List sorted by fare, cheapest '
-      + 'first.<br>'
-      + 'A traveler gives a source hub, a destination hub and a budget. The system checks every flight and lists '
-      + 'each one on that route the traveler can afford, then the total.<br><br>'
-      + '<strong>The Task:</strong> Implement <code>addFlight()</code> and <code>findFlights()</code>. '
-      + '<strong>Strict Rules: Single Entry, Single Exit (SESE) ONLY.</strong> No <strong>return</strong> inside '
-      + '<strong>if-else</strong> blocks, and no <strong>break</strong> statements anywhere in your code.<br><br>'
-      + '1. <strong>addFlight()</strong>: Inserts the node sorted by fare, cheapest first (a flight with the same '
-      + 'fare as others goes after them), and prints exactly: '
-      + '<code>"Added: [Code] (Hub [src] -&gt; Hub [dst]) PHP [fare]\\n"</code>.<br>'
-      + '2. <strong>findFlights()</strong>: If either hub is not from 1 to <code>HUB_COUNT</code>, print '
-      + '<code>"Error: Invalid hub code.\\n"</code> and search nothing. Otherwise print '
-      + '<code>"Flights from Hub [src] to Hub [dst] within PHP [budget]:\\n"</code>, then every flight from '
-      + '<code>src</code> to <code>dst</code> whose fare is <em>at most</em> the budget, each as '
-      + '<code>"  [PR101] PHP 3500"</code>, then the total: <code>"  No flights found.\\n"</code> if none fit, '
-      + 'else <code>"  Total: [n] flight(s)\\n"</code>.<br><br>'
-      + '<strong>Input:</strong> the number of commands, then <code>ADD [Code] [src] [dst] [fare]</code> and '
-      + '<code>FIND [src] [dst] [budget]</code>. Any other command is the default case: <code>main</code> prints '
-      + '<code>"Invalid command: [command]"</code>. At the end <code>main</code> shows the flight board.<br><br>'
-      + '<strong>From the boilerplate:</strong> addFlight is <code>insertSorted()</code> on the fare; findFlights '
-      + 'walks the list read-only like <code>member()</code>, but visits every node and counts the ones that fit '
-      + 'instead of stopping at the first.'
+      '<em>PROG 2 FDE B3 &middot; by Edwin Bartlett</em><br><br>'
+      + 'You are given a flight network represented as a single linked list of <code>FlightNode</code> structures. '
+      + 'Each node stores a source hub ID, a destination hub ID, a flight cost, and a pointer to the next node. '
+      + 'Your task is to implement the function <code>FlightSearchResult findBudgetFlights(FlightNode **network, '
+      + 'int totalHubs, int sourceHub, int destHub, int maxBudget)</code> in <code>flightSearch.c</code>. '
+      + 'This function must:<br>'
+      + '&bull; Validate all inputs (check for NULL, non-negative indices, valid budget).<br>'
+      + '&bull; Traverse the entire list and count how many flights from <code>sourceHub</code> to '
+      + '<code>destHub</code> have a cost at or below <code>maxBudget</code>.<br>'
+      + '&bull; If no such routes exist, return a <code>FlightSearchResult</code> with count 0 and flights set to '
+      + 'NULL.<br>'
+      + '&bull; Otherwise, allocate a dynamic array of pointers to those matching <code>FlightNode</code> objects, '
+      + 'fill it, and return the result.<br><br>'
+      + 'Do not modify the flight nodes themselves; only store pointers to existing nodes. The network is a single '
+      + 'linked list. The <code>totalHubs</code> parameter is used only for validation. Utility functions '
+      + '(<code>addFlight</code>, <code>freeNetwork</code>, <code>printNetwork</code>) are provided, in '
+      + '<code>flightNetwork.c</code> (read-only here; the exam keeps that file hidden); you only need to complete '
+      + 'the search function.<br><br>'
+      + '<strong>Input:</strong> the menu choice, 1 to 5. <code>main.c</code> builds the network, prints it and the '
+      + 'menu, runs that test and prints each route found (or NULL).<br><br>'
+      + '<strong>SESE:</strong> one <code>return</code> at the end: validate with an <code>if</code> around the '
+      + 'search instead of returning early. Walk the list twice, read-only like <code>member()</code>: once to '
+      + 'count, then (after <code>malloc</code> of that many pointers) once to fill.'
   },
   {
     id: 'fb-lobby',
-    title: 'Prog 2 - Finals Exam: Game Server Ping Kick',
+    title: 'Prog 2 - Finals Exam: Gaming Server Cleanup',
     description:
-      '<em>Rebuilt from your notes on the Finals</em><br><br>'
-      + '<strong>Scenario:</strong> You run the server for an online game. Before a match starts, the server '
-      + 'checks every player\'s ping: anyone whose ping is <em>higher</em> than the max is kicked, moved from the '
-      + 'active lobby to the kicked lobby. Both lobbies are Linked Lists, and the screen shows each player as '
-      + '<code>P1 Username -- 45 ms</code>.<br><br>'
-      + '<strong>The Task:</strong> Implement <code>joinLobby()</code> and <code>kickHighPing()</code>. '
-      + '<strong>Strict Rules: Single Entry, Single Exit (SESE) ONLY.</strong> No <strong>return</strong> inside '
-      + '<strong>if-else</strong> blocks, and no <strong>break</strong> statements anywhere in your code.<br><br>'
-      + '1. <strong>joinLobby()</strong>: Inserts the new player at the end of the lobby, so players are shown in '
-      + 'the order they joined. It prints nothing.<br>'
-      + '2. <strong>kickHighPing()</strong>: Traverses the active lobby and moves <em>every</em> player whose ping '
-      + 'is higher than <code>maxPing</code> to the end of the kicked lobby. No malloc and no free: unlink the '
-      + 'node from <code>active</code> and link that same node into <code>kicked</code>. A ping equal to '
-      + '<code>maxPing</code> stays. It prints nothing; <code>main</code> shows the lobbies.<br><br>'
-      + '<strong>Input:</strong> the max ping, how many players are on screen, then each player\'s username and '
-      + 'ping. <code>main</code> shows the active lobby, kicks, then shows the kicked lobby and the active lobby '
-      + 'again.<br><br>'
-      + '<strong>From the boilerplate:</strong> joinLobby is <code>insertLast()</code>; kickHighPing is '
-      + '<code>deleteAll()</code> with the condition <code>ping &gt; maxPing</code>, where the node goes to the '
-      + 'end of kicked (a second pointer kept at kicked\'s last <code>next</code>, like insertLast\'s trav) '
-      + 'instead of being freed.'
+      '<em>PROG 2 FDE A2 &middot; by Cris Lawrence Adrian Militante</em><br><br>'
+      + '<strong>Scenario:</strong> You are the backend developer for a popular multiplayer online game. To ensure a '
+      + 'smooth experience for everyone, the server automatically monitors player latency (ping). If a player\'s '
+      + 'ping gets too high, they cause the entire lobby to lag and must be disconnected.<br>'
+      + 'The active players in a lobby are stored in a <strong>Linked List</strong>.<br><br>'
+      + '<strong>The Task:</strong> Implement the <code>kickLaggers()</code> function. <strong>Strict Rule: You must '
+      + 'adhere to the Single Entry, Single Exit (SESE) principle. You are NOT allowed to use early '
+      + '<code>return</code> statements, and you are NOT allowed to use <code>break</code> statements.</strong><br>'
+      + '1. The function receives a pointer to the <code>PlayerList</code> (the server) and an integer '
+      + '<code>maxPing</code>.<br>'
+      + '2. Traverse the list. If a player\'s ping is <strong>strictly greater than</strong> <code>maxPing</code>, '
+      + 'they must be deleted from the linked list, and their memory must be freed.<br>'
+      + '3. Every time a player is kicked, print EXACTLY: <code>"Kicked: [Username] (Ping: [Ping])\\n"</code><br>'
+      + '4. Make sure your logic correctly handles kicking multiple consecutive players without skipping any '
+      + 'nodes!<br><br>'
+      + '<strong>Input:</strong> the max ping, the number of players, then each player\'s ID, username and ping. '
+      + '<code>addPlayer</code> (the exam\'s hidden helper; <code>server.c</code>, read-only here) adds each one at '
+      + 'the end.<br><br>'
+      + '<strong>From the boilerplate:</strong> kickLaggers is <code>deleteAll()</code> with the condition '
+      + '<code>ping &gt; maxPing</code>: a <code>PlayerList* trav</code> that only moves when the player stays.'
   }
 ];
 
@@ -917,7 +915,13 @@ function _csfbSamples(tests) {
   }));
 }
 
-function _csfbProgram(id, title, description, parentId, files) {
+/* meta (CSFB_EXAM_META, from an item's exam.json) is for the Finals' items
+   given as the exam's own files: `ver` names a new variant when an item was
+   replaced (its old drafts stay with the old one), `active` is the file you
+   write, `lock: false` when that file is a stub of its own (cancel.c) rather
+   than main.c, `reqs` the minimum requirements. */
+function _csfbProgram(id, title, description, parentId, files, meta) {
+  meta = meta || {};
   const tests = (typeof CSFB_TESTS !== 'undefined' && CSFB_TESTS[id]) || [];
   const first = files[0] || { starterCode: '', code: '' };
   return {
@@ -927,15 +931,15 @@ function _csfbProgram(id, title, description, parentId, files) {
     description: description,
     createdAt: 1700000000000,
     variants: [{
-      id: 'starter-' + id + '-v1',
+      id: 'starter-' + id + '-v' + (meta.ver || 1),
       name: 'C',
       description: '',
       starterCode: first.starterCode,
       code: first.code,
-      activeFileIndex: 0,
+      activeFileIndex: Math.min(meta.active || 0, Math.max(0, files.length - 1)),
       /* main.c's given code is locked, so your work goes in the empty
          functions; the header is read-only, as in the exam. */
-      lockStarter: true,
+      lockStarter: meta.lock !== false,
       files: files.map((f, i) => ({
         id: 'starter-' + id + '-f' + (i + 1),
         name: f.name, ext: f.ext,
@@ -944,7 +948,7 @@ function _csfbProgram(id, title, description, parentId, files) {
       })),
       samples: _csfbSamples(tests),
       tests: tests,
-      minRequirements: ['loop', 'pointer'].map(t => ({ type: t }))
+      minRequirements: (meta.reqs || ['loop', 'pointer']).map(t => ({ type: t }))
     }]
   };
 }
@@ -955,7 +959,8 @@ function codingStarterFinalBoss() {
     .concat(CSFB_BP_FOLDERS.map((f, i) => ({ id: f.id, type: 'folder', name: f.name, parentId: f.parent,
                                               scope: 'challenge', order: i })));
   const exam = CSFB_EXAM.map(p => _csfbProgram(p.id, p.title, p.description, 'starter-folder-fb',
-    (typeof CSFB_EXAM_FILES !== 'undefined' && CSFB_EXAM_FILES[p.id]) || []));
+    (typeof CSFB_EXAM_FILES !== 'undefined' && CSFB_EXAM_FILES[p.id]) || [],
+    (typeof CSFB_EXAM_META !== 'undefined' && CSFB_EXAM_META[p.id]) || null));
   const drills = csfbBoilerplateSpecs().map(s => _csfbProgram(s.id, s.title, _csfbDescribe(s), s.folder,
     _csfbFiles(s)));
   return { nodes: nodes, challenges: exam.concat(drills) };

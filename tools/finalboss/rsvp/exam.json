@@ -1,0 +1,17 @@
+{
+  "files": ["main.c", "listUtils.h", "cancel.c", "listUtils.c"],
+  "write": "cancel.c",
+  "provided": "listUtils.c",
+  "lock": false,
+  "reqs": ["pointer"],
+  "echoAfter": "Choice: ",
+  "slips": [
+    { "label": "removeAt does not shorten the list", "from": "        list->length--;\n", "to": "" },
+    { "label": "removeAt moves one element too few", "from": "(list->length - index));", "to": "(list->length - index - 1));" },
+    { "label": "no promotion from the waitlist", "from": "            appendItem(regList, waitList->items[0].name);\n", "to": "" },
+    { "label": "promotes the LAST person waiting", "from": "appendItem(regList, waitList->items[0].name);", "to": "appendItem(regList, waitList->items[waitList->length - 1].name);" },
+    { "label": "the promoted person stays on the waitlist", "from": "            removeAt(waitList, 0);\n", "to": "" },
+    { "label": "never searches the waitlist", "from": "        i = findParticipant(waitList, name);", "to": "        i = -1;" },
+    { "label": "the wrong message for a cancelled registration", "from": "\"%s removed from registered list.", "to": "\"%s removed." }
+  ]
+}

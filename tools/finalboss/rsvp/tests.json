@@ -1,7 +1,7 @@
 [
-  { "name": "Test case 1 (cancel a seat, the first waiting guest is promoted)", "stdin": "3\n6\nRSVP G01 Alice\nRSVP G02 Bob\nRSVP G03 Carla\nRSVP G04 Dante\nRSVP G05 Ella\nCANCEL G02\n" },
-  { "name": "Test case 2 (cancel with an empty waiting list: the count goes down)", "stdin": "3\n5\nRSVP G01 Alice\nRSVP G02 Bob\nRSVP G03 Carla\nCANCEL G01\nCANCEL G03\n" },
-  { "name": "Test case 3 (cancel from the waiting list)", "stdin": "2\n7\nRSVP W01 Faye\nRSVP W02 Gino\nRSVP W03 Hugo\nRSVP W04 Iris\nRSVP W05 Jojo\nCANCEL W04\nCANCEL W03\n" },
-  { "name": "Test case 4 (no such guest)", "stdin": "2\n5\nCANCEL X01\nRSVP X02 Kyla\nCANCEL X09\nCANCEL X02\nCANCEL X02\n" },
-  { "name": "Test case 5 (promotions in a row, then a free seat)", "stdin": "2\n8\nRSVP P01 Lea\nRSVP P02 Marco\nRSVP P03 Nina\nRSVP P04 Oscar\nCANCEL P01\nCANCEL P02\nCANCEL P03\nRSVP P05 Paolo\n" }
+  { "name": "Test case 1 (cancel registered with waitlist promotion)", "stdin": "1\n" },
+  { "name": "Test case 2 (cancel registered with empty waitlist)", "stdin": "2\n" },
+  { "name": "Test case 3 (cancel waitlisted person)", "stdin": "3\n" },
+  { "name": "Test case 4 (cancel non-existent person)", "stdin": "4\n" },
+  { "name": "Test case 5 (cancel last person in waitlist)", "stdin": "5\n" }
 ]

@@ -240,12 +240,16 @@ for (const ch of pack.challenges) {
   /* A minimum requirement the reference itself fails would mark correct work
      wrong -- the student writes the right thing, the checker demands a
      construct the model answer does not use, and the cross is unexplainable.
-     So every requirement is run against its own reference here. */
+     So every requirement is run against its own reference here.
+     On ALL its files, as the app does: Check Code tests the requirements on
+     _buildSubmissionSource(), the merged translation unit, not on file 1 --
+     and a Finals item's first tab is main.c or a header, its work in cancel.c. */
   const reqs = (v.minRequirements || []).map(r => r.type);
+  const reqSource = srcFiles.map(f => f.code).join('\n');
   for (const rq of reqs) {
     let ok = true;
     try { ok = vm.runInContext('evalMinRequirement(' + JSON.stringify(rq) + ', ' +
-                               JSON.stringify(srcFiles[0].code) + ')', sandbox); }
+                               JSON.stringify(reqSource) + ')', sandbox); }
     catch (e) { ok = 'threw: ' + e.message; }
     if (ok !== true) {
       failures.push({ prog: ch.title, id: ch.id, stage: 'minRequirement',

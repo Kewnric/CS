@@ -1,0 +1,15 @@
+{
+  "files": ["main.c", "flightNetwork.h", "flightSearch.c", "flightNetwork.c"],
+  "write": "flightSearch.c",
+  "provided": "flightNetwork.c",
+  "lock": false,
+  "reqs": ["loop", "pointer"],
+  "echoAfter": "Enter your choice: ",
+  "slips": [
+    { "label": "< instead of <= (a cost equal to the budget left out)", "from": "&& trav->flightCostUsd <= maxBudget){\n                result.count++;", "to": "&& trav->flightCostUsd < maxBudget){\n                result.count++;" },
+    { "label": "only the source hub is compared", "from": "            if(trav->sourceHubId == sourceHub && trav->destinationHubId == destHub\n               && trav->flightCostUsd <= maxBudget){\n                result.count++;", "to": "            if(trav->sourceHubId == sourceHub\n               && trav->flightCostUsd <= maxBudget){\n                result.count++;" },
+    { "label": "stops counting at the first match", "from": "                result.count++;", "to": "                result.count = 1;" },
+    { "label": "the array is never filled", "from": "                        result.flights[i] = trav;\n", "to": "" },
+    { "label": "no flights array at all", "from": "            result.flights = malloc(sizeof(FlightNode *) * result.count);", "to": "            result.flights = NULL;" }
+  ]
+}
