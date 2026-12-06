@@ -363,5 +363,31 @@ run('a token being written merges with the target\'s', () => {
       'pair|        printf("%d is the last⟦\\n⟧", (*trav)->data);']);
 });
 
+/* Reported (Progressive level 46): the starter's Step 4 comment sat below
+   your `}`, the target has it inside the if, above `temp->data = s;`. Matched
+   in order, the code lines won and the comment was drawn twice: the target's
+   as missing, yours as a line of its own. A comment of the target's that you
+   have word for word is not missing, wherever you have it. */
+run('a comment you have elsewhere is not missing', () => {
+  const target = 'void f(){\n    if(t){\n        /*Step 4: Copy it.*/\n        a = 1;\n        b = 2;\n    }\n}\n';
+  const mine = 'void f(){\n    if(t){\n      a = 1;\n\n    }\n        /*Step 4: Copy it.*/\n}\n';
+  const rows = rowsOf(mine, target);
+  eq('drawn once, where you wrote it', rows.filter(r => /Step 4/.test(r)), ['same|        /*Step 4: Copy it.*/']);
+  eq('the rows', rows, ['same|void f(){', 'same|    if(t){', 'same|      a = 1;', 'ghost|      b = 2;', 'same|    }',
+                        'same|        /*Step 4: Copy it.*/', 'same|}', 'same|']);
+  eq('as hidden comments too',
+     rowsOf(mine, target, { hideComments: true, starter: '/*Step 4: Copy it.*/' }).filter(r => /Step 4/.test(r)).length, 1);
+  // Your comment in another comment's place is not that comment: the one you
+  // do not have is the one missing.
+  eq('a comment the target has elsewhere does not stand in for another',
+     rowsOf('// Step 4\nx = 1;\n', '// Step 3\nx = 1;\n// Step 4\ny = 2;\n'),
+     ['ghost|// Step 3', 'same|// Step 4', 'same|x = 1;', 'ghost|y = 2;']);
+  eq('other words still do not cancel a missing comment',
+     rowsOf('x = 1;\n// my note\n', '// Step 1\nx = 1;\n').filter(r => /Step 1|my note/.test(r)),
+     ['ghost|// Step 1', 'same|// my note']);
+  eq('two copies of yours, one missing of theirs: one cancels it',
+     rowsOf('x = 1;\n// a\n// a\n', '// a\nx = 1;\n').filter(r => /\/\/ a/.test(r)), ['same|// a', 'same|// a']);
+});
+
 console.log(`${pass}/${pass + fail} passed`);
 process.exit(fail ? 1 : 0);

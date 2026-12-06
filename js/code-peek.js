@@ -419,10 +419,19 @@ function peekMerge(userSrc, refSrc, opts) {
      of the target's `} else {` / `} while (...);`: that is the same brace,
      the rest of the line not written yet, so it pairs with it. */
   const closer = k => /^\}(\u0001[};])*$/.test(k);
+  /* A comment's words never count, so any comment line stands for any other:
+     your `// mine` takes the target's `// theirs`. But a comment the other
+     file has word for word is that copy, never another one: your Step 4
+     sitting where the target has Step 3 took Step 3's place, and the target's
+     Step 4 was drawn as missing under it. */
+  const uct = U.map((toks, i) => uk[i] === '\u0002' ? peekLineComment(toks) : null);
+  const rct = R.map((toks, j) => rk[j] === '\u0002' ? peekLineComment(toks) : null);
+  const uSaid = new Set(uct.filter(t => t != null)), rSaid = new Set(rct.filter(t => t != null));
   const matched = peekMatchWeighted(uk.length, rk.length, (i, j) => {
     const a = uk[i], b = rk[j], level = ud[i] === rd[j];
     if (closer(a) && (a === b || b.startsWith(a + '\u0001'))) return level ? 1001 : 300;
     if (a !== b) return 0;
+    if (a === '\u0002' && uct[i] !== rct[j] && (rSaid.has(uct[i]) || uSaid.has(rct[j]))) return 0;
     return worth(a) + (level ? 1 : 0);
   });
   const rows = [];
@@ -485,7 +494,31 @@ function peekMerge(userSrc, refSrc, opts) {
     ui = a + 1; ri = b + 1;
   }
   hunk(ui, U.length, ri, R.length);
-  return peekFillBlanks(rows.filter(Boolean));
+
+  /* A comment of the target's that you have word for word, where the lines
+     could not be matched in order (the starter's Step 4 below your `}`, the
+     target's inside the if, above code you wrote), is not missing: yours is
+     drawn where you wrote it, and the target's is not drawn again. One of
+     yours left over for one of theirs. */
+  const spare = new Map();
+  rows.forEach(row => {
+    if (row && row.r < 0 && row.u >= 0 && uct[row.u] != null) spare.set(uct[row.u], (spare.get(uct[row.u]) || 0) + 1);
+  });
+  const kept = rows.filter(row => {
+    if (!row || row.kind !== 'ghost' || rct[row.r] == null) return !!row;
+    const n = spare.get(rct[row.r]);
+    if (!n) return true;
+    spare.set(rct[row.r], n - 1);
+    return false;
+  });
+  return peekFillBlanks(kept);
+}
+
+/** A comment-only line's words, as compared (peekCommentText); a line that is
+    only a comment's markers, by its text as written. */
+function peekLineComment(toks) {
+  const raw = toks.filter(t => t.k === 'c').map(t => t.t.trim()).join(' ');
+  return peekCommentText(raw) || raw;
 }
 
 /**
