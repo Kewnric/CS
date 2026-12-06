@@ -9,9 +9,11 @@
             memmove) and cancel's promotion: print items[0] BEFORE removeAt(waitList, 0).
    106-108  BOSS: Flight Connections, Workshop RSVP, Gaming Server Cleanup -- empty bodies.
 
-   Every level runs on the exam's own driver (tools/finalboss/<dir>/main.c), its types and its
-   hidden helpers (the provided .c), in the Progressive shape: one main.c and a header. The code
-   written is exactly tools/finalboss/<dir>/answer.c's (the Step comments here are the levels').
+   Every level is laid out as the exam shows it (its screenshots): the same tabs in the same
+   order, each file verbatim from tools/finalboss/<dir>/, the functions to write in the exam's
+   own file (flightSearch.c, cancel.c; Gaming's main.c), and the helpers the exam keeps hidden at
+   the end of main.c, read-only. The code written is exactly tools/finalboss/<dir>/answer.c's
+   (the Step comments here are the levels').
    Built by tools/build-progressive.js. */
 'use strict';
 const fs = require('fs');
@@ -20,14 +22,6 @@ const path = require('path');
 const FB = path.join(__dirname, '..', 'finalboss');
 const read = (p) => fs.readFileSync(path.join(FB, p), 'utf8').replace(/\r\n/g, '\n');
 
-/** The exam's driver: from its first function (after the includes) to the end of main. */
-function examDriver(dir, firstFn) {
-  const src = read(dir + '/main.c');
-  const at = src.indexOf(firstFn);
-  const m = src.indexOf('int main(');
-  if (at === -1 || m === -1) throw new Error('w9: no driver in ' + dir + '/main.c');
-  return src.slice(at, src.indexOf('\n}\n', m) + 2);
-}
 const examTests = (dir) => JSON.parse(read(dir + '/tests.json')).map(t => ({ name: t.name, stdin: t.stdin }));
 
 /** Every top-level function of a .c file by name, its signature on one line (the header's
@@ -51,65 +45,26 @@ function cFunctions(src) {
   return out;
 }
 
-/* ── Themes: the exam's types, its hidden helpers, and (for a level that writes only one of two
-      functions) the answer's other one ── */
+/* ── Themes: the exam's layout (its tabs, the file you write in, its hidden helpers; see
+      tools/build-progressive.js, examLevelFiles) and the exam answer's functions, for the ones a
+      level gives instead of asking for ── */
+const exam = (dir, tabs, write, provided) => ({ base: path.join(FB, dir), tabs, write, provided });
 const FLIGHTS = {
-  hdr: 'flightNetwork',
-  types: String.raw`// Core data structure: a single flight route (source -> destination)
-typedef struct FlightNode {
-    int sourceHubId;
-    int destinationHubId;
-    int flightCostUsd;
-    struct FlightNode *next;
-} FlightNode;
-
-// Result structure for multiple matches
-typedef struct {
-    FlightNode **flights;  // dynamically allocated array of pointers
-    int count;             // number of matches
-} FlightSearchResult;`,
-  lib: cFunctions(read('flights/flightNetwork.c'))
+  exam: exam('flights', ['main.c', 'flightNetwork.h', 'flightSearch.c'], 'flightSearch.c', 'flightNetwork.c'),
+  lib: cFunctions(read('flights/answer.c'))
 };
 const RSVP = {
-  hdr: 'listUtils',
-  types: String.raw`#include <stdbool.h>
-
-#define MAX 5
-#define MAX_NAME 50
-
-typedef struct {
-    char name[MAX_NAME];
-} Participant;
-
-typedef struct {
-    Participant items[MAX];
-    int length;
-} ArrayList;`,
-  lib: Object.assign(cFunctions(read('rsvp/listUtils.c')), cFunctions(read('rsvp/answer.c')))
+  exam: exam('rsvp', ['main.c', 'listUtils.h', 'cancel.c'], 'cancel.c', 'listUtils.c'),
+  lib: cFunctions(read('rsvp/answer.c'))
 };
 const LOBBY = {
-  hdr: 'server',
-  types: String.raw`typedef struct {
-    char playerID[11];
-    char username[33];
-    int ping;
-} PlayerDetails;
-
-typedef struct playerNode {
-    PlayerDetails player;
-    struct playerNode* nextPlayer;
-} playerNode, *PlayerList;`,
-  lib: cFunctions(read('lobby/server.c'))
+  exam: exam('lobby', ['server.h', 'main.c'], 'main.c', 'server.c'),
+  lib: cFunctions(read('lobby/answer.c'))
 };
 
-const FL_DRIVER = examDriver('flights', 'void runTestCase(');
-const RS_DRIVER = examDriver('rsvp', 'void runTestCase(');
-const LB_DRIVER = examDriver('lobby', 'void displayServer(');
 const FL_TESTS = examTests('flights');
 const RS_TESTS = examTests('rsvp');
 const LB_TESTS = examTests('lobby');
-const FL_LIB = ['addFlight', 'freeNetwork', 'printNetwork'];
-const RS_LIB = ['initList', 'findParticipant', 'appendItem', 'displayList', 'signUp'];
 
 const FL_SIG = 'FlightSearchResult findBudgetFlights(FlightNode **network, int totalHubs, int sourceHub, int destHub, int maxBudget)';
 const RM_SIG = 'bool removeAt(ArrayList *list, int index)';
@@ -261,7 +216,7 @@ each, and must handle laggers side by side. SESE: no break, no early return.`;
 
 module.exports = [
 {
-  n: 101, title: 'Budget search · Step 1: a struct to return, a plain trav', theme: FLIGHTS, provided: FL_LIB,
+  n: 101, title: 'Budget search · Step 1: a struct to return, a plain trav', theme: FLIGHTS,
   starterError: 'undeclared',
   notes: FL_NOTES + `
 
@@ -272,7 +227,6 @@ And it only reads the list: a plain FlightNode *trav, as in member() -- even tho
 arrives as a FlightNode ** (Step 3 starts it at *network). The given code uses result, trav
 and i, so until you declare them it does not compile: that is on purpose.`,
   write: [{ sig: FL_SIG, body: flBody('D1') }],
-  main: FL_DRIVER,
   tasks: [
     { title: 'The result: nothing found', at: 'Step 1:', code: 'FlightSearchResult result = { NULL, 0 };',
       checks: [RESULT_DECL],
@@ -298,7 +252,7 @@ and i, so until you declare them it does not compile: that is on purpose.`,
   tests: FL_TESTS
 },
 {
-  n: 102, title: 'Budget search · Steps 2-3: one if, then walk from *network', theme: FLIGHTS, provided: FL_LIB,
+  n: 102, title: 'Budget search · Steps 2-3: one if, then walk from *network', theme: FLIGHTS,
   notes: FL_NOTES + `
 
 ` + SLOT + `
@@ -308,7 +262,6 @@ and a plain trav that starts at *network -- the list arrives as the ADDRESS of t
 pointer, and the first flight is what that address holds. Then count every flight that fits.
 The if closes after the search, before the one return.`,
   write: [{ sig: FL_SIG, body: flBody('D2', 'D3', 'C2', 'R') }],
-  main: FL_DRIVER,
   tasks: [
     { title: 'One if around the work', at: 'Step 2:', code: FL_IF,
       instruction: 'Open one `if` that checks every input: network not NULL, totalHubs above 0, both hubs from 0 to totalHubs - 1, and a budget of 0 or more.',
@@ -333,7 +286,7 @@ The if closes after the search, before the one return.`,
   tests: FL_TESTS
 },
 {
-  n: 103, title: 'Budget search · Steps 4-5: an array of pointers', theme: FLIGHTS, provided: FL_LIB,
+  n: 103, title: 'Budget search · Steps 4-5: an array of pointers', theme: FLIGHTS,
   notes: FL_NOTES + `
 
 ` + SLOT + `
@@ -343,7 +296,6 @@ POINTERS (sizeof(FlightNode *) times the count), check it, and walk the list a s
 putting each match's address at result.flights[i]. If the malloc failed there is nothing to
 return: count goes back to 0 in the check's else.`,
   write: [{ sig: FL_SIG, body: flBody('D4', 'D5', 'C4') }],
-  main: FL_DRIVER,
   tasks: [
     { title: 'Only if any fit', at: 'Step 4:', code: ind(4, 'if(result.count > 0){'),
       checks: [{ kind: 'has', text: 'if(result.count > 0){' }],
@@ -383,14 +335,13 @@ return: count goes back to 0 in the check's else.`,
   tests: FL_TESTS
 },
 {
-  n: 104, title: 'removeAt · the array delete', theme: RSVP, provided: RS_LIB.concat(['cancel']),
+  n: 104, title: 'removeAt · the array delete', theme: RSVP,
   notes: RS_NOTES + `
 
 This level: removeAt, the delete half of the teacher's deleteElem -- length-- FIRST, then one
 memmove that pulls everything after index one place left. It returns true or false, so the
 result lives in a variable and is returned once, at the end. cancel is given: it calls yours.`,
   write: [{ sig: RM_SIG, body: RM_BODY }],
-  main: RS_DRIVER,
   tasks: [
     { title: 'The result: false', at: 'Step 1:', code: 'bool removed = false;',
       checks: [{ kind: 'has', text: 'bool removed = false;' }],
@@ -428,7 +379,7 @@ result lives in a variable and is returned once, at the end. cancel is given: it
   tests: RS_TESTS
 },
 {
-  n: 105, title: 'cancel · two lists, and the promotion order', theme: RSVP, provided: RS_LIB.concat(['removeAt']),
+  n: 105, title: 'cancel · two lists, and the promotion order', theme: RSVP,
   notes: RS_NOTES + `
 
 This level: the promotion. When someone leaves registered, the FIRST person waiting
@@ -436,7 +387,6 @@ This level: the promotion. When someone leaves registered, the FIRST person wait
 removeAt(waitList, 0). The order matters: removeAt slides the next person into items[0], so
 printing after it names the wrong person. Two lists in one function: read every name twice.`,
   write: [{ sig: CANCEL_SIG, body: CANCEL_BODY }],
-  main: RS_DRIVER,
   tasks: [
     { title: 'Anyone waiting?', at: 'Step 3:', code: ind(4, 'if(waitList->length > 0){'),
       checks: [{ kind: 'has', text: 'if(waitList->length > 0){' }],
@@ -470,13 +420,12 @@ printing after it names the wrong person. Two lists in one function: read every 
   tests: RS_TESTS
 },
 {
-  n: 106, title: 'BOSS: Flight Connections Budget Search', theme: FLIGHTS, boss: true, provided: FL_LIB,
+  n: 106, title: 'BOSS: Flight Connections Budget Search', theme: FLIGHTS, boss: true,
   notes: FL_NOTES + `
 
 The exam's driver and helpers; an empty body. Levels 101-103 built every line. The tasks are
 checkpoints, one hint each.`,
   write: [{ sig: FL_SIG, body: '' }],
-  main: FL_DRIVER,
   tasks: [
     { title: 'Declarations', at: '', code: 'FlightSearchResult result = { NULL, 0 };\nFlightNode *trav;\nint i;\n',
       checks: [RESULT_DECL, PLAIN_TRAV, { kind: 'has', text: 'int i;' }],
@@ -525,13 +474,12 @@ checkpoints, one hint each.`,
   tests: FL_TESTS
 },
 {
-  n: 107, title: 'BOSS: Workshop RSVP & Waitlist Manager', theme: RSVP, boss: true, provided: RS_LIB,
+  n: 107, title: 'BOSS: Workshop RSVP & Waitlist Manager', theme: RSVP, boss: true,
   notes: RS_NOTES + `
 
 The exam's driver and helpers; both bodies empty. Write removeAt first: cancel calls it. The
 tasks are checkpoints, one hint each.`,
   write: [{ sig: RM_SIG, body: '' }, { sig: CANCEL_SIG, body: '' }],
-  main: RS_DRIVER,
   tasks: [
     { title: 'removeAt: the result and the range', at: '', fn: 'removeAt',
       code: 'bool removed = false;\nif(index >= 0 && index < list->length){',
@@ -592,14 +540,13 @@ if(i != -1){
   tests: RS_TESTS
 },
 {
-  n: 108, title: 'BOSS: Gaming Server Cleanup', theme: LOBBY, boss: true, provided: ['addPlayer'],
+  n: 108, title: 'BOSS: Gaming Server Cleanup', theme: LOBBY, boss: true,
   notes: LB_NOTES + `
 
 The exam's driver and helper; an empty body. kickLaggers is the boilerplate's deleteAll with
 the test ping > maxPing and the links called nextPlayer (server.h). The tasks are checkpoints,
 one hint each.`,
   write: [{ sig: KICK_SIG, body: '' }],
-  main: LB_DRIVER,
   tasks: [
     { title: 'The loop and the test', at: '', code: 'PlayerList temp;\nPlayerList* trav;\n\nfor(trav = server; *trav != NULL;){\n    if((*trav)->player.ping > maxPing){',
       checks: [{ kind: 'has', text: 'PlayerList temp;' }, { kind: 'has', text: 'PlayerList* trav;' },

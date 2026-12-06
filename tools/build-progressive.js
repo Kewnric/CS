@@ -14,6 +14,9 @@
    empty body (World 6 and the exam levels); `at: '$end'` goes after the body's last line, to
    close a block the given code sits in (level 78's else).
 
+   A theme with `exam` builds its levels in the exam's own layout instead of main.c + a header
+   (World 9; see examLevelFiles below).
+
    A level may also give: `theme` as an object (a world file's own theme), `protoOrder` (the
    header's prototype order -- the exam's waitlist.h lists displayWaitlist first), `noTasks`
    (built and checked with its tasks, shipped with none: the real exam), `reqs`, `maxTasks`, and
@@ -105,6 +108,11 @@ function slotLine(lines, at, where) {
 
 /** One function's text with tasks 1..k written into their slots. */
 function fillFunction(w, tasks, k, where) {
+  return w.sig + ' {\n' + fillBody(w, tasks, k, where) + '\n}';
+}
+
+/** The lines between that function's braces. */
+function fillBody(w, tasks, k, where) {
   const name = fnName(w.sig);
   const lines = w.body.replace(/\r\n/g, '\n').replace(/\n+$/, '').split('\n');
   const slots = new Map();               // marker line -> [code, ...]
@@ -120,7 +128,7 @@ function fillFunction(w, tasks, k, where) {
     out.push(l);
     (slots.get(i) || []).forEach(code => code.split('\n').forEach(c => out.push(c.trim() ? '    ' + c : '')));
   });
-  return w.sig + ' {\n' + out.join('\n') + '\n}';
+  return out.join('\n');
 }
 
 /** The task's own "must have" text: its code, the lone closing braces left out. */
@@ -135,9 +143,89 @@ function protoOf(fnText) {
 /** A level's theme: a name from themes.js, or a theme object a world file defines for itself. */
 const themeOf = (L) => (L.theme && typeof L.theme === 'object') ? L.theme : THEMES[L.theme];
 
+/* ── The exam's own layout (World 9) ──────────────────────────
+   A theme with `exam` ({ base, tabs, write, provided }) is built as the exam shows it: its tabs in
+   its order, each file verbatim from tools/finalboss/<dir>/, except that
+     - in the file you write in (`write`), each function's body is the level's: the ones the
+       level writes with tasks 1..k in their slots, the others the exam answer's (theme.lib),
+       and LEVEL NOTES go after its #include lines;
+     - the helpers the exam keeps in a file you cannot see (`provided`) go, read-only, at the end
+       of main.c, as on Final Boss (tools/build-finalboss.js). */
+const readText = (p) => fs.readFileSync(p, 'utf8').replace(/\r\n/g, '\n');
+
+/** The lines between a function text's first `{` and its last `}`. */
+function bodyOf(fnText) {
+  return fnText.slice(fnText.indexOf('{') + 1, fnText.lastIndexOf('}')).replace(/^[ \t]*\n/, '').replace(/\n[ \t]*$/, '');
+}
+
+/** `src` with each named function's body replaced (name -> lines between its braces). */
+function spliceBodies(src, bodies, where) {
+  let out = src;
+  Object.keys(bodies).forEach(name => {
+    const m = new RegExp('^[A-Za-z_][^;{}]*?\\b' + name + '\\s*\\(', 'm').exec(out);
+    if (!m) throw new Error(where + ': the exam file has no ' + name + '()');
+    const open = out.indexOf('{', m.index);
+    let d = 0, j = open;
+    for (; j < out.length; j++) { if (out[j] === '{') d++; else if (out[j] === '}') { d--; if (!d) break; } }
+    out = out.slice(0, open + 1) + '\n' + bodies[name] + '\n' + out.slice(j);
+  });
+  return out;
+}
+
+/** The exam's hidden helpers as the end of main.c (the same banner as Final Boss). */
+function hiddenHelpers(exam) {
+  const src = readText(path.join(exam.base, exam.provided))
+    .replace(/^\/\*[\s\S]*?\*\/\s*/, '').replace(/^#include[^\n]*\n/gm, '').trim();
+  return '\n\n/* ==========================================\n'
+    + '   --- THE EXAM\'S HIDDEN HELPERS (' + exam.provided + ') ---\n'
+    + '   In the exam these are in a file you cannot see. Here they\n'
+    + '   are read-only, so the program builds and runs as it does there.\n'
+    + '   ========================================== */\n\n' + src + '\n';
+}
+
+function examLevelFiles(L, k, theme) {
+  const exam = theme.exam;
+  const where = 'Lv ' + L.n;
+  const notes = String(L.notes).replace(/\s+$/, '').split('\n').map(l => (l.trim() ? '   ' + l : '')).join('\n');
+  const notesBlock = '/* LEVEL NOTES -- Lv ' + pad3(L.n) + ' -- ' + L.title + '\n' + notes + '\n*/';
+  return exam.tabs.map(tab => {
+    let code = readText(path.join(exam.base, tab));
+    if (tab === exam.write) {
+      // Written here, or the exam answer's; anything else (the exam's own main) stays as it is.
+      const bodies = {};
+      Object.keys(cFunctionNames(code)).forEach(name => {
+        const w = L.write.find(x => fnName(x.sig) === name);
+        if (w) bodies[name] = fillBody(w, L.tasks, k, where);
+        else if (theme.lib[name]) bodies[name] = bodyOf(theme.lib[name]);
+      });
+      L.write.forEach(w => { if (!(fnName(w.sig) in bodies)) throw new Error(where + ': ' + exam.write + ' has no ' + fnName(w.sig) + '()'); });
+      code = spliceBodies(code, bodies, where);
+      const lines = code.split('\n');
+      let last = -1;
+      for (let i = 0; i < lines.length && (last === -1 || /^#include/.test(lines[i])); i++) if (/^#include/.test(lines[i])) last = i;
+      lines.splice(last + 1, 0, '', notesBlock);
+      code = lines.join('\n');
+    }
+    if (tab === 'main.c' && exam.provided) code = code.replace(/\s+$/, '') + hiddenHelpers(exam);
+    const dot = tab.lastIndexOf('.');
+    return { name: tab.slice(0, dot), ext: tab.slice(dot), code: code.replace(/\s+$/, '') + '\n' };
+  });
+}
+
+/** The top-level functions DEFINED in a .c file, in order (name -> true). */
+function cFunctionNames(src) {
+  const out = {};
+  const clean = src.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/.*$/gm, '');
+  const re = /^[A-Za-z_][^;{}()]*?\b([A-Za-z_]\w*)\s*\([^;{}]*\)\s*\{/gm;
+  let m;
+  while ((m = re.exec(clean))) out[m[1]] = true;
+  return out;
+}
+
 function levelFiles(L, k) {
   const theme = themeOf(L);
   if (!theme) throw new Error('Lv ' + L.n + ': no theme "' + L.theme + '"');
+  if (theme.exam) return examLevelFiles(L, k, theme);
   const hdr = L.hdr || theme.hdr;
   const provided = (L.provided || []).map(p => (theme.lib[p] || p));
   const written = L.write.map(w => fillFunction(w, L.tasks, k, 'Lv ' + L.n));
@@ -179,7 +267,9 @@ function compile(files, werror) {
   fs.mkdirSync(work);
   files.forEach(f => fs.writeFileSync(path.join(work, f.name + f.ext), f.code));
   const exe = path.join(work, 'a.exe');
-  const args = ['-std=c11', '-Wall', '-Wextra'].concat(werror ? ['-Werror'] : [], ['main.c', '-o', exe]);
+  // Every .c tab, as the app links them (the exam's layout has more than main.c).
+  const units = files.filter(f => f.ext === '.c').map(f => f.name + f.ext);
+  const args = ['-std=c11', '-Wall', '-Wextra'].concat(werror ? ['-Werror'] : [], units, ['-o', exe]);
   const cc = spawnSync('gcc', args, { cwd: work, encoding: 'utf8' });
   return { ok: cc.status === 0, msg: (cc.stderr || '').trim(), exe, work };
 }
@@ -241,6 +331,8 @@ levels.forEach(L => {
     reference = levelFiles(L, L.tasks.length);
   } catch (e) { fail(L, e.message); return; }
 
+  const exam = (themeOf(L) || {}).exam || null;
+  const writeFile = exam ? exam.write : 'main.c';
   const tasks = L.tasks.map((t, i) => {
     const checks = (t.checks || [{ kind: 'has', text: hasText(t.code) }])
       .concat((t.mistakes || []).map(m => ({ kind: 'mistake', text: m.text, say: html(m.say) })))
@@ -248,7 +340,7 @@ levels.forEach(L => {
     const prevSame = i > 0 && t.grow && L.tasks[i - 1].fn === t.fn && L.tasks[i - 1].at === t.at;
     return Object.assign({
       id: 't' + (i + 1), title: t.title, instruction: html(t.instruction), why: html(t.why),
-      file: 'main.c', scope: t.fn, checks, order: 'after-previous'
+      file: writeFile, scope: t.fn, checks, order: 'after-previous'
     }, prevSame ? { same: true } : {}, {
       run: t.run || null, pass: html(t.pass), hints: [0, 1, 2].map(h => html((t.hints || [])[h] || null))
     });
@@ -315,8 +407,12 @@ levels.forEach(L => {
   built.push({
     id: 'pg-' + pad3(L.n), n: L.n, title: 'Lv ' + pad3(L.n) + ' · ' + L.title, name: L.title, world: worldOf(L.n),
     notes: String(L.notes).replace(/\s+$/, ''), boss: !!L.boss, memcount: !!L.memcount,
-    write: L.write.map(w => fnName(w.sig)), header: (L.hdr || theme.hdr) + '.h',
+    write: L.write.map(w => fnName(w.sig)),
+    header: exam ? exam.tabs.filter(t => /\.h$/.test(t)).join(', ') : (L.hdr || theme.hdr) + '.h',
     reqs: L.reqs || null,
+    // The exam's layout: the tab you write in, and a new variant (a draft of the old two-file
+    // layout must not load into it).
+    ...(exam ? { writeFile, active: exam.tabs.indexOf(writeFile), ver: 2 } : {}),
     files: starter.map((f, i) => ({ name: f.name, ext: f.ext, starterCode: f.code, code: reference[i].code })),
     tests,
     tasks: L.noTasks ? [] : tasks,

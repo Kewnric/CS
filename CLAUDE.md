@@ -446,9 +446,11 @@ for member/deleteElem, an int for insertSorted/deleteAll/deleteMultiples). Targe
 boilerplate (a `List* trav` pointing at the pointer, empty-body for, its Step comments) under the
 exam's SESE rule: no break, no early return (deleteMultiples' 0 guard and displayList's empty
 case are an if around the work). The Finals' three are not two-file: an `exam.json` lists the
-exam's files in tab order, the one to `write` (its stub verbatim), and the `provided` .c the
-exam keeps hidden (written by us, read-only in the attempt; the app links any .c without a main),
-plus `lock`, `reqs`, `echoAfter` (the prompt after which the exam's sample shows the typed
+exam's files in tab order, exactly the exam's screenshots (RSVP and Flights three tabs, Gaming two),
+the one to `write` (its stub verbatim), and the `provided` .c the exam keeps hidden (written by
+us). That file is NOT a tab: its functions go read-only at the end of main.c under a banner, so
+the tabs match the exam. Plus `ver` (raise it when the files change: old drafts keep the old
+variant), `lock`, `reqs`, `echoAfter` (the prompt after which the exam's sample shows the typed
 input) and `slips`. Their `exam-out/<n>.txt` are the exam's own expected outputs: the build
 fails unless gcc's output, with the input echoed, equals each one, and every slip must fail a
 test. `node tools/build-finalboss.js` writes each drill's tests
@@ -461,9 +463,11 @@ any change there, then `node tools/verify-pack.js .`.
 node" to the exam itself, one line or block at a time, in nine world subfolders (`CSPG_WORLDS`, levels 1-108).
 World 9 (101-108, `tools/progressive/w9.js`) is the real Finals' three items: what they need that Worlds 1-8 never
 practise (a struct returned, a plain trav from `*network`, malloc of an array of pointers, removeAt, cancel's
-promotion order), then a BOSS each. It runs on the exam's own drivers and hidden helpers (read from
-`tools/finalboss/`) and writes exactly their `answer.c`. The build's SESE check reads only the functions written
-(the exam drivers use switch/break).
+promotion order), then a BOSS each. Its themes carry `exam` (tools/build-progressive.js, examLevelFiles): the
+levels have the exam's own tabs and files from `tools/finalboss/`, the functions written in the exam's file
+(flightSearch.c, cancel.c, Gaming's main.c), the hidden helpers at the end of main.c, and the tasks on that file;
+the variant is `-v2`. The code written is exactly their `answer.c`. The build's SESE check reads only the
+functions written (the exam drivers use switch/break). Every other world:
 Each level is a two-file program in the exam's shape: main.c (LEVEL NOTES at the top, main, the function(s) to
 write with their Step comments, PROVIDED FUNCTIONS locked) and a read-only header. Every level carries guided
 **tasks** (`variant.tasks`, the attempt's Tasks tab, below). Levels are written in `tools/progressive/w<N>.js`

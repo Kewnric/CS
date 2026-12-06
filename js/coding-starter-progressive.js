@@ -6,7 +6,9 @@
    real Finals' three items); every level is one
    program of two files, the exam's shape: main.c (main and the provided
    functions locked, the function to write open, LEVEL NOTES at the top) and a
-   read-only header. Every level carries guided TASKS (js/guided-tasks.js):
+   read-only header. World 9 is laid out as the real exam is instead: its tabs,
+   its files, the function written in the exam's own file (writeFile). Every
+   level carries guided TASKS (js/guided-tasks.js):
    the attempt's Tasks tab walks through the lines in order, and the tutor
    says what each line is for and what is still missing.
 
@@ -44,8 +46,12 @@ function _cspgDescribe(l) {
   return '<strong>Level ' + l.n + ' of ' + total + '</strong> · World ' + w.id + ': ' + _cspgEsc(w.name)
     + (l.boss ? ' · <strong>BOSS</strong>' : '') + '<br><br>'
     + _cspgNotesHtml(l.notes) + '<br><br>'
-    + '<strong>Write:</strong> ' + fns.join(' and ') + ' in the student area of <code>main.c</code>. '
-    + 'Everything else is given and locked; <code>' + _cspgEsc(l.header) + '</code> is read-only. '
+    + (l.writeFile
+      // World 9: the exam's own tabs. The helpers it keeps hidden sit at the end of main.c.
+      ? '<strong>Write:</strong> ' + fns.join(' and ') + ' in <code>' + _cspgEsc(l.writeFile) + '</code>, the exam\'s own file. '
+        + 'The tabs are the exam\'s; everything else is given and locked, and the helpers the exam keeps hidden are at the end of <code>main.c</code>. '
+      : '<strong>Write:</strong> ' + fns.join(' and ') + ' in the student area of <code>main.c</code>. '
+        + 'Everything else is given and locked; <code>' + _cspgEsc(l.header) + '</code> is read-only. ')
     + 'Single Entry, Single Exit: no <strong>break</strong>, and no <strong>return</strong> before the end.'
     + (l.memcount ? ' A memory counter is on: every node you malloc must be freed by the end.' : '')
     + ((l.tasks || []).length
@@ -66,12 +72,14 @@ function _cspgProgram(l) {
   const id = 'starter-' + l.id;
   const first = l.files[0] || { starterCode: '', code: '' };
   const v = {
-    id: id + '-v1',
+    // A level laid out again (World 9, the exam's tabs) is a new variant, so a draft of the
+    // old layout stays with the old one.
+    id: id + '-v' + (l.ver || 1),
     name: 'C',
     description: '',
     starterCode: first.starterCode,
     code: first.code,
-    activeFileIndex: 0,
+    activeFileIndex: l.active || 0,
     lockStarter: true,
     files: l.files.map((f, i) => ({
       id: id + '-f' + (i + 1),
