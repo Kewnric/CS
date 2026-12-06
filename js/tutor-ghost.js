@@ -120,15 +120,59 @@ function tgStop() {
   _tg = null;
 }
 
-/* Where the line belongs in your file: the row the engine points at. */
+/** The rows (1-based) that hold nothing but comment: no code on them, only comment text. */
+function _tgCommentRows(code) {
+  const s = String(code || '');
+  const only = new Set();
+  let line = 1, inBlock = false, hasCode = false, hasCmt = false;
+  const endRow = () => { if (hasCmt && !hasCode) only.add(line); line++; hasCode = false; hasCmt = false; };
+  for (let i = 0; i < s.length; i++) {
+    const c = s[i], n = s[i + 1];
+    if (c === '\n') { endRow(); continue; }
+    if (inBlock) { hasCmt = true; if (c === '*' && n === '/') { inBlock = false; i++; } continue; }
+    if (c === '/' && n === '*') { inBlock = true; hasCmt = true; i++; continue; }
+    if (c === '/' && n === '/') { hasCmt = true; while (i + 1 < s.length && s[i + 1] !== '\n') i++; continue; }
+    if (c === '"' || c === '\'') {
+      hasCode = true;
+      for (i++; i < s.length && s[i] !== c && s[i] !== '\n'; i++) if (s[i] === '\\') i++;
+      continue;
+    }
+    if (!/\s/.test(c)) hasCode = true;
+  }
+  endRow();
+  return only;
+}
+
+/* Where the line belongs in your file: the row the engine points at. A line
+   still missing is pointed at the row after the step before it, and that is
+   often this step's own comment: the ghost goes below the comment, on the
+   first row that is not only comment, where the line is written. */
 function _tgRow(task) {
   if (typeof gtCheckTask !== 'function') return null;
   const prev = typeof _gtPrevFor === 'function' ? _gtPrevFor(task.id) : null;
-  const r = gtCheckTask(task, typeof gtFiles === 'function' ? gtFiles() : [], prev);
+  const files = typeof gtFiles === 'function' ? gtFiles() : [];
+  const r = gtCheckTask(task, files, prev);
   if (!r || !r.lines) return null;
   if (typeof _gtFocusFile === 'function') _gtFocusFile(r.file);
-  const v = typeof _gtViewLine === 'function' ? _gtViewLine(r.lines[0]) : r.lines[0];
-  return v > 0 ? { view: v, line: r.lines[0] } : null;
+  let line = r.lines[0];
+  if (r.reason === 'missing' && !r.near) {
+    const file = files.find(f => f.name === r.file);
+    const code = file ? String(file.code || '') : '';
+    const cmt = _tgCommentRows(code), last = code.split('\n').length;
+    while (cmt.has(line) && line < last) line++;
+  }
+  const v = typeof _gtViewLine === 'function' ? _gtViewLine(line) : line;
+  return v > 0 ? { view: v, line } : null;
+}
+
+/** The editor's own background, from the nearest box around the code that has one. */
+function _tgEditorBg(pre) {
+  let el = pre;
+  for (let k = 0; el && k < 5; k++, el = el.parentElement) {
+    const bg = typeof getComputedStyle === 'function' ? getComputedStyle(el).backgroundColor : '';
+    if (bg && bg !== 'transparent' && !/^rgba\([^)]*,\s*0\)$/.test(bg)) return bg;
+  }
+  return '';
 }
 
 function _tgText(task) {
@@ -169,6 +213,9 @@ function tgWatch(task) {
     const top = padTop + (row.view - 1) * lh;
     el.style.top = top + 'px';
     if (cs.paddingLeft) el.style.paddingLeft = cs.paddingLeft;
+    // Solid, in the editor's own colour: a ghost over code that is already there must not mix with it.
+    const bg = _tgEditorBg(pre);
+    if (bg && el.style.setProperty) el.style.setProperty('--tg-bg', bg);
     if (ta && (top < ta.scrollTop || top + lh * 3 > ta.scrollTop + (ta.clientHeight || 300))) {
       ta.scrollTop = Math.max(0, top - (ta.clientHeight || 300) / 3);
       try { ta.dispatchEvent(new Event('scroll')); } catch (e) { /* stub */ }

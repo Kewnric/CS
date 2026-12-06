@@ -14,7 +14,7 @@ const settings = { theme: 'system', style: 1, avatar: true, speed: 26, intro: tr
 
 function fakeEl(tag) {
   return {
-    tagName: tag || 'div', _h: '', style: {}, dataset: {}, children: [], parentElement: null, removed: false, className: '',
+    tagName: tag || 'div', _h: '', style: { setProperty(k, v) { this[k] = v; } }, dataset: {}, children: [], parentElement: null, removed: false, className: '',
     classList: { _s: new Set(), add(c) { this._s.add(c); }, remove(c) { this._s.delete(c); }, contains(c) { return this._s.has(c); }, toggle() {} },
     set innerHTML(v) { this._h = String(v); }, get innerHTML() { return this._h; },
     get textContent() { return this._h.replace(/<[^>]*>/g, ''); }, set textContent(v) { this._h = String(v); },
@@ -26,6 +26,7 @@ function fakeEl(tag) {
   };
 }
 const pre = fakeEl('pre');
+fakeEl('div').appendChild(pre);   // the code box around it, which has the editor's background
 const textarea = Object.assign(fakeEl('textarea'), { id: 'editor-textarea', value: '', scrollTop: 0, clientHeight: 300 });
 const listeners = {};
 let timers = [];
@@ -41,7 +42,9 @@ const sb = {
     querySelector: () => null, querySelectorAll: () => [], createElement: (t) => fakeEl(t), body: fakeEl(),
     addEventListener: (type, fn) => { (listeners[type] = listeners[type] || []).push(fn); }
   },
-  getComputedStyle: () => ({ lineHeight: '21px', paddingTop: '8px', paddingLeft: '12px' }),
+  // The code box is the pre's parent: it has the editor's background; the pre itself is see-through.
+  getComputedStyle: (el) => ({ lineHeight: '21px', paddingTop: '8px', paddingLeft: '12px',
+    backgroundColor: el && el.tagName === 'pre' ? 'rgba(0, 0, 0, 0)' : 'rgb(13, 17, 23)' }),
   escapeHTML: s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'),
   state: {},
   tdSay: (o) => { said.push(o); },
@@ -144,6 +147,48 @@ test('Esc stops it', () => {
   const ghost = pre.children.find(c => /tg-ghost/.test(c.className));
   (listeners.keydown || []).forEach(f => f({ key: 'Escape' }));
   if (!ghost.removed) throw new Error('the ghost stayed up');
+});
+
+/* The step's own comment sits between the step before and the slot to write in.
+   The engine points at the row right after the step before: the comment. */
+const STEP2_REF = ['#include <stdlib.h>', 'typedef struct node { int data; struct node *next; } node;', 'int main(void) {',
+  '    node *temp;', '    /*Step 2: ask the heap for one node.', '      Its address goes in temp.*/',
+  '    temp = malloc(sizeof(node));', '    return 0;', '}', ''].join('\n');
+const STEP2_STUDENT = ['#include <stdlib.h>', 'typedef struct node { int data; struct node *next; } node;', 'int main(void) {',
+  '    node *temp;', '    /*Step 2: ask the heap for one node.', '      Its address goes in temp.*/',
+  '    ', '    return 0;', '}', ''].join('\n');
+function setupStep2() {
+  setup();
+  sb.state.activeVariant.files[0].code = STEP2_REF;
+  sb.state.activeVariant.files[0].starterCode = STEP2_STUDENT;
+  sb.state.activeVariant.tasks = [
+    { id: 't1', title: 'Declare temp', instruction: 'x', file: 'main.c', scope: 'main', checks: [{ kind: 'has', text: 'node *temp;' }], hints: [] },
+    { id: 't2', title: 'Get room', instruction: 'x', file: 'main.c', scope: 'main', checks: [{ kind: 'has', text: 'temp = malloc(sizeof(node));' }], hints: [] }];
+  sb.state.userFiles = [{ name: 'main', ext: '.c', userCode: STEP2_STUDENT }];
+  textarea.value = STEP2_STUDENT;
+  run('gtReset()');
+}
+
+test('a line whose slot comes after the step\'s comment is typed below the comment, not over it', () => {
+  setupStep2();
+  run('tgWatch(state.activeVariant.tasks[1])');
+  const ghost = pre.children.find(c => /tg-ghost/.test(c.className));
+  if (!ghost) throw new Error('no ghost in the editor');
+  // Row 7 (the empty slot): 8px of padding + 6 rows of 21px. Row 5 would be 92px, on the comment.
+  eq(ghost.style.top, '134px', 'top');
+  step(60);
+  has(String(last().html), 'line 7', 'where the tutor says to write it');
+  textarea.value = '';
+});
+
+test('the ghost covers the rows under it with the editor\'s own background, so no text shows through', () => {
+  setup();
+  run("tgWatch(state.activeVariant.tasks[0])");
+  const ghost = pre.children.find(c => /tg-ghost/.test(c.className));
+  eq(ghost.style['--tg-bg'], 'rgb(13, 17, 23)', 'the background it carries');
+  const css = fs.readFileSync(path.join(ROOT, 'css/tutor-lesson.css'), 'utf8');
+  const rule = (css.match(/\.tg-code \{[^}]*\}/) || [''])[0];
+  has(rule, 'var(--tg-bg', 'the .tg-code rule');
 });
 
 test('Teach me offers Watch me', () => {
