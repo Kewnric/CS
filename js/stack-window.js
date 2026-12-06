@@ -453,7 +453,7 @@ function _skRender(stale) {
   const foot = _skEl.querySelector('#sk-foot');
   _skEl.classList.toggle('is-stale', !!stale);
   if (!stale) {
-    inner.innerHTML = _skView ? _skViewHtml(_skView) : '<div class="sk-blank">' + _skEsc((_skStatus && _skStatus.text) || 'Nothing to draw yet.') + '</div>';
+    inner.innerHTML = _skView ? skViewHtml(_skView, 'sk') : '<div class="sk-blank">' + _skEsc((_skStatus && _skStatus.text) || 'Nothing to draw yet.') + '</div>';
   }
   foot.innerHTML = _skFootHtml();
   _skDrawArrows();
@@ -484,7 +484,9 @@ function _skFootHtml() {
   return h;
 }
 
-function _skViewHtml(v) {
+/** The boxes for a described snapshot. idp prefixes the arrows' svg id, so a
+    lesson card (js/tutor-lesson.js) can draw beside this window. */
+function skViewHtml(v, idp) {
   let h = '';
   v.frames.forEach((f) => {
     h += '<div class="sk-frame' + (f.top ? ' is-top' : '') + '">'
@@ -505,7 +507,7 @@ function _skViewHtml(v) {
         + _skVarHtml(b.node, 0) + '</div>').join('')
       + '</div></div>';
   }
-  return h + '<svg class="sk-arrows" id="sk-arrows" aria-hidden="true"></svg>';
+  return h + '<svg class="sk-arrows" id="' + (idp || 'sk') + '-arrows" aria-hidden="true"></svg>';
 }
 
 function _skLab(n) {
@@ -620,6 +622,13 @@ function _skDrawArrows() {
   const inner = _skEl.querySelector('#sk-inner');
   const svg = inner && inner.querySelector('#sk-arrows');
   if (!svg) return;
+  skDrawArrowsIn(inner, svg, 'sk');
+}
+
+/** The pointer arrows over one drawing: inner holds the boxes, svg the paths;
+    idp keeps its arrowhead ids apart from any other drawing on the page. */
+function skDrawArrowsIn(inner, svg, idp) {
+  idp = idp || 'sk';
   const ir = inner.getBoundingClientRect();
   svg.setAttribute('width', inner.scrollWidth);
   svg.setAttribute('height', inner.scrollHeight);
@@ -674,8 +683,8 @@ function _skDrawArrows() {
     }
     const arr = src.classList.contains('sk-arrname');
     src.setAttribute('data-sk-arrow', String(pathN));
-    paths += '<path d="' + d + '" data-n="' + (pathN++) + '" class="sk-arrow' + (hot ? ' is-hot' : '') + (arr ? ' is-arr' : '') + '" marker-end="url(#sk-head' + (hot ? '-hot' : arr ? '-arr' : '') + ')"/>';
+    paths += '<path d="' + d + '" data-n="' + (pathN++) + '" class="sk-arrow' + (hot ? ' is-hot' : '') + (arr ? ' is-arr' : '') + '" marker-end="url(#' + idp + '-head' + (hot ? '-hot' : arr ? '-arr' : '') + ')"/>';
   });
   const mk = (id, cls) => '<marker id="' + id + '" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="sk-arrowhead' + cls + '"/></marker>';
-  svg.innerHTML = '<defs>' + mk('sk-head', '') + mk('sk-head-hot', ' is-hot') + mk('sk-head-arr', ' is-arr') + '</defs>' + paths;
+  svg.innerHTML = '<defs>' + mk(idp + '-head', '') + mk(idp + '-head-hot', ' is-hot') + mk(idp + '-head-arr', ' is-arr') + '</defs>' + paths;
 }

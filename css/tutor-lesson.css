@@ -15,3 +15,58 @@
 .td-host .td-voice:hover { background: rgba(40, 60, 100, 0.95); color: #e8f3ff; }
 .td-host .td-voice.is-on { color: #34d399; border-color: rgba(52, 211, 153, 0.6); }
 .td-host .td-voice:focus-visible { outline: 2px solid var(--color-primary, #6366f1); outline-offset: 2px; }
+
+/* ── The lesson card (js/tutor-lesson.js) ──────────────────────
+   Over the code, at the top of the editor's box (the tutor's box sits at
+   the foot). The memory pictures are the stack window's own boxes, so the
+   card carries the stack window's colours. */
+.tl-card {
+  --sk-bg: #0d1117; --sk-panel: #161b22; --sk-panel-2: #1c2128; --sk-line: #30363d;
+  --sk-ink: #e6edf3; --sk-ink-2: #c9d1d9; --sk-mute: #8b949e; --sk-ptr: #22d3ee; --sk-ptr-ink: #67e8f9;
+  --sk-hot: #facc15; --sk-bad: #f85149; --sk-warn: #d29922; --sk-str: #a5d6ff; --sk-type: #7aa2ff; --sk-name: #ff7b72;
+  --sk-mono: 'Consolas', 'Courier New', monospace;
+  position: absolute; top: 10px; right: 14px; z-index: 30;
+  width: min(640px, calc(100% - 28px)); max-height: min(70%, 560px); overflow: auto;
+  display: flex; flex-direction: column; gap: 0.55rem; padding: 0.7rem 0.8rem 0.8rem;
+  background: rgba(13, 17, 23, 0.97); color: var(--sk-ink);
+  border: 1px solid rgba(34, 211, 238, 0.35); border-radius: var(--radius-md, 10px);
+  box-shadow: 0 18px 48px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(255, 255, 255, 0.03) inset;
+  animation: tl-in 0.22s ease-out;
+}
+@keyframes tl-in { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
+
+.tl-head { display: flex; align-items: baseline; gap: 0.5rem; padding-right: 1.6rem; position: relative; }
+.tl-kicker { font-size: 0.64rem; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: #22d3ee; white-space: nowrap; }
+.tl-title { font-size: 0.82rem; font-weight: 700; color: #e6edf3; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tl-x {
+  position: absolute; top: -4px; right: -4px; width: 24px; height: 24px; border-radius: 50%;
+  border: 1px solid #30363d; background: #161b22; color: #c9d1d9; cursor: pointer; font: 600 13px/1 system-ui, sans-serif;
+  display: grid; place-items: center; padding: 0;
+}
+.tl-x:hover { background: #21262d; color: #fff; }
+.tl-x:focus-visible { outline: 2px solid var(--color-primary, #6366f1); outline-offset: 2px; }
+
+.tl-line { display: flex; align-items: baseline; gap: 0.5rem; padding: 0.35rem 0.55rem; border-radius: 6px; background: #161b22; border-left: 3px solid #34d399; overflow-x: auto; }
+.tl-line code { font-family: var(--sk-mono); font-size: 0.8rem; color: #e6edf3; white-space: pre; background: none; }
+.tl-line-l { flex-shrink: 0; font-size: 0.66rem; font-weight: 800; letter-spacing: 0.05em; text-transform: uppercase; color: #8b949e; }
+.tl-line.is-wrong { border-left-color: #f85149; }
+.tl-line.is-wrong code { color: #ffb4ae; }
+
+.tl-panes { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; }
+.tl-panes.is-one { grid-template-columns: 1fr; }
+.tl-pane { min-width: 0; display: flex; flex-direction: column; gap: 0.3rem; }
+.tl-pane-h { font-size: 0.66rem; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: #8b949e; }
+.tl-after .tl-pane-h { color: #facc15; }
+.tl-mem {
+  position: relative; display: flex; flex-direction: column; gap: 0.5rem; padding: 0.45rem;
+  min-height: 4rem; overflow: auto; border-radius: 8px; background: #0b0f15; border: 1px solid #21262d;
+  font-size: 0.72rem;
+}
+.tl-mem.tl-guess { align-items: center; justify-content: center; font: 800 1.6rem/1 var(--sk-mono); color: #484f58; border-style: dashed; }
+.tl-blank { color: #8b949e; font-style: italic; }
+
+.tl-notes { margin: 0; padding: 0 0 0 1rem; display: flex; flex-direction: column; gap: 0.2rem; font-size: 0.78rem; line-height: 1.45; color: #c9d1d9; }
+.tl-notes code { font-family: var(--sk-mono); font-size: 0.92em; padding: 0 0.25em; border-radius: 3px; background: rgba(127, 160, 220, 0.14); }
+
+@media (max-width: 640px) { .tl-panes { grid-template-columns: 1fr; } }
+@media (prefers-reduced-motion: reduce) { .tl-card { animation: none; } }

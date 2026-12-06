@@ -356,7 +356,8 @@
         fnAt: this.fnAt,
         builtinNames: this.builtinNames,
         stackBase: this.stackBase,
-        sp: this.sp
+        sp: this.sp,
+        outLen: this.outLen        // bytes printed so far: a lesson says what one line printed
       };
     }
     capture(node) {

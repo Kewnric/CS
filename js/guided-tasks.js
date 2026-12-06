@@ -248,12 +248,17 @@ function gtShowAnswer(id) {
   if (typeof _practiceAutoSave === 'function') { try { _practiceAutoSave(); } catch (e) { /* no editor */ } }
 }
 
+/* Teach me (js/tutor-lesson.js): Show me what it does, Watch me, What if. */
+function _gtTeach(task) {
+  return typeof tlTeach === 'function' ? [{ label: 'Teach me', run: () => tlTeach(task) }] : [];
+}
+
 function _gtMissChoices(task) {
   const out = [
     { label: 'Hint', run: () => { _gt.misses[task.id] = (_gt.misses[task.id] || 0) + 1; gtVerify({ from: 'hint' }); } },
     { label: 'Show me where', run: () => gtShowMe(task.id) },
     { label: 'Why?', run: () => _gtWhy(task) }
-  ];
+  ].concat(_gtTeach(task));
   const after = _gtSettings().showAnswerAfter;
   if (after > 0 && (_gt.misses[task.id] || 0) >= after) out.push({ label: 'Show answer', run: () => gtShowAnswer(task.id) });
   return out;
@@ -366,7 +371,7 @@ async function gtVerify(opts) {
       _gtSay({ mood: 'pass', html: (k - before > 1 ? 'Tasks ' + (before + 1) + '–' + k + ' done. ' : '')
         + (_gtHtml(tasks[k - 1].pass) || 'Good.') + ' Still incomplete, though.<br><b>Next:</b> ' + _gtEsc(cur.title)
         + (nudge ? '<br>' + nudge : ''),
-        choices: [{ label: 'Next task', run: () => gtSayTask(cur.id) }, { label: 'Why?', run: () => _gtWhy(tasks[k - 1]) }] });
+        choices: [{ label: 'Next task', run: () => gtSayTask(cur.id) }, { label: 'Why?', run: () => _gtWhy(tasks[k - 1]) }].concat(_gtTeach(cur)) });
       return false;
     }
 
@@ -391,7 +396,7 @@ function gtSayTask(id) {
   if (i < 0) return;
   const t = tasks[i];
   _gtSay({ mood: 'info', html: '<b>Task ' + (i + 1) + ' of ' + tasks.length + ' · ' + _gtEsc(t.title) + '.</b> ' + _gtHtml(t.instruction),
-           choices: [{ label: 'Show me where', run: () => gtShowMe(t.id) }, { label: 'Why?', run: () => _gtWhy(t) }] });
+           choices: [{ label: 'Show me where', run: () => gtShowMe(t.id) }, { label: 'Why?', run: () => _gtWhy(t) }].concat(_gtTeach(t)) });
 }
 
 /** After a run finishes (not while it waits for input). */
@@ -491,6 +496,7 @@ function gtAfterChecks(check) {
 /* ── Opening the attempt ──────────────────────────────────── */
 
 function gtOnOpen() {
+  if (typeof tlClose === 'function') tlClose();   // a lesson card belongs to the level it was opened on
   _gt.key = '';               // whatever is in memory, the draft says where this attempt is
   _gtEnsure();
   if (!gtHasTasks()) return;
@@ -505,7 +511,7 @@ function gtOnOpen() {
       + (p.done ? 'You\'re on task ' + (p.current + 1) + '. ' : '')
       + '<b>Task ' + (p.current + 1) + ' · ' + _gtEsc(cur.title) + '.</b> ' + _gtHtml(cur.instruction),
     choices: [{ label: 'Let\'s go', run: () => { if (typeof tdClose === 'function') tdClose(); } },
-              { label: 'Show me where', run: () => gtShowMe(cur.id) }, { label: 'Why?', run: () => _gtWhy(cur) }] });
+              { label: 'Show me where', run: () => gtShowMe(cur.id) }, { label: 'Why?', run: () => _gtWhy(cur) }].concat(_gtTeach(cur)) });
 }
 
 /* ── The Tasks tab ────────────────────────────────────────── */
@@ -530,6 +536,8 @@ function gtTabHtml() {
         + '<div class="gt-actions">'
         + '<button type="button" class="btn btn-secondary gt-check-btn" onclick="gtVerify({ from: \'button\' })"><i data-lucide="scan-line"></i> Check task</button>'
         + '<button type="button" class="btn btn-ghost gt-where-btn" onclick="gtShowMe(\'' + _gtEsc(t.id) + '\')"><i data-lucide="crosshair"></i> Show me where</button>'
+        + (typeof tlTeachId === 'function'
+          ? '<button type="button" class="btn btn-ghost gt-teach-btn" title="Show me, watch me, what if I get it wrong" onclick="tlTeachId(\'' + _gtEsc(t.id) + '\')"><i data-lucide="graduation-cap"></i> Teach me</button>' : '')
         + (typeof tvAvailable === 'function' && tvAvailable()
           ? '<button type="button" class="btn btn-ghost gt-read-btn" title="Read this task aloud" onclick="tvReadTask(\'' + _gtEsc(t.id) + '\')"><i data-lucide="volume-2"></i> Read it</button>' : '')
         + '</div></li>';
