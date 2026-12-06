@@ -674,6 +674,8 @@ function psetSwitchFile(fi) {
   const p = _pset.problems[_pset.current];
   if (!p.files || fi < 0 || fi >= p.files.length || fi === p.activeFileIndex) return;
   _psetSyncEditor();
+  // Where you were in the file you are leaving, to come back to (editor.js).
+  if (typeof edViewRemember === 'function') edViewRemember(document.getElementById('editor-textarea'), _psetActiveFile(p));
   p.activeFileIndex = fi;
   state.activeFileIndex = fi;
   const f = _psetActiveFile(p);
@@ -684,8 +686,10 @@ function psetSwitchFile(fi) {
     // The editor holds the whole file again — put this file's folds back.
     if (typeof edFoldReapply === 'function') edFoldReapply(textarea);
     preCode.innerHTML = (typeof syntaxHighlight === 'function' ? syntaxHighlight(textarea.value) : escapeHTML(textarea.value)) + '<br/>';
+    // Back where you were in this file, not at its end.
+    if (typeof edViewRestore === 'function') edViewRestore(textarea, f);
+    else textarea.focus();
     if (typeof updateLineNumbers === 'function') updateLineNumbers(textarea);
-    textarea.focus();
   }
   _psetRenderFileTabs(p);
 }

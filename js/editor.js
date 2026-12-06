@@ -681,6 +681,63 @@ function _edPaintMarkBands(marks, lineCount) {
   pre.insertBefore(frag, pre.firstChild);
 }
 
+/* ── Where you were in each file ──────────────────────────────
+   A file switch puts the file's whole text back into the textarea, which moves
+   the caret to its end, and focusing it then scrolled there: back on main.c
+   from linkedList.h you landed on its last line. Each file now keeps its caret,
+   selection and scroll while the page is up, in a WeakMap on the file object
+   (never saved: after a reload a file opens at its top). The caret is kept as
+   offsets in the WHOLE file (fold.js), so folds put back by the switch do not
+   move it to another line. Call edViewRemember while the editor still holds
+   the file and state.activeFileIndex still names it (folds are keyed by it),
+   and edViewRestore once the new file's text and folds are in. */
+const _edFileViews = new WeakMap();
+
+function edViewRemember(ta, file) {
+  if (!ta || !file || typeof file !== 'object') return;
+  const full = off => (typeof edViewOffsetToFull === 'function' ? edViewOffsetToFull(ta, off) : off);
+  _edFileViews.set(file, {
+    s: full(ta.selectionStart), e: full(ta.selectionEnd), dir: ta.selectionDirection || 'none',
+    top: ta.scrollTop, left: ta.scrollLeft
+  });
+}
+
+/** The editor back where it was in `file`, or at the top of a file not opened
+    yet on this page. Focuses without scrolling. */
+function edViewRestore(ta, file) {
+  if (!ta) return;
+  const v = (file && typeof file === 'object') ? _edFileViews.get(file) : null;
+  ta.focus({ preventScroll: true });
+  if (!v) {
+    ta.setSelectionRange(0, 0);
+    ta.scrollTop = 0;
+    ta.scrollLeft = 0;
+  } else {
+    const view = off => {
+      const o = typeof edFullOffsetToView === 'function' ? edFullOffsetToView(ta, off) : off;
+      return o < 0 ? -1 : Math.min(o, ta.value.length);
+    };
+    let s = view(v.s), e = view(v.e);
+    if (s < 0 || e < 0) {
+      // Inside a block folded since: the first line that was on screen.
+      const lh = parseFloat(getComputedStyle(ta).lineHeight) || 21;
+      const row = Math.max(0, Math.floor(v.top / lh));
+      const lines = ta.value.split('\n');
+      s = e = lines.slice(0, Math.min(row, lines.length - 1)).reduce((n, l) => n + l.length + 1, 0);
+    }
+    // The selection first: setting it scrolls to the caret, the scroll then wins.
+    ta.setSelectionRange(Math.min(s, e), Math.max(s, e), v.dir);
+    ta.scrollTop = v.top;
+    ta.scrollLeft = v.left;
+  }
+  // The code layer and the gutter follow now, not on the next scroll event.
+  if (ta.id !== 'editor-textarea') return;
+  const pre = document.getElementById('editor-pre');
+  if (pre) { pre.scrollTop = ta.scrollTop; pre.scrollLeft = ta.scrollLeft; }
+  const gutter = document.getElementById('editor-line-numbers');
+  if (gutter) gutter.scrollTop = ta.scrollTop;
+}
+
 /* The gutter is rebuilt from scratch on every keystroke, so a mark's entry
    animation replayed on each one and the triangles appeared to blink while you
    typed. Only a line that was NOT marked on the previous paint of this same

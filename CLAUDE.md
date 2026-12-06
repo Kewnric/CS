@@ -153,7 +153,10 @@ device saves must equal the first device's).
 **Multi-file editor.** `state.userFiles` is the live set; each file has
 `starterCode` (what the editor opens with) and `code` (the **reference**). These
 are different things — setting both to the same value makes the boss bar read
-100% on load.
+100% on load. Each file keeps its caret and scroll across a tab switch
+(`edViewRemember` / `edViewRestore`, editor.js, used by `loadPracticeFile` and
+`psetSwitchFile`): setting the textarea's text puts the caret at the end, and a
+plain `focus()` then scrolled there. Test: `node tools/test-file-view.js`.
 
 **Boss HP bar** (`_bossFight`, shared with practice sets) measures the code still
 to write: max HP is the significant characters the starter leaves missing from

@@ -1024,7 +1024,14 @@ function loadPracticeFile(fi, opts) {
   // load of a RESTORED attempt there is no such file — the editor still holds the
   // empty template — so saving it wrote '' over the code initPractice just restored,
   // and the next autosave tick then persisted that loss. Skip it in that one case.
-  if (!(opts && opts.restored)) savePracticeFileCode();
+  if (!(opts && opts.restored)) {
+    savePracticeFileCode();
+    // Where you were in the file you are leaving, to come back to (editor.js).
+    // Not on a `restored` load: the editor may hold another file's text then.
+    if (typeof edViewRemember === 'function') {
+      edViewRemember(document.getElementById('editor-textarea'), state.userFiles[state.activeFileIndex]);
+    }
+  }
   state.activeFileIndex = fi;
   const file = state.userFiles[fi];
   const textarea = document.getElementById('editor-textarea');
@@ -1080,10 +1087,14 @@ function loadPracticeFile(fi, opts) {
   // The editor now holds the whole file — put this file's folds back on screen.
   if (typeof edFoldReapply === 'function') edFoldReapply(textarea);
 
+  /* Back where you were in this file. Setting the text put the caret at its
+     end, and a plain focus() scrolled there. */
+  if (typeof edViewRestore === 'function') edViewRestore(textarea, file);
+  else textarea.focus();
+
   updateBossHealthBar((typeof edFullSource === 'function') ? edFullSource(textarea) : textarea.value);
   if (typeof updateLineNumbers === 'function') updateLineNumbers(textarea);
   renderPracticeFileTabs();
-  textarea.focus();
 }
 
 
