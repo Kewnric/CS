@@ -116,6 +116,29 @@ run('pairing', () => {
   check('empty editor: no pair, no extra', rowsOf('', answer).every(r => /^(ghost|same)\|/.test(r)));
 });
 
+/* A line being written with the bracket the editor closed for you: `for(trav = head; )` is the for line,
+   not the shorter `*trav = temp;` that merely shares `trav = ... ;` (it was paired with that one, and drawn
+   as `for( *trav = head temp; )`). */
+run('a started line with its closing bracket typed ahead', () => {
+  const head = 'void insertSorted(LinkedList* head, Record newRecord) {\n  LinkedList temp;\n  LinkedList* trav;\n';
+  const target = head
+    + '  for(trav = head; *trav != NULL && (*trav)->data.score <= newRecord.score; trav = &(*trav)->next){}\n'
+    + '  temp = malloc(sizeof(recordNode));\n  if(temp != NULL){\n    temp->data = newRecord;\n'
+    + '    temp->next = *trav;\n    *trav = temp;\n'
+    + '    printf("Inserted sorted: %s(%d)\\n", newRecord.name, newRecord.score);\n  }\n}\n';
+  for (const typed of ['for(trav = head; )', 'for(trav = he)', 'for(trav = head; *trav)', 'for()']) {
+    const rows = rowsOf(head + '  ' + typed + '\n}\n', target);
+    const pair = rows.find(r => r.startsWith('pair|')) || '';
+    check('pairs with the for line: ' + typed, /^pair\|\s*for\(/.test(pair) && pair.includes('newRecord.score'),
+          rows.join('  /  '));
+    check('*trav = temp; stays missing: ' + typed, rows.some(r => r.startsWith('ghost|') && r.includes('*trav = temp;')),
+          rows.join('  /  '));
+  }
+  // The bracket typed ahead must be one the target has after that start.
+  check('a start with a wrong token after it is not a start',
+        G('peekPairScore')(G('peekTokenize')('for(trav = head; x)')[0], G('peekTokenize')(target.split('\n')[3])[0]) < 0.9);
+});
+
 /* Task 2: brackets by depth, only code underlined, an honest badge. */
 run('brackets, underline, badge', () => {
   eq('closing bracket lands at its own depth',

@@ -278,6 +278,9 @@ function peekMatchWeighted(n, m, weight) {
   return out;
 }
 
+/** Tokens that close what a line opened; the editor types the brackets ahead of you. */
+const PEEK_CLOSERS = new Set([')', ']', '}', ';']);
+
 /** How deep in braces each line starts (code braces only, moved ones too). */
 function peekDepths(lines) {
   let d = 0;
@@ -306,6 +309,11 @@ function peekDepths(lines) {
  * Every pure start scores the same, so between two target lines that both
  * begin like yours the earlier one wins (the merge takes a pair as soon as it
  * is on a best path).
+ *
+ * A start may end in the brackets the editor closed for you: `for(trav = head; )`
+ * is the start of the for line plus its `)`. Scored by similarity it lost (0.34)
+ * to the short `*trav = temp;` (0.5), which only shares `trav = ... ;`, and was
+ * drawn merged into it.
  */
 function peekPairScore(u, r) {
   const a = u.filter(t => t.k === 'x').map(t => t.t);
@@ -317,6 +325,18 @@ function peekPairScore(u, r) {
   // The same, with your last token still being typed: `printf("%d is` starts `printf("%d is the last\n", ...`.
   // Not a fragment alone: `mem` is too little to say which line it is.
   if (lead >= 1 && lead === a.length - 1 && lead < b.length && peekTokStarts(a[lead], b[lead])) return 0.9;
+  // A start (its last token maybe still being typed) followed only by closers -- `)`, `]`, `}`, `;` -- that the
+  // target line has later, in that order: `for(trav = he)`, `memmove(L->elems);`.
+  if (lead >= 1) {
+    let k = lead;
+    if (k < a.length && k < b.length && peekTokStarts(a[k], b[k])) k++;
+    const tail = a.slice(k);
+    if (tail.length && tail.every(t => PEEK_CLOSERS.has(t))) {
+      let j = k;
+      for (const t of tail) { while (j < b.length && b[j] !== t) j++; j++; }
+      if (j <= b.length) return 0.9;
+    }
+  }
   const c = peekLCS(a, b, (x, y) => x === y).length;
   const dice = (2 * c) / (a.length + b.length);
   if (dice >= 0.34) return dice;
