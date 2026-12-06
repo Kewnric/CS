@@ -15,6 +15,16 @@ const _vizListeners = {
 };
 let _vizResizeObserver = null;
 
+/** The map on arriving: where you left it when an attempt started here comes back (`back`, brain-libref.js), else the whole map. */
+function _vizArriveFrame(back) {
+  if (viz.activeModule !== 'library') return;
+  if (!back) { vizCenterCanvas(true); return; }
+  viz.pan = { x: back.pan.x, y: back.pan.y };
+  viz.zoom = vizClampZoom(back.zoom);
+  vizApplyTransform();
+  vizUpdateZoomDisplay();
+}
+
 function initVisualization() {
   // Ensure any previous bindings are cleaned up before re-binding. Not a
   // leaving, so nothing is saved: the route saved when it was left, and
@@ -85,7 +95,8 @@ function initVisualization() {
       if (viz.activeModule === 'library') vizAutoLayout('silent'); else viz._needsLayout = true;
     }, 30);
   } else {
-    setTimeout(() => { if (viz.activeModule === 'library') vizCenterCanvas(true); }, 50);
+    const back = typeof vizReturnViewTake === 'function' ? vizReturnViewTake() : null;
+    setTimeout(() => _vizArriveFrame(back), 50);
   }
 
   // Sync stateful toolbar buttons with the loaded viz state

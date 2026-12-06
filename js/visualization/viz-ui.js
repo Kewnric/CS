@@ -1139,15 +1139,7 @@ registerTreeHost('viz', {
        comparing it with a solution or giving it a level are all meaningless. */
     const isSet = (state.codingSets || []).some(x => x.id === id);
     if (isSet) {
-      acts.push({ icon: 'play', label: 'Open this set', fn: () => {
-        // Through the same launcher the library uses, so the timer prompt and
-        // the autosave rules are the ones you already know.
-        if (typeof startCodingSet === 'function') { startCodingSet(id); return; }
-        clearSessionParam('psetAutosave');
-        setSessionParam('activeCodingSet', id);
-        setSessionParam('codingSetTimeLimit', 0);
-        spaNavigate('practice-set');
-      } });
+      acts.push({ icon: 'play', label: 'Open this set', fn: () => vizOpenSet(id) });
       acts.push({ sep: true });
       acts.push({ icon: 'image', label: 'Change icon…', fn: () => browseSetIcon(id) });
       return acts;
@@ -1158,7 +1150,7 @@ registerTreeHost('viz', {
     acts.push({ icon: 'link', label: 'Link to…', fn: () => vizStartLinkFromRow(id) });
     acts.push({ sep: true });
     if (scope === 'challenge') {
-      acts.push({ icon: 'play', label: 'Practice', fn: () => { if (typeof promptTimer === 'function') promptTimer(id); } });
+      acts.push({ icon: 'play', label: 'Practice', fn: () => vizPracticeProgram(id) });
       acts.push({ icon: 'git-compare', label: 'Compare with solution', fn: () => { if (typeof anOpenReview === 'function') anOpenReview(id); } });
     }
     acts.push({
@@ -2378,6 +2370,31 @@ function vizHideNodePopup() {
   viz.popupTargetNode = null;
 }
 
+/* Practice started from Visualize -- a card on the map, a tree row -- comes back
+   to Visualize when the attempt ends, as a Brain note's Play does
+   (brainReturnArmFrom, brain-libref.js); started in the library, it goes back
+   to the library. */
+function vizPracticeProgram(id) {
+  if (typeof brainReturnArmFrom === 'function') brainReturnArmFrom('coding');
+  if (typeof promptTimer === 'function') { promptTimer(id); return; }
+  setSessionParam('practiceChallenge', id);
+  const c = (state.challenges || []).find(ch => ch.id === id);
+  if (c && c.variants && c.variants.length > 0) setSessionParam('practiceVariant', c.variants[0].id);
+  setSessionParam('timeLimit', 0);
+  spaNavigate('practice');
+}
+
+function vizOpenSet(id) {
+  if (typeof brainReturnArmFrom === 'function') brainReturnArmFrom('coding');
+  // Through the same launcher the library uses, so the timer prompt and
+  // the autosave rules are the ones you already know.
+  if (typeof startCodingSet === 'function') { startCodingSet(id); return; }
+  clearSessionParam('psetAutosave');
+  setSessionParam('activeCodingSet', id);
+  setSessionParam('codingSetTimeLimit', 0);
+  spaNavigate('practice-set');
+}
+
 function vizPopupPlay() {
   if (!viz.popupTargetNode || !viz.popupTargetNode.dataId) return;
   const node = viz.popupTargetNode;
@@ -2385,20 +2402,11 @@ function vizPopupPlay() {
   vizHideNodePopup();
 
   if (node.type === 'challenge') {
-    if (typeof promptTimer === 'function') {
-      promptTimer(node.dataId);
-    } else {
-      setSessionParam('practiceChallenge', node.dataId);
-      const c = state.challenges.find(ch => ch.id === node.dataId);
-      if (c && c.variants && c.variants.length > 0) {
-        setSessionParam('practiceVariant', c.variants[0].id);
-      }
-      setSessionParam('timeLimit', 0);
-      spaNavigate('practice');
-    }
+    vizPracticeProgram(node.dataId);
   } else if (node.type === 'snippet') {
     spaNavigate('study');
   } else if (node.type === 'notebook') {
+    if (typeof brainReturnArmFrom === 'function') brainReturnArmFrom('notes');
     setSessionParam('activeNotebook', node.dataId);
     setSessionParam('notebookTimeLimit', 0);
     spaNavigate('notes-practice');

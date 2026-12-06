@@ -184,9 +184,15 @@ function brainRefRun(nodeId, mode) {
    The trip also carries the note, its canvas and what it played, so finishing
    that program checks the note (brainRefAttemptPassed); and Play keeps the
    canvas's zoom and place apart from it (BRAIN_VIEW_KEY), so Brain opens
-   where you left it instead of framing the whole canvas again. */
+   where you left it instead of framing the whole canvas again.
+
+   Visualize's own Play buttons (a card on the map, a tree row's Practice, Open
+   this set) take the same trip without a note (brainReturnArmFrom), and the
+   map's zoom and place are kept the same way (VIZ_VIEW_KEY). They used to start
+   the attempt bare, so its Continue went to the library. */
 const BRAIN_RETURN_KEY = 'ssp.brainReturn';
 const BRAIN_VIEW_KEY = 'ssp.brainReturnView';
+const VIZ_VIEW_KEY = 'ssp.vizReturnView';
 const BRAIN_ATTEMPT_ROUTES = new Set(['practice', 'practice-set', 'solution', 'drills', 'notes-practice', 'notes-solution',
   'snippet-attempt', 'typing-attempt', 'lang-attempt', 'lang-quest', 'wing-recall']);
 
@@ -196,12 +202,33 @@ function _brainReturnArm(lib, node, itemId) {
   if (node) Object.assign(trip, { lib: lib.key, itemId, nodeId: node.id, versionId: brain.activeVersionId || null });
   try {
     sessionStorage.setItem(BRAIN_RETURN_KEY, JSON.stringify(trip));
-    // Only the version's own canvas: Brain always reopens there (initBrain).
-    if (brain.activeVersionId && !(brain.dirPath && brain.dirPath.length)) {
+    if (typeof viz !== 'undefined' && viz && viz.activeModule === 'library') {
+      // From the map: its view, for initVisualization (_vizArriveFrame).
+      if (viz.pan && isFinite(viz.pan.x) && isFinite(viz.pan.y) && isFinite(viz.zoom)) {
+        sessionStorage.setItem(VIZ_VIEW_KEY, JSON.stringify({ pan: { x: viz.pan.x, y: viz.pan.y }, zoom: viz.zoom }));
+      }
+    } else if (brain.activeVersionId && !(brain.dirPath && brain.dirPath.length)) {
+      // Only the version's own canvas: Brain always reopens there (initBrain).
       sessionStorage.setItem(BRAIN_VIEW_KEY, JSON.stringify({ versionId: brain.activeVersionId,
         pan: { x: brain.pan.x, y: brain.pan.y }, zoom: brain.zoom }));
     }
   } catch (e) { /* private mode */ }
+}
+
+/** Visualize's own Play buttons: the attempt they start comes back to Visualize, as a note's does. */
+function brainReturnArmFrom(libKey) {
+  _brainReturnArm(_brainRefLib(libKey), null);
+}
+
+/** The map's view an attempt left from, once: initVisualization puts it back instead of framing the map. */
+function vizReturnViewTake() {
+  let view = null;
+  try {
+    view = JSON.parse(sessionStorage.getItem(VIZ_VIEW_KEY) || 'null');
+    sessionStorage.removeItem(VIZ_VIEW_KEY);
+  } catch (e) { view = null; }
+  const ok = view && view.pan && isFinite(view.pan.x) && isFinite(view.pan.y) && isFinite(view.zoom) && view.zoom > 0;
+  return ok ? { pan: { x: view.pan.x, y: view.pan.y }, zoom: view.zoom } : null;
 }
 
 /** The view Play left from, for this canvas, once: initBrain puts it back instead of framing the canvas. */
@@ -262,7 +289,10 @@ window.addEventListener('hashchange', e => {
   if (trip.entered && BRAIN_ATTEMPT_ROUTES.has(prev) && (trip.homes || []).includes(next)) {
     e.stopImmediatePropagation();
     location.replace('#/visualization');
+    return;
   }
+  // Not coming back: Visualize opened later by hand frames its canvas as it always has.
+  try { sessionStorage.removeItem(BRAIN_VIEW_KEY); sessionStorage.removeItem(VIZ_VIEW_KEY); } catch (_) { /* private mode */ }
 }, true);
 
 /* Snippets' Try Coding happens in a window on the snippets page: closing the

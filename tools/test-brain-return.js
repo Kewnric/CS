@@ -43,16 +43,25 @@ function page(o) {
     registerTreeHost() {}
   };
   ctx.window = ctx;
-  ctx.addEventListener = () => {};
+  const listeners = {};
+  ctx.addEventListener = (type, fn) => { (listeners[type] = listeners[type] || []).push(fn); };
   vm.createContext(ctx);
   vm.runInContext(fs.readFileSync(path.join(ROOT, 'js/visualization/viz-brain.js'), 'utf8'), ctx);
   vm.runInContext(fs.readFileSync(path.join(ROOT, 'js/visualization/brain-libref.js'), 'utf8'), ctx);
+  // Visualize's own Play buttons and how the map is framed on arriving, lifted
+  // out of their files: those files need the whole page to load.
+  ['vizPopupPlay', 'vizPracticeProgram', 'vizOpenSet'].forEach((f) => vm.runInContext(fnSrc('js/visualization/viz-ui.js', f), ctx));
+  vm.runInContext(fnSrc('js/visualization/viz-init.js', '_vizArriveFrame'), ctx);
   // Stubs over the page's own functions: no DOM, no real storage.
   Object.assign(ctx, {
     promptTimer: (id) => calls.played.push(id),
     brainHideAllMenus() {}, brainSave: () => { calls.saves++; }, brainSaveCurrentVersion: () => { calls.liveSaves++; },
     brainLoad() {}, brainApplyOpts() {}, brainRenderSidebar() {}, brainRenderCanvas() {}, brainPaintSaved() {},
-    brainUpdateMinimap() {}, brainCenterCanvas: () => { calls.centered++; }
+    brainUpdateMinimap() {}, brainCenterCanvas: () => { calls.centered++; },
+    vizHideNodePopup() {}, setSessionParam() {}, clearSessionParam() {},
+    startCodingSet: (id) => calls.played.push(id),
+    vizClampZoom: (z) => z, vizApplyTransform() {}, vizUpdateZoomDisplay() {},
+    vizCenterCanvas: () => { calls.vizCentered = (calls.vizCentered || 0) + 1; }
   });
   const note = { id: 'bn_rsvp', commentContent: 'RSVP', ref: { lib: 'coding', id: 'starter-fb-rsvp', sub: null }, refMode: 'play' };
   const other = { id: 'bn_lobby', commentContent: 'Lobby', ref: { lib: 'coding', id: 'starter-fb-lobby', sub: null }, refMode: 'play' };
@@ -65,7 +74,39 @@ function page(o) {
     pan: { x: -812, y: -1460 }, zoom: 1.35, dirPath: []
   });
   const run = (code) => vm.runInContext(code, ctx);
-  return { ctx, run, calls, store, hash, v };
+  const p = { ctx, run, calls, store, hash, v, listeners };
+  // Navigation goes through the page-change listeners, then the router draws the page.
+  ctx.spaNavigate = (route) => go(p, route);
+  return p;
+}
+
+/** A top-level function's source, by brace matching (strings and comments skipped). '' when it is not there. */
+function fnSrc(file, name) {
+  const src = fs.readFileSync(path.join(ROOT, file), 'utf8');
+  const at = src.search(new RegExp('^function ' + name + '\\(', 'm'));
+  if (at < 0) return '';
+  let i = src.indexOf('{', src.indexOf(')', at)), depth = 0;
+  for (; i < src.length; i++) {
+    const c = src[i];
+    if (c === '/' && src[i + 1] === '/') { i = src.indexOf('\n', i); continue; }
+    if (c === '/' && src[i + 1] === '*') { i = src.indexOf('*/', i) + 1; continue; }
+    if (c === '"' || c === "'" || c === '`') { for (i++; src[i] !== c; i++) if (src[i] === '\\') i++; continue; }
+    if (c === '{') depth++;
+    if (c === '}' && --depth === 0) return src.slice(at, i + 1);
+  }
+  return '';
+}
+
+/** Change the page: every hashchange listener first (as the browser does), then the router, unless one took it over. */
+function go(p, route) {
+  p.ctx.location.hash = '#/' + route;
+  const before = p.hash.length;
+  let stopped = false;
+  const e = { stopImmediatePropagation() { stopped = true; } };
+  for (const f of p.listeners.hashchange || []) { f(e); if (stopped) break; }
+  if (!stopped) p.ctx.document.body.dataset.route = route;
+  // A listener that swapped the page for another: the browser fires again for that one.
+  if (p.hash.length > before) go(p, p.hash[p.hash.length - 1].replace(/^#\/?/, ''));
 }
 
 test('playing a note plays its program', () => {
@@ -145,6 +186,92 @@ test('opening Brain without a trip frames the canvas as before', () => {
   const p = page();
   p.run('initBrain()');
   eq(p.calls.centered, 1, 'centred');
+});
+
+/* ── The whole trip: Play, the attempt, then Continue on the result window ── */
+
+/** Where Continue on a finished attempt lands: it asks for the library, as it always has. */
+function finishAndContinue(p, attempt, home) {
+  go(p, attempt);
+  go(p, home);
+  return p.ctx.document.body.dataset.route;
+}
+
+test('Continue after a program played from a Brain note goes back to Visualize', () => {
+  const p = page();
+  p.run("brainRefRun('bn_rsvp')");
+  eq(finishAndContinue(p, 'practice', 'browse'), 'visualization', 'the page');
+  eq(p.hash, ['#/visualization'], 'the library entry was replaced');
+});
+
+test('Continue after a program played from its card on the Visualize map goes back to Visualize', () => {
+  const p = page();
+  p.run("viz.activeModule = 'library'; viz.popupTargetNode = { type: 'challenge', dataId: 'starter-fb-rsvp' };");
+  p.run('vizPopupPlay()');
+  eq(p.calls.played, ['starter-fb-rsvp'], 'played');
+  eq(finishAndContinue(p, 'practice', 'browse'), 'visualization', 'the page');
+});
+
+test('Continue after Practice on a Visualize tree row goes back to Visualize', () => {
+  const p = page();
+  p.run("viz.activeModule = 'library';");
+  p.run("vizPracticeProgram('starter-fb-rsvp')");
+  eq(p.calls.played, ['starter-fb-rsvp'], 'played');
+  eq(finishAndContinue(p, 'practice', 'browse'), 'visualization', 'the page');
+});
+
+test('a notebook opened from its card on the map goes back to Visualize when it ends', () => {
+  const p = page();
+  p.run("viz.activeModule = 'library'; viz.popupTargetNode = { type: 'notebook', dataId: 'nb1' };");
+  p.run('vizPopupPlay()');
+  eq(p.ctx.document.body.dataset.route, 'notes-practice', 'opened');
+  eq(finishAndContinue(p, 'notes-practice', 'study'), 'visualization', 'the page');
+});
+
+test('a practice set opened from a Visualize tree row goes back to Visualize when it ends', () => {
+  const p = page();
+  p.run("viz.activeModule = 'library';");
+  p.run("vizOpenSet('set1')");
+  eq(p.calls.played, ['set1'], 'opened');
+  eq(finishAndContinue(p, 'practice-set', 'browse'), 'visualization', 'the page');
+});
+
+test('a program started in the library still goes back to the library', () => {
+  const p = page({ route: 'browse' });
+  eq(finishAndContinue(p, 'practice', 'browse'), 'browse', 'the page');
+});
+
+test('coming back to the Visualize map keeps the zoom and place you left at', () => {
+  const p = page();
+  p.run("viz.activeModule = 'library'; viz.pan = { x: -300, y: -120 }; viz.zoom = 0.8;");
+  p.run("viz.popupTargetNode = { type: 'challenge', dataId: 'starter-fb-rsvp' }; vizPopupPlay();");
+  p.run('viz.pan = { x: 0, y: 0 }; viz.zoom = 1;');   // what the trip away resets
+  p.run('_vizArriveFrame(vizReturnViewTake())');
+  eq(p.run('viz.pan'), { x: -300, y: -120 }, 'pan');
+  eq(p.run('viz.zoom'), 0.8, 'zoom');
+  eq(p.calls.vizCentered || 0, 0, 'not re-centred');
+  eq(p.run('vizReturnViewTake()'), null, 'used once');
+});
+
+test('an attempt left for somewhere else forgets the view, so Visualize opened later frames as before', () => {
+  const p = page();
+  p.run("viz.activeModule = 'library'; viz.pan = { x: -300, y: -120 }; viz.zoom = 0.8;");
+  p.run("viz.popupTargetNode = { type: 'challenge', dataId: 'starter-fb-rsvp' }; vizPopupPlay();");
+  eq(p.store.has('ssp.vizReturnView'), true, 'the view was kept on Play');
+  eq(finishAndContinue(p, 'practice', 'home'), 'home', 'the page');
+  eq(p.run('vizReturnViewTake()'), null, 'map view');
+  const q = page();
+  q.run("brainRefRun('bn_rsvp')");
+  finishAndContinue(q, 'practice', 'home');
+  q.run('initBrain()');
+  eq(q.calls.centered, 1, 'Brain framed');
+});
+
+test('arriving on the map with no trip frames the whole map as before', () => {
+  const p = page();
+  p.run("viz.activeModule = 'library';");
+  p.run('_vizArriveFrame(vizReturnViewTake())');
+  eq(p.calls.vizCentered, 1, 'centred');
 });
 
 /* ── The attempt's side: practice-panel.js tells Brain when a check passes in full ── */
