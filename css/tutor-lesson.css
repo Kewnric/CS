@@ -96,3 +96,18 @@
 .tg-note code { font-family: 'Consolas', 'Courier New', monospace; color: #6ee7b7; background: none; }
 @keyframes tg-blink { 50% { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .tg-caret { animation: none; } }
+
+/* ── The tour (js/tutor-tour.js) ───────────────────────────────
+   Four dim panels around the control being shown, so the control itself
+   stays clickable, and a ring on it. Under the tutor's box, which sits on
+   the page while touring (.td-host.td-fixed, z 9000). The ring's glow pulses
+   by opacity only. */
+.tt-dim { position: fixed; z-index: 8990; background: rgba(2, 6, 14, 0.62); pointer-events: auto; }
+.tt-ring { position: fixed; z-index: 8991; pointer-events: none; border-radius: 8px; box-shadow: 0 0 0 2px #22d3ee; }
+.tt-ring::after {
+  content: ''; position: absolute; inset: -4px; border-radius: inherit;
+  box-shadow: 0 0 22px 6px rgba(34, 211, 238, 0.45);
+  animation: tt-pulse 1.6s ease-in-out infinite;
+}
+@keyframes tt-pulse { 50% { opacity: 0.35; } }
+@media (prefers-reduced-motion: reduce) { .tt-ring::after { animation: none; } }

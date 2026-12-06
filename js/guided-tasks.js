@@ -508,11 +508,15 @@ function gtOnOpen() {
   if (typeof tdSettings === 'function' && !tdSettings().intro) return;
   if (p.done >= tasks.length) return;
   const cur = tasks[p.current];
+  // The tour is offered once, here; the Tutor page has it after that.
+  const tour = typeof ttStart === 'function' && typeof tdSettings === 'function' && !tdSettings().toured;
+  if (tour && typeof tdSetSetting === 'function') tdSetSetting('toured', true);
   _gtSay({ mood: 'info', html: (set.intro ? _gtHtml(set.intro) + '<br>' : tasks.length + ' tasks. ')
       + (p.done ? 'You\'re on task ' + (p.current + 1) + '. ' : '')
       + '<b>Task ' + (p.current + 1) + ' · ' + _gtEsc(cur.title) + '.</b> ' + _gtHtml(cur.instruction),
     choices: [{ label: 'Let\'s go', run: () => { if (typeof tdClose === 'function') tdClose(); } },
-              { label: 'Show me where', run: () => gtShowMe(cur.id) }, { label: 'Why?', run: () => _gtWhy(cur) }].concat(_gtTeach(cur)) });
+              { label: 'Show me where', run: () => gtShowMe(cur.id) }, { label: 'Why?', run: () => _gtWhy(cur) }].concat(_gtTeach(cur))
+      .concat(tour ? [{ label: 'Take the tour', run: ttStart }] : []) });
 }
 
 /* ── The Tasks tab ────────────────────────────────────────── */

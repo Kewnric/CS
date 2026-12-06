@@ -70,7 +70,9 @@ function _tdPlain(html) {
 function _tdMount() {
   const ta = document.getElementById('editor-textarea');
   const host = document.createElement('div');
-  if (ta && ta.parentElement) { ta.parentElement.appendChild(host); return host; }
+  // On a tour the box sits on the page, above the dimming (js/tutor-tour.js).
+  const touring = typeof ttActive === 'function' && ttActive();
+  if (!touring && ta && ta.parentElement) { ta.parentElement.appendChild(host); return host; }
   host.classList.add('td-fixed');
   document.body.appendChild(host);
   return host;
@@ -114,6 +116,8 @@ function _tdFinish() {
  * @param o { mood:'info'|'pass'|'fail'|'clear', html, choices:[{label, run}], avoid: DOMRect|null, name? }
  */
 function tdSay(o) {
+  // On a tour, words that are not the tour's hold it and offer to continue it.
+  if (typeof ttDecorate === 'function') o = ttDecorate(o) || o;
   tdClose();
   const s = tdSettings();
   const host = _tdMount();
@@ -134,11 +138,13 @@ function tdSay(o) {
     const pane = host.parentElement.getBoundingClientRect();
     const mid = (o.avoid.top + o.avoid.bottom) / 2;
     if (mid > pane.top + pane.height / 2) host.classList.add('td-top');
+  } else if (o.avoid && host.classList.contains('td-fixed') && typeof innerHeight === 'number' && o.avoid.bottom > innerHeight - 260) {
+    host.classList.add('td-top');   // on the page: off the bottom when what it shows is down there
   }
 
   const html = String(o.html || '');
   const plain = _tdPlain(html);
-  _tdBox = { host, dlg, html, plain, n: -8, L: plain.length, acc: 0, choices: o.choices || [], busy: false, timer: null };
+  _tdBox = { host, dlg, html, plain, n: -8, L: plain.length, acc: 0, choices: o.choices || [], busy: false, timer: null, tour: !!o.tour };
   _tdPaint();
   if (typeof tvSpeak === 'function') tvSpeak(plain);
 
@@ -195,7 +201,8 @@ function tdIsOpen() { return !!_tdBox; }
 if (typeof document !== 'undefined' && document.addEventListener) {
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && _tdBox) tdClose(); });
   document.addEventListener('mousedown', (e) => {
-    if (_tdBox && e.target && e.target.id === 'editor-textarea') tdClose();
+    // A tour's stop stays up: Ctrl+Space asks for a click into the code.
+    if (_tdBox && !_tdBox.tour && e.target && e.target.id === 'editor-textarea') tdClose();
   });
 }
 
@@ -235,5 +242,8 @@ function tdFeelRows() {
     + onOff('autoCheck', 'Auto-check tasks', 'a pause in your typing checks the current task', 'only when you check')
     + onOff('predict', 'Predict first', 'Show me asks what a line will do before showing it', 'Show me shows it straight away')
     + onOff('scan', 'Scan animation', 'a sweep over the lines being checked', 'no sweep')
-    + (typeof tvFeelRows === 'function' ? tvFeelRows(s, onOff) : '');
+    + (typeof tvFeelRows === 'function' ? tvFeelRows(s, onOff) : '')
+    + (typeof ttStart === 'function' ? '<div class="feel-sub">Tour</div>'
+      + _feelOpt({ name: 'Take the tour', hint: 'a walk through a level\'s buttons, one real click at a time',
+        title: 'Start the tour (on a level)', onclick: 'ttStart()' }) : '');
 }

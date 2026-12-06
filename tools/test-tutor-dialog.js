@@ -113,5 +113,32 @@ test('a miss has a red accent in Link Interface and Reactor Glass', () => {
   });
 });
 
+test('the Tutor page has Take the tour when the tour is loaded', () => {
+  sb._feelOpt = (o) => '<row onclick="' + o.onclick + '">' + o.name + '</row>';
+  try {
+    if (run('tdFeelRows()').indexOf('Take the tour') !== -1) throw new Error('offered with no tour loaded');
+    sb.ttStart = () => {};
+    const rows = run('tdFeelRows()');
+    if (rows.indexOf('Take the tour') === -1 || rows.indexOf('ttStart()') === -1) throw new Error('no Take the tour row');
+  } finally { delete sb._feelOpt; delete sb.ttStart; }
+});
+
+test('while touring the box sits on the page', () => {
+  const kids = [];
+  const mk = () => ({ classList: { _s: new Set(), add(c) { this._s.add(c); }, contains(c) { return this._s.has(c); } }, parentElement: null });
+  const editorBox = { appendChild(c) { c.parentElement = editorBox; kids.push(['editor', c]); return c; } };
+  const page = { appendChild(c) { c.parentElement = page; kids.push(['page', c]); return c; } };
+  const doc = sb.document;
+  sb.document = Object.assign({}, doc, { getElementById: (id) => (id === 'editor-textarea' ? { parentElement: editorBox } : null), createElement: mk, body: page });
+  try {
+    run('_tdMount()');
+    eq(kids[kids.length - 1][0], 'editor', 'normally in the editor');
+    sb.ttActive = () => true;
+    const host = run('_tdMount()');
+    eq(kids[kids.length - 1][0], 'page', 'touring: on the page');
+    eq(host.classList.contains('td-fixed'), true, 'fixed');
+  } finally { sb.document = doc; delete sb.ttActive; }
+});
+
 console.log(failed ? failed + ' failed, ' + passed + ' passed' : 'all passed (' + passed + ')');
 process.exit(failed ? 1 : 0);

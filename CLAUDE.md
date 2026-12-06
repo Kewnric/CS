@@ -474,6 +474,24 @@ forward only, silent on a miss or a break, never runs the program, saves nothing
 Tests: `node tools/test-tasks.js`,
 `node tools/test-guided-tasks-ui.js`, `node tools/test-admin-tasks.js`.
 
+**Super tutorial** (Teach me on the current task, a miss and the greeting; nothing here changes what passes a
+task). `js/tutor-voice.js`: the browser's own speechSynthesis reads the tutor's box and a task (`voice`,
+`voiceName`, `voiceRate` in `ssp.tutor`; `tvSpeakable` turns code into words). `js/tutor-lesson.js`: **Show me
+what it does** runs the REFERENCE in the stack window's interpreter to just before and just after the task's
+lines (`tlBeforeAfter`; a line only Test 2's input reaches uses it) and draws both with the stack window's own
+boxes (`skViewHtml(view, idp)` -- the prefix keeps two pictures' arrow ids apart); `tlChanges` says what changed,
+diffed address by address, because the interpreter only flags the last statement's writes. **Predict first**
+(`predict`) hides After and asks, the classic slip always one of the wrong answers. **What if I get it wrong?**
+writes a `mistake` check's fragment into the task's lines (`tlWrongLine`: the piece most alike, its placement
+rules are in its comment; on the pack 454 of 511 slips get a line, the rest show alone) and runs it: it doesn't
+build / where it stopped / what it prints instead. **Replay** (LEVEL CLEARED) steps through the learner's OWN
+files. `js/tutor-ghost.js`: **Watch me** types the right line as a picture in `#editor-pre`, never text in the
+file. `js/tutor-tour.js`: the **tour**, four dim panels and a ring per stop, moved on by the real click (or
+Ctrl+Space); while touring `_tdMount` puts the tutor's box on the page and `tdSay` passes through `ttDecorate`
+(other words hold the tour and offer to continue it). Offered once by the greeting (`toured`), always on the
+Tutor page. Tests: `node tools/test-tutor-lesson.js`, `test-tutor-ghost.js`, `test-tutor-voice.js`,
+`test-tutor-tour.js`, `test-tutor-dialog.js`.
+
 The pack is 64 folders / 352 programs plus 12 practice sets. Every program has a reference solution in
 `coding-starter-solutions.js` (or `-advanced-solutions.js`) that has been
 **compiled and run against its own tests** by `tools/verify-pack.js`, which also
