@@ -15,8 +15,9 @@
    ============================================================ */
 
 const TD_KEY = 'ssp.tutor';
+// The voice itself (which, pitch, speed) is Read aloud's (ssp.speech): see js/tutor-voice.js.
 const TD_DEFAULTS = { theme: 'system', style: 1, avatar: true, speed: 26, intro: true, runChecks: true, scan: true, autoCheck: false,
-  voice: false, voiceName: '', voiceRate: 1, predict: true, toured: false };
+  voice: false, predict: true, toured: false };
 const TD_SPEEDS = [{ v: 44, name: 'Slow' }, { v: 26, name: 'Normal' }, { v: 14, name: 'Fast' }];
 const TD_SPEAKER = { system: 'SYSTEM', link: 'Mira', reactor: 'Vera' };
 
@@ -31,8 +32,6 @@ function tdSettings() {
   if (Number.isInteger(raw.style) && raw.style >= 1 && raw.style <= 5) s.style = raw.style;
   if (TD_SPEEDS.some(x => x.v === raw.speed)) s.speed = raw.speed;
   ['avatar', 'intro', 'runChecks', 'scan', 'autoCheck', 'voice', 'predict', 'toured'].forEach(k => { if (typeof raw[k] === 'boolean') s[k] = raw[k]; });
-  if (typeof raw.voiceName === 'string' && raw.voiceName.length < 200) s.voiceName = raw.voiceName;
-  if ([0.85, 1, 1.2].indexOf(raw.voiceRate) !== -1) s.voiceRate = raw.voiceRate;
   return s;
 }
 
@@ -78,20 +77,88 @@ function _tdMount() {
   return host;
 }
 
+/* ── Reading along ──────────────────────────────────────────
+   With the voice on, the line is read the way the description is
+   (speech.js's read-along): the word being said lights, words already said
+   step back dimmer. The voice starts with the typing, so it reads a copy of
+   the line (_tdBox.along, the rich HTML marked up word by word) that goes into
+   the box when the typing ends. Until then the typed text shows the same two
+   states as .td-said / .td-now, found through each word's place in the line. */
+
+/* raw (a textContent) index -> index in _tdPlain's collapsed, trimmed text. */
+function _tdPlainMap(raw) {
+  const map = new Array(raw.length + 1);
+  let p = 0, started = false, ws = false;
+  for (let i = 0; i < raw.length; i++) {
+    map[i] = p;
+    if (!/\s/.test(raw[i])) { p++; started = true; ws = false; }
+    else if (started && !ws) { p++; ws = true; }
+  }
+  map[raw.length] = p;
+  return map;
+}
+
+/* The word being said, as [start, end) in the typed text; null when not reading. */
+function _tdSaying() {
+  const b = _tdBox;
+  if (!b || !b.along || typeof speechReadAlongNow !== 'function') return null;
+  const now = speechReadAlongNow(b.along);
+  const w = now && now.at >= 0 ? now.words[now.at] : null;
+  if (!w || typeof w.raw !== 'number') return null;
+  if (!b.plainAt) b.plainAt = _tdPlainMap(b.along.textContent || '');
+  const end = Math.min(w.raw + w.rawLen, b.plainAt.length - 1);
+  return [b.plainAt[w.raw], b.plainAt[end]];
+}
+
+/** Read the box's line aloud, along. force: even with the voice off. */
+function tdSpeakBox(force) {
+  const b = _tdBox;
+  if (!b || typeof tvSpeakAlong !== 'function') return false;
+  if (!force && !tdSettings().voice) return false;
+  if (typeof tvAvailable === 'function' && !tvAvailable()) return false;
+  const root = document.createElement('span');
+  root.className = 'td-along';
+  root.innerHTML = b.html;
+  b.along = root;
+  b.plainAt = null;
+  const tw = b.n >= b.L ? b.dlg.querySelector('.tw') : null;
+  if (tw) { tw.textContent = ''; tw.appendChild(root); }   // already typed: the copy takes the line's place now
+  if (tvSpeakAlong(root, force)) return true;
+  b.along = null;                 // nothing was said: the line stays as written
+  if (tw) tw.innerHTML = b.html;
+  return false;
+}
+
 function _tdPaint() {
   if (!_tdBox) return;
   const n = Math.max(0, _tdBox.n);
   const tw = _tdBox.dlg.querySelector('.tw'), gh = _tdBox.dlg.querySelector('.gh');
-  if (tw) tw.textContent = _tdBox.plain.slice(0, n);
   if (gh) gh.textContent = _tdBox.plain.slice(n);
+  if (!tw) return;
+  const r = _tdSaying();
+  if (!r) { tw.textContent = _tdBox.plain.slice(0, n); return; }
+  const a = Math.min(n, r[0]), z = Math.min(n, r[1]);
+  tw.textContent = '';
+  [['td-said', 0, a], ['td-now', a, z]].forEach(([cls, from, to]) => {
+    if (to <= from) return;
+    const sp = document.createElement('span');
+    sp.className = cls;
+    sp.textContent = _tdBox.plain.slice(from, to);
+    tw.appendChild(sp);
+  });
+  if (n > z) tw.appendChild(document.createTextNode(_tdBox.plain.slice(z, n)));
 }
 
 function _tdFinish() {
   if (!_tdBox) return;
   _tdBox.n = _tdBox.L;
   const tw = _tdBox.dlg.querySelector('.tw'), gh = _tdBox.dlg.querySelector('.gh');
-  // The rich version (code, marked tokens) goes in once the typing is done.
-  if (tw) tw.innerHTML = _tdBox.html;
+  // The rich version (code, marked tokens) goes in once the typing is done --
+  // the read-along copy when the voice is reading it, so it keeps its place.
+  if (tw) {
+    if (_tdBox.along) { tw.textContent = ''; tw.appendChild(_tdBox.along); }
+    else tw.innerHTML = _tdBox.html;
+  }
   if (gh) gh.textContent = '';
   _tdBox.dlg.classList.remove('typing');
   _tdBox.dlg.classList.add('done');
@@ -144,9 +211,10 @@ function tdSay(o) {
 
   const html = String(o.html || '');
   const plain = _tdPlain(html);
-  _tdBox = { host, dlg, html, plain, n: -8, L: plain.length, acc: 0, choices: o.choices || [], busy: false, timer: null, tour: !!o.tour };
+  _tdBox = { host, dlg, html, plain, n: -8, L: plain.length, acc: 0, choices: o.choices || [], busy: false, timer: null, tour: !!o.tour,
+    along: null, plainAt: null };
   _tdPaint();
-  if (typeof tvSpeak === 'function') tvSpeak(plain);
+  tdSpeakBox();
 
   host.addEventListener('click', (e) => {
     if (!_tdBox || _tdBox.host !== host) return;

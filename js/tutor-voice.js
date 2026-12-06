@@ -6,16 +6,23 @@
    is a task when the tutor reads it out. The Tasks tab's "Read it" button
    reads the current task whether the voice is on or not: it was asked for.
 
-   It is the browser's own speech (speechSynthesis): free, offline on most
-   systems, nothing sent anywhere. Code is read as words -- "temp arrow data",
-   "p not equal to null" -- and the punctuation a voice would spell out
-   (; { }) is left out. A new line cancels the one before it; closing the box
-   stops it. Settings ride in ssp.tutor: voice, voiceName ('' = the
-   browser's default), voiceRate (0.85, 1 or 1.2).
+   It speaks through the description's reader (js/speech.js), so it is the
+   same voice, pitch, speed and volume as Read aloud (ssp.speech; nobody
+   choosing means the same default, Rosa where installed), and the box reads
+   along the same way: the word being said lights, words already said step
+   back dimmer, and the line is put back as written when the voice ends.
+   The tutor keeps only the switch (`voice` in ssp.tutor); the Tutor page's
+   "Reading voice" row opens Read aloud's own panel.
+
+   Code is read as words -- "temp arrow data", "p not equal to null": <code>
+   by speech.js's code reader, code written in a sentence by tvSpeakable. A
+   new line cancels the one before it; closing the box stops it, but never a
+   reading that is not the tutor's (the description's).
    Tests: node tools/test-tutor-voice.js
    ============================================================ */
 
-const TV_RATES = [{ v: 0.85, name: 'Slow' }, { v: 1, name: 'Normal' }, { v: 1.2, name: 'Fast' }];
+let _tvOwn = 0;               // the tutor's utterance while it is speaking (a number), else 0
+let _tvSeq = 0;
 
 function tvAvailable() {
   return typeof speechSynthesis !== 'undefined' && !!speechSynthesis && typeof speechSynthesis.speak === 'function'
@@ -44,40 +51,42 @@ function tvSpeakable(text) {
   return s.replace(/\s+/g, ' ').trim();
 }
 
-/** The browser's voices, English ones first: [{ name, lang }]. */
-function tvVoices() {
-  if (!tvAvailable()) return [];
-  let list = [];
-  try { list = speechSynthesis.getVoices() || []; } catch (e) { list = []; }
-  const en = (v) => /^en\b|^en-/i.test(v.lang || '') ? 0 : 1;
-  return list.map(v => ({ name: String(v.name || ''), lang: String(v.lang || '') }))
-    .sort((a, b) => en(a) - en(b) || a.name.localeCompare(b.name));
+function _tvOn(force) {
+  if (!tvAvailable()) return false;
+  const s = typeof tdSettings === 'function' ? tdSettings() : { voice: false };
+  return !!(force || s.voice);
 }
 
-function _tvVoiceNamed(name) {
-  if (!name || !tvAvailable()) return null;
-  try { return (speechSynthesis.getVoices() || []).find(v => v.name === name) || null; } catch (e) { return null; }
+/* Each utterance the tutor starts is numbered; its end clears the mark only
+   if it is still the tutor's latest. */
+function _tvStart(go) {
+  const me = ++_tvSeq;
+  let ok = false;
+  try { ok = !!go(() => { if (_tvOwn === me) _tvOwn = 0; }); } catch (e) { ok = false; }   // a browser that refuses: stay quiet
+  if (ok) _tvOwn = me;
+  return ok;
 }
 
 /** Say it. force: read even with the voice off (the user pressed Read it). */
 function tvSpeak(text, force) {
-  if (!tvAvailable()) return;
-  const s = typeof tdSettings === 'function' ? tdSettings() : { voice: false, voiceRate: 1, voiceName: '' };
-  if (!force && !s.voice) return;
+  if (!_tvOn(force) || typeof speak !== 'function') return false;
   const words = tvSpeakable(text);
-  if (!words) return;
-  try {
-    speechSynthesis.cancel();
-    const u = new SpeechSynthesisUtterance(words);
-    u.rate = s.voiceRate || 1;
-    const v = _tvVoiceNamed(s.voiceName);
-    if (v) { u.voice = v; if (v.lang) u.lang = v.lang; }
-    speechSynthesis.speak(u);
-  } catch (e) { /* a browser that refuses: stay quiet */ }
+  if (!words) return false;
+  return _tvStart(end => speak(words, { onend: end }));
 }
 
+/** Say the tutor's line from its element, lighting each word as it is said
+    (speech.js's read-along). root may still be off screen. */
+function tvSpeakAlong(root, force) {
+  if (!root || !_tvOn(force) || typeof speakElementAlong !== 'function') return false;
+  return _tvStart(end => speakElementAlong(root, { say: tvSpeakable, onend: end }));
+}
+
+/** Stop the tutor. Only the tutor: a description being read keeps going. */
 function tvStop() {
-  if (!tvAvailable()) return;
+  if (!_tvOwn) return;
+  _tvOwn = 0;
+  if (typeof speechStop === 'function') { speechStop(); return; }
   try { speechSynthesis.cancel(); } catch (e) { /* nothing playing */ }
 }
 
@@ -85,18 +94,7 @@ function tvStop() {
 function tvSetVoice(on) {
   if (typeof tdSetSetting === 'function') tdSetSetting('voice', !!on);
   if (!on) { tvStop(); return; }
-  if (typeof _tdBox !== 'undefined' && _tdBox && _tdBox.plain) tvSpeak(_tdBox.plain);
-}
-
-function tvPickVoice(i) {
-  const v = tvVoices()[i];
-  if (typeof tdSetSetting === 'function') tdSetSetting('voiceName', v ? v.name : '');
-  tvSpeak('This is my voice.', true);
-}
-
-function tvPickRate(r) {
-  if (typeof tdSetSetting === 'function') tdSetSetting('voiceRate', r);
-  tvSpeak('This is how fast I talk.', true);
+  if (typeof tdSpeakBox === 'function') tdSpeakBox();
 }
 
 /** The Tasks tab's Read it: the task's number, title and instruction. */
@@ -110,15 +108,20 @@ function tvReadTask(id) {
   tvSpeak('Task ' + (i + 1) + '. ' + plain(t.title) + '. ' + plain(t.instruction), true);
 }
 
+/** The voice Read aloud uses now, shortened for a row: "Rosa Online (Natural)". */
+function _tvVoiceLabel() {
+  const v = typeof speechActiveVoice === 'function' ? speechActiveVoice() : null;
+  if (!v || !v.name) return 'the browser\'s voice';
+  return String(v.name).replace(/^Microsoft\s+/i, '').replace(/\s+-\s+.*$/, '');
+}
+
 /** The Feel panel's Voice rows (inside the Tutor page). */
 function tvFeelRows(s, onOff) {
   if (typeof _feelOpt !== 'function') return '';
   if (!tvAvailable()) return '<div class="feel-sub">Voice</div>' + _feelOpt({ name: 'Voice', hint: 'this browser has no speech', on: false, title: 'Not available here', onclick: '' });
   let h = '<div class="feel-sub">Voice</div>' + onOff('voice', 'Voice', 'reads the tutor and the tasks aloud', 'silent');
-  if (!s.voice) return h;
-  const voices = tvVoices().slice(0, 8);
-  h += _feelOpt({ name: 'Default voice', on: !s.voiceName, title: 'The browser\'s own voice', onclick: 'tvPickVoice(-1)' });
-  h += voices.map((v, i) => _feelOpt({ name: v.name, hint: v.lang, on: s.voiceName === v.name, title: 'Use ' + v.name, onclick: 'tvPickVoice(' + i + ')' })).join('');
-  h += TV_RATES.map(r => _feelOpt({ name: r.name, on: s.voiceRate === r.v, title: r.name + ' speech', onclick: 'tvPickRate(' + r.v + ')' })).join('');
+  if (!s.voice || typeof openSpeechPanel !== 'function') return h;
+  h += _feelOpt({ name: 'Reading voice', hint: _tvVoiceLabel() + ', as Read aloud',
+    title: 'The voice, pitch and speed the description reads with (opens Read Aloud)', onclick: 'openSpeechPanel()' });
   return h;
 }

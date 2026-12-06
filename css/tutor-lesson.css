@@ -16,6 +16,20 @@
 .td-host .td-voice.is-on { color: #34d399; border-color: rgba(52, 211, 153, 0.6); }
 .td-host .td-voice:focus-visible { outline: 2px solid var(--color-primary, #6366f1); outline-offset: 2px; }
 
+/* ── Reading along, as the description does (speech.js, css/components.css
+   .rp-*): the word being said lights in the box's accent and grows letter by
+   letter; words already said step back to a faint copy of the box's own text
+   colour, so it reads as the same text at low opacity on every theme. While
+   the line is still typing it is plain text, and .td-now / .td-said carry the
+   same two states. The .rp-reading copy inherits these instead of the page's
+   colours, which are made for the page, not for the box. */
+.td-host .tw { --rp-hot: #7fdcff; --rp-said: color-mix(in srgb, currentColor 38%, transparent); }
+.td-host.th-link .tw { --rp-hot: #1f6fd1; }
+.td-host.th-reactor .tw { --rp-hot: #4de0c8; }
+.td-host .tw .rp-reading { --rp-hot: inherit; --rp-said: inherit; }
+.td-host .tw .td-now { color: var(--rp-hot, #7fdcff); }
+.td-host .tw .td-said { color: var(--rp-said, rgba(232, 243, 255, 0.4)); transition: color 0.25s ease; }
+
 /* ── The lesson card (js/tutor-lesson.js) ──────────────────────
    Over the code, at the top of the editor's box (the tutor's box sits at
    the foot). The memory pictures are the stack window's own boxes, so the

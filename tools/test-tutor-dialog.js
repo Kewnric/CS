@@ -52,7 +52,7 @@ test('an avatar per theme', () => {
 
 test('settings default', () => {
   eq(run('tdSettings()'), { theme: 'system', style: 1, avatar: true, speed: 26, intro: true, runChecks: true, scan: true, autoCheck: false,
-    voice: false, voiceName: '', voiceRate: 1, predict: true, toured: false });
+    voice: false, predict: true, toured: false });
 });
 
 test('autoCheck is kept, and a bad value falls back', () => {

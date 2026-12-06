@@ -479,8 +479,12 @@ Tests: `node tools/test-tasks.js`,
 `node tools/test-guided-tasks-ui.js`, `node tools/test-admin-tasks.js`.
 
 **Super tutorial** (Teach me on the current task, a miss and the greeting; nothing here changes what passes a
-task). `js/tutor-voice.js`: the browser's own speechSynthesis reads the tutor's box and a task (`voice`,
-`voiceName`, `voiceRate` in `ssp.tutor`; `tvSpeakable` turns code into words). `js/tutor-lesson.js`: **Show me
+task). `js/tutor-voice.js`: the tutor's box and a task are read through the description's reader (`speak` /
+`speakElementAlong` in js/speech.js), so the voice, pitch and speed are Read aloud's (`ssp.speech`); `ssp.tutor`
+keeps only the `voice` switch. The box reads along like the description: it reads a copy of its line
+(`_tdBox.along`) while the line types, the typed text shows `.td-said` / `.td-now` from each word's `raw` place,
+and the copy goes in when the typing ends. `tvStop` stops only the tutor's own speech. Test DOM: `tools/mini-dom.js`.
+`tvSpeakable` turns code in a sentence into words. `js/tutor-lesson.js`: **Show me
 what it does** runs the REFERENCE in the stack window's interpreter to just before and just after the task's
 lines (`tlBeforeAfter`; a line only Test 2's input reaches uses it) and draws both with the stack window's own
 boxes (`skViewHtml(view, idp)` -- the prefix keeps two pictures' arrow ids apart); `tlChanges` says what changed,

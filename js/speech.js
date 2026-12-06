@@ -506,7 +506,7 @@ function openSpeechPanel() {
       <h2 class="modal-title" style="display:flex;align-items:center;gap:0.5rem;">
         <i data-lucide="mic-vocal"></i> Read Aloud
       </h2>
-      <p class="modal-desc">Used by the walkthroughs, the coding attempt's description and the language library.</p>
+      <p class="modal-desc">Used by the walkthroughs, the coding attempt's description, the tutor and the language library.</p>
       <div id="speech-panel-body" class="speech-body">
         <div class="speech-loading">Looking for voices…</div>
       </div>
@@ -613,6 +613,7 @@ let _readAlongHost = null;
 let _readAlongHTML = '';
 let _readAlongWords = [];
 let _readAlongAt = -1;
+let _readAlongSeq = 0;        // which reading is on, so a late end cannot stop the next
 
 /** Undo the markup and put the element back exactly as it was. */
 function speechReadAlongStop() {
@@ -642,9 +643,19 @@ function _rpSkip(node) {
 /**
  * Wrap every word in `host` and return the exact string those words spell.
  * Each entry records where its word starts in that string, so a charIndex can
- * be resolved back to the span that produced it.
+ * be resolved back to the span that produced it -- and (raw, rawLen) where it
+ * sits in host's textContent, for a caller that shows the same text another way
+ * (the tutor's box types it out before the marked-up copy goes in).
+ *
+ * say(word), optional, is what to speak for a prose word (the tutor reads
+ * "temp->next" as "temp arrow next"); the word on screen is unchanged.
+ *
+ * ONE SPACE AT A TIME. speak() collapses runs of whitespace and trims, so a
+ * doubled or leading space here would put every later charIndex one short of
+ * its word. And a gap between two elements (<b>a</b> <i>b</i>) is a space in
+ * the reading too, not "ab".
  */
-function _rpMarkUp(host) {
+function _rpMarkUp(host, say) {
   const walker = document.createTreeWalker(host, NodeFilter.SHOW_TEXT, null);
   const texts = [];
   let n;
@@ -653,6 +664,8 @@ function _rpMarkUp(host) {
   const words = [];
   let spoken = '';
   let lastBlock = null;
+  let rawPos = 0;
+  const gap = () => { if (spoken && !/\s$/.test(spoken)) spoken += ' '; };
 
   /* Letters cost a span each, and past a certain length that stops being worth
      it: measured at 1200 words the split produced 8,490 spans and took 14ms,
@@ -671,12 +684,15 @@ function _rpMarkUp(host) {
 
   texts.forEach((node) => {
     const raw = node.nodeValue;
-    if (!raw || !raw.trim()) return;
+    const nodeAt = rawPos;
+    rawPos += (raw || '').length;
+    if (!raw) return;
+    if (!raw.trim()) { gap(); return; }
 
     /* A sentence break where the layout has one: crossing into a new block
        should sound like a full stop, the way the eye reads it as a new line. */
     const block = node.parentElement && node.parentElement.closest('p,li,div,h1,h2,h3,h4,h5,h6,pre,td');
-    if (lastBlock && block !== lastBlock && !/[.!?]\s*$/.test(spoken)) spoken += '. ';
+    if (lastBlock && block !== lastBlock && !/[.!?]\s*$/.test(spoken)) spoken = spoken.replace(/\s+$/, '') + '. ';
     lastBlock = block;
 
     const codeEl = node.parentElement && node.parentElement.closest('code, kbd, samp');
@@ -685,19 +701,27 @@ function _rpMarkUp(host) {
       codeTaken.add(codeEl);
       const said = speechSayCode(codeEl.textContent);
       if (!said) return;
-      if (spoken && !/\s$/.test(spoken)) spoken += ' ';
+      gap();
       codeEl.classList.add('rp-w', 'rp-w-plain');
-      words.push({ el: codeEl, at: spoken.length, len: said.length });
+      words.push({ el: codeEl, at: spoken.length, len: said.length, raw: nodeAt, rawLen: codeEl.textContent.length });
       spoken += said + ' ';
       return;
     }
 
-    if (_rpSkip(node)) { spoken += raw.replace(/\s+/g, ' '); return; }
+    if (_rpSkip(node)) {
+      let t = raw.replace(/\s+/g, ' ');
+      if (!spoken || /\s$/.test(spoken)) t = t.replace(/^ /, '');
+      spoken += t;
+      return;
+    }
 
     const frag = document.createDocumentFragment();
+    let off = 0;
     raw.split(/(\s+)/).forEach((tok) => {
+      const tokAt = nodeAt + off;
+      off += tok.length;
       if (!tok) return;
-      if (!tok.trim()) { frag.appendChild(document.createTextNode(tok)); spoken += ' '; return; }
+      if (!tok.trim()) { frag.appendChild(document.createTextNode(tok)); gap(); return; }
       const w = document.createElement('span');
       w.className = 'rp-w';
       // Letters get their own spans so the sweep has something to move across.
@@ -713,8 +737,9 @@ function _rpMarkUp(host) {
         w.classList.add('rp-w-plain');
         w.textContent = tok;
       }
-      words.push({ el: w, at: spoken.length, len: tok.length });
-      spoken += tok;
+      const said = typeof say === 'function' ? String(say(tok) || '').replace(/\s+/g, ' ').trim() : tok;
+      words.push({ el: w, at: spoken.length, len: said.length, raw: tokAt, rawLen: tok.length });
+      spoken += said;
       frag.appendChild(w);
     });
     node.parentNode.replaceChild(frag, node);
@@ -738,6 +763,12 @@ function _rpLight(idx, rate) {
   if (idx < 0 || idx === _readAlongAt) return;
   const prev = _readAlongWords[_readAlongAt];
   if (prev) { prev.el.classList.remove('is-now'); prev.el.classList.add('is-said'); }
+  /* Engines give no boundary for some words (a dash, a lone bracket). Passing
+     one still means it has been read, or it stays bright behind the voice. */
+  for (let k = Math.max(0, _readAlongAt + 1); k < idx; k++) {
+    const skipped = _readAlongWords[k];
+    if (skipped) { skipped.el.classList.remove('is-now'); skipped.el.classList.add('is-said'); }
+  }
   _readAlongAt = idx;
   const w = _readAlongWords[idx];
   if (!w) return;
@@ -749,11 +780,21 @@ function _rpLight(idx, rate) {
   w.el.classList.add('is-now');
 }
 
+/** Where the voice is in `host`, while it is the one being read along: the
+    word being said (`at`, -1 before the first) and every word's entry from
+    _rpMarkUp. null when the reading is over or is someone else's. */
+function speechReadAlongNow(host) {
+  if (!host || host !== _readAlongHost) return null;
+  return { at: _readAlongAt, words: _readAlongWords };
+}
+
 /**
  * Read an element's text aloud and light it up as the voice moves through it.
+ * The element need not be on screen yet: the tutor's box reads a copy of its
+ * line while the line types out, and puts the copy in when it is done.
  *
  * @param {Element} host
- * @param {{lang?: string, onend?: Function}} [opts]
+ * @param {{lang?: string, onend?: Function, say?: Function}} [opts]  say: see _rpMarkUp
  * @returns {boolean} false when there was nothing to read
  */
 function speakElementAlong(host, opts) {
@@ -762,7 +803,7 @@ function speakElementAlong(host, opts) {
   speechReadAlongStop();
 
   const originalHTML = host.innerHTML;
-  const built = _rpMarkUp(host);
+  const built = _rpMarkUp(host, opts.say);
   if (!built.text.trim() || !built.words.length) { host.innerHTML = originalHTML; return false; }
 
   _readAlongHost = host;
@@ -772,7 +813,14 @@ function speakElementAlong(host, opts) {
   host.classList.add('rp-reading');
 
   const prefs = speechPrefs();
-  const done = () => { speechReadAlongStop(); if (typeof opts.onend === 'function') opts.onend(); };
+  /* The engine reports a cancelled utterance's end late -- after the next
+     reading has started. That end belongs to this reading only: it must not
+     take down whichever one is on now. */
+  const mine = ++_readAlongSeq;
+  const done = () => {
+    if (mine === _readAlongSeq) speechReadAlongStop();
+    if (typeof opts.onend === 'function') opts.onend();
+  };
 
   const said = speak(built.text, {
     lang: opts.lang,
