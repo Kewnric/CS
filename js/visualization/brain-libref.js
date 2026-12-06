@@ -164,7 +164,7 @@ function brainRefRun(nodeId, mode) {
     const route = typeof went === 'string' ? went : went && went.route;
     if (route) _brainRefGo(route, () => _brainRefFlash(lib.flash(it.id, node.ref.sub)), !!(went && went.navigated));
   } else {
-    _brainReturnArm(lib);
+    _brainReturnArm(lib, node, it.id);
     lib.play(it.id, node.ref.sub);
   }
 }
@@ -179,14 +179,65 @@ function brainRefRun(nodeId, mode) {
    attempt for anywhere else, or going back to Brain by hand, ends the trip.
    A Play that never reached its attempt (the timer window cancelled) is
    forgotten the moment you go anywhere. The listener runs in the capture
-   phase, before the router's, so the library is never drawn on the way. */
+   phase, before the router's, so the library is never drawn on the way.
+
+   The trip also carries the note, its canvas and what it played, so finishing
+   that program checks the note (brainRefAttemptPassed); and Play keeps the
+   canvas's zoom and place apart from it (BRAIN_VIEW_KEY), so Brain opens
+   where you left it instead of framing the whole canvas again. */
 const BRAIN_RETURN_KEY = 'ssp.brainReturn';
+const BRAIN_VIEW_KEY = 'ssp.brainReturnView';
 const BRAIN_ATTEMPT_ROUTES = new Set(['practice', 'practice-set', 'solution', 'drills', 'notes-practice', 'notes-solution',
   'snippet-attempt', 'typing-attempt', 'lang-attempt', 'lang-quest', 'wing-recall']);
 
-function _brainReturnArm(lib) {
+function _brainReturnArm(lib, node, itemId) {
   if (!lib || !lib.homes) return;
-  try { sessionStorage.setItem(BRAIN_RETURN_KEY, JSON.stringify({ homes: lib.homes, entered: false })); } catch (e) { /* private mode */ }
+  const trip = { homes: lib.homes, entered: false };
+  if (node) Object.assign(trip, { lib: lib.key, itemId, nodeId: node.id, versionId: brain.activeVersionId || null });
+  try {
+    sessionStorage.setItem(BRAIN_RETURN_KEY, JSON.stringify(trip));
+    // Only the version's own canvas: Brain always reopens there (initBrain).
+    if (brain.activeVersionId && !(brain.dirPath && brain.dirPath.length)) {
+      sessionStorage.setItem(BRAIN_VIEW_KEY, JSON.stringify({ versionId: brain.activeVersionId,
+        pan: { x: brain.pan.x, y: brain.pan.y }, zoom: brain.zoom }));
+    }
+  } catch (e) { /* private mode */ }
+}
+
+/** The view Play left from, for this canvas, once: initBrain puts it back instead of framing the canvas. */
+function brainReturnViewTake(versionId) {
+  let view = null;
+  try {
+    view = JSON.parse(sessionStorage.getItem(BRAIN_VIEW_KEY) || 'null');
+    sessionStorage.removeItem(BRAIN_VIEW_KEY);
+  } catch (e) { view = null; }
+  const ok = view && view.versionId === versionId && view.pan && isFinite(view.pan.x) && isFinite(view.pan.y)
+    && isFinite(view.zoom) && view.zoom > 0;
+  return ok ? { pan: { x: view.pan.x, y: view.pan.y }, zoom: view.zoom } : null;
+}
+
+/**
+ * The attempt passed every test and requirement. If a note played this very
+ * item, it is checked as done (the same mark as the menu's Done), wherever its
+ * canvas is stored. True when it was checked just now.
+ */
+function brainRefAttemptPassed(libKey, itemId) {
+  const trip = _brainReturnRead();
+  if (!trip || !trip.nodeId || trip.lib !== libKey || trip.itemId !== itemId) return false;
+  if (!(brain.versions || []).length && typeof brainLoad === 'function') brainLoad();
+  const v = (brain.versions || []).find(x => x.id === trip.versionId);
+  if (!v) return false;
+  const boxes = [v].concat(v.dirs && typeof v.dirs === 'object' ? Object.values(v.dirs) : []);
+  let stored = null;
+  boxes.some(b => (stored = (b && b.nodes || []).find(n => n.id === trip.nodeId) || null));
+  if (!stored || stored.refDone) return false;
+  stored.refDone = true;
+  // The working copy too, so the next save of the canvas does not undo it.
+  const live = brain.activeVersionId === v.id ? (brain.nodes || []).find(n => n.id === trip.nodeId) : null;
+  if (live) live.refDone = true;
+  if (typeof brainSave === 'function') brainSave();
+  if (typeof toast === 'function') toast('Done: checked off on your canvas.', { type: 'success' });
+  return true;
 }
 function _brainReturnRead() {
   try { return JSON.parse(sessionStorage.getItem(BRAIN_RETURN_KEY) || 'null'); } catch (e) { return null; }
@@ -391,8 +442,9 @@ function brainRefSetMode(mode) {
   brainRefSyncCtx(node);
 }
 
-/* Done is a mark you set yourself -- finishing the attempt does not set it --
-   and only a library link has one. Keeps the menu open, like the mode switch. */
+/* Done is a mark you set yourself, and only a library link has one; a program
+   played from the note and passed in full sets it too (brainRefAttemptPassed).
+   Keeps the menu open, like the mode switch. */
 function brainRefToggleDone() {
   const node = brain.contextNodeId && brain.nodes.find(n => n.id === brain.contextNodeId);
   if (!node || !node.ref) return;

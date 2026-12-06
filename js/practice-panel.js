@@ -475,6 +475,7 @@ async function _ppRunAllChecksNow() {
     const lead = reqLead + (tests.length ? tests.length * 90 : 0) + 220;
     setTimeout(() => bossCorrectnessWin(), lead);
   }
+  _ppTellBrain(ctx, check);
 
   // Guided tasks: the tutor has the last word -- LEVEL CLEARED once the break has played.
   if (ctx.mode === 'practice' && typeof gtAfterChecks === 'function') {
@@ -545,6 +546,7 @@ async function ppRunTest(ti) {
   _ppRenderTabBody();
   _ppRenderProblems();
   ppCelebrateRow(ti, !!res.passed);
+  _ppTellBrain(_ppCtx, check);
 }
 
 /** Check a single minimum requirement (instant, no compile). */
@@ -566,6 +568,16 @@ function ppRunMinReq(ri) {
   _ppRenderTabBody();
   // After the render, so the row it anchors to is the one now on screen.
   ppCelebrateReq(ri, ok);
+  _ppTellBrain(_ppCtx, check);
+}
+
+/* A program played from a Brain note checks that note once every test and
+   requirement passes (brain-libref.js). A single program only: a set's note
+   plays the whole set. */
+function _ppTellBrain(ctx, check) {
+  if (!ctx || ctx.mode !== 'practice' || !check || !check.allPass) return;
+  const id = state.activeChallenge && state.activeChallenge.id;
+  if (id && typeof brainRefAttemptPassed === 'function') brainRefAttemptPassed('coding', id);
 }
 
 function ppRestore(execIdx) {

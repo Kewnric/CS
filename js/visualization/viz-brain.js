@@ -4116,6 +4116,8 @@ function initBrain() {
   // Without this the option buttons showed their defaults rather than what is
   // stored, so the first press of one looked like it had done nothing.
   brainApplyOpts();
+  // Back from a program a note played (brain-libref.js): where you left it, not the whole canvas framed.
+  let back = null;
   if (brain.activeVersionId) {
     const v = brain.versions.find(v => v.id === brain.activeVersionId);
     if (v) {
@@ -4123,12 +4125,14 @@ function initBrain() {
       brain.links = JSON.parse(JSON.stringify(v.links || []));
       brain.pan = v.pan ? { ...v.pan } : { x: 0, y: 0 };
       brain.zoom = v.zoom || 1;
+      back = typeof brainReturnViewTake === 'function' ? brainReturnViewTake(v.id) : null;
+      if (back) { brain.pan = back.pan; brain.zoom = back.zoom; }
     } else { brain.activeVersionId = null; }
   }
   brainRenderSidebar();
   brainRenderCanvas();
   brainPaintSaved();   // build the chip now so its width is settled before use
-  setTimeout(() => { if (brain.nodes.length > 0) brainCenterCanvas(); else brainUpdateMinimap(); }, 50);
+  setTimeout(() => { if (brain.nodes.length > 0 && !back) brainCenterCanvas(); else brainUpdateMinimap(); }, 50);
 }
 
 /* ============================================================
