@@ -1,0 +1,7 @@
+[
+  { "name": "Test case 1 (max 100, 4 players on screen)", "stdin": "100\n4\nAlice 45\nBob 130\nCara 100\nDan 101\n" },
+  { "name": "Test case 2 (nobody lags)", "stdin": "150\n3\nEli 20\nFaye 150\nGus 99\n" },
+  { "name": "Test case 3 (everybody lags)", "stdin": "50\n3\nHana 51\nIvan 300\nJude 75\n" },
+  { "name": "Test case 4 (no players)", "stdin": "80\n0\n" },
+  { "name": "Test case 5 (laggers first, side by side, then one who stays)", "stdin": "60\n6\nKai 200\nLuz 61\nMia 60\nOli 90\nPia 999\nNoel 5\n" }
+]

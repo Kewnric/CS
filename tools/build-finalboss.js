@@ -37,7 +37,8 @@ const ROOT = path.join(__dirname, '..');
 const SRC = path.join(__dirname, 'finalboss');
 const OUT_FILE = path.join(ROOT, 'js', 'coding-starter-finalboss-files.js');
 const TMP = fs.mkdtempSync(path.join(os.tmpdir(), 'finalboss-'));
-const EXAM_DIRS = { waitlist: 'fb-waitlist', moderation: 'fb-moderation' };
+const EXAM_DIRS = { waitlist: 'fb-waitlist', moderation: 'fb-moderation',
+  rsvp: 'fb-rsvp', flights: 'fb-flights', lobby: 'fb-lobby' };
 
 const read = (p) => fs.readFileSync(p, 'utf8').replace(/\r\n/g, '\n');
 const norm = (x) => String(x == null ? '' : x).replace(/\r\n/g, '\n').replace(/[ \t]+$/gm, '').replace(/\s+$/, '');

@@ -430,8 +430,12 @@ Every `answer.c` is written in the teacher's style, kept in `tools/prefinal/teac
 `memmove` for every shift, an empty-body `for` to search, the space check wrapping the
 insert, one `return` at the end. It is the boss bar's target, so match it.
 
-**Final Boss folder** (`coding-starter-finalboss.js`, after Pre-Final): the Finals linked-list
-exam's two items (University Waitlist, Content Moderation) and a "Boilerplate" subfolder that
+**Final Boss folder** (`coding-starter-finalboss.js`, after Pre-Final): the Finals practice
+exam's two items (University Waitlist, Content Moderation), three items rebuilt from the user's
+notes on the real Finals (Restaurant RSVP: cancel + promotion from the waiting list; Plane Fare
+Checker: src/dst hub within a budget; Game Server Ping Kick: nodes MOVED to a kicked list, in
+`tools/finalboss/rsvp|flights|lobby`; their tests were checked by breaking each answer on
+purpose, not by the build), and a "Boilerplate" subfolder that
 takes the teacher's `linkedList.c` apart. Every program is two files, main.c first (driver, the
 functions to write EMPTY, the rest under PROVIDED FUNCTIONS; starter locked) and a read-only
 header named after the problem. Exam sources are real C in `tools/finalboss/<dir>/` (header,

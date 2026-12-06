@@ -5,8 +5,10 @@
 
    1. The Finals practice exam's two items, as given: a read-only header
       (waitlist.h / post.h) and main.c with the driver, the provided display
-      function and two EMPTY functions to write. Sources are real C in
-      tools/finalboss/<id>/ (header, main.c with the stubs, answer.c, tests).
+      function and two EMPTY functions to write. Then three items rebuilt
+      from the user's notes on the real Finals, in the same shape: rsvp.h,
+      flight.h, lobby.h. Sources are real C in tools/finalboss/<id>/
+      (header, main.c with the stubs, answer.c, tests).
 
    2. "Boilerplate": the teacher's linked-list boilerplate (linkedList.c)
       taken apart. Every function it shows is a drill of its own, and every
@@ -34,7 +36,7 @@
    node tools/verify-pack.js .
    ============================================================ */
 
-/* ── The exam's two items ─────────────────────────────────── */
+/* ── The exam items: the practice exam's two, then the Finals' three ── */
 const CSFB_EXAM = [
   {
     id: 'fb-waitlist',
@@ -85,6 +87,98 @@ const CSFB_EXAM = [
       + '<strong>From the boilerplate:</strong> addComment is <code>insertLast()</code> started at '
       + '<code>&amp;p-&gt;comments</code>, plus the count; deleteFlagged is <code>deleteAll()</code> with the '
       + 'condition <code>isOffensive == 1</code>, minus the count.'
+  },
+
+  /* The Finals' three items, rebuilt from the user's notes (tools/finalboss/rsvp, flights, lobby). */
+  {
+    id: 'fb-rsvp',
+    title: 'Prog 2 - Finals Exam: The Restaurant RSVP System',
+    description:
+      '<em>Rebuilt from your notes on the Finals</em><br><br>'
+      + '<strong>Scenario:</strong> You are programming the reservations for <code>Bistro_Lumiere</code>, a '
+      + 'restaurant with only a few seats. Every <code>Restaurant</code> structure holds two Linked Lists, the '
+      + 'guests with a seat (<code>registered</code>) and the <code>waiting</code> list, and an integer '
+      + '<code>regCount</code> tracking the seats taken.<br>'
+      + '• When a guest RSVPs, they get a seat if one is free. If not, they join the end of the waiting list.<br>'
+      + '• When a guest with a seat cancels, the first guest on the waiting list is promoted into that seat. '
+      + 'If no one is waiting, the seat stays empty and the count goes down.<br><br>'
+      + '<strong>The Task:</strong> Implement <code>rsvpGuest()</code> and <code>cancelRSVP()</code>. '
+      + '<strong>Strict Rules: Single Entry, Single Exit (SESE) ONLY.</strong> No <strong>return</strong> inside '
+      + '<strong>if-else</strong> blocks, and no <strong>break</strong> statements anywhere in your code.<br><br>'
+      + '1. <strong>rsvpGuest()</strong>: If <code>regCount</code> is less than <code>capacity</code>, insert the '
+      + 'guest at the end of <code>registered</code>, increment <code>regCount</code> and print exactly: '
+      + '<code>"Confirmed: [Name] has a seat.\\n"</code>. Otherwise insert the guest at the end of '
+      + '<code>waiting</code> and print: <code>"Waitlisted: [Name] is on the waiting list.\\n"</code>.<br>'
+      + '2. <strong>cancelRSVP()</strong>: Searches <code>registered</code> for the <code>guestID</code>. If found, '
+      + 'the node is deleted, memory is freed, and it prints: <code>"Cancelled: [Name] gave up a seat.\\n"</code>. '
+      + 'Then, if the waiting list is not empty, its <em>first</em> guest moves to the end of '
+      + '<code>registered</code> (the count stays) and it prints: <code>"Promoted: [Name] now has a seat.\\n"</code>; '
+      + 'if the waiting list is empty, <code>regCount</code> is decremented. If the guest is not registered, '
+      + 'search <code>waiting</code> instead: if found, delete the node and print '
+      + '<code>"Cancelled: [Name] left the waiting list.\\n"</code>; if not, print '
+      + '<code>"Error: Guest [ID] has no reservation.\\n"</code>.<br><br>'
+      + '<strong>Input:</strong> the number of seats, the number of commands, then the commands: '
+      + '<code>RSVP [ID] [Name]</code> and <code>CANCEL [ID]</code>.<br><br>'
+      + '<strong>From the boilerplate:</strong> rsvpGuest is <code>insertLast()</code> into one of two lists '
+      + '(started at <code>&amp;r-&gt;registered</code> or <code>&amp;r-&gt;waiting</code>), plus the count; '
+      + 'cancelRSVP is <code>deleteElem()</code> on registered, then the promotion: <code>deleteFirst()</code> on '
+      + 'waiting without the free, and <code>insertLast()</code> of that same node into registered.'
+  },
+  {
+    id: 'fb-flights',
+    title: 'Prog 2 - Finals Exam: Plane Fare Checker (Source Hub to Destination Hub)',
+    description:
+      '<em>Rebuilt from your notes on the Finals</em><br><br>'
+      + '<strong>Scenario:</strong> You are building the fare search for a small airline. Its hubs are numbered '
+      + '<code>1</code> to <code>HUB_COUNT</code> (5). Every <code>Flight</code> has a code, a source hub, a '
+      + 'destination hub and its total fare, and the flights are kept in a Linked List sorted by fare, cheapest '
+      + 'first.<br>'
+      + 'A traveler gives a source hub, a destination hub and a budget. The system checks every flight and lists '
+      + 'each one on that route the traveler can afford, then the total.<br><br>'
+      + '<strong>The Task:</strong> Implement <code>addFlight()</code> and <code>findFlights()</code>. '
+      + '<strong>Strict Rules: Single Entry, Single Exit (SESE) ONLY.</strong> No <strong>return</strong> inside '
+      + '<strong>if-else</strong> blocks, and no <strong>break</strong> statements anywhere in your code.<br><br>'
+      + '1. <strong>addFlight()</strong>: Inserts the node sorted by fare, cheapest first (a flight with the same '
+      + 'fare as others goes after them), and prints exactly: '
+      + '<code>"Added: [Code] (Hub [src] -&gt; Hub [dst]) PHP [fare]\\n"</code>.<br>'
+      + '2. <strong>findFlights()</strong>: If either hub is not from 1 to <code>HUB_COUNT</code>, print '
+      + '<code>"Error: Invalid hub code.\\n"</code> and search nothing. Otherwise print '
+      + '<code>"Flights from Hub [src] to Hub [dst] within PHP [budget]:\\n"</code>, then every flight from '
+      + '<code>src</code> to <code>dst</code> whose fare is <em>at most</em> the budget, each as '
+      + '<code>"  [PR101] PHP 3500"</code>, then the total: <code>"  No flights found.\\n"</code> if none fit, '
+      + 'else <code>"  Total: [n] flight(s)\\n"</code>.<br><br>'
+      + '<strong>Input:</strong> the number of commands, then <code>ADD [Code] [src] [dst] [fare]</code> and '
+      + '<code>FIND [src] [dst] [budget]</code>. Any other command is the default case: <code>main</code> prints '
+      + '<code>"Invalid command: [command]"</code>. At the end <code>main</code> shows the flight board.<br><br>'
+      + '<strong>From the boilerplate:</strong> addFlight is <code>insertSorted()</code> on the fare; findFlights '
+      + 'walks the list read-only like <code>member()</code>, but visits every node and counts the ones that fit '
+      + 'instead of stopping at the first.'
+  },
+  {
+    id: 'fb-lobby',
+    title: 'Prog 2 - Finals Exam: Game Server Ping Kick',
+    description:
+      '<em>Rebuilt from your notes on the Finals</em><br><br>'
+      + '<strong>Scenario:</strong> You run the server for an online game. Before a match starts, the server '
+      + 'checks every player\'s ping: anyone whose ping is <em>higher</em> than the max is kicked, moved from the '
+      + 'active lobby to the kicked lobby. Both lobbies are Linked Lists, and the screen shows each player as '
+      + '<code>P1 Username -- 45 ms</code>.<br><br>'
+      + '<strong>The Task:</strong> Implement <code>joinLobby()</code> and <code>kickHighPing()</code>. '
+      + '<strong>Strict Rules: Single Entry, Single Exit (SESE) ONLY.</strong> No <strong>return</strong> inside '
+      + '<strong>if-else</strong> blocks, and no <strong>break</strong> statements anywhere in your code.<br><br>'
+      + '1. <strong>joinLobby()</strong>: Inserts the new player at the end of the lobby, so players are shown in '
+      + 'the order they joined. It prints nothing.<br>'
+      + '2. <strong>kickHighPing()</strong>: Traverses the active lobby and moves <em>every</em> player whose ping '
+      + 'is higher than <code>maxPing</code> to the end of the kicked lobby. No malloc and no free: unlink the '
+      + 'node from <code>active</code> and link that same node into <code>kicked</code>. A ping equal to '
+      + '<code>maxPing</code> stays. It prints nothing; <code>main</code> shows the lobbies.<br><br>'
+      + '<strong>Input:</strong> the max ping, how many players are on screen, then each player\'s username and '
+      + 'ping. <code>main</code> shows the active lobby, kicks, then shows the kicked lobby and the active lobby '
+      + 'again.<br><br>'
+      + '<strong>From the boilerplate:</strong> joinLobby is <code>insertLast()</code>; kickHighPing is '
+      + '<code>deleteAll()</code> with the condition <code>ping &gt; maxPing</code>, where the node goes to the '
+      + 'end of kicked (a second pointer kept at kicked\'s last <code>next</code>, like insertLast\'s trav) '
+      + 'instead of being freed.'
   }
 ];
 
