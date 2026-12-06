@@ -143,7 +143,8 @@ function _ttOnKey(e) {
 }
 
 function _ttOnMove() { _ttPlace(); }
-function _ttOnLeave() { ttStop(false); }
+// Leaving the page ends the tour; its box sits on the page, so it goes too.
+function _ttOnLeave() { ttStop(true); }
 
 /**
  * The tutor is about to say something. While touring, anything that is not

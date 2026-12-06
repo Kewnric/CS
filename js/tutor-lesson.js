@@ -722,10 +722,12 @@ function tlWhatIfRun(task, i) {
   const shown = _tlChangedLines(block, wblock);
   res.right = shown.right; res.wrong = shown.wrong;
   const shift = wblock.length - block.length;
+  // A program the interpreter cannot read even when right says nothing about the slip.
+  const rb = _tlBuild(files);
+  if (rb.error) { res.unreadable = true; return res; }
   const wfiles = files.map((f, k) => (k === fi ? { name: f.name, code: code.slice(0, from) + wblock + code.slice(to) } : f));
   const wb = _tlBuild(wfiles);
   if (wb.error) { res.kind = 'build'; res.message = wb.error; return res; }
-  const rb = _tlBuild(files);
   res.control = !!tlControlWords(info.match);
 
   // The first input that shows the slip (a stop, or other output); else the lesson's.
@@ -734,7 +736,7 @@ function tlWhatIfRun(task, i) {
     .filter((x, k, a) => a.indexOf(x) === k).slice(0, 6);
   let pick = null;
   for (const s of inputs) {
-    const w = _tlRunAll(wb.prog, s), r = rb.prog ? _tlRunAll(rb.prog, s) : { stdout: '', error: null };
+    const w = _tlRunAll(wb.prog, s), r = _tlRunAll(rb.prog, s);
     const shows = !!w.error || w.stdout !== r.stdout;
     if (shows || !pick) pick = { s, w, r, same: !shows };
     if (shows) break;
@@ -778,6 +780,7 @@ function _tlWhatIfResult(r) {
     return 'It runs and prints the same with every test\'s input here' + (mem ? ', but memory is not the same.' : ': the difference doesn\'t show with this input.');
   }
   if (!r.right) return 'I can\'t find this line in the solution to run it.';
+  if (r.unreadable) return 'I can\'t run this program here (the interpreter can\'t read it), so here is the slip on its own.';
   return 'I can\'t fit the slip into the line to run it, so here it is on its own.';
 }
 

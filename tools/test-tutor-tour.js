@@ -187,6 +187,19 @@ test('other words hold the tour and offer to continue it, at the same stop', () 
   run('ttStop()');
 });
 
+test('leaving the page ends the tour and takes its box away', () => {
+  page([1, 7]);
+  let closed = 0;
+  const was = sb.tdClose;
+  sb.tdClose = () => { closed++; };
+  try {
+    run('ttStart()');
+    fire('hashchange', {});
+    eq(run('ttActive()'), false, 'touring');
+    if (!closed) throw new Error('the tour\'s box was left on the next page');
+  } finally { sb.tdClose = was; }
+});
+
 test('the four panels leave the target\'s rect uncovered', () => {
   page([1]);
   els[S[1].sel] = el('check', { top: 100, left: 300, right: 400, bottom: 140, width: 100, height: 40 });

@@ -425,6 +425,15 @@ test('a task of several lines: the slip lands on the line it is about', () => {
   eq([b.right, b.wrong], ['temp->next = head;\nhead = temp;', 'head = temp; temp->next = head;'], 'both lines, swapped');
 });
 
+test('What if never blames the slip when the interpreter cannot read the program', () => {
+  setupLevel(PROG.replace('    return 0;', '    int y = ;\n    return 0;'));
+  const r = run('tlWhatIfRun(state.activeVariant.tasks[1], 0)');
+  if (r.kind === 'build') throw new Error('blamed the slip: ' + r.message);
+  eq(r.wrong, 'temp.data = 5;', 'the wrong line is still shown');
+  sb._r = r;
+  has(plain(run('_tlWhatIfResult(_r)')), 'can\'t run');
+});
+
 test('the What if menu lists each mistake', () => {
   setupLevel();
   const t = sb.state.activeVariant.tasks[3];
