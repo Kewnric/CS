@@ -394,8 +394,8 @@ button in the Notes Library header (`nbStarterButtonTemplate`, route-study.js) a
 back if deleted. No library swap as in the Coding Library. A pack's questions are notebook-import text parsed when
 added (`nbStarterSection`); raise the pack's `ver` when they change and an older copy is offered the update (never
 overwritten silently). With more than one pack the button asks which (`_showThreeButtonDialog`). Packs: **Finals**
-(`prog2-finals`, first in the list), the Prog 2 Finals written exam in the midterm's format, 47 questions on linked
-lists, the five Finals coding items and midterm topics, in `notebook-starter-finals.js`; CCNA 2
+(`prog2-finals`, first in the list), the Prog 2 Finals written exam in the midterm's format, 70 questions on linked
+lists, dynamic arrays, array lists, the five Finals coding items and midterm topics, in `notebook-starter-finals.js`; CCNA 2
 SRWE Practice Final, 56 questions (`srwe-final`); CCNA 2 SRWE Final Exam, 174 questions in four data files
 `notebook-starter-srwe2-a..d.js`, numbered like the public final exam list (`srwe-final-exam`). Both are written in
 our own words; commands, feature names, numbers and the correct answers stay as the exam has them.

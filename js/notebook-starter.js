@@ -20,14 +20,14 @@
 const NB_STARTER_PACKS = [
   {
     id: 'prog2-finals',
-    ver: 1,
+    ver: 2,
     folder: 'Starter pack',
     title: 'Finals',
     section: 'Finals Written Exam',
-    description: 'Programming 2 Finals written exam, in the midterm format: 47 questions on linked lists in the class style (List* trav, SESE, unlink-print-free, the malloc check), the five Finals coding items (kickLaggers, addComment/deleteFlagged, enqueueStudent/purgeUnpaid, removeAt/cancel, findBudgetFlights), and midterm review (arrays, pointers, strings, structs, memmove).',
+    description: 'Programming 2 Finals written exam, in the midterm format: 70 code-tracing questions on linked lists in the class style (List* trav, SESE, unlink-print-free, the malloc check), the five Finals coding items (kickLaggers, addComment/deleteFlagged, enqueueStudent/purgeUnpaid, removeAt/cancel, findBudgetFlights), dynamic arrays (malloc, calloc, realloc), array lists (the class V1 and V2), and midterm review (arrays, pointers, strings, structs, memmove).',
     tags: ['Prog 2', 'Finals', 'Linked List', 'C'],
     icon: 'graduation-cap',
-    short: 'Prog 2 Finals (47)',
+    short: 'Prog 2 Finals (70)',
     // Records, not import text: the questions carry C code (notebook-starter-finals.js).
     questions: () => (typeof NB_STARTER_FINALS !== 'undefined' && Array.isArray(NB_STARTER_FINALS) ? NB_STARTER_FINALS : [])
   },

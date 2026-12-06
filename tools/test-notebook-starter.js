@@ -16,7 +16,7 @@ for (const f of files) {
   vm.runInContext(fs.readFileSync(path.join(root, f), 'utf8'), ctx, { filename: f });
 }
 
-const EXPECT = { 'prog2-finals': 47, 'srwe-final': 56, 'srwe-final-exam': 174 };
+const EXPECT = { 'prog2-finals': 70, 'srwe-final': 56, 'srwe-final-exam': 174 };
 let fails = 0;
 const fail = (m) => { fails++; console.log('FAIL ' + m); };
 

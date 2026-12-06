@@ -936,6 +936,479 @@ What does the printf show?`,
       },
       answer: 'A',
       explanation: String.raw`An array name (or a «char*») in an expression is an address, so != asks "are these two different places in memory?". It compiles, but it is nearly always true. strcmp compares character by character and returns 0 when the strings are equal.`
+    },
+
+    /* ---------- More code tracing (the departmental exam's Part 1 topics:
+       pointers, dynamic arrays, structures, array lists, singly linked lists) ---------- */
+    {
+      type: 'mcq',
+      question: String.raw`Given the code statements below:
+~~~
+int* arr = malloc(sizeof(int) * 3);
+int i, n = 3;
+for(i = 0; i < n; i++){
+    arr[i] = (i + 1) * 4;
+}
+arr = realloc(arr, sizeof(int) * 5);
+arr[3] = arr[0] + arr[2];
+arr[4] = arr[3] - arr[1];
+n = 5;
+for(i = n - 1; i >= 0; i -= 2){
+    printf("%d ", arr[i]);
+}
+~~~
+What is the output of the print statements?`,
+      choices: { A: '8 12 4', B: '4 12 8', C: '8 16 12 8 4', D: '16 12 4' },
+      answer: 'A',
+      explanation: String.raw`The first loop stores 4, 8, 12. realloc grows the block to 5 ints and keeps those three. arr[3] = 4 + 12 = 16 and arr[4] = 16 - 8 = 8, so arr is {4, 8, 12, 16, 8}. The last loop prints indexes 4, 2 and 0: 8 12 4.`
+    },
+    {
+      type: 'mcq',
+      question: String.raw`Given the dynamic array below:
+~~~
+typedef struct {
+    int* data;
+    int size;
+    int capacity;
+} DynArray;
+
+void push(DynArray* d, int x){
+    if(d->size == d->capacity){
+        d->capacity *= 2;
+        d->data = realloc(d->data, sizeof(int) * d->capacity);
+    }
+    d->data[d->size] = x;
+    d->size++;
+}
+
+DynArray d = {malloc(sizeof(int) * 2), 0, 2};
+int i;
+for(i = 1; i <= 5; i++){
+    push(&d, i * i);
+}
+printf("%d %d %d", d.size, d.capacity, d.data[d.size - 1]);
+~~~
+What is the output of the print statement?`,
+      choices: { A: '5 8 25', B: '5 5 25', C: '5 10 25', D: '5 8 16' },
+      answer: 'A',
+      explanation: String.raw`1 and 4 fit in capacity 2. Pushing 9 finds size == capacity, so capacity doubles to 4. 16 fits; pushing 25 doubles it again to 8. Five values were pushed, and the last is 5 * 5 = 25.`
+    },
+    {
+      type: 'mcq',
+      question: String.raw`Given the code statements below:
+~~~
+int* a = calloc(4, sizeof(int));
+a[1] = 5;
+printf("%d %d", a[0], a[1] + a[3]);
+~~~
+What is the output of the print statement?`,
+      choices: { A: '0 5', B: 'A garbage value, then 5 plus a garbage value', C: '5 5', D: 'Error: calloc needs a cast to int*.' },
+      answer: 'A',
+      explanation: String.raw`calloc(count, size) allocates count elements AND sets every byte to 0, so a[0] and a[3] are 0. malloc would leave them as garbage. In C, the void* that calloc returns needs no cast.`
+    },
+    {
+      type: 'mcq',
+      question: String.raw`A dynamic array is grown with:
+~~~
+arr = realloc(arr, sizeof(int) * newSize);
+~~~
+Which of the following best describes the risk in writing it this way?`,
+      choices: {
+        A: 'If realloc fails it returns NULL, arr is overwritten with NULL, and the original block can no longer be freed.',
+        B: 'realloc always moves the data to a new address, so the old values are lost.',
+        C: 'realloc can only make a block smaller, not bigger.',
+        D: 'There is no risk; realloc frees the old block even when it fails.'
+      },
+      answer: 'A',
+      explanation: String.raw`On failure realloc leaves the old block alone and returns NULL. Assigning straight to arr loses the only pointer to it. The safe form stores the result in a temporary first: «int* tmp = realloc(arr, ...); if(tmp != NULL){ arr = tmp; }». When it succeeds, the old values are kept (moved if needed).`
+    },
+    {
+      type: 'mcq',
+      question: String.raw`Given the code statements below:
+~~~
+int* makeSquares(int n){
+    int* a = malloc(sizeof(int) * n);
+    int i;
+    if(a != NULL){
+        for(i = 0; i < n; i++){
+            a[i] = i * i;
+        }
+    }
+    return a;
+}
+
+int* s = makeSquares(4);
+printf("%d", s[1] + s[3]);
+free(s);
+~~~
+What is the output of the print statement?`,
+      choices: { A: '10', B: '13', C: '5', D: 'Error: A function cannot return an array.' },
+      answer: 'A',
+      explanation: String.raw`s is {0, 1, 4, 9}, so s[1] + s[3] = 1 + 9 = 10. Returning the address of a malloc'd block is fine: it lives until free, unlike a local array, which is gone when the function returns.`
+    },
+    {
+      type: 'mcq',
+      question: String.raw`Given the code statements below, on a 64-bit system (int is 4 bytes, a pointer is 8):
+~~~
+int arr[5] = {1, 2, 3, 4, 5};
+int* d = malloc(sizeof(int) * 5);
+printf("%d %d", (int)(sizeof(arr) / sizeof(arr[0])), (int)(sizeof(d) / sizeof(d[0])));
+~~~
+What is the output of the print statement?`,
+      choices: { A: '5 5', B: '5 2', C: '5 1', D: '20 8' },
+      answer: 'B',
+      explanation: String.raw`sizeof of a real array is the whole array: 20 / 4 = 5. d is only a POINTER, so sizeof(d) is 8 whatever it points to, and 8 / 4 = 2. A dynamic array's length has to be kept in a variable of its own.`
+    },
+    {
+      type: 'mcq',
+      question: String.raw`Given the code statements below:
+~~~
+int a = 5, b = 10;
+int* p = &a;
+int** pp = &p;
+**pp += 3;
+*pp = &b;
+*p *= 2;
+printf("%d %d", a, b);
+~~~
+What is the output of the print statement?`,
+      choices: { A: '8 20', B: '16 10', C: '8 10', D: '5 20' },
+      answer: 'A',
+      explanation: String.raw`«**pp» goes through pp to p, then through p to a: a becomes 8. «*pp = &b» changes p itself, so p now points to b. «*p *= 2» then doubles b to 20.`
+    },
+    {
+      type: 'mcq',
+      question: String.raw`Given the code statements below:
+~~~
+void mystery(int* x, int* y){
+    *x = *x + *y;
+    *y = *x - *y;
+    *x = *x - *y;
+}
+
+int m = 3, k = 8;
+mystery(&m, &k);
+mystery(&k, &k);
+printf("%d %d", m, k);
+~~~
+What is the output of the print statement?`,
+      choices: { A: '8 3', B: '8 0', C: '3 8', D: '8 6' },
+      answer: 'B',
+      explanation: String.raw`The first call swaps m and k without a temp: m = 8, k = 3. In the second call x and y are BOTH k: *x = 3 + 3 = 6, then *y = 6 - 6 = 0 (that is k, so x sees 0 too), then *x = 0 - 0 = 0.`
+    },
+    {
+      type: 'mcq',
+      question: String.raw`Given the code statements below:
+~~~
+char s[] = "LINKEDLIST";
+char* p = s + strlen(s) - 1;
+while(p > s && *p != 'K'){
+    p--;
+}
+printf("%s %d", p, (int)(p - s));
+~~~
+What is the output of the print statement?`,
+      choices: { A: 'KEDLIST 3', B: 'K 3', C: 'KEDLIST 4', D: 'LINK 3' },
+      answer: 'A',
+      explanation: String.raw`p starts on the last character and walks back until it lands on 'K', at index 3. %s prints from p up to the '\0': KEDLIST. Subtracting two pointers into the same array gives how many ELEMENTS apart they are: 3.`
+    },
+    {
+      type: 'mcq',
+      question: String.raw`Given the code statements below:
+~~~
+typedef struct {
+    int h, m;
+} Time;
+
+typedef struct {
+    char code[8];
+    Time start;
+    int mins;
+} Exam;
+
+Exam e[2] = {{"CS101", {7, 30}, 90}, {"CS102", {9, 15}, 120}};
+Exam* p = e;
+p->start.m += p->mins % 60;
+p->start.h += p->mins / 60 + p->start.m / 60;
+p->start.m %= 60;
+printf("%s %d:%02d", p->code, p->start.h, p->start.m);
+~~~
+What is the output of the print statement?`,
+      choices: { A: 'CS101 9:00', B: 'CS101 8:60', C: 'CS101 8:00', D: 'CS102 11:15' },
+      answer: 'A',
+      explanation: String.raw`p points to e[0]. m = 30 + 90 % 60 = 60. h = 7 + 90 / 60 + 60 / 60 = 7 + 1 + 1 = 9 (integer division). Then m = 60 % 60 = 0, and %02d prints it as 00.`
+    },
+    {
+      type: 'mcq',
+      question: String.raw`Given the code statements below:
+~~~
+typedef struct {
+    char name[10];
+    float price;
+} Item;
+
+void discount(Item it){ it.price *= 0.5f; }
+void discountPtr(Item* it){ it->price -= 20; }
+
+Item a = {"Pen", 100.0f};
+discount(a);
+discountPtr(&a);
+discount(a);
+printf("%.2f", a.price);
+~~~
+What is the output of the print statement?`,
+      choices: { A: '80.00', B: '40.00', C: '30.00', D: '100.00' },
+      answer: 'A',
+      explanation: String.raw`discount gets a COPY of the structure, so its halving never reaches a. Only discountPtr, which gets a's address, changes it: 100 - 20 = 80.`
+    },
+    {
+      type: 'mcq',
+      question: String.raw`Given the code statements below:
+~~~
+typedef struct {
+    char name[10];
+    int score;
+} Player;
+
+Player t[4] = {{"Ana", 70}, {"Ben", 95}, {"Cai", 95}, {"Dex", 88}};
+Player* best = t;
+int i;
+for(i = 1; i < 4; i++){
+    if(t[i].score >= best->score){
+        best = &t[i];
+    }
+}
+printf("%s %d", best->name, (int)(best - t));
+~~~
+What is the output of the print statement?`,
+      choices: { A: 'Ben 1', B: 'Cai 2', C: 'Ben 2', D: 'Cai 3' },
+      answer: 'B',
+      explanation: String.raw`With «>=», a later score EQUAL to the best also takes over, so Cai (95, after Ben's 95) ends up as best. «best - t» counts elements from the start of the array: index 2. With «>» it would stay on Ben.`
+    },
+    {
+      type: 'mcq',
+      question: String.raw`Given the code statements below:
+~~~
+typedef struct {
+    char* name;
+    int age;
+} Person;
+
+Person a, b;
+a.name = malloc(10);
+strcpy(a.name, "Ana");
+a.age = 20;
+b = a;
+strcpy(b.name, "Bea");
+b.age = 30;
+printf("%s %d", a.name, a.age);
+~~~
+What is the output of the print statement?`,
+      choices: { A: 'Ana 20', B: 'Bea 20', C: 'Bea 30', D: 'Ana 30' },
+      answer: 'B',
+      explanation: String.raw`«b = a» copies the members, but name is a POINTER, so both copies point to the same malloc'd characters. strcpy through b.name changes what a.name shows too. age is a plain int, so b.age = 30 leaves a.age at 20. (With «char name[10]» inside the struct, the copy would have its own characters.)`
+    },
+    {
+      type: 'mcq',
+      question: String.raw`Using the class's array list (Version 1, «MAX 10»), where insertSorted finds its place with «for(i = 0; i < L->count && L->elems[i] < data; i++){}», deleteElem removes the FIRST element equal to data, and search returns its index or -1. Given the code statements below:
+~~~
+List L;
+initList(&L);
+insertSorted(&L, 8);
+insertSorted(&L, 2);
+insertSorted(&L, 8);
+insertSorted(&L, 5);
+insertFirst(&L, 9);
+insertLast(&L, 1);
+deleteElem(&L, 8);
+~~~
+What do the list and «search(L, 8)» give?`,
+      choices: { A: '9 2 5 8 1, and search gives 3', B: '9 2 5 1, and search gives -1', C: '1 2 5 8 9, and search gives 3', D: '9 2 5 8 1, and search gives 4' },
+      answer: 'A',
+      explanation: String.raw`{8} → {2, 8} → {2, 8, 8} → {2, 5, 8, 8}. insertFirst and insertLast do not keep the order: {9, 2, 5, 8, 8, 1}. deleteElem removes only the first 8 (index 3) and memmoves the rest left: {9, 2, 5, 8, 1}. The remaining 8 is at index 3.`
+    },
+    {
+      type: 'mcq',
+      question: String.raw`Using the class's array list with «#define MAX 4», where every insert is wrapped in «if(L->count < MAX){ ... }». Given the code statements below:
+~~~
+List L;
+int i;
+initList(&L);
+for(i = 1; i <= 5; i++){
+    insertLast(&L, i * 10);
+}
+insertFirst(&L, 5);
+deleteFirst(&L);
+insertSorted(&L, 25);
+~~~
+What does the list hold?`,
+      choices: { A: '20 25 30 40', B: '5 20 25 30 40', C: '10 20 25 30 40', D: '20 25 30 40 50' },
+      answer: 'A',
+      explanation: String.raw`Only 10, 20, 30, 40 fit; inserting 50 finds count == MAX and does nothing. insertFirst(5) is refused the same way. deleteFirst leaves {20, 30, 40}, which has room again, so 25 goes in sorted: {20, 25, 30, 40}.`
+    },
+    {
+      type: 'mcq',
+      question: String.raw`In the class's array list, Version 2 makes the list a pointer: «typedef struct { int elems[MAX]; int count; } List, *ListV2;». Why does «initListV2» take «ListV2* L», while «insertLastV2» takes just «ListV2 L»?`,
+      choices: {
+        A: 'initListV2 must change the caller\'s pointer itself (to the block it mallocs); the other functions only change the structure the pointer already points to.',
+        B: 'insertLastV2 does not change the list, so it can take a copy.',
+        C: 'A ListV2* is needed for every function that calls malloc or memmove.',
+        D: 'There is no reason; both could take ListV2*, or both ListV2, with the same result.'
+      },
+      answer: 'A',
+      explanation: String.raw`«*L = malloc(sizeof(List));» has to store the new block's address in the CALLER's variable, so it needs that variable's address. Once the pointer is set, insertLastV2 gets a copy of it, and the copy still leads to the same structure, so «L->count++» reaches the caller's list. freeListV2 takes «ListV2*» for the same reason as init: it sets the caller's pointer to NULL.`
+    },
+    {
+      type: 'mcq',
+      question: String.raw`Using the class's array list, Version 2 («ListV2» is a pointer to the structure). Given the code statements below:
+~~~
+ListV2 L;
+initListV2(&L);
+insertLastV2(L, 3);
+insertLastV2(L, 6);
+ListV2 M = L;
+insertFirstV2(M, 1);
+printf("%d %d", L->count, L->elems[0]);
+~~~
+What is the output of the print statement?`,
+      choices: { A: '2 3', B: '3 1', C: '3 3', D: '2 1' },
+      answer: 'B',
+      explanation: String.raw`«M = L» copies the POINTER, not the list, so M and L lead to the same structure. insertFirstV2 through M changes that one list: {1, 3, 6}, count 3, as seen through L too.`
+    },
+    {
+      type: 'mcq',
+      question: String.raw`Given the code statements below, starting from an empty list:
+~~~
+void insertSortedDesc(List* L, int x){
+    List temp;
+    List* trav;
+    for(trav = L; *trav != NULL && (*trav)->data > x; trav = &(*trav)->next){}
+    temp = malloc(sizeof(node));
+    if(temp != NULL){
+        temp->data = x;
+        temp->next = *trav;
+        *trav = temp;
+    }
+}
+
+List head = NULL;
+insertSortedDesc(&head, 5);
+insertSortedDesc(&head, 9);
+insertSortedDesc(&head, 1);
+insertSortedDesc(&head, 9);
+insertSortedDesc(&head, 4);
+~~~
+What does the list hold, from first to last?`,
+      choices: { A: '1 4 5 9 9', B: '9 9 5 4 1', C: '9 5 4 1', D: '5 9 1 9 4' },
+      answer: 'B',
+      explanation: String.raw`The loop walks past every node GREATER than x, so the list stays in descending order: {5} → {9, 5} → {9, 5, 1} → {9, 9, 5, 1} → {9, 9, 5, 4, 1}. Nothing stops a duplicate: the second 9 is inserted too.`
+    },
+    {
+      type: 'mcq',
+      question: String.raw`Given the code statements below, where head holds the list «1 -> 2 -> 3 -> 4 -> NULL»:
+~~~
+void reverse(List* L){
+    List prev = NULL, curr = *L, nxt;
+    while(curr != NULL){
+        nxt = curr->next;
+        curr->next = prev;
+        prev = curr;
+        curr = nxt;
+    }
+    *L = prev;
+}
+
+reverse(&head);
+printf("%d %d", head->data, head->next->next->data);
+~~~
+What is the output of the print statement?`,
+      choices: { A: '4 3', B: '4 2', C: '1 3', D: '4 1' },
+      answer: 'B',
+      explanation: String.raw`Each pass turns one node's next around to point back at prev, so the list becomes 4 -> 3 -> 2 -> 1 -> NULL, and «*L = prev» makes head the old last node. head is 4, and two steps on is 2.`
+    },
+    {
+      type: 'mcq',
+      question: String.raw`Given the code statements below, where head holds the list «6 -> 4 -> 9 -> 12 -> 5 -> 3 -> NULL»:
+~~~
+void deleteMultiples(List* L, int k){
+    List temp;
+    List* trav;
+    if(k != 0){
+        for(trav = L; *trav != NULL;){
+            if((*trav)->data % k == 0){
+                temp = *trav;
+                *trav = temp->next;
+                free(temp);
+            }else{
+                trav = &(*trav)->next;
+            }
+        }
+    }
+}
+
+deleteMultiples(&head, 3);
+~~~
+What does the list hold, from first to last?`,
+      choices: { A: '4 5', B: '4 9 5', C: '6 4 5 3', D: '4 12 5' },
+      answer: 'A',
+      explanation: String.raw`6, 9, 12 and 3 are multiples of 3, and all are deleted: trav stays put after each delete, so 12, which slides in right after 9 is deleted, is still checked. The «k != 0» guard is there because % 0 would crash; it wraps the work instead of returning early (SESE).`
+    },
+    {
+      type: 'mcq',
+      question: String.raw`Given the code statements below, where head holds the list «10 -> 20 -> 30 -> NULL»:
+~~~
+void insertAt(List* L, int pos, int x){
+    List temp;
+    List* trav;
+    int i;
+    for(trav = L, i = 0; *trav != NULL && i < pos; trav = &(*trav)->next, i++){}
+    temp = malloc(sizeof(node));
+    if(temp != NULL){
+        temp->data = x;
+        temp->next = *trav;
+        *trav = temp;
+    }
+}
+
+insertAt(&head, 1, 15);
+insertAt(&head, 9, 40);
+insertAt(&head, 0, 5);
+~~~
+What does the list hold, from first to last?`,
+      choices: { A: '5 10 15 20 30 40', B: '10 5 15 20 30 40', C: '5 10 15 20 30', D: '5 15 10 20 30 40' },
+      answer: 'A',
+      explanation: String.raw`Position 1 is after one node: 10 15 20 30. Position 9 is past the end: the loop stops at the NULL first, so 40 is linked in last. Position 0 leaves trav on head, so 5 becomes the first node.`
+    },
+    {
+      type: 'mcq',
+      question: String.raw`Given the code statements below, where head holds the list «1 -> 2 -> 3 -> 4 -> NULL»:
+~~~
+List a = head, b = head->next;
+a->next = b->next;
+b->next = a;
+head = b;
+~~~
+What does the list hold, from first to last?`,
+      choices: { A: '2 1 3 4', B: '1 2 3 4', C: '2 1', D: '2 3 4' },
+      answer: 'A',
+      explanation: String.raw`a is node 1 and b is node 2. Node 1 now skips to node 3, node 2 points back to node 1, and head starts at node 2: the first two nodes have swapped places by relinking, without touching their data.`
+    },
+    {
+      type: 'mcq',
+      question: String.raw`A queue is built on the class's linked list: enqueue inserts at the END (like insertLast) and dequeue deletes the FIRST node (like deleteFirst). Given the code statements below:
+~~~
+List Q = NULL;
+enqueue(&Q, 1);
+enqueue(&Q, 2);
+enqueue(&Q, 3);
+dequeue(&Q);
+enqueue(&Q, 4);
+dequeue(&Q);
+~~~
+What does the queue hold, from first to last?`,
+      choices: { A: '3 4', B: '1 2', C: '4 3', D: '2 4' },
+      answer: 'A',
+      explanation: String.raw`{1} → {1, 2} → {1, 2, 3} → {2, 3} → {2, 3, 4} → {3, 4}. In at one end and out at the other, so the first in is the first out (FIFO), unlike insertFirst + deleteFirst, which make a stack.`
     }
   ];
 
