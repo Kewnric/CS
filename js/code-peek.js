@@ -463,8 +463,14 @@ function peekMerge(userSrc, refSrc, opts) {
           i++; j++;
           continue;
         }
-        // Missing lines come before the line of yours that follows them.
-        if (best[i * w + j + 1] >= best[(i + 1) * w + j]) { rows.push(ghostRow(rs[j])); j++; }
+        /* Missing lines come before the line of yours that follows them --
+           but missing CODE never comes before a comment of yours: a comment
+           says what goes under it (`// TODO`, a Step), so the code goes
+           below it. With the target's comments hidden, your TODO matched
+           nothing and the first missing line was drawn above it. A comment
+           line never pairs, so taking it first loses no pairing. */
+        const mineSays = uk[us[i]] === '\u0002' && peekHasCode(R[rs[j]]);
+        if (!mineSays && best[i * w + j + 1] >= best[(i + 1) * w + j]) { rows.push(ghostRow(rs[j])); j++; }
         else { rows.push(extraRow(us[i])); i++; }
       } else if (j < m) { rows.push(ghostRow(rs[j])); j++; }
       else { rows.push(extraRow(us[i])); i++; }

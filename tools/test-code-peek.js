@@ -389,5 +389,25 @@ run('a comment you have elsewhere is not missing', () => {
      rowsOf('x = 1;\n// a\n// a\n', '// a\nx = 1;\n').filter(r => /\/\/ a/.test(r)), ['same|// a', 'same|// a']);
 });
 
+/* Reported (Finals RSVP, cancel.c, target comments hidden): an empty line
+   under the starter's `// TODO` drew the first missing line ABOVE the TODO
+   and the rest on the empty line. Your empty line matched the target's after
+   `int i = ...;`, which left `int i` alone with your TODO, and missing lines
+   were put before your lines. A comment says what comes under it: missing
+   code goes below a comment of yours, not above it. */
+run('missing code goes under your comment', () => {
+  const starter = 'void f(){\n    // TODO\n}\n';
+  const target = 'void f(){\n    /*Step 1: Find it.*/\n    int i = 1;\n\n    if(i){\n        g();\n    }\n}\n';
+  const mine = 'void f(){\n    // TODO\n\n}\n';
+  const want = ['same|void f(){', 'same|    // TODO', 'ghost|    int i = 1;', 'ghost|    if(i){', 'ghost|        g();',
+                'ghost|    }', 'same|}', 'same|'];
+  eq('target comments hidden', rowsOf(mine, target, { hideComments: true, starter }), want);
+  eq('target comments shown', rowsOf(mine, target, { starter }),
+     ['same|void f(){', 'same|    // TODO', 'ghost|    int i = 1;', 'ghost|    if(i){', 'ghost|        g();', 'ghost|    }', 'same|}', 'same|']);
+  eq('the first missing line is drawn on your empty line',
+     render(mine, target, { hideComments: true, starter }).rows[2].u, 2);
+  // (A missing COMMENT still comes before yours: see "a comment the target has elsewhere".)
+});
+
 console.log(`${pass}/${pass + fail} passed`);
 process.exit(fail ? 1 : 0);
