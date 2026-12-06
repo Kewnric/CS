@@ -264,7 +264,10 @@ levels.forEach(L => {
     if (st.ok) fail(L, 'the starter compiles, but it is meant to stop at: ' + L.starterError);
     else if (st.msg.indexOf(L.starterError) === -1) fail(L, 'the starter stops for another reason than "' + L.starterError + '"\n' + st.msg);
   } else if (!st.ok) fail(L, 'the starter does not compile\n' + st.msg);
-  seseProblems(reference[0].code).forEach(p => fail(L, 'SESE: ' + p));
+  /* SESE on the functions the student writes: the given driver may be the exam's own, and the
+     Finals' drivers use switch / break and an early return in main (World 9). */
+  seseProblems(L.write.map(w => fillFunction(w, L.tasks, L.tasks.length, 'Lv ' + L.n)).join('\n\n'))
+    .forEach(p => fail(L, 'SESE: ' + p));
 
   /* tests */
   const tests = (L.tests || []).map((tc, i) => {

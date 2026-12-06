@@ -843,7 +843,7 @@ The real thing: the exam's files, no tasks, no hints. Run it, Check it, Finish i
   provided: ['displayPost'],
   notes: EXAM2_NOTES + `
 
-The real thing: the exam's files, no tasks, no hints. Level 100 of 100.`,
+The real thing: the exam's files, no tasks, no hints. World 9 has the real Finals' three.`,
   write: [{ sig: 'void addComment(Post* p, CommentDetails newComment)', body: '' }, { sig: 'void deleteFlagged(Post* p)', body: '' }],
   main: examMain('moderation'),
   tasks: insertTasks(ADDC).concat(purgeTasks(FLAG)),

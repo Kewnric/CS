@@ -1,8 +1,9 @@
 /* ============================================================
    CODING-STARTER-PROGRESSIVE.JS — Final Boss > Progressive
    ------------------------------------------------------------
-   A game of 100 levels from "what is a node" to the Finals exam itself, one
-   line or block at a time. Eight worlds, each a subfolder; every level is one
+   A game of levels from "what is a node" to the Finals exam itself, one
+   line or block at a time. Nine worlds, each a subfolder (World 9: the
+   real Finals' three items); every level is one
    program of two files, the exam's shape: main.c (main and the provided
    functions locked, the function to write open, LEVEL NOTES at the top) and a
    read-only header. Every level carries guided TASKS (js/guided-tasks.js):
@@ -24,7 +25,8 @@ const CSPG_WORLDS = [
   { id: 5, name: 'Cutting nodes',               from: 47, to: 62 },
   { id: 6, name: 'Decide',                      from: 63, to: 74 },
   { id: 7, name: 'Exam patterns',               from: 75, to: 88 },
-  { id: 8, name: 'Boss rush',                   from: 89, to: 100 }
+  { id: 8, name: 'Boss rush',                   from: 89, to: 100 },
+  { id: 9, name: 'The real Finals',             from: 101, to: 108 }
 ];
 
 const _cspgEsc = (s) => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
@@ -38,7 +40,8 @@ function _cspgNotesHtml(notes) {
 function _cspgDescribe(l) {
   const w = CSPG_WORLDS.find(x => x.id === l.world) || { id: l.world, name: '' };
   const fns = (l.write || []).map(f => '<code>' + _cspgEsc(f) + '()</code>');
-  return '<strong>Level ' + l.n + ' of 100</strong> · World ' + w.id + ': ' + _cspgEsc(w.name)
+  const total = typeof CSPG_LEVELS !== 'undefined' ? CSPG_LEVELS.length : 100;
+  return '<strong>Level ' + l.n + ' of ' + total + '</strong> · World ' + w.id + ': ' + _cspgEsc(w.name)
     + (l.boss ? ' · <strong>BOSS</strong>' : '') + '<br><br>'
     + _cspgNotesHtml(l.notes) + '<br><br>'
     + '<strong>Write:</strong> ' + fns.join(' and ') + ' in the student area of <code>main.c</code>. '

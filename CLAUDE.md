@@ -458,7 +458,12 @@ delete, `<` for `<=`, wrong end, no 0 guard, ...) -- every slip must fail a test
 any change there, then `node tools/verify-pack.js .`.
 
 **Progressive** (Final Boss > Progressive, `coding-starter-progressive.js`): a game of levels from "what is a
-node" to the exam itself, one line or block at a time, in eight world subfolders (`CSPG_WORLDS`, levels 1-100).
+node" to the exam itself, one line or block at a time, in nine world subfolders (`CSPG_WORLDS`, levels 1-108).
+World 9 (101-108, `tools/progressive/w9.js`) is the real Finals' three items: what they need that Worlds 1-8 never
+practise (a struct returned, a plain trav from `*network`, malloc of an array of pointers, removeAt, cancel's
+promotion order), then a BOSS each. It runs on the exam's own drivers and hidden helpers (read from
+`tools/finalboss/`) and writes exactly their `answer.c`. The build's SESE check reads only the functions written
+(the exam drivers use switch/break).
 Each level is a two-file program in the exam's shape: main.c (LEVEL NOTES at the top, main, the function(s) to
 write with their Step comments, PROVIDED FUNCTIONS locked) and a read-only header. Every level carries guided
 **tasks** (`variant.tasks`, the attempt's Tasks tab, below). Levels are written in `tools/progressive/w<N>.js`

@@ -17470,7 +17470,7 @@ const CSPG_LEVELS = [
   "title": "Lv 100 · FINAL: Content Moderation",
   "name": "FINAL: Content Moderation",
   "world": 8,
-  "notes": "The Finals exam, item 2: Content Moderation. post.h holds the types; the comments\nare a list INSIDE the Post, and commentCount must be updated by hand.\n\naddComment adds newComment at the end of the post's comments, counts it, and prints\n\"Success: Comment added by <username>.\"\n\ndeleteFlagged deletes every comment whose isOffensive is 1, printing\n\"Deleted flagged comment by: <username>\" for each, and keeps commentCount right.\n\nSESE: no break, no early return.\n\nThe real thing: the exam's files, no tasks, no hints. Level 100 of 100.",
+  "notes": "The Finals exam, item 2: Content Moderation. post.h holds the types; the comments\nare a list INSIDE the Post, and commentCount must be updated by hand.\n\naddComment adds newComment at the end of the post's comments, counts it, and prints\n\"Success: Comment added by <username>.\"\n\ndeleteFlagged deletes every comment whose isOffensive is 1, printing\n\"Deleted flagged comment by: <username>\" for each, and keeps commentCount right.\n\nSESE: no break, no early return.\n\nThe real thing: the exam's files, no tasks, no hints. World 9 has the real Finals' three.",
   "boss": true,
   "memcount": false,
   "write": [
@@ -17483,8 +17483,8 @@ const CSPG_LEVELS = [
    {
     "name": "main",
     "ext": ".c",
-    "starterCode": "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n#include \"post.h\"\n\n/* LEVEL NOTES -- Lv 100 -- FINAL: Content Moderation\n   The Finals exam, item 2: Content Moderation. post.h holds the types; the comments\n   are a list INSIDE the Post, and commentCount must be updated by hand.\n\n   addComment adds newComment at the end of the post's comments, counts it, and prints\n   \"Success: Comment added by <username>.\"\n\n   deleteFlagged deletes every comment whose isOffensive is 1, printing\n   \"Deleted flagged comment by: <username>\" for each, and keeps commentCount right.\n\n   SESE: no break, no early return.\n\n   The real thing: the exam's files, no tasks, no hints. Level 100 of 100.\n*/\n\nint main(void) {\n    // 1. Initialize the Parent Structure\n    Post myPost = {\n        .postID = \"P001\",\n        .author = \"CrisMilitante\",\n        .content = \"Just_finished_coding_my_Linked_List_project!\",\n        .comments = NULL,\n        .commentCount = 0\n    };\n\n    int numCommands;\n    char command[15];\n    CommentDetails tempComm;\n\n    if (scanf(\"%d\", &numCommands) == 1) {\n        for (int i = 0; i < numCommands; i++) {\n            scanf(\"%s\", command);\n\n            if (strcmp(command, \"ADD\") == 0) {\n                // Read: ID, Username, OffenseFlag, Text (use underscores for spaces)\n                scanf(\"%s %s %d %s\", tempComm.commentID, tempComm.username, &tempComm.isOffensive, tempComm.text);\n                addComment(&myPost, tempComm);\n            }\n            else if (strcmp(command, \"MODERATE\") == 0) {\n                deleteFlagged(&myPost);\n            }\n        }\n    }\n\n    displayPost(myPost);\n    return 0;\n}\n\n/* ==========================================\n   --- STUDENT IMPLEMENTATION AREA ---\n   ========================================== */\n\nvoid addComment(Post* p, CommentDetails newComment) {\n\n}\n\nvoid deleteFlagged(Post* p) {\n\n}\n\n/* ==========================================\n   --- PROVIDED FUNCTIONS ---\n   ========================================== */\n\nvoid displayPost(Post p) {\n    CommentList trav;\n\n    printf(\"\\n--- POST DETAILS ---\\n\");\n    printf(\"Author: %s\\n\", p.author);\n    printf(\"Content: %s\\n\", p.content);\n    printf(\"Total Comments: %d\\n\", p.commentCount);\n    printf(\"--- COMMENT SECTION ---\\n\");\n    if (p.comments == NULL) {\n        printf(\"[No comments yet]\\n\");\n    } else {\n        for (trav = p.comments; trav != NULL; trav = trav->next) {\n            printf(\"%s: %s\\n\", trav->comment.username, trav->comment.text);\n        }\n    }\n}\n",
-    "code": "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n#include \"post.h\"\n\n/* LEVEL NOTES -- Lv 100 -- FINAL: Content Moderation\n   The Finals exam, item 2: Content Moderation. post.h holds the types; the comments\n   are a list INSIDE the Post, and commentCount must be updated by hand.\n\n   addComment adds newComment at the end of the post's comments, counts it, and prints\n   \"Success: Comment added by <username>.\"\n\n   deleteFlagged deletes every comment whose isOffensive is 1, printing\n   \"Deleted flagged comment by: <username>\" for each, and keeps commentCount right.\n\n   SESE: no break, no early return.\n\n   The real thing: the exam's files, no tasks, no hints. Level 100 of 100.\n*/\n\nint main(void) {\n    // 1. Initialize the Parent Structure\n    Post myPost = {\n        .postID = \"P001\",\n        .author = \"CrisMilitante\",\n        .content = \"Just_finished_coding_my_Linked_List_project!\",\n        .comments = NULL,\n        .commentCount = 0\n    };\n\n    int numCommands;\n    char command[15];\n    CommentDetails tempComm;\n\n    if (scanf(\"%d\", &numCommands) == 1) {\n        for (int i = 0; i < numCommands; i++) {\n            scanf(\"%s\", command);\n\n            if (strcmp(command, \"ADD\") == 0) {\n                // Read: ID, Username, OffenseFlag, Text (use underscores for spaces)\n                scanf(\"%s %s %d %s\", tempComm.commentID, tempComm.username, &tempComm.isOffensive, tempComm.text);\n                addComment(&myPost, tempComm);\n            }\n            else if (strcmp(command, \"MODERATE\") == 0) {\n                deleteFlagged(&myPost);\n            }\n        }\n    }\n\n    displayPost(myPost);\n    return 0;\n}\n\n/* ==========================================\n   --- STUDENT IMPLEMENTATION AREA ---\n   ========================================== */\n\nvoid addComment(Post* p, CommentDetails newComment) {\n\n    CommentList temp;\n    CommentList* trav;\n\n    for(trav = &p->comments; *trav != NULL; trav = &(*trav)->next){}\n    temp = malloc(sizeof(commentNode));\n    if(temp != NULL){\n        temp->comment = newComment;\n        temp->next = *trav;\n        *trav = temp;\n        p->commentCount++;\n        printf(\"Success: Comment added by %s.\\n\", newComment.username);\n    }\n}\n\nvoid deleteFlagged(Post* p) {\n\n    CommentList temp;\n    CommentList* trav;\n\n    for(trav = &p->comments; *trav != NULL;){\n        if((*trav)->comment.isOffensive == 1){\n            temp = *trav;\n            *trav = temp->next;\n            printf(\"Deleted flagged comment by: %s\\n\", temp->comment.username);\n            free(temp);\n            p->commentCount--;\n        }else{\n            trav = &(*trav)->next;\n        }\n    }\n}\n\n/* ==========================================\n   --- PROVIDED FUNCTIONS ---\n   ========================================== */\n\nvoid displayPost(Post p) {\n    CommentList trav;\n\n    printf(\"\\n--- POST DETAILS ---\\n\");\n    printf(\"Author: %s\\n\", p.author);\n    printf(\"Content: %s\\n\", p.content);\n    printf(\"Total Comments: %d\\n\", p.commentCount);\n    printf(\"--- COMMENT SECTION ---\\n\");\n    if (p.comments == NULL) {\n        printf(\"[No comments yet]\\n\");\n    } else {\n        for (trav = p.comments; trav != NULL; trav = trav->next) {\n            printf(\"%s: %s\\n\", trav->comment.username, trav->comment.text);\n        }\n    }\n}\n"
+    "starterCode": "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n#include \"post.h\"\n\n/* LEVEL NOTES -- Lv 100 -- FINAL: Content Moderation\n   The Finals exam, item 2: Content Moderation. post.h holds the types; the comments\n   are a list INSIDE the Post, and commentCount must be updated by hand.\n\n   addComment adds newComment at the end of the post's comments, counts it, and prints\n   \"Success: Comment added by <username>.\"\n\n   deleteFlagged deletes every comment whose isOffensive is 1, printing\n   \"Deleted flagged comment by: <username>\" for each, and keeps commentCount right.\n\n   SESE: no break, no early return.\n\n   The real thing: the exam's files, no tasks, no hints. World 9 has the real Finals' three.\n*/\n\nint main(void) {\n    // 1. Initialize the Parent Structure\n    Post myPost = {\n        .postID = \"P001\",\n        .author = \"CrisMilitante\",\n        .content = \"Just_finished_coding_my_Linked_List_project!\",\n        .comments = NULL,\n        .commentCount = 0\n    };\n\n    int numCommands;\n    char command[15];\n    CommentDetails tempComm;\n\n    if (scanf(\"%d\", &numCommands) == 1) {\n        for (int i = 0; i < numCommands; i++) {\n            scanf(\"%s\", command);\n\n            if (strcmp(command, \"ADD\") == 0) {\n                // Read: ID, Username, OffenseFlag, Text (use underscores for spaces)\n                scanf(\"%s %s %d %s\", tempComm.commentID, tempComm.username, &tempComm.isOffensive, tempComm.text);\n                addComment(&myPost, tempComm);\n            }\n            else if (strcmp(command, \"MODERATE\") == 0) {\n                deleteFlagged(&myPost);\n            }\n        }\n    }\n\n    displayPost(myPost);\n    return 0;\n}\n\n/* ==========================================\n   --- STUDENT IMPLEMENTATION AREA ---\n   ========================================== */\n\nvoid addComment(Post* p, CommentDetails newComment) {\n\n}\n\nvoid deleteFlagged(Post* p) {\n\n}\n\n/* ==========================================\n   --- PROVIDED FUNCTIONS ---\n   ========================================== */\n\nvoid displayPost(Post p) {\n    CommentList trav;\n\n    printf(\"\\n--- POST DETAILS ---\\n\");\n    printf(\"Author: %s\\n\", p.author);\n    printf(\"Content: %s\\n\", p.content);\n    printf(\"Total Comments: %d\\n\", p.commentCount);\n    printf(\"--- COMMENT SECTION ---\\n\");\n    if (p.comments == NULL) {\n        printf(\"[No comments yet]\\n\");\n    } else {\n        for (trav = p.comments; trav != NULL; trav = trav->next) {\n            printf(\"%s: %s\\n\", trav->comment.username, trav->comment.text);\n        }\n    }\n}\n",
+    "code": "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n#include \"post.h\"\n\n/* LEVEL NOTES -- Lv 100 -- FINAL: Content Moderation\n   The Finals exam, item 2: Content Moderation. post.h holds the types; the comments\n   are a list INSIDE the Post, and commentCount must be updated by hand.\n\n   addComment adds newComment at the end of the post's comments, counts it, and prints\n   \"Success: Comment added by <username>.\"\n\n   deleteFlagged deletes every comment whose isOffensive is 1, printing\n   \"Deleted flagged comment by: <username>\" for each, and keeps commentCount right.\n\n   SESE: no break, no early return.\n\n   The real thing: the exam's files, no tasks, no hints. World 9 has the real Finals' three.\n*/\n\nint main(void) {\n    // 1. Initialize the Parent Structure\n    Post myPost = {\n        .postID = \"P001\",\n        .author = \"CrisMilitante\",\n        .content = \"Just_finished_coding_my_Linked_List_project!\",\n        .comments = NULL,\n        .commentCount = 0\n    };\n\n    int numCommands;\n    char command[15];\n    CommentDetails tempComm;\n\n    if (scanf(\"%d\", &numCommands) == 1) {\n        for (int i = 0; i < numCommands; i++) {\n            scanf(\"%s\", command);\n\n            if (strcmp(command, \"ADD\") == 0) {\n                // Read: ID, Username, OffenseFlag, Text (use underscores for spaces)\n                scanf(\"%s %s %d %s\", tempComm.commentID, tempComm.username, &tempComm.isOffensive, tempComm.text);\n                addComment(&myPost, tempComm);\n            }\n            else if (strcmp(command, \"MODERATE\") == 0) {\n                deleteFlagged(&myPost);\n            }\n        }\n    }\n\n    displayPost(myPost);\n    return 0;\n}\n\n/* ==========================================\n   --- STUDENT IMPLEMENTATION AREA ---\n   ========================================== */\n\nvoid addComment(Post* p, CommentDetails newComment) {\n\n    CommentList temp;\n    CommentList* trav;\n\n    for(trav = &p->comments; *trav != NULL; trav = &(*trav)->next){}\n    temp = malloc(sizeof(commentNode));\n    if(temp != NULL){\n        temp->comment = newComment;\n        temp->next = *trav;\n        *trav = temp;\n        p->commentCount++;\n        printf(\"Success: Comment added by %s.\\n\", newComment.username);\n    }\n}\n\nvoid deleteFlagged(Post* p) {\n\n    CommentList temp;\n    CommentList* trav;\n\n    for(trav = &p->comments; *trav != NULL;){\n        if((*trav)->comment.isOffensive == 1){\n            temp = *trav;\n            *trav = temp->next;\n            printf(\"Deleted flagged comment by: %s\\n\", temp->comment.username);\n            free(temp);\n            p->commentCount--;\n        }else{\n            trav = &(*trav)->next;\n        }\n    }\n}\n\n/* ==========================================\n   --- PROVIDED FUNCTIONS ---\n   ========================================== */\n\nvoid displayPost(Post p) {\n    CommentList trav;\n\n    printf(\"\\n--- POST DETAILS ---\\n\");\n    printf(\"Author: %s\\n\", p.author);\n    printf(\"Content: %s\\n\", p.content);\n    printf(\"Total Comments: %d\\n\", p.commentCount);\n    printf(\"--- COMMENT SECTION ---\\n\");\n    if (p.comments == NULL) {\n        printf(\"[No comments yet]\\n\");\n    } else {\n        for (trav = p.comments; trav != NULL; trav = trav->next) {\n            printf(\"%s: %s\\n\", trav->comment.username, trav->comment.text);\n        }\n    }\n}\n"
    },
    {
     "name": "post",
@@ -17522,5 +17522,1869 @@ const CSPG_LEVELS = [
   ],
   "tasks": [],
   "taskSettings": null
+ },
+ {
+  "id": "pg-101",
+  "n": 101,
+  "title": "Lv 101 · Budget search · Step 1: a struct to return, a plain trav",
+  "name": "Budget search · Step 1: a struct to return, a plain trav",
+  "world": 9,
+  "notes": "The Finals, item B3: Flight Connections Budget Search. findBudgetFlights returns a\nFlightSearchResult: an array of POINTERS to the flights from sourceHub to destHub that cost at\nmost maxBudget (flights), and how many (count). None, or a bad input: count 0, flights NULL.\n\nEverything else in findBudgetFlights is the exam answer, given and locked. The empty Step\nslots are this level's piece.\n\nNew here: the function RETURNS a struct, so it starts as one, already saying \"nothing found\".\nAnd it only reads the list: a plain FlightNode *trav, as in member() -- even though the list\narrives as a FlightNode ** (Step 3 starts it at *network). The given code uses result, trav\nand i, so until you declare them it does not compile: that is on purpose.",
+  "boss": false,
+  "memcount": false,
+  "write": [
+   "findBudgetFlights"
+  ],
+  "header": "flightNetwork.h",
+  "reqs": null,
+  "files": [
+   {
+    "name": "main",
+    "ext": ".c",
+    "starterCode": "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n#include \"flightNetwork.h\"\n\n/* LEVEL NOTES -- Lv 101 -- Budget search · Step 1: a struct to return, a plain trav\n   The Finals, item B3: Flight Connections Budget Search. findBudgetFlights returns a\n   FlightSearchResult: an array of POINTERS to the flights from sourceHub to destHub that cost at\n   most maxBudget (flights), and how many (count). None, or a bad input: count 0, flights NULL.\n\n   Everything else in findBudgetFlights is the exam answer, given and locked. The empty Step\n   slots are this level's piece.\n\n   New here: the function RETURNS a struct, so it starts as one, already saying \"nothing found\".\n   And it only reads the list: a plain FlightNode *trav, as in member() -- even though the list\n   arrives as a FlightNode ** (Step 3 starts it at *network). The given code uses result, trav\n   and i, so until you declare them it does not compile: that is on purpose.\n*/\n\nvoid runTestCase(FlightNode **network, int totalHubs, int testNum) {\n    FlightSearchResult res;\n    printf(\"\\n--- Test %d ---\\n\", testNum);\n\n    switch (testNum) {\n        case 1:\n            printf(\"Src=0, Dest=1, Budget=200 => \");\n            res = findBudgetFlights(network, totalHubs, 0, 1, 200);\n            break;\n        case 2:\n            printf(\"Src=0, Dest=2, Budget=300 => \");\n            res = findBudgetFlights(network, totalHubs, 0, 2, 300);\n            break;\n        case 3:\n            printf(\"Src=0, Dest=3, Budget=200 => \");\n            res = findBudgetFlights(network, totalHubs, 0, 3, 200);\n            break;\n        case 4:\n            printf(\"Src=0, Dest=4, Budget=500 => \");\n            res = findBudgetFlights(network, totalHubs, 0, 4, 500);\n            break;\n        case 5:\n            printf(\"Src=99, Dest=2, Budget=300 => \");\n            res = findBudgetFlights(network, totalHubs, 99, 2, 300);\n            break;\n        default:\n            printf(\"Invalid test number.\\n\");\n            return;\n    }\n\n    // Print results\n    if (res.count == 0) {\n        if (testNum == 5)\n            printf(\"NULL (graceful return)\\n\");\n        else\n            printf(\"NULL\\n\");\n    } else {\n        for (int i = 0; i < res.count; i++) {\n            printf(\"  Route %d: cost $%d\\n\", i+1, res.flights[i]->flightCostUsd);\n        }\n    }\n\n    // Free the result array\n    if (res.flights != NULL) {\n        free(res.flights);\n        res.flights = NULL;\n    }\n}\n\n// --------------------------------------------------------------------\n// Main: build network, show menu once, run one test, then exit\n// --------------------------------------------------------------------\nint main() {\n    const int NUM_HUBS = 7;\n    FlightNode *airportNetwork = NULL;\n\n    // Build an expanded mock network\n    addFlight(&airportNetwork, NUM_HUBS, 0, 1, 150);\n    addFlight(&airportNetwork, NUM_HUBS, 0, 2, 300);\n    addFlight(&airportNetwork, NUM_HUBS, 0, 3, 200);\n    addFlight(&airportNetwork, NUM_HUBS, 0, 3, 180);\n    addFlight(&airportNetwork, NUM_HUBS, 1, 3, 250);\n    addFlight(&airportNetwork, NUM_HUBS, 1, 4, 400);\n    addFlight(&airportNetwork, NUM_HUBS, 2, 3, 100);\n    addFlight(&airportNetwork, NUM_HUBS, 2, 4, 350);\n    addFlight(&airportNetwork, NUM_HUBS, 3, 5, 150);\n    addFlight(&airportNetwork, NUM_HUBS, 4, 5, 250);\n    addFlight(&airportNetwork, NUM_HUBS, 5, 6, 100);\n    addFlight(&airportNetwork, NUM_HUBS, 6, 0, 500);\n\n    // Print the network once for reference\n    printNetwork(airportNetwork, NUM_HUBS);\n\n    printf(\"\\nFlight Budget Search Menu\\n\");\n    printf(\"  1 – Test 1 (under budget, single match)\\n\");\n    printf(\"  2 – Test 2 (exact match)\\n\");\n    printf(\"  3 – Test 3 (multiple matches)\\n\");\n    printf(\"  4 – Test 4 (non‑existent route)\\n\");\n    printf(\"  5 – Test 5 (out‑of‑bounds source)\\n\");\n    printf(\"  0 – Exit\\n\");\n    printf(\"Enter your choice: \");\n\n    int choice;\n    scanf(\"%d\", &choice);\n\n    if (choice >= 1 && choice <= 6) {\n        runTestCase(&airportNetwork, NUM_HUBS, choice);\n    } else if (choice != 0) {\n        printf(\"Invalid choice. Exiting.\\n\");\n    }\n\n    // Clean up the network\n    freeNetwork(&airportNetwork);\n    printf(\"Goodbye.\\n\");\n    return 0;\n}\n\n/* ==========================================\n   --- STUDENT IMPLEMENTATION AREA ---\n   ========================================== */\n\nFlightSearchResult findBudgetFlights(FlightNode **network, int totalHubs, int sourceHub, int destHub, int maxBudget) {\n    /*Step 1: Declare the result as \"nothing found\" (flights NULL, count 0), trav and i.\n              Read-only, so a plain FlightNode* is enough (like member()).*/\n\n    /*Step 2: Validate every input. SESE: the search goes inside the if instead of returning\n              early, so a bad input falls through to the one return with count 0.*/\n    if(network != NULL && totalHubs > 0 && sourceHub >= 0 && sourceHub < totalHubs\n       && destHub >= 0 && destHub < totalHubs && maxBudget >= 0){\n\n        /*Step 3: Visit EVERY flight from the first one (*network) and count the ones that fit:\n                  from sourceHub, to destHub, and a cost at or below the budget (<=).*/\n        for(trav = *network; trav != NULL; trav = trav->next){\n            if(trav->sourceHubId == sourceHub && trav->destinationHubId == destHub\n               && trav->flightCostUsd <= maxBudget){\n                result.count++;\n            }\n        }\n\n        /*Step 4: If any fit, allocate an array of that many POINTERS and check the malloc.\n                  If the malloc failed there are no results: count goes back to 0 (its else).*/\n        if(result.count > 0){\n            result.flights = malloc(sizeof(FlightNode *) * result.count);\n            if(result.flights != NULL){\n                /*Step 5: Walk the list again and store a pointer to each matching node, in list\n                          order. The nodes themselves are not copied or changed.*/\n                i = 0;\n                for(trav = *network; trav != NULL; trav = trav->next){\n                    if(trav->sourceHubId == sourceHub && trav->destinationHubId == destHub\n                       && trav->flightCostUsd <= maxBudget){\n                        result.flights[i] = trav;\n                        i++;\n                    }\n                }\n            }else{\n                result.count = 0;\n            }\n        }\n    }\n    return result;\n}\n\n/* ==========================================\n   --- PROVIDED FUNCTIONS ---\n   ========================================== */\n\nvoid addFlight(FlightNode **network, int totalHubs, int sourceHub, int destHub, int cost) {\n    FlightNode *temp;\n    if(network != NULL && sourceHub >= 0 && sourceHub < totalHubs\n       && destHub >= 0 && destHub < totalHubs && cost >= 0){\n        temp = malloc(sizeof(FlightNode));\n        if(temp != NULL){\n            temp->sourceHubId = sourceHub;\n            temp->destinationHubId = destHub;\n            temp->flightCostUsd = cost;\n            temp->next = *network;\n            *network = temp;\n        }\n    }\n}\n\nvoid freeNetwork(FlightNode **network) {\n    FlightNode *temp;\n    if(network != NULL){\n        while(*network != NULL){\n            temp = *network;\n            *network = temp->next;\n            free(temp);\n        }\n    }\n}\n\nvoid printNetwork(FlightNode *network, int totalHubs) {\n    FlightNode *trav;\n    (void)totalHubs;\n    printf(\"--- Flight Network ---\\n\");\n    for(trav = network; trav != NULL; trav = trav->next){\n        printf(\"Src %d -> Dst %d, cost %d\\n\", trav->sourceHubId, trav->destinationHubId, trav->flightCostUsd);\n    }\n    printf(\"------------------------------------\\n\");\n}\n",
+    "code": "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n#include \"flightNetwork.h\"\n\n/* LEVEL NOTES -- Lv 101 -- Budget search · Step 1: a struct to return, a plain trav\n   The Finals, item B3: Flight Connections Budget Search. findBudgetFlights returns a\n   FlightSearchResult: an array of POINTERS to the flights from sourceHub to destHub that cost at\n   most maxBudget (flights), and how many (count). None, or a bad input: count 0, flights NULL.\n\n   Everything else in findBudgetFlights is the exam answer, given and locked. The empty Step\n   slots are this level's piece.\n\n   New here: the function RETURNS a struct, so it starts as one, already saying \"nothing found\".\n   And it only reads the list: a plain FlightNode *trav, as in member() -- even though the list\n   arrives as a FlightNode ** (Step 3 starts it at *network). The given code uses result, trav\n   and i, so until you declare them it does not compile: that is on purpose.\n*/\n\nvoid runTestCase(FlightNode **network, int totalHubs, int testNum) {\n    FlightSearchResult res;\n    printf(\"\\n--- Test %d ---\\n\", testNum);\n\n    switch (testNum) {\n        case 1:\n            printf(\"Src=0, Dest=1, Budget=200 => \");\n            res = findBudgetFlights(network, totalHubs, 0, 1, 200);\n            break;\n        case 2:\n            printf(\"Src=0, Dest=2, Budget=300 => \");\n            res = findBudgetFlights(network, totalHubs, 0, 2, 300);\n            break;\n        case 3:\n            printf(\"Src=0, Dest=3, Budget=200 => \");\n            res = findBudgetFlights(network, totalHubs, 0, 3, 200);\n            break;\n        case 4:\n            printf(\"Src=0, Dest=4, Budget=500 => \");\n            res = findBudgetFlights(network, totalHubs, 0, 4, 500);\n            break;\n        case 5:\n            printf(\"Src=99, Dest=2, Budget=300 => \");\n            res = findBudgetFlights(network, totalHubs, 99, 2, 300);\n            break;\n        default:\n            printf(\"Invalid test number.\\n\");\n            return;\n    }\n\n    // Print results\n    if (res.count == 0) {\n        if (testNum == 5)\n            printf(\"NULL (graceful return)\\n\");\n        else\n            printf(\"NULL\\n\");\n    } else {\n        for (int i = 0; i < res.count; i++) {\n            printf(\"  Route %d: cost $%d\\n\", i+1, res.flights[i]->flightCostUsd);\n        }\n    }\n\n    // Free the result array\n    if (res.flights != NULL) {\n        free(res.flights);\n        res.flights = NULL;\n    }\n}\n\n// --------------------------------------------------------------------\n// Main: build network, show menu once, run one test, then exit\n// --------------------------------------------------------------------\nint main() {\n    const int NUM_HUBS = 7;\n    FlightNode *airportNetwork = NULL;\n\n    // Build an expanded mock network\n    addFlight(&airportNetwork, NUM_HUBS, 0, 1, 150);\n    addFlight(&airportNetwork, NUM_HUBS, 0, 2, 300);\n    addFlight(&airportNetwork, NUM_HUBS, 0, 3, 200);\n    addFlight(&airportNetwork, NUM_HUBS, 0, 3, 180);\n    addFlight(&airportNetwork, NUM_HUBS, 1, 3, 250);\n    addFlight(&airportNetwork, NUM_HUBS, 1, 4, 400);\n    addFlight(&airportNetwork, NUM_HUBS, 2, 3, 100);\n    addFlight(&airportNetwork, NUM_HUBS, 2, 4, 350);\n    addFlight(&airportNetwork, NUM_HUBS, 3, 5, 150);\n    addFlight(&airportNetwork, NUM_HUBS, 4, 5, 250);\n    addFlight(&airportNetwork, NUM_HUBS, 5, 6, 100);\n    addFlight(&airportNetwork, NUM_HUBS, 6, 0, 500);\n\n    // Print the network once for reference\n    printNetwork(airportNetwork, NUM_HUBS);\n\n    printf(\"\\nFlight Budget Search Menu\\n\");\n    printf(\"  1 – Test 1 (under budget, single match)\\n\");\n    printf(\"  2 – Test 2 (exact match)\\n\");\n    printf(\"  3 – Test 3 (multiple matches)\\n\");\n    printf(\"  4 – Test 4 (non‑existent route)\\n\");\n    printf(\"  5 – Test 5 (out‑of‑bounds source)\\n\");\n    printf(\"  0 – Exit\\n\");\n    printf(\"Enter your choice: \");\n\n    int choice;\n    scanf(\"%d\", &choice);\n\n    if (choice >= 1 && choice <= 6) {\n        runTestCase(&airportNetwork, NUM_HUBS, choice);\n    } else if (choice != 0) {\n        printf(\"Invalid choice. Exiting.\\n\");\n    }\n\n    // Clean up the network\n    freeNetwork(&airportNetwork);\n    printf(\"Goodbye.\\n\");\n    return 0;\n}\n\n/* ==========================================\n   --- STUDENT IMPLEMENTATION AREA ---\n   ========================================== */\n\nFlightSearchResult findBudgetFlights(FlightNode **network, int totalHubs, int sourceHub, int destHub, int maxBudget) {\n    /*Step 1: Declare the result as \"nothing found\" (flights NULL, count 0), trav and i.\n              Read-only, so a plain FlightNode* is enough (like member()).*/\n    FlightSearchResult result = { NULL, 0 };\n    FlightNode *trav;\n    int i;\n\n    /*Step 2: Validate every input. SESE: the search goes inside the if instead of returning\n              early, so a bad input falls through to the one return with count 0.*/\n    if(network != NULL && totalHubs > 0 && sourceHub >= 0 && sourceHub < totalHubs\n       && destHub >= 0 && destHub < totalHubs && maxBudget >= 0){\n\n        /*Step 3: Visit EVERY flight from the first one (*network) and count the ones that fit:\n                  from sourceHub, to destHub, and a cost at or below the budget (<=).*/\n        for(trav = *network; trav != NULL; trav = trav->next){\n            if(trav->sourceHubId == sourceHub && trav->destinationHubId == destHub\n               && trav->flightCostUsd <= maxBudget){\n                result.count++;\n            }\n        }\n\n        /*Step 4: If any fit, allocate an array of that many POINTERS and check the malloc.\n                  If the malloc failed there are no results: count goes back to 0 (its else).*/\n        if(result.count > 0){\n            result.flights = malloc(sizeof(FlightNode *) * result.count);\n            if(result.flights != NULL){\n                /*Step 5: Walk the list again and store a pointer to each matching node, in list\n                          order. The nodes themselves are not copied or changed.*/\n                i = 0;\n                for(trav = *network; trav != NULL; trav = trav->next){\n                    if(trav->sourceHubId == sourceHub && trav->destinationHubId == destHub\n                       && trav->flightCostUsd <= maxBudget){\n                        result.flights[i] = trav;\n                        i++;\n                    }\n                }\n            }else{\n                result.count = 0;\n            }\n        }\n    }\n    return result;\n}\n\n/* ==========================================\n   --- PROVIDED FUNCTIONS ---\n   ========================================== */\n\nvoid addFlight(FlightNode **network, int totalHubs, int sourceHub, int destHub, int cost) {\n    FlightNode *temp;\n    if(network != NULL && sourceHub >= 0 && sourceHub < totalHubs\n       && destHub >= 0 && destHub < totalHubs && cost >= 0){\n        temp = malloc(sizeof(FlightNode));\n        if(temp != NULL){\n            temp->sourceHubId = sourceHub;\n            temp->destinationHubId = destHub;\n            temp->flightCostUsd = cost;\n            temp->next = *network;\n            *network = temp;\n        }\n    }\n}\n\nvoid freeNetwork(FlightNode **network) {\n    FlightNode *temp;\n    if(network != NULL){\n        while(*network != NULL){\n            temp = *network;\n            *network = temp->next;\n            free(temp);\n        }\n    }\n}\n\nvoid printNetwork(FlightNode *network, int totalHubs) {\n    FlightNode *trav;\n    (void)totalHubs;\n    printf(\"--- Flight Network ---\\n\");\n    for(trav = network; trav != NULL; trav = trav->next){\n        printf(\"Src %d -> Dst %d, cost %d\\n\", trav->sourceHubId, trav->destinationHubId, trav->flightCostUsd);\n    }\n    printf(\"------------------------------------\\n\");\n}\n"
+   },
+   {
+    "name": "flightNetwork",
+    "ext": ".h",
+    "starterCode": "#ifndef FLIGHTNETWORK_H\n#define FLIGHTNETWORK_H\n\n// Core data structure: a single flight route (source -> destination)\ntypedef struct FlightNode {\n    int sourceHubId;\n    int destinationHubId;\n    int flightCostUsd;\n    struct FlightNode *next;\n} FlightNode;\n\n// Result structure for multiple matches\ntypedef struct {\n    FlightNode **flights;  // dynamically allocated array of pointers\n    int count;             // number of matches\n} FlightSearchResult;\n\n/* --- PROTOTYPES --- */\nFlightSearchResult findBudgetFlights(FlightNode **network, int totalHubs, int sourceHub, int destHub, int maxBudget);\nvoid addFlight(FlightNode **network, int totalHubs, int sourceHub, int destHub, int cost);\nvoid freeNetwork(FlightNode **network);\nvoid printNetwork(FlightNode *network, int totalHubs);\n\n#endif\n",
+    "code": "#ifndef FLIGHTNETWORK_H\n#define FLIGHTNETWORK_H\n\n// Core data structure: a single flight route (source -> destination)\ntypedef struct FlightNode {\n    int sourceHubId;\n    int destinationHubId;\n    int flightCostUsd;\n    struct FlightNode *next;\n} FlightNode;\n\n// Result structure for multiple matches\ntypedef struct {\n    FlightNode **flights;  // dynamically allocated array of pointers\n    int count;             // number of matches\n} FlightSearchResult;\n\n/* --- PROTOTYPES --- */\nFlightSearchResult findBudgetFlights(FlightNode **network, int totalHubs, int sourceHub, int destHub, int maxBudget);\nvoid addFlight(FlightNode **network, int totalHubs, int sourceHub, int destHub, int cost);\nvoid freeNetwork(FlightNode **network);\nvoid printNetwork(FlightNode *network, int totalHubs);\n\n#endif\n"
+   }
+  ],
+  "tests": [
+   {
+    "name": "Test case 1 (under budget, single match)",
+    "stdin": "1\n",
+    "expected": "--- Flight Network ---\nSrc 6 -> Dst 0, cost 500\nSrc 5 -> Dst 6, cost 100\nSrc 4 -> Dst 5, cost 250\nSrc 3 -> Dst 5, cost 150\nSrc 2 -> Dst 4, cost 350\nSrc 2 -> Dst 3, cost 100\nSrc 1 -> Dst 4, cost 400\nSrc 1 -> Dst 3, cost 250\nSrc 0 -> Dst 3, cost 180\nSrc 0 -> Dst 3, cost 200\nSrc 0 -> Dst 2, cost 300\nSrc 0 -> Dst 1, cost 150\n------------------------------------\n\nFlight Budget Search Menu\n  1 – Test 1 (under budget, single match)\n  2 – Test 2 (exact match)\n  3 – Test 3 (multiple matches)\n  4 – Test 4 (non‑existent route)\n  5 – Test 5 (out‑of‑bounds source)\n  0 – Exit\nEnter your choice:\n--- Test 1 ---\nSrc=0, Dest=1, Budget=200 =>   Route 1: cost $150\nGoodbye."
+   },
+   {
+    "name": "Test case 2 (exact match)",
+    "stdin": "2\n",
+    "expected": "--- Flight Network ---\nSrc 6 -> Dst 0, cost 500\nSrc 5 -> Dst 6, cost 100\nSrc 4 -> Dst 5, cost 250\nSrc 3 -> Dst 5, cost 150\nSrc 2 -> Dst 4, cost 350\nSrc 2 -> Dst 3, cost 100\nSrc 1 -> Dst 4, cost 400\nSrc 1 -> Dst 3, cost 250\nSrc 0 -> Dst 3, cost 180\nSrc 0 -> Dst 3, cost 200\nSrc 0 -> Dst 2, cost 300\nSrc 0 -> Dst 1, cost 150\n------------------------------------\n\nFlight Budget Search Menu\n  1 – Test 1 (under budget, single match)\n  2 – Test 2 (exact match)\n  3 – Test 3 (multiple matches)\n  4 – Test 4 (non‑existent route)\n  5 – Test 5 (out‑of‑bounds source)\n  0 – Exit\nEnter your choice:\n--- Test 2 ---\nSrc=0, Dest=2, Budget=300 =>   Route 1: cost $300\nGoodbye."
+   },
+   {
+    "name": "Test case 3 (multiple matches)",
+    "stdin": "3\n",
+    "expected": "--- Flight Network ---\nSrc 6 -> Dst 0, cost 500\nSrc 5 -> Dst 6, cost 100\nSrc 4 -> Dst 5, cost 250\nSrc 3 -> Dst 5, cost 150\nSrc 2 -> Dst 4, cost 350\nSrc 2 -> Dst 3, cost 100\nSrc 1 -> Dst 4, cost 400\nSrc 1 -> Dst 3, cost 250\nSrc 0 -> Dst 3, cost 180\nSrc 0 -> Dst 3, cost 200\nSrc 0 -> Dst 2, cost 300\nSrc 0 -> Dst 1, cost 150\n------------------------------------\n\nFlight Budget Search Menu\n  1 – Test 1 (under budget, single match)\n  2 – Test 2 (exact match)\n  3 – Test 3 (multiple matches)\n  4 – Test 4 (non‑existent route)\n  5 – Test 5 (out‑of‑bounds source)\n  0 – Exit\nEnter your choice:\n--- Test 3 ---\nSrc=0, Dest=3, Budget=200 =>   Route 1: cost $180\n  Route 2: cost $200\nGoodbye."
+   },
+   {
+    "name": "Test case 4 (non-existent route)",
+    "stdin": "4\n",
+    "expected": "--- Flight Network ---\nSrc 6 -> Dst 0, cost 500\nSrc 5 -> Dst 6, cost 100\nSrc 4 -> Dst 5, cost 250\nSrc 3 -> Dst 5, cost 150\nSrc 2 -> Dst 4, cost 350\nSrc 2 -> Dst 3, cost 100\nSrc 1 -> Dst 4, cost 400\nSrc 1 -> Dst 3, cost 250\nSrc 0 -> Dst 3, cost 180\nSrc 0 -> Dst 3, cost 200\nSrc 0 -> Dst 2, cost 300\nSrc 0 -> Dst 1, cost 150\n------------------------------------\n\nFlight Budget Search Menu\n  1 – Test 1 (under budget, single match)\n  2 – Test 2 (exact match)\n  3 – Test 3 (multiple matches)\n  4 – Test 4 (non‑existent route)\n  5 – Test 5 (out‑of‑bounds source)\n  0 – Exit\nEnter your choice:\n--- Test 4 ---\nSrc=0, Dest=4, Budget=500 => NULL\nGoodbye."
+   },
+   {
+    "name": "Test case 5 (out-of-bounds source)",
+    "stdin": "5\n",
+    "expected": "--- Flight Network ---\nSrc 6 -> Dst 0, cost 500\nSrc 5 -> Dst 6, cost 100\nSrc 4 -> Dst 5, cost 250\nSrc 3 -> Dst 5, cost 150\nSrc 2 -> Dst 4, cost 350\nSrc 2 -> Dst 3, cost 100\nSrc 1 -> Dst 4, cost 400\nSrc 1 -> Dst 3, cost 250\nSrc 0 -> Dst 3, cost 180\nSrc 0 -> Dst 3, cost 200\nSrc 0 -> Dst 2, cost 300\nSrc 0 -> Dst 1, cost 150\n------------------------------------\n\nFlight Budget Search Menu\n  1 – Test 1 (under budget, single match)\n  2 – Test 2 (exact match)\n  3 – Test 3 (multiple matches)\n  4 – Test 4 (non‑existent route)\n  5 – Test 5 (out‑of‑bounds source)\n  0 – Exit\nEnter your choice:\n--- Test 5 ---\nSrc=99, Dest=2, Budget=300 => NULL (graceful return)\nGoodbye."
+   }
+  ],
+  "tasks": [
+   {
+    "id": "t1",
+    "title": "The result: nothing found",
+    "instruction": "Declare <code>result</code>, a <code>FlightSearchResult</code>, starting as \"nothing found\": <code>flights</code> NULL, <code>count</code> 0.",
+    "why": "The one return at the end hands back result. Starting it empty means a bad input or no match already returns the right thing.",
+    "file": "main.c",
+    "scope": "findBudgetFlights",
+    "checks": [
+     {
+      "kind": "has",
+      "text": "FlightSearchResult result = { NULL, 0 };"
+     },
+     {
+      "kind": "mistake",
+      "text": "FlightSearchResult result;",
+      "say": "Start it as \"nothing found\": <code>FlightSearchResult result = { NULL, 0 };</code>. Every path then returns something sensible."
+     },
+     {
+      "kind": "mistake",
+      "text": "result = { 0, NULL }",
+      "say": "The struct lists <code>flights</code> first, then <code>count</code>: <code>{ NULL, 0 }</code>."
+     }
+    ],
+    "order": "after-previous",
+    "run": null,
+    "pass": "Still incomplete: trav and i.",
+    "hints": [
+     "FlightSearchResult result = { NULL, 0 };",
+     null,
+     null
+    ]
+   },
+   {
+    "id": "t2",
+    "title": "A plain trav",
+    "instruction": "Declare the walker. This function only looks at the flights: which kind of trav?",
+    "why": "Nothing is linked or unlinked, so trav stands ON the flights, as in member().",
+    "file": "main.c",
+    "scope": "findBudgetFlights",
+    "checks": [
+     {
+      "kind": "has",
+      "text": "FlightNode *trav;"
+     },
+     {
+      "kind": "not",
+      "text": "FlightNode **trav;",
+      "say": "This function only LOOKS at the flights: a plain <code>FlightNode *trav</code> is enough, as in member(). A pointer to a pointer is for changing links."
+     },
+     {
+      "kind": "not",
+      "text": "FlightNode** trav;",
+      "say": "This function only LOOKS at the flights: a plain <code>FlightNode *trav</code> is enough, as in member(). A pointer to a pointer is for changing links."
+     }
+    ],
+    "order": "after-previous",
+    "run": null,
+    "pass": "Still incomplete: i.",
+    "hints": [
+     "FlightNode *trav;",
+     null,
+     null
+    ]
+   },
+   {
+    "id": "t3",
+    "title": "An index for the array",
+    "instruction": "Declare <code>i</code>: Step 5 uses it to fill the array, one place at a time.",
+    "why": "The second walk stores the n-th match at <code>result.flights[i]</code>.",
+    "file": "main.c",
+    "scope": "findBudgetFlights",
+    "checks": [
+     {
+      "kind": "has",
+      "text": "int i;"
+     }
+    ],
+    "order": "after-previous",
+    "run": null,
+    "pass": "Step 1 done: a struct to return and a plain walker.",
+    "hints": [
+     "int i;",
+     null,
+     null
+    ]
+   }
+  ],
+  "taskSettings": {
+   "intro": "",
+   "runChecks": true,
+   "recheck": true,
+   "showAnswerAfter": 3
+  }
+ },
+ {
+  "id": "pg-102",
+  "n": 102,
+  "title": "Lv 102 · Budget search · Steps 2-3: one if, then walk from *network",
+  "name": "Budget search · Steps 2-3: one if, then walk from *network",
+  "world": 9,
+  "notes": "The Finals, item B3: Flight Connections Budget Search. findBudgetFlights returns a\nFlightSearchResult: an array of POINTERS to the flights from sourceHub to destHub that cost at\nmost maxBudget (flights), and how many (count). None, or a bad input: count 0, flights NULL.\n\nEverything else in findBudgetFlights is the exam answer, given and locked. The empty Step\nslots are this level's piece.\n\nNew here: several inputs checked in ONE if that wraps the whole search (SESE: no early return),\nand a plain trav that starts at *network -- the list arrives as the ADDRESS of the head\npointer, and the first flight is what that address holds. Then count every flight that fits.\nThe if closes after the search, before the one return.",
+  "boss": false,
+  "memcount": false,
+  "write": [
+   "findBudgetFlights"
+  ],
+  "header": "flightNetwork.h",
+  "reqs": null,
+  "files": [
+   {
+    "name": "main",
+    "ext": ".c",
+    "starterCode": "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n#include \"flightNetwork.h\"\n\n/* LEVEL NOTES -- Lv 102 -- Budget search · Steps 2-3: one if, then walk from *network\n   The Finals, item B3: Flight Connections Budget Search. findBudgetFlights returns a\n   FlightSearchResult: an array of POINTERS to the flights from sourceHub to destHub that cost at\n   most maxBudget (flights), and how many (count). None, or a bad input: count 0, flights NULL.\n\n   Everything else in findBudgetFlights is the exam answer, given and locked. The empty Step\n   slots are this level's piece.\n\n   New here: several inputs checked in ONE if that wraps the whole search (SESE: no early return),\n   and a plain trav that starts at *network -- the list arrives as the ADDRESS of the head\n   pointer, and the first flight is what that address holds. Then count every flight that fits.\n   The if closes after the search, before the one return.\n*/\n\nvoid runTestCase(FlightNode **network, int totalHubs, int testNum) {\n    FlightSearchResult res;\n    printf(\"\\n--- Test %d ---\\n\", testNum);\n\n    switch (testNum) {\n        case 1:\n            printf(\"Src=0, Dest=1, Budget=200 => \");\n            res = findBudgetFlights(network, totalHubs, 0, 1, 200);\n            break;\n        case 2:\n            printf(\"Src=0, Dest=2, Budget=300 => \");\n            res = findBudgetFlights(network, totalHubs, 0, 2, 300);\n            break;\n        case 3:\n            printf(\"Src=0, Dest=3, Budget=200 => \");\n            res = findBudgetFlights(network, totalHubs, 0, 3, 200);\n            break;\n        case 4:\n            printf(\"Src=0, Dest=4, Budget=500 => \");\n            res = findBudgetFlights(network, totalHubs, 0, 4, 500);\n            break;\n        case 5:\n            printf(\"Src=99, Dest=2, Budget=300 => \");\n            res = findBudgetFlights(network, totalHubs, 99, 2, 300);\n            break;\n        default:\n            printf(\"Invalid test number.\\n\");\n            return;\n    }\n\n    // Print results\n    if (res.count == 0) {\n        if (testNum == 5)\n            printf(\"NULL (graceful return)\\n\");\n        else\n            printf(\"NULL\\n\");\n    } else {\n        for (int i = 0; i < res.count; i++) {\n            printf(\"  Route %d: cost $%d\\n\", i+1, res.flights[i]->flightCostUsd);\n        }\n    }\n\n    // Free the result array\n    if (res.flights != NULL) {\n        free(res.flights);\n        res.flights = NULL;\n    }\n}\n\n// --------------------------------------------------------------------\n// Main: build network, show menu once, run one test, then exit\n// --------------------------------------------------------------------\nint main() {\n    const int NUM_HUBS = 7;\n    FlightNode *airportNetwork = NULL;\n\n    // Build an expanded mock network\n    addFlight(&airportNetwork, NUM_HUBS, 0, 1, 150);\n    addFlight(&airportNetwork, NUM_HUBS, 0, 2, 300);\n    addFlight(&airportNetwork, NUM_HUBS, 0, 3, 200);\n    addFlight(&airportNetwork, NUM_HUBS, 0, 3, 180);\n    addFlight(&airportNetwork, NUM_HUBS, 1, 3, 250);\n    addFlight(&airportNetwork, NUM_HUBS, 1, 4, 400);\n    addFlight(&airportNetwork, NUM_HUBS, 2, 3, 100);\n    addFlight(&airportNetwork, NUM_HUBS, 2, 4, 350);\n    addFlight(&airportNetwork, NUM_HUBS, 3, 5, 150);\n    addFlight(&airportNetwork, NUM_HUBS, 4, 5, 250);\n    addFlight(&airportNetwork, NUM_HUBS, 5, 6, 100);\n    addFlight(&airportNetwork, NUM_HUBS, 6, 0, 500);\n\n    // Print the network once for reference\n    printNetwork(airportNetwork, NUM_HUBS);\n\n    printf(\"\\nFlight Budget Search Menu\\n\");\n    printf(\"  1 – Test 1 (under budget, single match)\\n\");\n    printf(\"  2 – Test 2 (exact match)\\n\");\n    printf(\"  3 – Test 3 (multiple matches)\\n\");\n    printf(\"  4 – Test 4 (non‑existent route)\\n\");\n    printf(\"  5 – Test 5 (out‑of‑bounds source)\\n\");\n    printf(\"  0 – Exit\\n\");\n    printf(\"Enter your choice: \");\n\n    int choice;\n    scanf(\"%d\", &choice);\n\n    if (choice >= 1 && choice <= 6) {\n        runTestCase(&airportNetwork, NUM_HUBS, choice);\n    } else if (choice != 0) {\n        printf(\"Invalid choice. Exiting.\\n\");\n    }\n\n    // Clean up the network\n    freeNetwork(&airportNetwork);\n    printf(\"Goodbye.\\n\");\n    return 0;\n}\n\n/* ==========================================\n   --- STUDENT IMPLEMENTATION AREA ---\n   ========================================== */\n\nFlightSearchResult findBudgetFlights(FlightNode **network, int totalHubs, int sourceHub, int destHub, int maxBudget) {\n    /*Step 1: Declare the result as \"nothing found\" (flights NULL, count 0), trav and i.\n              Read-only, so a plain FlightNode* is enough (like member()).*/\n    FlightSearchResult result = { NULL, 0 };\n    FlightNode *trav;\n    int i;\n\n    /*Step 2: Validate every input. SESE: the search goes inside the if instead of returning\n              early, so a bad input falls through to the one return with count 0.*/\n\n        /*Step 3: Visit EVERY flight from the first one (*network) and count the ones that fit:\n                  from sourceHub, to destHub, and a cost at or below the budget (<=).*/\n\n        /*Step 4: If any fit, allocate an array of that many POINTERS and check the malloc.\n                  If the malloc failed there are no results: count goes back to 0 (its else).*/\n        if(result.count > 0){\n            result.flights = malloc(sizeof(FlightNode *) * result.count);\n            if(result.flights != NULL){\n                /*Step 5: Walk the list again and store a pointer to each matching node, in list\n                          order. The nodes themselves are not copied or changed.*/\n                i = 0;\n                for(trav = *network; trav != NULL; trav = trav->next){\n                    if(trav->sourceHubId == sourceHub && trav->destinationHubId == destHub\n                       && trav->flightCostUsd <= maxBudget){\n                        result.flights[i] = trav;\n                        i++;\n                    }\n                }\n            }else{\n                result.count = 0;\n            }\n        }\n}\n\n/* ==========================================\n   --- PROVIDED FUNCTIONS ---\n   ========================================== */\n\nvoid addFlight(FlightNode **network, int totalHubs, int sourceHub, int destHub, int cost) {\n    FlightNode *temp;\n    if(network != NULL && sourceHub >= 0 && sourceHub < totalHubs\n       && destHub >= 0 && destHub < totalHubs && cost >= 0){\n        temp = malloc(sizeof(FlightNode));\n        if(temp != NULL){\n            temp->sourceHubId = sourceHub;\n            temp->destinationHubId = destHub;\n            temp->flightCostUsd = cost;\n            temp->next = *network;\n            *network = temp;\n        }\n    }\n}\n\nvoid freeNetwork(FlightNode **network) {\n    FlightNode *temp;\n    if(network != NULL){\n        while(*network != NULL){\n            temp = *network;\n            *network = temp->next;\n            free(temp);\n        }\n    }\n}\n\nvoid printNetwork(FlightNode *network, int totalHubs) {\n    FlightNode *trav;\n    (void)totalHubs;\n    printf(\"--- Flight Network ---\\n\");\n    for(trav = network; trav != NULL; trav = trav->next){\n        printf(\"Src %d -> Dst %d, cost %d\\n\", trav->sourceHubId, trav->destinationHubId, trav->flightCostUsd);\n    }\n    printf(\"------------------------------------\\n\");\n}\n",
+    "code": "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n#include \"flightNetwork.h\"\n\n/* LEVEL NOTES -- Lv 102 -- Budget search · Steps 2-3: one if, then walk from *network\n   The Finals, item B3: Flight Connections Budget Search. findBudgetFlights returns a\n   FlightSearchResult: an array of POINTERS to the flights from sourceHub to destHub that cost at\n   most maxBudget (flights), and how many (count). None, or a bad input: count 0, flights NULL.\n\n   Everything else in findBudgetFlights is the exam answer, given and locked. The empty Step\n   slots are this level's piece.\n\n   New here: several inputs checked in ONE if that wraps the whole search (SESE: no early return),\n   and a plain trav that starts at *network -- the list arrives as the ADDRESS of the head\n   pointer, and the first flight is what that address holds. Then count every flight that fits.\n   The if closes after the search, before the one return.\n*/\n\nvoid runTestCase(FlightNode **network, int totalHubs, int testNum) {\n    FlightSearchResult res;\n    printf(\"\\n--- Test %d ---\\n\", testNum);\n\n    switch (testNum) {\n        case 1:\n            printf(\"Src=0, Dest=1, Budget=200 => \");\n            res = findBudgetFlights(network, totalHubs, 0, 1, 200);\n            break;\n        case 2:\n            printf(\"Src=0, Dest=2, Budget=300 => \");\n            res = findBudgetFlights(network, totalHubs, 0, 2, 300);\n            break;\n        case 3:\n            printf(\"Src=0, Dest=3, Budget=200 => \");\n            res = findBudgetFlights(network, totalHubs, 0, 3, 200);\n            break;\n        case 4:\n            printf(\"Src=0, Dest=4, Budget=500 => \");\n            res = findBudgetFlights(network, totalHubs, 0, 4, 500);\n            break;\n        case 5:\n            printf(\"Src=99, Dest=2, Budget=300 => \");\n            res = findBudgetFlights(network, totalHubs, 99, 2, 300);\n            break;\n        default:\n            printf(\"Invalid test number.\\n\");\n            return;\n    }\n\n    // Print results\n    if (res.count == 0) {\n        if (testNum == 5)\n            printf(\"NULL (graceful return)\\n\");\n        else\n            printf(\"NULL\\n\");\n    } else {\n        for (int i = 0; i < res.count; i++) {\n            printf(\"  Route %d: cost $%d\\n\", i+1, res.flights[i]->flightCostUsd);\n        }\n    }\n\n    // Free the result array\n    if (res.flights != NULL) {\n        free(res.flights);\n        res.flights = NULL;\n    }\n}\n\n// --------------------------------------------------------------------\n// Main: build network, show menu once, run one test, then exit\n// --------------------------------------------------------------------\nint main() {\n    const int NUM_HUBS = 7;\n    FlightNode *airportNetwork = NULL;\n\n    // Build an expanded mock network\n    addFlight(&airportNetwork, NUM_HUBS, 0, 1, 150);\n    addFlight(&airportNetwork, NUM_HUBS, 0, 2, 300);\n    addFlight(&airportNetwork, NUM_HUBS, 0, 3, 200);\n    addFlight(&airportNetwork, NUM_HUBS, 0, 3, 180);\n    addFlight(&airportNetwork, NUM_HUBS, 1, 3, 250);\n    addFlight(&airportNetwork, NUM_HUBS, 1, 4, 400);\n    addFlight(&airportNetwork, NUM_HUBS, 2, 3, 100);\n    addFlight(&airportNetwork, NUM_HUBS, 2, 4, 350);\n    addFlight(&airportNetwork, NUM_HUBS, 3, 5, 150);\n    addFlight(&airportNetwork, NUM_HUBS, 4, 5, 250);\n    addFlight(&airportNetwork, NUM_HUBS, 5, 6, 100);\n    addFlight(&airportNetwork, NUM_HUBS, 6, 0, 500);\n\n    // Print the network once for reference\n    printNetwork(airportNetwork, NUM_HUBS);\n\n    printf(\"\\nFlight Budget Search Menu\\n\");\n    printf(\"  1 – Test 1 (under budget, single match)\\n\");\n    printf(\"  2 – Test 2 (exact match)\\n\");\n    printf(\"  3 – Test 3 (multiple matches)\\n\");\n    printf(\"  4 – Test 4 (non‑existent route)\\n\");\n    printf(\"  5 – Test 5 (out‑of‑bounds source)\\n\");\n    printf(\"  0 – Exit\\n\");\n    printf(\"Enter your choice: \");\n\n    int choice;\n    scanf(\"%d\", &choice);\n\n    if (choice >= 1 && choice <= 6) {\n        runTestCase(&airportNetwork, NUM_HUBS, choice);\n    } else if (choice != 0) {\n        printf(\"Invalid choice. Exiting.\\n\");\n    }\n\n    // Clean up the network\n    freeNetwork(&airportNetwork);\n    printf(\"Goodbye.\\n\");\n    return 0;\n}\n\n/* ==========================================\n   --- STUDENT IMPLEMENTATION AREA ---\n   ========================================== */\n\nFlightSearchResult findBudgetFlights(FlightNode **network, int totalHubs, int sourceHub, int destHub, int maxBudget) {\n    /*Step 1: Declare the result as \"nothing found\" (flights NULL, count 0), trav and i.\n              Read-only, so a plain FlightNode* is enough (like member()).*/\n    FlightSearchResult result = { NULL, 0 };\n    FlightNode *trav;\n    int i;\n\n    /*Step 2: Validate every input. SESE: the search goes inside the if instead of returning\n              early, so a bad input falls through to the one return with count 0.*/\n    if(network != NULL && totalHubs > 0 && sourceHub >= 0 && sourceHub < totalHubs\n       && destHub >= 0 && destHub < totalHubs && maxBudget >= 0){\n\n        /*Step 3: Visit EVERY flight from the first one (*network) and count the ones that fit:\n                  from sourceHub, to destHub, and a cost at or below the budget (<=).*/\n        for(trav = *network; trav != NULL; trav = trav->next){\n            if(trav->sourceHubId == sourceHub && trav->destinationHubId == destHub\n               && trav->flightCostUsd <= maxBudget){\n                result.count++;\n            }\n        }\n\n        /*Step 4: If any fit, allocate an array of that many POINTERS and check the malloc.\n                  If the malloc failed there are no results: count goes back to 0 (its else).*/\n        if(result.count > 0){\n            result.flights = malloc(sizeof(FlightNode *) * result.count);\n            if(result.flights != NULL){\n                /*Step 5: Walk the list again and store a pointer to each matching node, in list\n                          order. The nodes themselves are not copied or changed.*/\n                i = 0;\n                for(trav = *network; trav != NULL; trav = trav->next){\n                    if(trav->sourceHubId == sourceHub && trav->destinationHubId == destHub\n                       && trav->flightCostUsd <= maxBudget){\n                        result.flights[i] = trav;\n                        i++;\n                    }\n                }\n            }else{\n                result.count = 0;\n            }\n        }\n    }\n    return result;\n}\n\n/* ==========================================\n   --- PROVIDED FUNCTIONS ---\n   ========================================== */\n\nvoid addFlight(FlightNode **network, int totalHubs, int sourceHub, int destHub, int cost) {\n    FlightNode *temp;\n    if(network != NULL && sourceHub >= 0 && sourceHub < totalHubs\n       && destHub >= 0 && destHub < totalHubs && cost >= 0){\n        temp = malloc(sizeof(FlightNode));\n        if(temp != NULL){\n            temp->sourceHubId = sourceHub;\n            temp->destinationHubId = destHub;\n            temp->flightCostUsd = cost;\n            temp->next = *network;\n            *network = temp;\n        }\n    }\n}\n\nvoid freeNetwork(FlightNode **network) {\n    FlightNode *temp;\n    if(network != NULL){\n        while(*network != NULL){\n            temp = *network;\n            *network = temp->next;\n            free(temp);\n        }\n    }\n}\n\nvoid printNetwork(FlightNode *network, int totalHubs) {\n    FlightNode *trav;\n    (void)totalHubs;\n    printf(\"--- Flight Network ---\\n\");\n    for(trav = network; trav != NULL; trav = trav->next){\n        printf(\"Src %d -> Dst %d, cost %d\\n\", trav->sourceHubId, trav->destinationHubId, trav->flightCostUsd);\n    }\n    printf(\"------------------------------------\\n\");\n}\n"
+   },
+   {
+    "name": "flightNetwork",
+    "ext": ".h",
+    "starterCode": "#ifndef FLIGHTNETWORK_H\n#define FLIGHTNETWORK_H\n\n// Core data structure: a single flight route (source -> destination)\ntypedef struct FlightNode {\n    int sourceHubId;\n    int destinationHubId;\n    int flightCostUsd;\n    struct FlightNode *next;\n} FlightNode;\n\n// Result structure for multiple matches\ntypedef struct {\n    FlightNode **flights;  // dynamically allocated array of pointers\n    int count;             // number of matches\n} FlightSearchResult;\n\n/* --- PROTOTYPES --- */\nFlightSearchResult findBudgetFlights(FlightNode **network, int totalHubs, int sourceHub, int destHub, int maxBudget);\nvoid addFlight(FlightNode **network, int totalHubs, int sourceHub, int destHub, int cost);\nvoid freeNetwork(FlightNode **network);\nvoid printNetwork(FlightNode *network, int totalHubs);\n\n#endif\n",
+    "code": "#ifndef FLIGHTNETWORK_H\n#define FLIGHTNETWORK_H\n\n// Core data structure: a single flight route (source -> destination)\ntypedef struct FlightNode {\n    int sourceHubId;\n    int destinationHubId;\n    int flightCostUsd;\n    struct FlightNode *next;\n} FlightNode;\n\n// Result structure for multiple matches\ntypedef struct {\n    FlightNode **flights;  // dynamically allocated array of pointers\n    int count;             // number of matches\n} FlightSearchResult;\n\n/* --- PROTOTYPES --- */\nFlightSearchResult findBudgetFlights(FlightNode **network, int totalHubs, int sourceHub, int destHub, int maxBudget);\nvoid addFlight(FlightNode **network, int totalHubs, int sourceHub, int destHub, int cost);\nvoid freeNetwork(FlightNode **network);\nvoid printNetwork(FlightNode *network, int totalHubs);\n\n#endif\n"
+   }
+  ],
+  "tests": [
+   {
+    "name": "Test case 1 (under budget, single match)",
+    "stdin": "1\n",
+    "expected": "--- Flight Network ---\nSrc 6 -> Dst 0, cost 500\nSrc 5 -> Dst 6, cost 100\nSrc 4 -> Dst 5, cost 250\nSrc 3 -> Dst 5, cost 150\nSrc 2 -> Dst 4, cost 350\nSrc 2 -> Dst 3, cost 100\nSrc 1 -> Dst 4, cost 400\nSrc 1 -> Dst 3, cost 250\nSrc 0 -> Dst 3, cost 180\nSrc 0 -> Dst 3, cost 200\nSrc 0 -> Dst 2, cost 300\nSrc 0 -> Dst 1, cost 150\n------------------------------------\n\nFlight Budget Search Menu\n  1 – Test 1 (under budget, single match)\n  2 – Test 2 (exact match)\n  3 – Test 3 (multiple matches)\n  4 – Test 4 (non‑existent route)\n  5 – Test 5 (out‑of‑bounds source)\n  0 – Exit\nEnter your choice:\n--- Test 1 ---\nSrc=0, Dest=1, Budget=200 =>   Route 1: cost $150\nGoodbye."
+   },
+   {
+    "name": "Test case 2 (exact match)",
+    "stdin": "2\n",
+    "expected": "--- Flight Network ---\nSrc 6 -> Dst 0, cost 500\nSrc 5 -> Dst 6, cost 100\nSrc 4 -> Dst 5, cost 250\nSrc 3 -> Dst 5, cost 150\nSrc 2 -> Dst 4, cost 350\nSrc 2 -> Dst 3, cost 100\nSrc 1 -> Dst 4, cost 400\nSrc 1 -> Dst 3, cost 250\nSrc 0 -> Dst 3, cost 180\nSrc 0 -> Dst 3, cost 200\nSrc 0 -> Dst 2, cost 300\nSrc 0 -> Dst 1, cost 150\n------------------------------------\n\nFlight Budget Search Menu\n  1 – Test 1 (under budget, single match)\n  2 – Test 2 (exact match)\n  3 – Test 3 (multiple matches)\n  4 – Test 4 (non‑existent route)\n  5 – Test 5 (out‑of‑bounds source)\n  0 – Exit\nEnter your choice:\n--- Test 2 ---\nSrc=0, Dest=2, Budget=300 =>   Route 1: cost $300\nGoodbye."
+   },
+   {
+    "name": "Test case 3 (multiple matches)",
+    "stdin": "3\n",
+    "expected": "--- Flight Network ---\nSrc 6 -> Dst 0, cost 500\nSrc 5 -> Dst 6, cost 100\nSrc 4 -> Dst 5, cost 250\nSrc 3 -> Dst 5, cost 150\nSrc 2 -> Dst 4, cost 350\nSrc 2 -> Dst 3, cost 100\nSrc 1 -> Dst 4, cost 400\nSrc 1 -> Dst 3, cost 250\nSrc 0 -> Dst 3, cost 180\nSrc 0 -> Dst 3, cost 200\nSrc 0 -> Dst 2, cost 300\nSrc 0 -> Dst 1, cost 150\n------------------------------------\n\nFlight Budget Search Menu\n  1 – Test 1 (under budget, single match)\n  2 – Test 2 (exact match)\n  3 – Test 3 (multiple matches)\n  4 – Test 4 (non‑existent route)\n  5 – Test 5 (out‑of‑bounds source)\n  0 – Exit\nEnter your choice:\n--- Test 3 ---\nSrc=0, Dest=3, Budget=200 =>   Route 1: cost $180\n  Route 2: cost $200\nGoodbye."
+   },
+   {
+    "name": "Test case 4 (non-existent route)",
+    "stdin": "4\n",
+    "expected": "--- Flight Network ---\nSrc 6 -> Dst 0, cost 500\nSrc 5 -> Dst 6, cost 100\nSrc 4 -> Dst 5, cost 250\nSrc 3 -> Dst 5, cost 150\nSrc 2 -> Dst 4, cost 350\nSrc 2 -> Dst 3, cost 100\nSrc 1 -> Dst 4, cost 400\nSrc 1 -> Dst 3, cost 250\nSrc 0 -> Dst 3, cost 180\nSrc 0 -> Dst 3, cost 200\nSrc 0 -> Dst 2, cost 300\nSrc 0 -> Dst 1, cost 150\n------------------------------------\n\nFlight Budget Search Menu\n  1 – Test 1 (under budget, single match)\n  2 – Test 2 (exact match)\n  3 – Test 3 (multiple matches)\n  4 – Test 4 (non‑existent route)\n  5 – Test 5 (out‑of‑bounds source)\n  0 – Exit\nEnter your choice:\n--- Test 4 ---\nSrc=0, Dest=4, Budget=500 => NULL\nGoodbye."
+   },
+   {
+    "name": "Test case 5 (out-of-bounds source)",
+    "stdin": "5\n",
+    "expected": "--- Flight Network ---\nSrc 6 -> Dst 0, cost 500\nSrc 5 -> Dst 6, cost 100\nSrc 4 -> Dst 5, cost 250\nSrc 3 -> Dst 5, cost 150\nSrc 2 -> Dst 4, cost 350\nSrc 2 -> Dst 3, cost 100\nSrc 1 -> Dst 4, cost 400\nSrc 1 -> Dst 3, cost 250\nSrc 0 -> Dst 3, cost 180\nSrc 0 -> Dst 3, cost 200\nSrc 0 -> Dst 2, cost 300\nSrc 0 -> Dst 1, cost 150\n------------------------------------\n\nFlight Budget Search Menu\n  1 – Test 1 (under budget, single match)\n  2 – Test 2 (exact match)\n  3 – Test 3 (multiple matches)\n  4 – Test 4 (non‑existent route)\n  5 – Test 5 (out‑of‑bounds source)\n  0 – Exit\nEnter your choice:\n--- Test 5 ---\nSrc=99, Dest=2, Budget=300 => NULL (graceful return)\nGoodbye."
+   }
+  ],
+  "tasks": [
+   {
+    "id": "t1",
+    "title": "One if around the work",
+    "instruction": "Open one <code>if</code> that checks every input: network not NULL, totalHubs above 0, both hubs from 0 to totalHubs - 1, and a budget of 0 or more.",
+    "why": "SESE: instead of returning early on a bad input, the work goes inside the if. A bad input skips it and returns result as it started: nothing found.",
+    "file": "main.c",
+    "scope": "findBudgetFlights",
+    "checks": [
+     {
+      "kind": "has",
+      "text": "if(network != NULL && totalHubs > 0 && sourceHub >= 0 && sourceHub < totalHubs && destHub >= 0 && destHub < totalHubs && maxBudget >= 0){"
+     },
+     {
+      "kind": "mistake",
+      "text": "maxBudget > 0",
+      "say": "A budget of 0 is still a budget: <code>maxBudget &gt;= 0</code>."
+     },
+     {
+      "kind": "mistake",
+      "text": "sourceHub <= totalHubs",
+      "say": "Hubs run from 0 to totalHubs - 1: <code>sourceHub &lt; totalHubs</code>."
+     },
+     {
+      "kind": "mistake",
+      "text": "destHub <= totalHubs",
+      "say": "Hubs run from 0 to totalHubs - 1: <code>destHub &lt; totalHubs</code>."
+     }
+    ],
+    "order": "after-previous",
+    "run": null,
+    "pass": "Still incomplete: the counting walk.",
+    "hints": [
+     "if(network != NULL &amp;&amp; totalHubs &gt; 0 &amp;&amp; sourceHub &gt;= 0 &amp;&amp; sourceHub &lt; totalHubs &amp;&amp; destHub &gt;= 0 &amp;&amp; destHub &lt; totalHubs &amp;&amp; maxBudget &gt;= 0){",
+     null,
+     null
+    ]
+   },
+   {
+    "id": "t2",
+    "title": "Walk from *network and count",
+    "instruction": "Walk every flight with a plain trav from <code>*network</code>; count (<code>result.count++</code>) each one from <code>sourceHub</code>, to <code>destHub</code>, costing at most <code>maxBudget</code>.",
+    "why": "<code>*network</code> is the first flight. The walk only looks, so it steps with <code>trav = trav-&gt;next</code>, like member(), but it never stops early: every match counts.",
+    "file": "main.c",
+    "scope": "findBudgetFlights",
+    "checks": [
+     {
+      "kind": "has",
+      "text": "for(trav = *network; trav != NULL; trav = trav->next){"
+     },
+     {
+      "kind": "has",
+      "text": "if(trav->sourceHubId == sourceHub && trav->destinationHubId == destHub\n   && trav->flightCostUsd <= maxBudget){"
+     },
+     {
+      "kind": "has",
+      "text": "result.count++;",
+      "alts": [
+       "++result.count;",
+       "result.count += 1;",
+       "result.count = result.count + 1;"
+      ]
+     },
+     {
+      "kind": "mistake",
+      "text": "(trav = network;",
+      "say": "<code>network</code> is the ADDRESS of the head pointer (a <code>FlightNode **</code>). A plain trav starts on the first flight itself: <code>trav = *network</code>."
+     },
+     {
+      "kind": "mistake",
+      "text": "(trav = &network;",
+      "say": "<code>&amp;network</code> is the address of this function's own parameter. The first flight is <code>*network</code>."
+     },
+     {
+      "kind": "mistake",
+      "text": "trav = &(*trav)->next",
+      "say": "That is the step of a pointer-to-pointer trav. A plain trav steps with <code>trav = trav-&gt;next</code>."
+     },
+     {
+      "kind": "mistake",
+      "text": "*trav != NULL; trav = trav->next",
+      "say": "trav is a plain <code>FlightNode *</code> here: ask <code>trav != NULL</code>."
+     },
+     {
+      "kind": "mistake",
+      "text": "flightCostUsd < maxBudget",
+      "say": "A cost EQUAL to the budget fits (Test 2 is an exact match): <code>&lt;=</code>."
+     }
+    ],
+    "order": "after-previous",
+    "run": null,
+    "pass": "Still incomplete: close the if, and the one return.",
+    "hints": [
+     "for(trav = *network; trav != NULL; trav = trav-&gt;next){",
+     "if(trav-&gt;sourceHubId == sourceHub &amp;&amp; trav-&gt;destinationHubId == destHub &amp;&amp; trav-&gt;flightCostUsd &lt;= maxBudget){ result.count++; }",
+     null
+    ]
+   },
+   {
+    "id": "t3",
+    "title": "Close the if, one return",
+    "instruction": "After everything: close Step 2's if, then <code>return result;</code>, the only return.",
+    "why": "One exit for every path: a good input, a bad input, no match.",
+    "file": "main.c",
+    "scope": "findBudgetFlights",
+    "checks": [
+     {
+      "kind": "has",
+      "text": "return result;"
+     }
+    ],
+    "order": "after-previous",
+    "run": null,
+    "pass": "Steps 2-3 done: one if, and a walk from *network.",
+    "hints": [
+     "}\nreturn result;",
+     null,
+     null
+    ]
+   }
+  ],
+  "taskSettings": {
+   "intro": "",
+   "runChecks": true,
+   "recheck": true,
+   "showAnswerAfter": 3
+  }
+ },
+ {
+  "id": "pg-103",
+  "n": 103,
+  "title": "Lv 103 · Budget search · Steps 4-5: an array of pointers",
+  "name": "Budget search · Steps 4-5: an array of pointers",
+  "world": 9,
+  "notes": "The Finals, item B3: Flight Connections Budget Search. findBudgetFlights returns a\nFlightSearchResult: an array of POINTERS to the flights from sourceHub to destHub that cost at\nmost maxBudget (flights), and how many (count). None, or a bad input: count 0, flights NULL.\n\nEverything else in findBudgetFlights is the exam answer, given and locked. The empty Step\nslots are this level's piece.\n\nNew here: malloc for an ARRAY. Step 3 counted the matches; now ask for room for that many\nPOINTERS (sizeof(FlightNode *) times the count), check it, and walk the list a second time\nputting each match's address at result.flights[i]. If the malloc failed there is nothing to\nreturn: count goes back to 0 in the check's else.",
+  "boss": false,
+  "memcount": false,
+  "write": [
+   "findBudgetFlights"
+  ],
+  "header": "flightNetwork.h",
+  "reqs": null,
+  "files": [
+   {
+    "name": "main",
+    "ext": ".c",
+    "starterCode": "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n#include \"flightNetwork.h\"\n\n/* LEVEL NOTES -- Lv 103 -- Budget search · Steps 4-5: an array of pointers\n   The Finals, item B3: Flight Connections Budget Search. findBudgetFlights returns a\n   FlightSearchResult: an array of POINTERS to the flights from sourceHub to destHub that cost at\n   most maxBudget (flights), and how many (count). None, or a bad input: count 0, flights NULL.\n\n   Everything else in findBudgetFlights is the exam answer, given and locked. The empty Step\n   slots are this level's piece.\n\n   New here: malloc for an ARRAY. Step 3 counted the matches; now ask for room for that many\n   POINTERS (sizeof(FlightNode *) times the count), check it, and walk the list a second time\n   putting each match's address at result.flights[i]. If the malloc failed there is nothing to\n   return: count goes back to 0 in the check's else.\n*/\n\nvoid runTestCase(FlightNode **network, int totalHubs, int testNum) {\n    FlightSearchResult res;\n    printf(\"\\n--- Test %d ---\\n\", testNum);\n\n    switch (testNum) {\n        case 1:\n            printf(\"Src=0, Dest=1, Budget=200 => \");\n            res = findBudgetFlights(network, totalHubs, 0, 1, 200);\n            break;\n        case 2:\n            printf(\"Src=0, Dest=2, Budget=300 => \");\n            res = findBudgetFlights(network, totalHubs, 0, 2, 300);\n            break;\n        case 3:\n            printf(\"Src=0, Dest=3, Budget=200 => \");\n            res = findBudgetFlights(network, totalHubs, 0, 3, 200);\n            break;\n        case 4:\n            printf(\"Src=0, Dest=4, Budget=500 => \");\n            res = findBudgetFlights(network, totalHubs, 0, 4, 500);\n            break;\n        case 5:\n            printf(\"Src=99, Dest=2, Budget=300 => \");\n            res = findBudgetFlights(network, totalHubs, 99, 2, 300);\n            break;\n        default:\n            printf(\"Invalid test number.\\n\");\n            return;\n    }\n\n    // Print results\n    if (res.count == 0) {\n        if (testNum == 5)\n            printf(\"NULL (graceful return)\\n\");\n        else\n            printf(\"NULL\\n\");\n    } else {\n        for (int i = 0; i < res.count; i++) {\n            printf(\"  Route %d: cost $%d\\n\", i+1, res.flights[i]->flightCostUsd);\n        }\n    }\n\n    // Free the result array\n    if (res.flights != NULL) {\n        free(res.flights);\n        res.flights = NULL;\n    }\n}\n\n// --------------------------------------------------------------------\n// Main: build network, show menu once, run one test, then exit\n// --------------------------------------------------------------------\nint main() {\n    const int NUM_HUBS = 7;\n    FlightNode *airportNetwork = NULL;\n\n    // Build an expanded mock network\n    addFlight(&airportNetwork, NUM_HUBS, 0, 1, 150);\n    addFlight(&airportNetwork, NUM_HUBS, 0, 2, 300);\n    addFlight(&airportNetwork, NUM_HUBS, 0, 3, 200);\n    addFlight(&airportNetwork, NUM_HUBS, 0, 3, 180);\n    addFlight(&airportNetwork, NUM_HUBS, 1, 3, 250);\n    addFlight(&airportNetwork, NUM_HUBS, 1, 4, 400);\n    addFlight(&airportNetwork, NUM_HUBS, 2, 3, 100);\n    addFlight(&airportNetwork, NUM_HUBS, 2, 4, 350);\n    addFlight(&airportNetwork, NUM_HUBS, 3, 5, 150);\n    addFlight(&airportNetwork, NUM_HUBS, 4, 5, 250);\n    addFlight(&airportNetwork, NUM_HUBS, 5, 6, 100);\n    addFlight(&airportNetwork, NUM_HUBS, 6, 0, 500);\n\n    // Print the network once for reference\n    printNetwork(airportNetwork, NUM_HUBS);\n\n    printf(\"\\nFlight Budget Search Menu\\n\");\n    printf(\"  1 – Test 1 (under budget, single match)\\n\");\n    printf(\"  2 – Test 2 (exact match)\\n\");\n    printf(\"  3 – Test 3 (multiple matches)\\n\");\n    printf(\"  4 – Test 4 (non‑existent route)\\n\");\n    printf(\"  5 – Test 5 (out‑of‑bounds source)\\n\");\n    printf(\"  0 – Exit\\n\");\n    printf(\"Enter your choice: \");\n\n    int choice;\n    scanf(\"%d\", &choice);\n\n    if (choice >= 1 && choice <= 6) {\n        runTestCase(&airportNetwork, NUM_HUBS, choice);\n    } else if (choice != 0) {\n        printf(\"Invalid choice. Exiting.\\n\");\n    }\n\n    // Clean up the network\n    freeNetwork(&airportNetwork);\n    printf(\"Goodbye.\\n\");\n    return 0;\n}\n\n/* ==========================================\n   --- STUDENT IMPLEMENTATION AREA ---\n   ========================================== */\n\nFlightSearchResult findBudgetFlights(FlightNode **network, int totalHubs, int sourceHub, int destHub, int maxBudget) {\n    /*Step 1: Declare the result as \"nothing found\" (flights NULL, count 0), trav and i.\n              Read-only, so a plain FlightNode* is enough (like member()).*/\n    FlightSearchResult result = { NULL, 0 };\n    FlightNode *trav;\n    int i;\n\n    /*Step 2: Validate every input. SESE: the search goes inside the if instead of returning\n              early, so a bad input falls through to the one return with count 0.*/\n    if(network != NULL && totalHubs > 0 && sourceHub >= 0 && sourceHub < totalHubs\n       && destHub >= 0 && destHub < totalHubs && maxBudget >= 0){\n\n        /*Step 3: Visit EVERY flight from the first one (*network) and count the ones that fit:\n                  from sourceHub, to destHub, and a cost at or below the budget (<=).*/\n        for(trav = *network; trav != NULL; trav = trav->next){\n            if(trav->sourceHubId == sourceHub && trav->destinationHubId == destHub\n               && trav->flightCostUsd <= maxBudget){\n                result.count++;\n            }\n        }\n\n        /*Step 4: If any fit, allocate an array of that many POINTERS and check the malloc.\n                  If the malloc failed there are no results: count goes back to 0 (its else).*/\n                /*Step 5: Walk the list again and store a pointer to each matching node, in list\n                          order. The nodes themselves are not copied or changed.*/\n    }\n    return result;\n}\n\n/* ==========================================\n   --- PROVIDED FUNCTIONS ---\n   ========================================== */\n\nvoid addFlight(FlightNode **network, int totalHubs, int sourceHub, int destHub, int cost) {\n    FlightNode *temp;\n    if(network != NULL && sourceHub >= 0 && sourceHub < totalHubs\n       && destHub >= 0 && destHub < totalHubs && cost >= 0){\n        temp = malloc(sizeof(FlightNode));\n        if(temp != NULL){\n            temp->sourceHubId = sourceHub;\n            temp->destinationHubId = destHub;\n            temp->flightCostUsd = cost;\n            temp->next = *network;\n            *network = temp;\n        }\n    }\n}\n\nvoid freeNetwork(FlightNode **network) {\n    FlightNode *temp;\n    if(network != NULL){\n        while(*network != NULL){\n            temp = *network;\n            *network = temp->next;\n            free(temp);\n        }\n    }\n}\n\nvoid printNetwork(FlightNode *network, int totalHubs) {\n    FlightNode *trav;\n    (void)totalHubs;\n    printf(\"--- Flight Network ---\\n\");\n    for(trav = network; trav != NULL; trav = trav->next){\n        printf(\"Src %d -> Dst %d, cost %d\\n\", trav->sourceHubId, trav->destinationHubId, trav->flightCostUsd);\n    }\n    printf(\"------------------------------------\\n\");\n}\n",
+    "code": "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n#include \"flightNetwork.h\"\n\n/* LEVEL NOTES -- Lv 103 -- Budget search · Steps 4-5: an array of pointers\n   The Finals, item B3: Flight Connections Budget Search. findBudgetFlights returns a\n   FlightSearchResult: an array of POINTERS to the flights from sourceHub to destHub that cost at\n   most maxBudget (flights), and how many (count). None, or a bad input: count 0, flights NULL.\n\n   Everything else in findBudgetFlights is the exam answer, given and locked. The empty Step\n   slots are this level's piece.\n\n   New here: malloc for an ARRAY. Step 3 counted the matches; now ask for room for that many\n   POINTERS (sizeof(FlightNode *) times the count), check it, and walk the list a second time\n   putting each match's address at result.flights[i]. If the malloc failed there is nothing to\n   return: count goes back to 0 in the check's else.\n*/\n\nvoid runTestCase(FlightNode **network, int totalHubs, int testNum) {\n    FlightSearchResult res;\n    printf(\"\\n--- Test %d ---\\n\", testNum);\n\n    switch (testNum) {\n        case 1:\n            printf(\"Src=0, Dest=1, Budget=200 => \");\n            res = findBudgetFlights(network, totalHubs, 0, 1, 200);\n            break;\n        case 2:\n            printf(\"Src=0, Dest=2, Budget=300 => \");\n            res = findBudgetFlights(network, totalHubs, 0, 2, 300);\n            break;\n        case 3:\n            printf(\"Src=0, Dest=3, Budget=200 => \");\n            res = findBudgetFlights(network, totalHubs, 0, 3, 200);\n            break;\n        case 4:\n            printf(\"Src=0, Dest=4, Budget=500 => \");\n            res = findBudgetFlights(network, totalHubs, 0, 4, 500);\n            break;\n        case 5:\n            printf(\"Src=99, Dest=2, Budget=300 => \");\n            res = findBudgetFlights(network, totalHubs, 99, 2, 300);\n            break;\n        default:\n            printf(\"Invalid test number.\\n\");\n            return;\n    }\n\n    // Print results\n    if (res.count == 0) {\n        if (testNum == 5)\n            printf(\"NULL (graceful return)\\n\");\n        else\n            printf(\"NULL\\n\");\n    } else {\n        for (int i = 0; i < res.count; i++) {\n            printf(\"  Route %d: cost $%d\\n\", i+1, res.flights[i]->flightCostUsd);\n        }\n    }\n\n    // Free the result array\n    if (res.flights != NULL) {\n        free(res.flights);\n        res.flights = NULL;\n    }\n}\n\n// --------------------------------------------------------------------\n// Main: build network, show menu once, run one test, then exit\n// --------------------------------------------------------------------\nint main() {\n    const int NUM_HUBS = 7;\n    FlightNode *airportNetwork = NULL;\n\n    // Build an expanded mock network\n    addFlight(&airportNetwork, NUM_HUBS, 0, 1, 150);\n    addFlight(&airportNetwork, NUM_HUBS, 0, 2, 300);\n    addFlight(&airportNetwork, NUM_HUBS, 0, 3, 200);\n    addFlight(&airportNetwork, NUM_HUBS, 0, 3, 180);\n    addFlight(&airportNetwork, NUM_HUBS, 1, 3, 250);\n    addFlight(&airportNetwork, NUM_HUBS, 1, 4, 400);\n    addFlight(&airportNetwork, NUM_HUBS, 2, 3, 100);\n    addFlight(&airportNetwork, NUM_HUBS, 2, 4, 350);\n    addFlight(&airportNetwork, NUM_HUBS, 3, 5, 150);\n    addFlight(&airportNetwork, NUM_HUBS, 4, 5, 250);\n    addFlight(&airportNetwork, NUM_HUBS, 5, 6, 100);\n    addFlight(&airportNetwork, NUM_HUBS, 6, 0, 500);\n\n    // Print the network once for reference\n    printNetwork(airportNetwork, NUM_HUBS);\n\n    printf(\"\\nFlight Budget Search Menu\\n\");\n    printf(\"  1 – Test 1 (under budget, single match)\\n\");\n    printf(\"  2 – Test 2 (exact match)\\n\");\n    printf(\"  3 – Test 3 (multiple matches)\\n\");\n    printf(\"  4 – Test 4 (non‑existent route)\\n\");\n    printf(\"  5 – Test 5 (out‑of‑bounds source)\\n\");\n    printf(\"  0 – Exit\\n\");\n    printf(\"Enter your choice: \");\n\n    int choice;\n    scanf(\"%d\", &choice);\n\n    if (choice >= 1 && choice <= 6) {\n        runTestCase(&airportNetwork, NUM_HUBS, choice);\n    } else if (choice != 0) {\n        printf(\"Invalid choice. Exiting.\\n\");\n    }\n\n    // Clean up the network\n    freeNetwork(&airportNetwork);\n    printf(\"Goodbye.\\n\");\n    return 0;\n}\n\n/* ==========================================\n   --- STUDENT IMPLEMENTATION AREA ---\n   ========================================== */\n\nFlightSearchResult findBudgetFlights(FlightNode **network, int totalHubs, int sourceHub, int destHub, int maxBudget) {\n    /*Step 1: Declare the result as \"nothing found\" (flights NULL, count 0), trav and i.\n              Read-only, so a plain FlightNode* is enough (like member()).*/\n    FlightSearchResult result = { NULL, 0 };\n    FlightNode *trav;\n    int i;\n\n    /*Step 2: Validate every input. SESE: the search goes inside the if instead of returning\n              early, so a bad input falls through to the one return with count 0.*/\n    if(network != NULL && totalHubs > 0 && sourceHub >= 0 && sourceHub < totalHubs\n       && destHub >= 0 && destHub < totalHubs && maxBudget >= 0){\n\n        /*Step 3: Visit EVERY flight from the first one (*network) and count the ones that fit:\n                  from sourceHub, to destHub, and a cost at or below the budget (<=).*/\n        for(trav = *network; trav != NULL; trav = trav->next){\n            if(trav->sourceHubId == sourceHub && trav->destinationHubId == destHub\n               && trav->flightCostUsd <= maxBudget){\n                result.count++;\n            }\n        }\n\n        /*Step 4: If any fit, allocate an array of that many POINTERS and check the malloc.\n                  If the malloc failed there are no results: count goes back to 0 (its else).*/\n        if(result.count > 0){\n            result.flights = malloc(sizeof(FlightNode *) * result.count);\n            if(result.flights != NULL){\n                /*Step 5: Walk the list again and store a pointer to each matching node, in list\n                          order. The nodes themselves are not copied or changed.*/\n                i = 0;\n                for(trav = *network; trav != NULL; trav = trav->next){\n                    if(trav->sourceHubId == sourceHub && trav->destinationHubId == destHub\n                       && trav->flightCostUsd <= maxBudget){\n                        result.flights[i] = trav;\n                        i++;\n                    }\n                }\n            }else{\n                result.count = 0;\n            }\n        }\n    }\n    return result;\n}\n\n/* ==========================================\n   --- PROVIDED FUNCTIONS ---\n   ========================================== */\n\nvoid addFlight(FlightNode **network, int totalHubs, int sourceHub, int destHub, int cost) {\n    FlightNode *temp;\n    if(network != NULL && sourceHub >= 0 && sourceHub < totalHubs\n       && destHub >= 0 && destHub < totalHubs && cost >= 0){\n        temp = malloc(sizeof(FlightNode));\n        if(temp != NULL){\n            temp->sourceHubId = sourceHub;\n            temp->destinationHubId = destHub;\n            temp->flightCostUsd = cost;\n            temp->next = *network;\n            *network = temp;\n        }\n    }\n}\n\nvoid freeNetwork(FlightNode **network) {\n    FlightNode *temp;\n    if(network != NULL){\n        while(*network != NULL){\n            temp = *network;\n            *network = temp->next;\n            free(temp);\n        }\n    }\n}\n\nvoid printNetwork(FlightNode *network, int totalHubs) {\n    FlightNode *trav;\n    (void)totalHubs;\n    printf(\"--- Flight Network ---\\n\");\n    for(trav = network; trav != NULL; trav = trav->next){\n        printf(\"Src %d -> Dst %d, cost %d\\n\", trav->sourceHubId, trav->destinationHubId, trav->flightCostUsd);\n    }\n    printf(\"------------------------------------\\n\");\n}\n"
+   },
+   {
+    "name": "flightNetwork",
+    "ext": ".h",
+    "starterCode": "#ifndef FLIGHTNETWORK_H\n#define FLIGHTNETWORK_H\n\n// Core data structure: a single flight route (source -> destination)\ntypedef struct FlightNode {\n    int sourceHubId;\n    int destinationHubId;\n    int flightCostUsd;\n    struct FlightNode *next;\n} FlightNode;\n\n// Result structure for multiple matches\ntypedef struct {\n    FlightNode **flights;  // dynamically allocated array of pointers\n    int count;             // number of matches\n} FlightSearchResult;\n\n/* --- PROTOTYPES --- */\nFlightSearchResult findBudgetFlights(FlightNode **network, int totalHubs, int sourceHub, int destHub, int maxBudget);\nvoid addFlight(FlightNode **network, int totalHubs, int sourceHub, int destHub, int cost);\nvoid freeNetwork(FlightNode **network);\nvoid printNetwork(FlightNode *network, int totalHubs);\n\n#endif\n",
+    "code": "#ifndef FLIGHTNETWORK_H\n#define FLIGHTNETWORK_H\n\n// Core data structure: a single flight route (source -> destination)\ntypedef struct FlightNode {\n    int sourceHubId;\n    int destinationHubId;\n    int flightCostUsd;\n    struct FlightNode *next;\n} FlightNode;\n\n// Result structure for multiple matches\ntypedef struct {\n    FlightNode **flights;  // dynamically allocated array of pointers\n    int count;             // number of matches\n} FlightSearchResult;\n\n/* --- PROTOTYPES --- */\nFlightSearchResult findBudgetFlights(FlightNode **network, int totalHubs, int sourceHub, int destHub, int maxBudget);\nvoid addFlight(FlightNode **network, int totalHubs, int sourceHub, int destHub, int cost);\nvoid freeNetwork(FlightNode **network);\nvoid printNetwork(FlightNode *network, int totalHubs);\n\n#endif\n"
+   }
+  ],
+  "tests": [
+   {
+    "name": "Test case 1 (under budget, single match)",
+    "stdin": "1\n",
+    "expected": "--- Flight Network ---\nSrc 6 -> Dst 0, cost 500\nSrc 5 -> Dst 6, cost 100\nSrc 4 -> Dst 5, cost 250\nSrc 3 -> Dst 5, cost 150\nSrc 2 -> Dst 4, cost 350\nSrc 2 -> Dst 3, cost 100\nSrc 1 -> Dst 4, cost 400\nSrc 1 -> Dst 3, cost 250\nSrc 0 -> Dst 3, cost 180\nSrc 0 -> Dst 3, cost 200\nSrc 0 -> Dst 2, cost 300\nSrc 0 -> Dst 1, cost 150\n------------------------------------\n\nFlight Budget Search Menu\n  1 – Test 1 (under budget, single match)\n  2 – Test 2 (exact match)\n  3 – Test 3 (multiple matches)\n  4 – Test 4 (non‑existent route)\n  5 – Test 5 (out‑of‑bounds source)\n  0 – Exit\nEnter your choice:\n--- Test 1 ---\nSrc=0, Dest=1, Budget=200 =>   Route 1: cost $150\nGoodbye."
+   },
+   {
+    "name": "Test case 2 (exact match)",
+    "stdin": "2\n",
+    "expected": "--- Flight Network ---\nSrc 6 -> Dst 0, cost 500\nSrc 5 -> Dst 6, cost 100\nSrc 4 -> Dst 5, cost 250\nSrc 3 -> Dst 5, cost 150\nSrc 2 -> Dst 4, cost 350\nSrc 2 -> Dst 3, cost 100\nSrc 1 -> Dst 4, cost 400\nSrc 1 -> Dst 3, cost 250\nSrc 0 -> Dst 3, cost 180\nSrc 0 -> Dst 3, cost 200\nSrc 0 -> Dst 2, cost 300\nSrc 0 -> Dst 1, cost 150\n------------------------------------\n\nFlight Budget Search Menu\n  1 – Test 1 (under budget, single match)\n  2 – Test 2 (exact match)\n  3 – Test 3 (multiple matches)\n  4 – Test 4 (non‑existent route)\n  5 – Test 5 (out‑of‑bounds source)\n  0 – Exit\nEnter your choice:\n--- Test 2 ---\nSrc=0, Dest=2, Budget=300 =>   Route 1: cost $300\nGoodbye."
+   },
+   {
+    "name": "Test case 3 (multiple matches)",
+    "stdin": "3\n",
+    "expected": "--- Flight Network ---\nSrc 6 -> Dst 0, cost 500\nSrc 5 -> Dst 6, cost 100\nSrc 4 -> Dst 5, cost 250\nSrc 3 -> Dst 5, cost 150\nSrc 2 -> Dst 4, cost 350\nSrc 2 -> Dst 3, cost 100\nSrc 1 -> Dst 4, cost 400\nSrc 1 -> Dst 3, cost 250\nSrc 0 -> Dst 3, cost 180\nSrc 0 -> Dst 3, cost 200\nSrc 0 -> Dst 2, cost 300\nSrc 0 -> Dst 1, cost 150\n------------------------------------\n\nFlight Budget Search Menu\n  1 – Test 1 (under budget, single match)\n  2 – Test 2 (exact match)\n  3 – Test 3 (multiple matches)\n  4 – Test 4 (non‑existent route)\n  5 – Test 5 (out‑of‑bounds source)\n  0 – Exit\nEnter your choice:\n--- Test 3 ---\nSrc=0, Dest=3, Budget=200 =>   Route 1: cost $180\n  Route 2: cost $200\nGoodbye."
+   },
+   {
+    "name": "Test case 4 (non-existent route)",
+    "stdin": "4\n",
+    "expected": "--- Flight Network ---\nSrc 6 -> Dst 0, cost 500\nSrc 5 -> Dst 6, cost 100\nSrc 4 -> Dst 5, cost 250\nSrc 3 -> Dst 5, cost 150\nSrc 2 -> Dst 4, cost 350\nSrc 2 -> Dst 3, cost 100\nSrc 1 -> Dst 4, cost 400\nSrc 1 -> Dst 3, cost 250\nSrc 0 -> Dst 3, cost 180\nSrc 0 -> Dst 3, cost 200\nSrc 0 -> Dst 2, cost 300\nSrc 0 -> Dst 1, cost 150\n------------------------------------\n\nFlight Budget Search Menu\n  1 – Test 1 (under budget, single match)\n  2 – Test 2 (exact match)\n  3 – Test 3 (multiple matches)\n  4 – Test 4 (non‑existent route)\n  5 – Test 5 (out‑of‑bounds source)\n  0 – Exit\nEnter your choice:\n--- Test 4 ---\nSrc=0, Dest=4, Budget=500 => NULL\nGoodbye."
+   },
+   {
+    "name": "Test case 5 (out-of-bounds source)",
+    "stdin": "5\n",
+    "expected": "--- Flight Network ---\nSrc 6 -> Dst 0, cost 500\nSrc 5 -> Dst 6, cost 100\nSrc 4 -> Dst 5, cost 250\nSrc 3 -> Dst 5, cost 150\nSrc 2 -> Dst 4, cost 350\nSrc 2 -> Dst 3, cost 100\nSrc 1 -> Dst 4, cost 400\nSrc 1 -> Dst 3, cost 250\nSrc 0 -> Dst 3, cost 180\nSrc 0 -> Dst 3, cost 200\nSrc 0 -> Dst 2, cost 300\nSrc 0 -> Dst 1, cost 150\n------------------------------------\n\nFlight Budget Search Menu\n  1 – Test 1 (under budget, single match)\n  2 – Test 2 (exact match)\n  3 – Test 3 (multiple matches)\n  4 – Test 4 (non‑existent route)\n  5 – Test 5 (out‑of‑bounds source)\n  0 – Exit\nEnter your choice:\n--- Test 5 ---\nSrc=99, Dest=2, Budget=300 => NULL (graceful return)\nGoodbye."
+   }
+  ],
+  "tasks": [
+   {
+    "id": "t1",
+    "title": "Only if any fit",
+    "instruction": "Open an <code>if</code>: allocate only when Step 3 counted at least one match.",
+    "why": "No match: flights stays NULL and count 0, exactly as result started.",
+    "file": "main.c",
+    "scope": "findBudgetFlights",
+    "checks": [
+     {
+      "kind": "has",
+      "text": "if(result.count > 0){"
+     }
+    ],
+    "order": "after-previous",
+    "run": null,
+    "pass": "Still incomplete: the malloc.",
+    "hints": [
+     "if(result.count &gt; 0){",
+     null,
+     null
+    ]
+   },
+   {
+    "id": "t2",
+    "title": "Room for count pointers",
+    "instruction": "Allocate <code>result.flights</code>: room for <code>result.count</code> POINTERS to flights.",
+    "why": "The flights already exist in the list. The array only holds their addresses, one <code>FlightNode *</code> each.",
+    "file": "main.c",
+    "scope": "findBudgetFlights",
+    "checks": [
+     {
+      "kind": "has",
+      "text": "result.flights = malloc(sizeof(FlightNode *) * result.count);",
+      "alts": [
+       "result.flights = (FlightNode **)malloc(sizeof(FlightNode *) * result.count);",
+       "result.flights = malloc(result.count * sizeof(FlightNode *));"
+      ]
+     },
+     {
+      "kind": "mistake",
+      "text": "malloc(sizeof(FlightNode) *",
+      "say": "That is room for whole flights. The array holds POINTERS to flights already in the list: <code>sizeof(FlightNode *)</code>."
+     },
+     {
+      "kind": "mistake",
+      "text": "malloc(sizeof(FlightNode *));",
+      "say": "Room for one pointer only. You need <code>result.count</code> of them: <code>sizeof(FlightNode *) * result.count</code>."
+     }
+    ],
+    "order": "after-previous",
+    "run": null,
+    "pass": "Still incomplete: the check.",
+    "hints": [
+     "result.flights = malloc(sizeof(FlightNode *) * result.count);",
+     null,
+     null
+    ]
+   },
+   {
+    "id": "t3",
+    "title": "Check the malloc",
+    "instruction": "Open the check, as for every malloc: fill the array only if it was given.",
+    "why": "The same check as <code>if(temp != NULL){</code> after a node's malloc.",
+    "file": "main.c",
+    "scope": "findBudgetFlights",
+    "checks": [
+     {
+      "kind": "has",
+      "text": "if(result.flights != NULL){"
+     }
+    ],
+    "order": "after-previous",
+    "run": null,
+    "pass": "Still incomplete: the second walk.",
+    "hints": [
+     "if(result.flights != NULL){",
+     null,
+     null
+    ]
+   },
+   {
+    "id": "t4",
+    "title": "Walk again, store the pointers",
+    "instruction": "Start <code>i</code> at 0, walk the list again from <code>*network</code>, and for each flight that fits store <code>trav</code> at <code>result.flights[i]</code>, then <code>i++</code>.",
+    "why": "The same walk and test as Step 3, so the same flights, in list order. The array holds pointers: store <code>trav</code> itself.",
+    "file": "main.c",
+    "scope": "findBudgetFlights",
+    "checks": [
+     {
+      "kind": "has",
+      "text": "i = 0;"
+     },
+     {
+      "kind": "has",
+      "text": "for(trav = *network; trav != NULL; trav = trav->next){"
+     },
+     {
+      "kind": "has",
+      "text": "if(trav->sourceHubId == sourceHub && trav->destinationHubId == destHub\n   && trav->flightCostUsd <= maxBudget){"
+     },
+     {
+      "kind": "has",
+      "text": "result.flights[i] = trav;"
+     },
+     {
+      "kind": "has",
+      "text": "i++;",
+      "alts": [
+       "++i;",
+       "i += 1;",
+       "i = i + 1;"
+      ]
+     },
+     {
+      "kind": "mistake",
+      "text": "(trav = network;",
+      "say": "<code>network</code> is the ADDRESS of the head pointer (a <code>FlightNode **</code>). A plain trav starts on the first flight itself: <code>trav = *network</code>."
+     },
+     {
+      "kind": "mistake",
+      "text": "(trav = &network;",
+      "say": "<code>&amp;network</code> is the address of this function's own parameter. The first flight is <code>*network</code>."
+     },
+     {
+      "kind": "mistake",
+      "text": "trav = &(*trav)->next",
+      "say": "That is the step of a pointer-to-pointer trav. A plain trav steps with <code>trav = trav-&gt;next</code>."
+     },
+     {
+      "kind": "mistake",
+      "text": "*trav != NULL; trav = trav->next",
+      "say": "trav is a plain <code>FlightNode *</code> here: ask <code>trav != NULL</code>."
+     },
+     {
+      "kind": "mistake",
+      "text": "flightCostUsd < maxBudget",
+      "say": "A cost EQUAL to the budget fits (Test 2 is an exact match): <code>&lt;=</code>."
+     },
+     {
+      "kind": "mistake",
+      "text": "result.flights[i] = *trav;",
+      "say": "Store the POINTER, <code>trav</code>. <code>*trav</code> would be a copy of the whole flight, and the array holds addresses."
+     }
+    ],
+    "order": "after-previous",
+    "run": null,
+    "pass": "Still incomplete: the else.",
+    "hints": [
+     "i = 0;\nfor(trav = *network; trav != NULL; trav = trav-&gt;next){",
+     "result.flights[i] = trav;\ni++;",
+     null
+    ]
+   },
+   {
+    "id": "t5",
+    "title": "If the malloc failed",
+    "instruction": "Close the check with an <code>else</code>: no array means no results, so <code>result.count = 0</code>. Then close Step 4's if.",
+    "why": "count must never promise pointers that are not there: the caller reads <code>result.flights[0]</code> when count is 1.",
+    "file": "main.c",
+    "scope": "findBudgetFlights",
+    "checks": [
+     {
+      "kind": "has",
+      "text": "}else{ result.count = 0;"
+     }
+    ],
+    "order": "after-previous",
+    "run": null,
+    "pass": "Steps 4-5 done: the array of pointers, counted, allocated, checked and filled.",
+    "hints": [
+     "}else{\n    result.count = 0;\n}",
+     null,
+     null
+    ]
+   }
+  ],
+  "taskSettings": {
+   "intro": "",
+   "runChecks": true,
+   "recheck": true,
+   "showAnswerAfter": 3
+  }
+ },
+ {
+  "id": "pg-104",
+  "n": 104,
+  "title": "Lv 104 · removeAt · the array delete",
+  "name": "removeAt · the array delete",
+  "world": 9,
+  "notes": "The Finals, item B1: Workshop RSVP & Waitlist Manager. Two array lists (registered and the\nwaitlist, MAX 5 each). removeAt deletes the element at index and shifts the rest left; cancel\ntakes a name out of registered (promoting the first person waiting) or out of the waitlist.\nThe helpers (findParticipant, appendItem, ...) are the exam's, given.\n\nThis level: removeAt, the delete half of the teacher's deleteElem -- length-- FIRST, then one\nmemmove that pulls everything after index one place left. It returns true or false, so the\nresult lives in a variable and is returned once, at the end. cancel is given: it calls yours.",
+  "boss": false,
+  "memcount": false,
+  "write": [
+   "removeAt"
+  ],
+  "header": "listUtils.h",
+  "reqs": null,
+  "files": [
+   {
+    "name": "main",
+    "ext": ".c",
+    "starterCode": "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n#include \"listUtils.h\"\n\n/* LEVEL NOTES -- Lv 104 -- removeAt · the array delete\n   The Finals, item B1: Workshop RSVP & Waitlist Manager. Two array lists (registered and the\n   waitlist, MAX 5 each). removeAt deletes the element at index and shifts the rest left; cancel\n   takes a name out of registered (promoting the first person waiting) or out of the waitlist.\n   The helpers (findParticipant, appendItem, ...) are the exam's, given.\n\n   This level: removeAt, the delete half of the teacher's deleteElem -- length-- FIRST, then one\n   memmove that pulls everything after index one place left. It returns true or false, so the\n   result lives in a variable and is returned once, at the end. cancel is given: it calls yours.\n*/\n\nvoid runTestCase(int testCase) {\n    ArrayList reg, wait;\n\n    switch (testCase) {\n        case 1: { // Cancel registered person with waitlist promotion\n            printf(\"=== Test 1: Cancel Registered Person with Waitlist Promotion ===\\n\");\n            initList(&reg);\n            initList(&wait);\n            // Fill registered, add two to waitlist\n            for (int i = 1; i <= 5; i++) {\n                char name[MAX_NAME];\n                sprintf(name, \"P%d\", i);\n                appendItem(&reg, name);\n            }\n            appendItem(&wait, \"W1\");\n            appendItem(&wait, \"W2\");\n            printf(\"Before:\\n\");\n            displayList(&reg, \"Registered List\");\n            displayList(&wait, \"Waitlist\");\n            cancel(&reg, &wait, \"P3\");\n            printf(\"\\nAfter cancelling P3:\\n\");\n            displayList(&reg, \"Registered List\");\n            displayList(&wait, \"Waitlist\");\n            printf(\"(Expected: P3 removed, W1 promoted, W2 now first on waitlist)\\n\\n\");\n            break;\n        }\n        case 2: { // Cancel registered person with empty waitlist\n            printf(\"=== Test 2: Cancel Registered Person with Empty Waitlist ===\\n\");\n            initList(&reg);\n            initList(&wait);\n            for (int i = 1; i <= 5; i++) {\n                char name[MAX_NAME];\n                sprintf(name, \"P%d\", i);\n                appendItem(&reg, name);\n            }\n            printf(\"Before:\\n\");\n            displayList(&reg, \"Registered List\");\n            displayList(&wait, \"Waitlist\");\n            cancel(&reg, &wait, \"P2\");\n            printf(\"\\nAfter cancelling P2:\\n\");\n            displayList(&reg, \"Registered List\");\n            displayList(&wait, \"Waitlist\");\n            printf(\"(Expected: P2 removed, list now 4, waitlist empty)\\n\\n\");\n            break;\n        }\n        case 3: { // Cancel waitlisted person\n            printf(\"=== Test 3: Cancel Waitlisted Person ===\\n\");\n            initList(&reg);\n            initList(&wait);\n            for (int i = 1; i <= 5; i++) {\n                char name[MAX_NAME];\n                sprintf(name, \"P%d\", i);\n                appendItem(&reg, name);\n            }\n            appendItem(&wait, \"W1\");\n            appendItem(&wait, \"W2\");\n            appendItem(&wait, \"W3\");\n            printf(\"Before:\\n\");\n            displayList(&reg, \"Registered List\");\n            displayList(&wait, \"Waitlist\");\n            cancel(&reg, &wait, \"W2\");\n            printf(\"\\nAfter cancelling W2:\\n\");\n            displayList(&reg, \"Registered List\");\n            displayList(&wait, \"Waitlist\");\n            printf(\"(Expected: W2 removed, W1 stays first, W3 moves to second, reg unchanged)\\n\\n\");\n            break;\n        }\n        case 4: { // Cancel person not in any list\n            printf(\"=== Test 4: Cancel Non-Existent Person ===\\n\");\n            initList(&reg);\n            initList(&wait);\n            appendItem(&reg, \"Alice\");\n            appendItem(&wait, \"Bob\");\n            printf(\"Before:\\n\");\n            displayList(&reg, \"Registered List\");\n            displayList(&wait, \"Waitlist\");\n            printf(\"Attempting to cancel 'Charlie':\\n\");\n            cancel(&reg, &wait, \"Charlie\");\n            printf(\"\\nAfter attempt:\\n\");\n            displayList(&reg, \"Registered List\");\n            displayList(&wait, \"Waitlist\");\n            printf(\"(Expected: Error message, lists unchanged)\\n\\n\");\n            break;\n        }\n        case 5: { // Cancel from waitlist when only one person in waitlist\n            printf(\"=== Test 5: Cancel Last Person in Waitlist ===\\n\");\n            initList(&reg);\n            initList(&wait);\n            for (int i = 1; i <= 5; i++) {\n                char name[MAX_NAME];\n                sprintf(name, \"P%d\", i);\n                appendItem(&reg, name);\n            }\n            appendItem(&wait, \"Only\");\n            printf(\"Before:\\n\");\n            displayList(&reg, \"Registered List\");\n            displayList(&wait, \"Waitlist\");\n            cancel(&reg, &wait, \"Only\");\n            printf(\"\\nAfter cancelling Only:\\n\");\n            displayList(&reg, \"Registered List\");\n            displayList(&wait, \"Waitlist\");\n            printf(\"(Expected: Waitlist empty, reg unchanged)\\n\\n\");\n            break;\n        }\n        default:\n            printf(\"Invalid test case number.\\n\");\n    }\n}\n\n// ---------- Main ----------\n\nint main() {\n    int testCase;\n    printf(\"Enter test case number (1-5):\\n\");\n    printf(\"  1 - Cancel registered with waitlist promotion\\n\");\n    printf(\"  2 - Cancel registered with empty waitlist\\n\");\n    printf(\"  3 - Cancel waitlisted person\\n\");\n    printf(\"  4 - Cancel non-existent person\\n\");\n    printf(\"  5 - Cancel last person in waitlist\\n\");\n    printf(\"Choice: \");\n    scanf(\"%d\", &testCase);\n    getchar(); // consume newline\n\n    runTestCase(testCase);\n\n    return 0;\n}\n\n/* ==========================================\n   --- STUDENT IMPLEMENTATION AREA ---\n   ========================================== */\n\nbool removeAt(ArrayList *list, int index) {\n    /*Step 1: The result starts as false; it only becomes true if the index is inside the list.\n              SESE: one return at the end, no early return for a bad index.*/\n\n    /*Step 2: Inside the list (0 to length - 1)? Shorten the list FIRST, then shift everything\n              after index one place left with one memmove: list->length - index elements,\n              counted after the decrement. Then the result is true.*/\n\n    /*Step 3: Return the result, once, at the end.*/\n}\n\n/* ==========================================\n   --- PROVIDED FUNCTIONS ---\n   ========================================== */\n\nvoid initList(ArrayList *list) {\n    list->length = 0;\n}\n\nint findParticipant(const ArrayList *list, const char *name) {\n    int i;\n    for(i = 0; i < list->length && strcmp(list->items[i].name, name) != 0; i++){}\n    return (i < list->length) ? i : -1;\n}\n\nbool appendItem(ArrayList *list, const char *name) {\n    bool added = false;\n    if(list->length < MAX){\n        strncpy(list->items[list->length].name, name, MAX_NAME - 1);\n        list->items[list->length].name[MAX_NAME - 1] = '\\0';\n        list->length++;\n        added = true;\n    }\n    return added;\n}\n\nvoid displayList(const ArrayList *list, const char *listName) {\n    int i;\n    printf(\"%s (%d/%d):\\n\", listName, list->length, MAX);\n    if(list->length == 0){\n        printf(\"  (empty)\\n\");\n    }\n    for(i = 0; i < list->length; i++){\n        printf(\"  %d. %s\\n\", i + 1, list->items[i].name);\n    }\n}\n\nvoid signUp(ArrayList *regList, ArrayList *waitList, const char *name) {\n    if(appendItem(regList, name)){\n        printf(\"%s registered.\\n\", name);\n    }else if(appendItem(waitList, name)){\n        printf(\"%s added to waitlist.\\n\", name);\n    }else{\n        printf(\"Error: %s could not sign up, both lists are full.\\n\", name);\n    }\n}\n\nvoid cancel(ArrayList *regList, ArrayList *waitList, const char *name) {\n    /*Step 1: Search the registered list first.*/\n    int i = findParticipant(regList, name);\n\n    if(i != -1){\n        /*Step 2: Found in registered: remove the name, then promote the FIRST person on the\n                  waitlist (index 0), if there is anyone. Append copies the name into\n                  registered, so it is printed and removed from the waitlist after.*/\n        removeAt(regList, i);\n        printf(\"%s removed from registered list.\\n\", name);\n        if(waitList->length > 0){\n            appendItem(regList, waitList->items[0].name);\n            printf(\"%s promoted from waitlist to registered.\\n\", waitList->items[0].name);\n            removeAt(waitList, 0);\n        }\n    }else{\n        /*Step 3: Not registered: search the waitlist instead.*/\n        i = findParticipant(waitList, name);\n        if(i != -1){\n            removeAt(waitList, i);\n            printf(\"%s removed from waitlist.\\n\", name);\n        }else{\n            /*Step 4: In neither list.*/\n            printf(\"Error: %s is not registered or waitlisted.\\n\", name);\n        }\n    }\n}\n",
+    "code": "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n#include \"listUtils.h\"\n\n/* LEVEL NOTES -- Lv 104 -- removeAt · the array delete\n   The Finals, item B1: Workshop RSVP & Waitlist Manager. Two array lists (registered and the\n   waitlist, MAX 5 each). removeAt deletes the element at index and shifts the rest left; cancel\n   takes a name out of registered (promoting the first person waiting) or out of the waitlist.\n   The helpers (findParticipant, appendItem, ...) are the exam's, given.\n\n   This level: removeAt, the delete half of the teacher's deleteElem -- length-- FIRST, then one\n   memmove that pulls everything after index one place left. It returns true or false, so the\n   result lives in a variable and is returned once, at the end. cancel is given: it calls yours.\n*/\n\nvoid runTestCase(int testCase) {\n    ArrayList reg, wait;\n\n    switch (testCase) {\n        case 1: { // Cancel registered person with waitlist promotion\n            printf(\"=== Test 1: Cancel Registered Person with Waitlist Promotion ===\\n\");\n            initList(&reg);\n            initList(&wait);\n            // Fill registered, add two to waitlist\n            for (int i = 1; i <= 5; i++) {\n                char name[MAX_NAME];\n                sprintf(name, \"P%d\", i);\n                appendItem(&reg, name);\n            }\n            appendItem(&wait, \"W1\");\n            appendItem(&wait, \"W2\");\n            printf(\"Before:\\n\");\n            displayList(&reg, \"Registered List\");\n            displayList(&wait, \"Waitlist\");\n            cancel(&reg, &wait, \"P3\");\n            printf(\"\\nAfter cancelling P3:\\n\");\n            displayList(&reg, \"Registered List\");\n            displayList(&wait, \"Waitlist\");\n            printf(\"(Expected: P3 removed, W1 promoted, W2 now first on waitlist)\\n\\n\");\n            break;\n        }\n        case 2: { // Cancel registered person with empty waitlist\n            printf(\"=== Test 2: Cancel Registered Person with Empty Waitlist ===\\n\");\n            initList(&reg);\n            initList(&wait);\n            for (int i = 1; i <= 5; i++) {\n                char name[MAX_NAME];\n                sprintf(name, \"P%d\", i);\n                appendItem(&reg, name);\n            }\n            printf(\"Before:\\n\");\n            displayList(&reg, \"Registered List\");\n            displayList(&wait, \"Waitlist\");\n            cancel(&reg, &wait, \"P2\");\n            printf(\"\\nAfter cancelling P2:\\n\");\n            displayList(&reg, \"Registered List\");\n            displayList(&wait, \"Waitlist\");\n            printf(\"(Expected: P2 removed, list now 4, waitlist empty)\\n\\n\");\n            break;\n        }\n        case 3: { // Cancel waitlisted person\n            printf(\"=== Test 3: Cancel Waitlisted Person ===\\n\");\n            initList(&reg);\n            initList(&wait);\n            for (int i = 1; i <= 5; i++) {\n                char name[MAX_NAME];\n                sprintf(name, \"P%d\", i);\n                appendItem(&reg, name);\n            }\n            appendItem(&wait, \"W1\");\n            appendItem(&wait, \"W2\");\n            appendItem(&wait, \"W3\");\n            printf(\"Before:\\n\");\n            displayList(&reg, \"Registered List\");\n            displayList(&wait, \"Waitlist\");\n            cancel(&reg, &wait, \"W2\");\n            printf(\"\\nAfter cancelling W2:\\n\");\n            displayList(&reg, \"Registered List\");\n            displayList(&wait, \"Waitlist\");\n            printf(\"(Expected: W2 removed, W1 stays first, W3 moves to second, reg unchanged)\\n\\n\");\n            break;\n        }\n        case 4: { // Cancel person not in any list\n            printf(\"=== Test 4: Cancel Non-Existent Person ===\\n\");\n            initList(&reg);\n            initList(&wait);\n            appendItem(&reg, \"Alice\");\n            appendItem(&wait, \"Bob\");\n            printf(\"Before:\\n\");\n            displayList(&reg, \"Registered List\");\n            displayList(&wait, \"Waitlist\");\n            printf(\"Attempting to cancel 'Charlie':\\n\");\n            cancel(&reg, &wait, \"Charlie\");\n            printf(\"\\nAfter attempt:\\n\");\n            displayList(&reg, \"Registered List\");\n            displayList(&wait, \"Waitlist\");\n            printf(\"(Expected: Error message, lists unchanged)\\n\\n\");\n            break;\n        }\n        case 5: { // Cancel from waitlist when only one person in waitlist\n            printf(\"=== Test 5: Cancel Last Person in Waitlist ===\\n\");\n            initList(&reg);\n            initList(&wait);\n            for (int i = 1; i <= 5; i++) {\n                char name[MAX_NAME];\n                sprintf(name, \"P%d\", i);\n                appendItem(&reg, name);\n            }\n            appendItem(&wait, \"Only\");\n            printf(\"Before:\\n\");\n            displayList(&reg, \"Registered List\");\n            displayList(&wait, \"Waitlist\");\n            cancel(&reg, &wait, \"Only\");\n            printf(\"\\nAfter cancelling Only:\\n\");\n            displayList(&reg, \"Registered List\");\n            displayList(&wait, \"Waitlist\");\n            printf(\"(Expected: Waitlist empty, reg unchanged)\\n\\n\");\n            break;\n        }\n        default:\n            printf(\"Invalid test case number.\\n\");\n    }\n}\n\n// ---------- Main ----------\n\nint main() {\n    int testCase;\n    printf(\"Enter test case number (1-5):\\n\");\n    printf(\"  1 - Cancel registered with waitlist promotion\\n\");\n    printf(\"  2 - Cancel registered with empty waitlist\\n\");\n    printf(\"  3 - Cancel waitlisted person\\n\");\n    printf(\"  4 - Cancel non-existent person\\n\");\n    printf(\"  5 - Cancel last person in waitlist\\n\");\n    printf(\"Choice: \");\n    scanf(\"%d\", &testCase);\n    getchar(); // consume newline\n\n    runTestCase(testCase);\n\n    return 0;\n}\n\n/* ==========================================\n   --- STUDENT IMPLEMENTATION AREA ---\n   ========================================== */\n\nbool removeAt(ArrayList *list, int index) {\n    /*Step 1: The result starts as false; it only becomes true if the index is inside the list.\n              SESE: one return at the end, no early return for a bad index.*/\n    bool removed = false;\n\n    /*Step 2: Inside the list (0 to length - 1)? Shorten the list FIRST, then shift everything\n              after index one place left with one memmove: list->length - index elements,\n              counted after the decrement. Then the result is true.*/\n    if(index >= 0 && index < list->length){\n        list->length--;\n        memmove(list->items + index, list->items + index + 1, sizeof(Participant) * (list->length - index));\n        removed = true;\n    }\n\n    /*Step 3: Return the result, once, at the end.*/\n    return removed;\n}\n\n/* ==========================================\n   --- PROVIDED FUNCTIONS ---\n   ========================================== */\n\nvoid initList(ArrayList *list) {\n    list->length = 0;\n}\n\nint findParticipant(const ArrayList *list, const char *name) {\n    int i;\n    for(i = 0; i < list->length && strcmp(list->items[i].name, name) != 0; i++){}\n    return (i < list->length) ? i : -1;\n}\n\nbool appendItem(ArrayList *list, const char *name) {\n    bool added = false;\n    if(list->length < MAX){\n        strncpy(list->items[list->length].name, name, MAX_NAME - 1);\n        list->items[list->length].name[MAX_NAME - 1] = '\\0';\n        list->length++;\n        added = true;\n    }\n    return added;\n}\n\nvoid displayList(const ArrayList *list, const char *listName) {\n    int i;\n    printf(\"%s (%d/%d):\\n\", listName, list->length, MAX);\n    if(list->length == 0){\n        printf(\"  (empty)\\n\");\n    }\n    for(i = 0; i < list->length; i++){\n        printf(\"  %d. %s\\n\", i + 1, list->items[i].name);\n    }\n}\n\nvoid signUp(ArrayList *regList, ArrayList *waitList, const char *name) {\n    if(appendItem(regList, name)){\n        printf(\"%s registered.\\n\", name);\n    }else if(appendItem(waitList, name)){\n        printf(\"%s added to waitlist.\\n\", name);\n    }else{\n        printf(\"Error: %s could not sign up, both lists are full.\\n\", name);\n    }\n}\n\nvoid cancel(ArrayList *regList, ArrayList *waitList, const char *name) {\n    /*Step 1: Search the registered list first.*/\n    int i = findParticipant(regList, name);\n\n    if(i != -1){\n        /*Step 2: Found in registered: remove the name, then promote the FIRST person on the\n                  waitlist (index 0), if there is anyone. Append copies the name into\n                  registered, so it is printed and removed from the waitlist after.*/\n        removeAt(regList, i);\n        printf(\"%s removed from registered list.\\n\", name);\n        if(waitList->length > 0){\n            appendItem(regList, waitList->items[0].name);\n            printf(\"%s promoted from waitlist to registered.\\n\", waitList->items[0].name);\n            removeAt(waitList, 0);\n        }\n    }else{\n        /*Step 3: Not registered: search the waitlist instead.*/\n        i = findParticipant(waitList, name);\n        if(i != -1){\n            removeAt(waitList, i);\n            printf(\"%s removed from waitlist.\\n\", name);\n        }else{\n            /*Step 4: In neither list.*/\n            printf(\"Error: %s is not registered or waitlisted.\\n\", name);\n        }\n    }\n}\n"
+   },
+   {
+    "name": "listUtils",
+    "ext": ".h",
+    "starterCode": "#ifndef LISTUTILS_H\n#define LISTUTILS_H\n\n#include <stdbool.h>\n\n#define MAX 5\n#define MAX_NAME 50\n\ntypedef struct {\n    char name[MAX_NAME];\n} Participant;\n\ntypedef struct {\n    Participant items[MAX];\n    int length;\n} ArrayList;\n\n/* --- PROTOTYPES --- */\nbool removeAt(ArrayList *list, int index);\nvoid initList(ArrayList *list);\nint findParticipant(const ArrayList *list, const char *name);\nbool appendItem(ArrayList *list, const char *name);\nvoid displayList(const ArrayList *list, const char *listName);\nvoid signUp(ArrayList *regList, ArrayList *waitList, const char *name);\nvoid cancel(ArrayList *regList, ArrayList *waitList, const char *name);\n\n#endif\n",
+    "code": "#ifndef LISTUTILS_H\n#define LISTUTILS_H\n\n#include <stdbool.h>\n\n#define MAX 5\n#define MAX_NAME 50\n\ntypedef struct {\n    char name[MAX_NAME];\n} Participant;\n\ntypedef struct {\n    Participant items[MAX];\n    int length;\n} ArrayList;\n\n/* --- PROTOTYPES --- */\nbool removeAt(ArrayList *list, int index);\nvoid initList(ArrayList *list);\nint findParticipant(const ArrayList *list, const char *name);\nbool appendItem(ArrayList *list, const char *name);\nvoid displayList(const ArrayList *list, const char *listName);\nvoid signUp(ArrayList *regList, ArrayList *waitList, const char *name);\nvoid cancel(ArrayList *regList, ArrayList *waitList, const char *name);\n\n#endif\n"
+   }
+  ],
+  "tests": [
+   {
+    "name": "Test case 1 (cancel registered with waitlist promotion)",
+    "stdin": "1\n",
+    "expected": "Enter test case number (1-5):\n  1 - Cancel registered with waitlist promotion\n  2 - Cancel registered with empty waitlist\n  3 - Cancel waitlisted person\n  4 - Cancel non-existent person\n  5 - Cancel last person in waitlist\nChoice: === Test 1: Cancel Registered Person with Waitlist Promotion ===\nBefore:\nRegistered List (5/5):\n  1. P1\n  2. P2\n  3. P3\n  4. P4\n  5. P5\nWaitlist (2/5):\n  1. W1\n  2. W2\nP3 removed from registered list.\nW1 promoted from waitlist to registered.\n\nAfter cancelling P3:\nRegistered List (5/5):\n  1. P1\n  2. P2\n  3. P4\n  4. P5\n  5. W1\nWaitlist (1/5):\n  1. W2\n(Expected: P3 removed, W1 promoted, W2 now first on waitlist)"
+   },
+   {
+    "name": "Test case 2 (cancel registered with empty waitlist)",
+    "stdin": "2\n",
+    "expected": "Enter test case number (1-5):\n  1 - Cancel registered with waitlist promotion\n  2 - Cancel registered with empty waitlist\n  3 - Cancel waitlisted person\n  4 - Cancel non-existent person\n  5 - Cancel last person in waitlist\nChoice: === Test 2: Cancel Registered Person with Empty Waitlist ===\nBefore:\nRegistered List (5/5):\n  1. P1\n  2. P2\n  3. P3\n  4. P4\n  5. P5\nWaitlist (0/5):\n  (empty)\nP2 removed from registered list.\n\nAfter cancelling P2:\nRegistered List (4/5):\n  1. P1\n  2. P3\n  3. P4\n  4. P5\nWaitlist (0/5):\n  (empty)\n(Expected: P2 removed, list now 4, waitlist empty)"
+   },
+   {
+    "name": "Test case 3 (cancel waitlisted person)",
+    "stdin": "3\n",
+    "expected": "Enter test case number (1-5):\n  1 - Cancel registered with waitlist promotion\n  2 - Cancel registered with empty waitlist\n  3 - Cancel waitlisted person\n  4 - Cancel non-existent person\n  5 - Cancel last person in waitlist\nChoice: === Test 3: Cancel Waitlisted Person ===\nBefore:\nRegistered List (5/5):\n  1. P1\n  2. P2\n  3. P3\n  4. P4\n  5. P5\nWaitlist (3/5):\n  1. W1\n  2. W2\n  3. W3\nW2 removed from waitlist.\n\nAfter cancelling W2:\nRegistered List (5/5):\n  1. P1\n  2. P2\n  3. P3\n  4. P4\n  5. P5\nWaitlist (2/5):\n  1. W1\n  2. W3\n(Expected: W2 removed, W1 stays first, W3 moves to second, reg unchanged)"
+   },
+   {
+    "name": "Test case 4 (cancel non-existent person)",
+    "stdin": "4\n",
+    "expected": "Enter test case number (1-5):\n  1 - Cancel registered with waitlist promotion\n  2 - Cancel registered with empty waitlist\n  3 - Cancel waitlisted person\n  4 - Cancel non-existent person\n  5 - Cancel last person in waitlist\nChoice: === Test 4: Cancel Non-Existent Person ===\nBefore:\nRegistered List (1/5):\n  1. Alice\nWaitlist (1/5):\n  1. Bob\nAttempting to cancel 'Charlie':\nError: Charlie is not registered or waitlisted.\n\nAfter attempt:\nRegistered List (1/5):\n  1. Alice\nWaitlist (1/5):\n  1. Bob\n(Expected: Error message, lists unchanged)"
+   },
+   {
+    "name": "Test case 5 (cancel last person in waitlist)",
+    "stdin": "5\n",
+    "expected": "Enter test case number (1-5):\n  1 - Cancel registered with waitlist promotion\n  2 - Cancel registered with empty waitlist\n  3 - Cancel waitlisted person\n  4 - Cancel non-existent person\n  5 - Cancel last person in waitlist\nChoice: === Test 5: Cancel Last Person in Waitlist ===\nBefore:\nRegistered List (5/5):\n  1. P1\n  2. P2\n  3. P3\n  4. P4\n  5. P5\nWaitlist (1/5):\n  1. Only\nOnly removed from waitlist.\n\nAfter cancelling Only:\nRegistered List (5/5):\n  1. P1\n  2. P2\n  3. P3\n  4. P4\n  5. P5\nWaitlist (0/5):\n  (empty)\n(Expected: Waitlist empty, reg unchanged)"
+   }
+  ],
+  "tasks": [
+   {
+    "id": "t1",
+    "title": "The result: false",
+    "instruction": "Declare <code>removed</code>, a <code>bool</code>, starting <code>false</code>.",
+    "why": "One return at the end hands it back; a bad index never sets it true.",
+    "file": "main.c",
+    "scope": "removeAt",
+    "checks": [
+     {
+      "kind": "has",
+      "text": "bool removed = false;"
+     }
+    ],
+    "order": "after-previous",
+    "run": null,
+    "pass": "Still incomplete: the range check.",
+    "hints": [
+     "bool removed = false;",
+     null,
+     null
+    ]
+   },
+   {
+    "id": "t2",
+    "title": "Inside the list?",
+    "instruction": "Open an <code>if</code>: <code>index</code> from 0 to <code>list-&gt;length - 1</code>.",
+    "why": "The array's elements are at 0 to length - 1; anything else is out of bounds.",
+    "file": "main.c",
+    "scope": "removeAt",
+    "checks": [
+     {
+      "kind": "has",
+      "text": "if(index >= 0 && index < list->length){"
+     },
+     {
+      "kind": "mistake",
+      "text": "index <= list->length",
+      "say": "The last element is at <code>length - 1</code>: <code>index &lt; list-&gt;length</code>."
+     }
+    ],
+    "order": "after-previous",
+    "run": null,
+    "pass": "Still incomplete: the delete.",
+    "hints": [
+     "if(index &gt;= 0 &amp;&amp; index &lt; list-&gt;length){",
+     null,
+     null
+    ]
+   },
+   {
+    "id": "t3",
+    "title": "length-- first, then memmove",
+    "instruction": "Shorten the list, then close the gap with one <code>memmove</code>: to <code>items + index</code>, from <code>items + index + 1</code>, <code>sizeof(Participant) * (list-&gt;length - index)</code> bytes.",
+    "why": "The teacher's order: after <code>length--</code>, <code>length - index</code> is exactly how many elements sit after the gap.",
+    "file": "main.c",
+    "scope": "removeAt",
+    "checks": [
+     {
+      "kind": "has",
+      "text": "list->length--;",
+      "alts": [
+       "--list->length;",
+       "list->length -= 1;",
+       "list->length = list->length - 1;"
+      ]
+     },
+     {
+      "kind": "has",
+      "text": "memmove(list->items + index, list->items + index + 1, sizeof(Participant) * (list->length - index));",
+      "alts": [
+       "memmove(&list->items[index], &list->items[index + 1], sizeof(Participant) * (list->length - index));"
+      ]
+     },
+     {
+      "kind": "mistake",
+      "text": "(list->length - index - 1)",
+      "say": "Count AFTER <code>list-&gt;length--</code>: <code>list-&gt;length - index</code> is already the number left to move."
+     },
+     {
+      "kind": "mistake",
+      "text": "sizeof(ArrayList)",
+      "say": "One element is a <code>Participant</code>: <code>sizeof(Participant)</code> times how many."
+     },
+     {
+      "kind": "mistake",
+      "text": "memmove(list->items + index + 1, list->items + index,",
+      "say": "That shifts RIGHT (an insert). A delete pulls the rest LEFT: to <code>items + index</code>, from <code>items + index + 1</code>."
+     }
+    ],
+    "order": "after-previous",
+    "run": null,
+    "pass": "Still incomplete: say it worked.",
+    "hints": [
+     "list-&gt;length--;",
+     "memmove(list-&gt;items + index, list-&gt;items + index + 1, sizeof(Participant) * (list-&gt;length - index));",
+     null
+    ]
+   },
+   {
+    "id": "t4",
+    "title": "It worked",
+    "instruction": "Set <code>removed</code> to <code>true</code>, then close the if.",
+    "why": "Only a removal inside the list makes it true.",
+    "file": "main.c",
+    "scope": "removeAt",
+    "checks": [
+     {
+      "kind": "has",
+      "text": "removed = true;"
+     }
+    ],
+    "order": "after-previous",
+    "run": null,
+    "pass": "Still incomplete: the return.",
+    "hints": [
+     "removed = true;\n}",
+     null,
+     null
+    ]
+   },
+   {
+    "id": "t5",
+    "title": "One return",
+    "instruction": "Return <code>removed</code>, once, at the end.",
+    "why": "SESE: one exit, whatever the index was.",
+    "file": "main.c",
+    "scope": "removeAt",
+    "checks": [
+     {
+      "kind": "has",
+      "text": "return removed;"
+     }
+    ],
+    "order": "after-previous",
+    "run": null,
+    "pass": "removeAt done: the teacher's array delete.",
+    "hints": [
+     "return removed;",
+     null,
+     null
+    ]
+   }
+  ],
+  "taskSettings": {
+   "intro": "",
+   "runChecks": true,
+   "recheck": true,
+   "showAnswerAfter": 3
+  }
+ },
+ {
+  "id": "pg-105",
+  "n": 105,
+  "title": "Lv 105 · cancel · two lists, and the promotion order",
+  "name": "cancel · two lists, and the promotion order",
+  "world": 9,
+  "notes": "The Finals, item B1: Workshop RSVP & Waitlist Manager. Two array lists (registered and the\nwaitlist, MAX 5 each). removeAt deletes the element at index and shifts the rest left; cancel\ntakes a name out of registered (promoting the first person waiting) or out of the waitlist.\nThe helpers (findParticipant, appendItem, ...) are the exam's, given.\n\nThis level: the promotion. When someone leaves registered, the FIRST person waiting\n(waitList->items[0]) moves up: appendItem into registered, print their name, and only then\nremoveAt(waitList, 0). The order matters: removeAt slides the next person into items[0], so\nprinting after it names the wrong person. Two lists in one function: read every name twice.",
+  "boss": false,
+  "memcount": false,
+  "write": [
+   "cancel"
+  ],
+  "header": "listUtils.h",
+  "reqs": null,
+  "files": [
+   {
+    "name": "main",
+    "ext": ".c",
+    "starterCode": "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n#include \"listUtils.h\"\n\n/* LEVEL NOTES -- Lv 105 -- cancel · two lists, and the promotion order\n   The Finals, item B1: Workshop RSVP & Waitlist Manager. Two array lists (registered and the\n   waitlist, MAX 5 each). removeAt deletes the element at index and shifts the rest left; cancel\n   takes a name out of registered (promoting the first person waiting) or out of the waitlist.\n   The helpers (findParticipant, appendItem, ...) are the exam's, given.\n\n   This level: the promotion. When someone leaves registered, the FIRST person waiting\n   (waitList->items[0]) moves up: appendItem into registered, print their name, and only then\n   removeAt(waitList, 0). The order matters: removeAt slides the next person into items[0], so\n   printing after it names the wrong person. Two lists in one function: read every name twice.\n*/\n\nvoid runTestCase(int testCase) {\n    ArrayList reg, wait;\n\n    switch (testCase) {\n        case 1: { // Cancel registered person with waitlist promotion\n            printf(\"=== Test 1: Cancel Registered Person with Waitlist Promotion ===\\n\");\n            initList(&reg);\n            initList(&wait);\n            // Fill registered, add two to waitlist\n            for (int i = 1; i <= 5; i++) {\n                char name[MAX_NAME];\n                sprintf(name, \"P%d\", i);\n                appendItem(&reg, name);\n            }\n            appendItem(&wait, \"W1\");\n            appendItem(&wait, \"W2\");\n            printf(\"Before:\\n\");\n            displayList(&reg, \"Registered List\");\n            displayList(&wait, \"Waitlist\");\n            cancel(&reg, &wait, \"P3\");\n            printf(\"\\nAfter cancelling P3:\\n\");\n            displayList(&reg, \"Registered List\");\n            displayList(&wait, \"Waitlist\");\n            printf(\"(Expected: P3 removed, W1 promoted, W2 now first on waitlist)\\n\\n\");\n            break;\n        }\n        case 2: { // Cancel registered person with empty waitlist\n            printf(\"=== Test 2: Cancel Registered Person with Empty Waitlist ===\\n\");\n            initList(&reg);\n            initList(&wait);\n            for (int i = 1; i <= 5; i++) {\n                char name[MAX_NAME];\n                sprintf(name, \"P%d\", i);\n                appendItem(&reg, name);\n            }\n            printf(\"Before:\\n\");\n            displayList(&reg, \"Registered List\");\n            displayList(&wait, \"Waitlist\");\n            cancel(&reg, &wait, \"P2\");\n            printf(\"\\nAfter cancelling P2:\\n\");\n            displayList(&reg, \"Registered List\");\n            displayList(&wait, \"Waitlist\");\n            printf(\"(Expected: P2 removed, list now 4, waitlist empty)\\n\\n\");\n            break;\n        }\n        case 3: { // Cancel waitlisted person\n            printf(\"=== Test 3: Cancel Waitlisted Person ===\\n\");\n            initList(&reg);\n            initList(&wait);\n            for (int i = 1; i <= 5; i++) {\n                char name[MAX_NAME];\n                sprintf(name, \"P%d\", i);\n                appendItem(&reg, name);\n            }\n            appendItem(&wait, \"W1\");\n            appendItem(&wait, \"W2\");\n            appendItem(&wait, \"W3\");\n            printf(\"Before:\\n\");\n            displayList(&reg, \"Registered List\");\n            displayList(&wait, \"Waitlist\");\n            cancel(&reg, &wait, \"W2\");\n            printf(\"\\nAfter cancelling W2:\\n\");\n            displayList(&reg, \"Registered List\");\n            displayList(&wait, \"Waitlist\");\n            printf(\"(Expected: W2 removed, W1 stays first, W3 moves to second, reg unchanged)\\n\\n\");\n            break;\n        }\n        case 4: { // Cancel person not in any list\n            printf(\"=== Test 4: Cancel Non-Existent Person ===\\n\");\n            initList(&reg);\n            initList(&wait);\n            appendItem(&reg, \"Alice\");\n            appendItem(&wait, \"Bob\");\n            printf(\"Before:\\n\");\n            displayList(&reg, \"Registered List\");\n            displayList(&wait, \"Waitlist\");\n            printf(\"Attempting to cancel 'Charlie':\\n\");\n            cancel(&reg, &wait, \"Charlie\");\n            printf(\"\\nAfter attempt:\\n\");\n            displayList(&reg, \"Registered List\");\n            displayList(&wait, \"Waitlist\");\n            printf(\"(Expected: Error message, lists unchanged)\\n\\n\");\n            break;\n        }\n        case 5: { // Cancel from waitlist when only one person in waitlist\n            printf(\"=== Test 5: Cancel Last Person in Waitlist ===\\n\");\n            initList(&reg);\n            initList(&wait);\n            for (int i = 1; i <= 5; i++) {\n                char name[MAX_NAME];\n                sprintf(name, \"P%d\", i);\n                appendItem(&reg, name);\n            }\n            appendItem(&wait, \"Only\");\n            printf(\"Before:\\n\");\n            displayList(&reg, \"Registered List\");\n            displayList(&wait, \"Waitlist\");\n            cancel(&reg, &wait, \"Only\");\n            printf(\"\\nAfter cancelling Only:\\n\");\n            displayList(&reg, \"Registered List\");\n            displayList(&wait, \"Waitlist\");\n            printf(\"(Expected: Waitlist empty, reg unchanged)\\n\\n\");\n            break;\n        }\n        default:\n            printf(\"Invalid test case number.\\n\");\n    }\n}\n\n// ---------- Main ----------\n\nint main() {\n    int testCase;\n    printf(\"Enter test case number (1-5):\\n\");\n    printf(\"  1 - Cancel registered with waitlist promotion\\n\");\n    printf(\"  2 - Cancel registered with empty waitlist\\n\");\n    printf(\"  3 - Cancel waitlisted person\\n\");\n    printf(\"  4 - Cancel non-existent person\\n\");\n    printf(\"  5 - Cancel last person in waitlist\\n\");\n    printf(\"Choice: \");\n    scanf(\"%d\", &testCase);\n    getchar(); // consume newline\n\n    runTestCase(testCase);\n\n    return 0;\n}\n\n/* ==========================================\n   --- STUDENT IMPLEMENTATION AREA ---\n   ========================================== */\n\nvoid cancel(ArrayList *regList, ArrayList *waitList, const char *name) {\n    /*Step 1: Search the registered list first.*/\n    int i = findParticipant(regList, name);\n\n    if(i != -1){\n        /*Step 2: Found in registered: remove the name and say so.*/\n        removeAt(regList, i);\n        printf(\"%s removed from registered list.\\n\", name);\n\n        /*Step 3: If anyone is waiting, promote the FIRST one (items[0]): append the name to\n                  registered, print it, and only THEN remove it from the waitlist -- removeAt\n                  slides the next person into items[0].*/\n    }else{\n        /*Step 4: Not registered: search the waitlist instead.*/\n        i = findParticipant(waitList, name);\n        if(i != -1){\n            removeAt(waitList, i);\n            printf(\"%s removed from waitlist.\\n\", name);\n        }else{\n            /*Step 5: In neither list.*/\n            printf(\"Error: %s is not registered or waitlisted.\\n\", name);\n        }\n    }\n}\n\n/* ==========================================\n   --- PROVIDED FUNCTIONS ---\n   ========================================== */\n\nvoid initList(ArrayList *list) {\n    list->length = 0;\n}\n\nint findParticipant(const ArrayList *list, const char *name) {\n    int i;\n    for(i = 0; i < list->length && strcmp(list->items[i].name, name) != 0; i++){}\n    return (i < list->length) ? i : -1;\n}\n\nbool appendItem(ArrayList *list, const char *name) {\n    bool added = false;\n    if(list->length < MAX){\n        strncpy(list->items[list->length].name, name, MAX_NAME - 1);\n        list->items[list->length].name[MAX_NAME - 1] = '\\0';\n        list->length++;\n        added = true;\n    }\n    return added;\n}\n\nvoid displayList(const ArrayList *list, const char *listName) {\n    int i;\n    printf(\"%s (%d/%d):\\n\", listName, list->length, MAX);\n    if(list->length == 0){\n        printf(\"  (empty)\\n\");\n    }\n    for(i = 0; i < list->length; i++){\n        printf(\"  %d. %s\\n\", i + 1, list->items[i].name);\n    }\n}\n\nvoid signUp(ArrayList *regList, ArrayList *waitList, const char *name) {\n    if(appendItem(regList, name)){\n        printf(\"%s registered.\\n\", name);\n    }else if(appendItem(waitList, name)){\n        printf(\"%s added to waitlist.\\n\", name);\n    }else{\n        printf(\"Error: %s could not sign up, both lists are full.\\n\", name);\n    }\n}\n\nbool removeAt(ArrayList *list, int index) {\n    /*Step 1: The result starts as false; it only becomes true if the index is inside the list.\n              SESE: one return at the end, no early return for a bad index.*/\n    bool removed = false;\n\n    if(index >= 0 && index < list->length){\n        /*Step 2: Shorten the list first, then shift everything after index one place left\n                  with memmove. After the decrement, list->length - index elements are left\n                  to move (the ones that were after index).*/\n        list->length--;\n        memmove(list->items + index, list->items + index + 1, sizeof(Participant) * (list->length - index));\n        removed = true;\n    }\n    return removed;\n}\n",
+    "code": "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n#include \"listUtils.h\"\n\n/* LEVEL NOTES -- Lv 105 -- cancel · two lists, and the promotion order\n   The Finals, item B1: Workshop RSVP & Waitlist Manager. Two array lists (registered and the\n   waitlist, MAX 5 each). removeAt deletes the element at index and shifts the rest left; cancel\n   takes a name out of registered (promoting the first person waiting) or out of the waitlist.\n   The helpers (findParticipant, appendItem, ...) are the exam's, given.\n\n   This level: the promotion. When someone leaves registered, the FIRST person waiting\n   (waitList->items[0]) moves up: appendItem into registered, print their name, and only then\n   removeAt(waitList, 0). The order matters: removeAt slides the next person into items[0], so\n   printing after it names the wrong person. Two lists in one function: read every name twice.\n*/\n\nvoid runTestCase(int testCase) {\n    ArrayList reg, wait;\n\n    switch (testCase) {\n        case 1: { // Cancel registered person with waitlist promotion\n            printf(\"=== Test 1: Cancel Registered Person with Waitlist Promotion ===\\n\");\n            initList(&reg);\n            initList(&wait);\n            // Fill registered, add two to waitlist\n            for (int i = 1; i <= 5; i++) {\n                char name[MAX_NAME];\n                sprintf(name, \"P%d\", i);\n                appendItem(&reg, name);\n            }\n            appendItem(&wait, \"W1\");\n            appendItem(&wait, \"W2\");\n            printf(\"Before:\\n\");\n            displayList(&reg, \"Registered List\");\n            displayList(&wait, \"Waitlist\");\n            cancel(&reg, &wait, \"P3\");\n            printf(\"\\nAfter cancelling P3:\\n\");\n            displayList(&reg, \"Registered List\");\n            displayList(&wait, \"Waitlist\");\n            printf(\"(Expected: P3 removed, W1 promoted, W2 now first on waitlist)\\n\\n\");\n            break;\n        }\n        case 2: { // Cancel registered person with empty waitlist\n            printf(\"=== Test 2: Cancel Registered Person with Empty Waitlist ===\\n\");\n            initList(&reg);\n            initList(&wait);\n            for (int i = 1; i <= 5; i++) {\n                char name[MAX_NAME];\n                sprintf(name, \"P%d\", i);\n                appendItem(&reg, name);\n            }\n            printf(\"Before:\\n\");\n            displayList(&reg, \"Registered List\");\n            displayList(&wait, \"Waitlist\");\n            cancel(&reg, &wait, \"P2\");\n            printf(\"\\nAfter cancelling P2:\\n\");\n            displayList(&reg, \"Registered List\");\n            displayList(&wait, \"Waitlist\");\n            printf(\"(Expected: P2 removed, list now 4, waitlist empty)\\n\\n\");\n            break;\n        }\n        case 3: { // Cancel waitlisted person\n            printf(\"=== Test 3: Cancel Waitlisted Person ===\\n\");\n            initList(&reg);\n            initList(&wait);\n            for (int i = 1; i <= 5; i++) {\n                char name[MAX_NAME];\n                sprintf(name, \"P%d\", i);\n                appendItem(&reg, name);\n            }\n            appendItem(&wait, \"W1\");\n            appendItem(&wait, \"W2\");\n            appendItem(&wait, \"W3\");\n            printf(\"Before:\\n\");\n            displayList(&reg, \"Registered List\");\n            displayList(&wait, \"Waitlist\");\n            cancel(&reg, &wait, \"W2\");\n            printf(\"\\nAfter cancelling W2:\\n\");\n            displayList(&reg, \"Registered List\");\n            displayList(&wait, \"Waitlist\");\n            printf(\"(Expected: W2 removed, W1 stays first, W3 moves to second, reg unchanged)\\n\\n\");\n            break;\n        }\n        case 4: { // Cancel person not in any list\n            printf(\"=== Test 4: Cancel Non-Existent Person ===\\n\");\n            initList(&reg);\n            initList(&wait);\n            appendItem(&reg, \"Alice\");\n            appendItem(&wait, \"Bob\");\n            printf(\"Before:\\n\");\n            displayList(&reg, \"Registered List\");\n            displayList(&wait, \"Waitlist\");\n            printf(\"Attempting to cancel 'Charlie':\\n\");\n            cancel(&reg, &wait, \"Charlie\");\n            printf(\"\\nAfter attempt:\\n\");\n            displayList(&reg, \"Registered List\");\n            displayList(&wait, \"Waitlist\");\n            printf(\"(Expected: Error message, lists unchanged)\\n\\n\");\n            break;\n        }\n        case 5: { // Cancel from waitlist when only one person in waitlist\n            printf(\"=== Test 5: Cancel Last Person in Waitlist ===\\n\");\n            initList(&reg);\n            initList(&wait);\n            for (int i = 1; i <= 5; i++) {\n                char name[MAX_NAME];\n                sprintf(name, \"P%d\", i);\n                appendItem(&reg, name);\n            }\n            appendItem(&wait, \"Only\");\n            printf(\"Before:\\n\");\n            displayList(&reg, \"Registered List\");\n            displayList(&wait, \"Waitlist\");\n            cancel(&reg, &wait, \"Only\");\n            printf(\"\\nAfter cancelling Only:\\n\");\n            displayList(&reg, \"Registered List\");\n            displayList(&wait, \"Waitlist\");\n            printf(\"(Expected: Waitlist empty, reg unchanged)\\n\\n\");\n            break;\n        }\n        default:\n            printf(\"Invalid test case number.\\n\");\n    }\n}\n\n// ---------- Main ----------\n\nint main() {\n    int testCase;\n    printf(\"Enter test case number (1-5):\\n\");\n    printf(\"  1 - Cancel registered with waitlist promotion\\n\");\n    printf(\"  2 - Cancel registered with empty waitlist\\n\");\n    printf(\"  3 - Cancel waitlisted person\\n\");\n    printf(\"  4 - Cancel non-existent person\\n\");\n    printf(\"  5 - Cancel last person in waitlist\\n\");\n    printf(\"Choice: \");\n    scanf(\"%d\", &testCase);\n    getchar(); // consume newline\n\n    runTestCase(testCase);\n\n    return 0;\n}\n\n/* ==========================================\n   --- STUDENT IMPLEMENTATION AREA ---\n   ========================================== */\n\nvoid cancel(ArrayList *regList, ArrayList *waitList, const char *name) {\n    /*Step 1: Search the registered list first.*/\n    int i = findParticipant(regList, name);\n\n    if(i != -1){\n        /*Step 2: Found in registered: remove the name and say so.*/\n        removeAt(regList, i);\n        printf(\"%s removed from registered list.\\n\", name);\n\n        /*Step 3: If anyone is waiting, promote the FIRST one (items[0]): append the name to\n                  registered, print it, and only THEN remove it from the waitlist -- removeAt\n                  slides the next person into items[0].*/\n        if(waitList->length > 0){\n            appendItem(regList, waitList->items[0].name);\n            printf(\"%s promoted from waitlist to registered.\\n\", waitList->items[0].name);\n            removeAt(waitList, 0);\n        }\n    }else{\n        /*Step 4: Not registered: search the waitlist instead.*/\n        i = findParticipant(waitList, name);\n        if(i != -1){\n            removeAt(waitList, i);\n            printf(\"%s removed from waitlist.\\n\", name);\n        }else{\n            /*Step 5: In neither list.*/\n            printf(\"Error: %s is not registered or waitlisted.\\n\", name);\n        }\n    }\n}\n\n/* ==========================================\n   --- PROVIDED FUNCTIONS ---\n   ========================================== */\n\nvoid initList(ArrayList *list) {\n    list->length = 0;\n}\n\nint findParticipant(const ArrayList *list, const char *name) {\n    int i;\n    for(i = 0; i < list->length && strcmp(list->items[i].name, name) != 0; i++){}\n    return (i < list->length) ? i : -1;\n}\n\nbool appendItem(ArrayList *list, const char *name) {\n    bool added = false;\n    if(list->length < MAX){\n        strncpy(list->items[list->length].name, name, MAX_NAME - 1);\n        list->items[list->length].name[MAX_NAME - 1] = '\\0';\n        list->length++;\n        added = true;\n    }\n    return added;\n}\n\nvoid displayList(const ArrayList *list, const char *listName) {\n    int i;\n    printf(\"%s (%d/%d):\\n\", listName, list->length, MAX);\n    if(list->length == 0){\n        printf(\"  (empty)\\n\");\n    }\n    for(i = 0; i < list->length; i++){\n        printf(\"  %d. %s\\n\", i + 1, list->items[i].name);\n    }\n}\n\nvoid signUp(ArrayList *regList, ArrayList *waitList, const char *name) {\n    if(appendItem(regList, name)){\n        printf(\"%s registered.\\n\", name);\n    }else if(appendItem(waitList, name)){\n        printf(\"%s added to waitlist.\\n\", name);\n    }else{\n        printf(\"Error: %s could not sign up, both lists are full.\\n\", name);\n    }\n}\n\nbool removeAt(ArrayList *list, int index) {\n    /*Step 1: The result starts as false; it only becomes true if the index is inside the list.\n              SESE: one return at the end, no early return for a bad index.*/\n    bool removed = false;\n\n    if(index >= 0 && index < list->length){\n        /*Step 2: Shorten the list first, then shift everything after index one place left\n                  with memmove. After the decrement, list->length - index elements are left\n                  to move (the ones that were after index).*/\n        list->length--;\n        memmove(list->items + index, list->items + index + 1, sizeof(Participant) * (list->length - index));\n        removed = true;\n    }\n    return removed;\n}\n"
+   },
+   {
+    "name": "listUtils",
+    "ext": ".h",
+    "starterCode": "#ifndef LISTUTILS_H\n#define LISTUTILS_H\n\n#include <stdbool.h>\n\n#define MAX 5\n#define MAX_NAME 50\n\ntypedef struct {\n    char name[MAX_NAME];\n} Participant;\n\ntypedef struct {\n    Participant items[MAX];\n    int length;\n} ArrayList;\n\n/* --- PROTOTYPES --- */\nvoid cancel(ArrayList *regList, ArrayList *waitList, const char *name);\nvoid initList(ArrayList *list);\nint findParticipant(const ArrayList *list, const char *name);\nbool appendItem(ArrayList *list, const char *name);\nvoid displayList(const ArrayList *list, const char *listName);\nvoid signUp(ArrayList *regList, ArrayList *waitList, const char *name);\nbool removeAt(ArrayList *list, int index);\n\n#endif\n",
+    "code": "#ifndef LISTUTILS_H\n#define LISTUTILS_H\n\n#include <stdbool.h>\n\n#define MAX 5\n#define MAX_NAME 50\n\ntypedef struct {\n    char name[MAX_NAME];\n} Participant;\n\ntypedef struct {\n    Participant items[MAX];\n    int length;\n} ArrayList;\n\n/* --- PROTOTYPES --- */\nvoid cancel(ArrayList *regList, ArrayList *waitList, const char *name);\nvoid initList(ArrayList *list);\nint findParticipant(const ArrayList *list, const char *name);\nbool appendItem(ArrayList *list, const char *name);\nvoid displayList(const ArrayList *list, const char *listName);\nvoid signUp(ArrayList *regList, ArrayList *waitList, const char *name);\nbool removeAt(ArrayList *list, int index);\n\n#endif\n"
+   }
+  ],
+  "tests": [
+   {
+    "name": "Test case 1 (cancel registered with waitlist promotion)",
+    "stdin": "1\n",
+    "expected": "Enter test case number (1-5):\n  1 - Cancel registered with waitlist promotion\n  2 - Cancel registered with empty waitlist\n  3 - Cancel waitlisted person\n  4 - Cancel non-existent person\n  5 - Cancel last person in waitlist\nChoice: === Test 1: Cancel Registered Person with Waitlist Promotion ===\nBefore:\nRegistered List (5/5):\n  1. P1\n  2. P2\n  3. P3\n  4. P4\n  5. P5\nWaitlist (2/5):\n  1. W1\n  2. W2\nP3 removed from registered list.\nW1 promoted from waitlist to registered.\n\nAfter cancelling P3:\nRegistered List (5/5):\n  1. P1\n  2. P2\n  3. P4\n  4. P5\n  5. W1\nWaitlist (1/5):\n  1. W2\n(Expected: P3 removed, W1 promoted, W2 now first on waitlist)"
+   },
+   {
+    "name": "Test case 2 (cancel registered with empty waitlist)",
+    "stdin": "2\n",
+    "expected": "Enter test case number (1-5):\n  1 - Cancel registered with waitlist promotion\n  2 - Cancel registered with empty waitlist\n  3 - Cancel waitlisted person\n  4 - Cancel non-existent person\n  5 - Cancel last person in waitlist\nChoice: === Test 2: Cancel Registered Person with Empty Waitlist ===\nBefore:\nRegistered List (5/5):\n  1. P1\n  2. P2\n  3. P3\n  4. P4\n  5. P5\nWaitlist (0/5):\n  (empty)\nP2 removed from registered list.\n\nAfter cancelling P2:\nRegistered List (4/5):\n  1. P1\n  2. P3\n  3. P4\n  4. P5\nWaitlist (0/5):\n  (empty)\n(Expected: P2 removed, list now 4, waitlist empty)"
+   },
+   {
+    "name": "Test case 3 (cancel waitlisted person)",
+    "stdin": "3\n",
+    "expected": "Enter test case number (1-5):\n  1 - Cancel registered with waitlist promotion\n  2 - Cancel registered with empty waitlist\n  3 - Cancel waitlisted person\n  4 - Cancel non-existent person\n  5 - Cancel last person in waitlist\nChoice: === Test 3: Cancel Waitlisted Person ===\nBefore:\nRegistered List (5/5):\n  1. P1\n  2. P2\n  3. P3\n  4. P4\n  5. P5\nWaitlist (3/5):\n  1. W1\n  2. W2\n  3. W3\nW2 removed from waitlist.\n\nAfter cancelling W2:\nRegistered List (5/5):\n  1. P1\n  2. P2\n  3. P3\n  4. P4\n  5. P5\nWaitlist (2/5):\n  1. W1\n  2. W3\n(Expected: W2 removed, W1 stays first, W3 moves to second, reg unchanged)"
+   },
+   {
+    "name": "Test case 4 (cancel non-existent person)",
+    "stdin": "4\n",
+    "expected": "Enter test case number (1-5):\n  1 - Cancel registered with waitlist promotion\n  2 - Cancel registered with empty waitlist\n  3 - Cancel waitlisted person\n  4 - Cancel non-existent person\n  5 - Cancel last person in waitlist\nChoice: === Test 4: Cancel Non-Existent Person ===\nBefore:\nRegistered List (1/5):\n  1. Alice\nWaitlist (1/5):\n  1. Bob\nAttempting to cancel 'Charlie':\nError: Charlie is not registered or waitlisted.\n\nAfter attempt:\nRegistered List (1/5):\n  1. Alice\nWaitlist (1/5):\n  1. Bob\n(Expected: Error message, lists unchanged)"
+   },
+   {
+    "name": "Test case 5 (cancel last person in waitlist)",
+    "stdin": "5\n",
+    "expected": "Enter test case number (1-5):\n  1 - Cancel registered with waitlist promotion\n  2 - Cancel registered with empty waitlist\n  3 - Cancel waitlisted person\n  4 - Cancel non-existent person\n  5 - Cancel last person in waitlist\nChoice: === Test 5: Cancel Last Person in Waitlist ===\nBefore:\nRegistered List (5/5):\n  1. P1\n  2. P2\n  3. P3\n  4. P4\n  5. P5\nWaitlist (1/5):\n  1. Only\nOnly removed from waitlist.\n\nAfter cancelling Only:\nRegistered List (5/5):\n  1. P1\n  2. P2\n  3. P3\n  4. P4\n  5. P5\nWaitlist (0/5):\n  (empty)\n(Expected: Waitlist empty, reg unchanged)"
+   }
+  ],
+  "tasks": [
+   {
+    "id": "t1",
+    "title": "Anyone waiting?",
+    "instruction": "Open an <code>if</code>: promote only when the waitlist is not empty.",
+    "why": "With nobody waiting, registered just has one place free.",
+    "file": "main.c",
+    "scope": "cancel",
+    "checks": [
+     {
+      "kind": "has",
+      "text": "if(waitList->length > 0){"
+     },
+     {
+      "kind": "mistake",
+      "text": "items[waitList->length - 1]",
+      "say": "First come, first served: the first person waiting is <code>items[0]</code>."
+     },
+     {
+      "kind": "mistake",
+      "text": "appendItem(waitList,",
+      "say": "The name goes INTO registered: <code>appendItem(regList, ...)</code>."
+     },
+     {
+      "kind": "mistake",
+      "text": "waitList->length >= 0",
+      "say": "An empty waitlist has length 0: promote only when <code>waitList-&gt;length &gt; 0</code>."
+     },
+     {
+      "kind": "mistake",
+      "text": "removeAt(waitList, 0); printf(",
+      "say": "Print FIRST. After <code>removeAt(waitList, 0)</code> the next person has slid into items[0], and you would print the wrong name."
+     },
+     {
+      "kind": "mistake",
+      "text": "removeAt(regList, 0);",
+      "say": "The promoted person leaves the WAITLIST: <code>removeAt(waitList, 0)</code>."
+     }
+    ],
+    "order": "after-previous",
+    "run": null,
+    "pass": "Still incomplete: the promotion.",
+    "hints": [
+     "if(waitList-&gt;length &gt; 0){",
+     null,
+     null
+    ]
+   },
+   {
+    "id": "t2",
+    "title": "Into registered",
+    "instruction": "Append the first waiting person's name to <code>regList</code>.",
+    "why": "First come, first served: items[0] has waited longest. appendItem copies the name, so the original can go after.",
+    "file": "main.c",
+    "scope": "cancel",
+    "checks": [
+     {
+      "kind": "has",
+      "text": "appendItem(regList, waitList->items[0].name);"
+     },
+     {
+      "kind": "mistake",
+      "text": "items[waitList->length - 1]",
+      "say": "First come, first served: the first person waiting is <code>items[0]</code>."
+     },
+     {
+      "kind": "mistake",
+      "text": "appendItem(waitList,",
+      "say": "The name goes INTO registered: <code>appendItem(regList, ...)</code>."
+     },
+     {
+      "kind": "mistake",
+      "text": "waitList->length >= 0",
+      "say": "An empty waitlist has length 0: promote only when <code>waitList-&gt;length &gt; 0</code>."
+     },
+     {
+      "kind": "mistake",
+      "text": "removeAt(waitList, 0); printf(",
+      "say": "Print FIRST. After <code>removeAt(waitList, 0)</code> the next person has slid into items[0], and you would print the wrong name."
+     },
+     {
+      "kind": "mistake",
+      "text": "removeAt(regList, 0);",
+      "say": "The promoted person leaves the WAITLIST: <code>removeAt(waitList, 0)</code>."
+     }
+    ],
+    "order": "after-previous",
+    "run": null,
+    "pass": "Still incomplete: say so.",
+    "hints": [
+     "appendItem(regList, waitList-&gt;items[0].name);",
+     null,
+     null
+    ]
+   },
+   {
+    "id": "t3",
+    "title": "Print BEFORE removing",
+    "instruction": "Print <code>&lt;name&gt; promoted from waitlist to registered.</code> with <code>waitList-&gt;items[0].name</code>.",
+    "why": "items[0] still holds them now. One line later it will not.",
+    "file": "main.c",
+    "scope": "cancel",
+    "checks": [
+     {
+      "kind": "has",
+      "text": "printf(\"%s promoted from waitlist to registered.\\n\", waitList->items[0].name);"
+     },
+     {
+      "kind": "mistake",
+      "text": "items[waitList->length - 1]",
+      "say": "First come, first served: the first person waiting is <code>items[0]</code>."
+     },
+     {
+      "kind": "mistake",
+      "text": "appendItem(waitList,",
+      "say": "The name goes INTO registered: <code>appendItem(regList, ...)</code>."
+     },
+     {
+      "kind": "mistake",
+      "text": "waitList->length >= 0",
+      "say": "An empty waitlist has length 0: promote only when <code>waitList-&gt;length &gt; 0</code>."
+     },
+     {
+      "kind": "mistake",
+      "text": "removeAt(waitList, 0); printf(",
+      "say": "Print FIRST. After <code>removeAt(waitList, 0)</code> the next person has slid into items[0], and you would print the wrong name."
+     },
+     {
+      "kind": "mistake",
+      "text": "removeAt(regList, 0);",
+      "say": "The promoted person leaves the WAITLIST: <code>removeAt(waitList, 0)</code>."
+     }
+    ],
+    "order": "after-previous",
+    "run": null,
+    "pass": "Still incomplete: take them off the waitlist.",
+    "hints": [
+     "printf(\"%s promoted from waitlist to registered.\\n\", waitList-&gt;items[0].name);",
+     null,
+     null
+    ]
+   },
+   {
+    "id": "t4",
+    "title": "Then off the waitlist",
+    "instruction": "Remove index 0 from <code>waitList</code>, then close the if.",
+    "why": "Your removeAt shifts the rest left: the next person waiting is now first.",
+    "file": "main.c",
+    "scope": "cancel",
+    "checks": [
+     {
+      "kind": "has",
+      "text": "removeAt(waitList, 0);"
+     },
+     {
+      "kind": "mistake",
+      "text": "items[waitList->length - 1]",
+      "say": "First come, first served: the first person waiting is <code>items[0]</code>."
+     },
+     {
+      "kind": "mistake",
+      "text": "appendItem(waitList,",
+      "say": "The name goes INTO registered: <code>appendItem(regList, ...)</code>."
+     },
+     {
+      "kind": "mistake",
+      "text": "waitList->length >= 0",
+      "say": "An empty waitlist has length 0: promote only when <code>waitList-&gt;length &gt; 0</code>."
+     },
+     {
+      "kind": "mistake",
+      "text": "removeAt(waitList, 0); printf(",
+      "say": "Print FIRST. After <code>removeAt(waitList, 0)</code> the next person has slid into items[0], and you would print the wrong name."
+     },
+     {
+      "kind": "mistake",
+      "text": "removeAt(regList, 0);",
+      "say": "The promoted person leaves the WAITLIST: <code>removeAt(waitList, 0)</code>."
+     }
+    ],
+    "order": "after-previous",
+    "run": null,
+    "pass": "cancel's promotion done, in the order that prints the right name.",
+    "hints": [
+     "removeAt(waitList, 0);\n}",
+     null,
+     null
+    ]
+   }
+  ],
+  "taskSettings": {
+   "intro": "",
+   "runChecks": true,
+   "recheck": true,
+   "showAnswerAfter": 3
+  }
+ },
+ {
+  "id": "pg-106",
+  "n": 106,
+  "title": "Lv 106 · BOSS: Flight Connections Budget Search",
+  "name": "BOSS: Flight Connections Budget Search",
+  "world": 9,
+  "notes": "The Finals, item B3: Flight Connections Budget Search. findBudgetFlights returns a\nFlightSearchResult: an array of POINTERS to the flights from sourceHub to destHub that cost at\nmost maxBudget (flights), and how many (count). None, or a bad input: count 0, flights NULL.\n\nThe exam's driver and helpers; an empty body. Levels 101-103 built every line. The tasks are\ncheckpoints, one hint each.",
+  "boss": true,
+  "memcount": false,
+  "write": [
+   "findBudgetFlights"
+  ],
+  "header": "flightNetwork.h",
+  "reqs": null,
+  "files": [
+   {
+    "name": "main",
+    "ext": ".c",
+    "starterCode": "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n#include \"flightNetwork.h\"\n\n/* LEVEL NOTES -- Lv 106 -- BOSS: Flight Connections Budget Search\n   The Finals, item B3: Flight Connections Budget Search. findBudgetFlights returns a\n   FlightSearchResult: an array of POINTERS to the flights from sourceHub to destHub that cost at\n   most maxBudget (flights), and how many (count). None, or a bad input: count 0, flights NULL.\n\n   The exam's driver and helpers; an empty body. Levels 101-103 built every line. The tasks are\n   checkpoints, one hint each.\n*/\n\nvoid runTestCase(FlightNode **network, int totalHubs, int testNum) {\n    FlightSearchResult res;\n    printf(\"\\n--- Test %d ---\\n\", testNum);\n\n    switch (testNum) {\n        case 1:\n            printf(\"Src=0, Dest=1, Budget=200 => \");\n            res = findBudgetFlights(network, totalHubs, 0, 1, 200);\n            break;\n        case 2:\n            printf(\"Src=0, Dest=2, Budget=300 => \");\n            res = findBudgetFlights(network, totalHubs, 0, 2, 300);\n            break;\n        case 3:\n            printf(\"Src=0, Dest=3, Budget=200 => \");\n            res = findBudgetFlights(network, totalHubs, 0, 3, 200);\n            break;\n        case 4:\n            printf(\"Src=0, Dest=4, Budget=500 => \");\n            res = findBudgetFlights(network, totalHubs, 0, 4, 500);\n            break;\n        case 5:\n            printf(\"Src=99, Dest=2, Budget=300 => \");\n            res = findBudgetFlights(network, totalHubs, 99, 2, 300);\n            break;\n        default:\n            printf(\"Invalid test number.\\n\");\n            return;\n    }\n\n    // Print results\n    if (res.count == 0) {\n        if (testNum == 5)\n            printf(\"NULL (graceful return)\\n\");\n        else\n            printf(\"NULL\\n\");\n    } else {\n        for (int i = 0; i < res.count; i++) {\n            printf(\"  Route %d: cost $%d\\n\", i+1, res.flights[i]->flightCostUsd);\n        }\n    }\n\n    // Free the result array\n    if (res.flights != NULL) {\n        free(res.flights);\n        res.flights = NULL;\n    }\n}\n\n// --------------------------------------------------------------------\n// Main: build network, show menu once, run one test, then exit\n// --------------------------------------------------------------------\nint main() {\n    const int NUM_HUBS = 7;\n    FlightNode *airportNetwork = NULL;\n\n    // Build an expanded mock network\n    addFlight(&airportNetwork, NUM_HUBS, 0, 1, 150);\n    addFlight(&airportNetwork, NUM_HUBS, 0, 2, 300);\n    addFlight(&airportNetwork, NUM_HUBS, 0, 3, 200);\n    addFlight(&airportNetwork, NUM_HUBS, 0, 3, 180);\n    addFlight(&airportNetwork, NUM_HUBS, 1, 3, 250);\n    addFlight(&airportNetwork, NUM_HUBS, 1, 4, 400);\n    addFlight(&airportNetwork, NUM_HUBS, 2, 3, 100);\n    addFlight(&airportNetwork, NUM_HUBS, 2, 4, 350);\n    addFlight(&airportNetwork, NUM_HUBS, 3, 5, 150);\n    addFlight(&airportNetwork, NUM_HUBS, 4, 5, 250);\n    addFlight(&airportNetwork, NUM_HUBS, 5, 6, 100);\n    addFlight(&airportNetwork, NUM_HUBS, 6, 0, 500);\n\n    // Print the network once for reference\n    printNetwork(airportNetwork, NUM_HUBS);\n\n    printf(\"\\nFlight Budget Search Menu\\n\");\n    printf(\"  1 – Test 1 (under budget, single match)\\n\");\n    printf(\"  2 – Test 2 (exact match)\\n\");\n    printf(\"  3 – Test 3 (multiple matches)\\n\");\n    printf(\"  4 – Test 4 (non‑existent route)\\n\");\n    printf(\"  5 – Test 5 (out‑of‑bounds source)\\n\");\n    printf(\"  0 – Exit\\n\");\n    printf(\"Enter your choice: \");\n\n    int choice;\n    scanf(\"%d\", &choice);\n\n    if (choice >= 1 && choice <= 6) {\n        runTestCase(&airportNetwork, NUM_HUBS, choice);\n    } else if (choice != 0) {\n        printf(\"Invalid choice. Exiting.\\n\");\n    }\n\n    // Clean up the network\n    freeNetwork(&airportNetwork);\n    printf(\"Goodbye.\\n\");\n    return 0;\n}\n\n/* ==========================================\n   --- STUDENT IMPLEMENTATION AREA ---\n   ========================================== */\n\nFlightSearchResult findBudgetFlights(FlightNode **network, int totalHubs, int sourceHub, int destHub, int maxBudget) {\n\n}\n\n/* ==========================================\n   --- PROVIDED FUNCTIONS ---\n   ========================================== */\n\nvoid addFlight(FlightNode **network, int totalHubs, int sourceHub, int destHub, int cost) {\n    FlightNode *temp;\n    if(network != NULL && sourceHub >= 0 && sourceHub < totalHubs\n       && destHub >= 0 && destHub < totalHubs && cost >= 0){\n        temp = malloc(sizeof(FlightNode));\n        if(temp != NULL){\n            temp->sourceHubId = sourceHub;\n            temp->destinationHubId = destHub;\n            temp->flightCostUsd = cost;\n            temp->next = *network;\n            *network = temp;\n        }\n    }\n}\n\nvoid freeNetwork(FlightNode **network) {\n    FlightNode *temp;\n    if(network != NULL){\n        while(*network != NULL){\n            temp = *network;\n            *network = temp->next;\n            free(temp);\n        }\n    }\n}\n\nvoid printNetwork(FlightNode *network, int totalHubs) {\n    FlightNode *trav;\n    (void)totalHubs;\n    printf(\"--- Flight Network ---\\n\");\n    for(trav = network; trav != NULL; trav = trav->next){\n        printf(\"Src %d -> Dst %d, cost %d\\n\", trav->sourceHubId, trav->destinationHubId, trav->flightCostUsd);\n    }\n    printf(\"------------------------------------\\n\");\n}\n",
+    "code": "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n#include \"flightNetwork.h\"\n\n/* LEVEL NOTES -- Lv 106 -- BOSS: Flight Connections Budget Search\n   The Finals, item B3: Flight Connections Budget Search. findBudgetFlights returns a\n   FlightSearchResult: an array of POINTERS to the flights from sourceHub to destHub that cost at\n   most maxBudget (flights), and how many (count). None, or a bad input: count 0, flights NULL.\n\n   The exam's driver and helpers; an empty body. Levels 101-103 built every line. The tasks are\n   checkpoints, one hint each.\n*/\n\nvoid runTestCase(FlightNode **network, int totalHubs, int testNum) {\n    FlightSearchResult res;\n    printf(\"\\n--- Test %d ---\\n\", testNum);\n\n    switch (testNum) {\n        case 1:\n            printf(\"Src=0, Dest=1, Budget=200 => \");\n            res = findBudgetFlights(network, totalHubs, 0, 1, 200);\n            break;\n        case 2:\n            printf(\"Src=0, Dest=2, Budget=300 => \");\n            res = findBudgetFlights(network, totalHubs, 0, 2, 300);\n            break;\n        case 3:\n            printf(\"Src=0, Dest=3, Budget=200 => \");\n            res = findBudgetFlights(network, totalHubs, 0, 3, 200);\n            break;\n        case 4:\n            printf(\"Src=0, Dest=4, Budget=500 => \");\n            res = findBudgetFlights(network, totalHubs, 0, 4, 500);\n            break;\n        case 5:\n            printf(\"Src=99, Dest=2, Budget=300 => \");\n            res = findBudgetFlights(network, totalHubs, 99, 2, 300);\n            break;\n        default:\n            printf(\"Invalid test number.\\n\");\n            return;\n    }\n\n    // Print results\n    if (res.count == 0) {\n        if (testNum == 5)\n            printf(\"NULL (graceful return)\\n\");\n        else\n            printf(\"NULL\\n\");\n    } else {\n        for (int i = 0; i < res.count; i++) {\n            printf(\"  Route %d: cost $%d\\n\", i+1, res.flights[i]->flightCostUsd);\n        }\n    }\n\n    // Free the result array\n    if (res.flights != NULL) {\n        free(res.flights);\n        res.flights = NULL;\n    }\n}\n\n// --------------------------------------------------------------------\n// Main: build network, show menu once, run one test, then exit\n// --------------------------------------------------------------------\nint main() {\n    const int NUM_HUBS = 7;\n    FlightNode *airportNetwork = NULL;\n\n    // Build an expanded mock network\n    addFlight(&airportNetwork, NUM_HUBS, 0, 1, 150);\n    addFlight(&airportNetwork, NUM_HUBS, 0, 2, 300);\n    addFlight(&airportNetwork, NUM_HUBS, 0, 3, 200);\n    addFlight(&airportNetwork, NUM_HUBS, 0, 3, 180);\n    addFlight(&airportNetwork, NUM_HUBS, 1, 3, 250);\n    addFlight(&airportNetwork, NUM_HUBS, 1, 4, 400);\n    addFlight(&airportNetwork, NUM_HUBS, 2, 3, 100);\n    addFlight(&airportNetwork, NUM_HUBS, 2, 4, 350);\n    addFlight(&airportNetwork, NUM_HUBS, 3, 5, 150);\n    addFlight(&airportNetwork, NUM_HUBS, 4, 5, 250);\n    addFlight(&airportNetwork, NUM_HUBS, 5, 6, 100);\n    addFlight(&airportNetwork, NUM_HUBS, 6, 0, 500);\n\n    // Print the network once for reference\n    printNetwork(airportNetwork, NUM_HUBS);\n\n    printf(\"\\nFlight Budget Search Menu\\n\");\n    printf(\"  1 – Test 1 (under budget, single match)\\n\");\n    printf(\"  2 – Test 2 (exact match)\\n\");\n    printf(\"  3 – Test 3 (multiple matches)\\n\");\n    printf(\"  4 – Test 4 (non‑existent route)\\n\");\n    printf(\"  5 – Test 5 (out‑of‑bounds source)\\n\");\n    printf(\"  0 – Exit\\n\");\n    printf(\"Enter your choice: \");\n\n    int choice;\n    scanf(\"%d\", &choice);\n\n    if (choice >= 1 && choice <= 6) {\n        runTestCase(&airportNetwork, NUM_HUBS, choice);\n    } else if (choice != 0) {\n        printf(\"Invalid choice. Exiting.\\n\");\n    }\n\n    // Clean up the network\n    freeNetwork(&airportNetwork);\n    printf(\"Goodbye.\\n\");\n    return 0;\n}\n\n/* ==========================================\n   --- STUDENT IMPLEMENTATION AREA ---\n   ========================================== */\n\nFlightSearchResult findBudgetFlights(FlightNode **network, int totalHubs, int sourceHub, int destHub, int maxBudget) {\n\n    FlightSearchResult result = { NULL, 0 };\n    FlightNode *trav;\n    int i;\n\n    if(network != NULL && totalHubs > 0 && sourceHub >= 0 && sourceHub < totalHubs\n       && destHub >= 0 && destHub < totalHubs && maxBudget >= 0){\n        for(trav = *network; trav != NULL; trav = trav->next){\n            if(trav->sourceHubId == sourceHub && trav->destinationHubId == destHub\n               && trav->flightCostUsd <= maxBudget){\n                result.count++;\n            }\n        }\n\n        if(result.count > 0){\n            result.flights = malloc(sizeof(FlightNode *) * result.count);\n            if(result.flights != NULL){\n                i = 0;\n                for(trav = *network; trav != NULL; trav = trav->next){\n                    if(trav->sourceHubId == sourceHub && trav->destinationHubId == destHub\n                       && trav->flightCostUsd <= maxBudget){\n                        result.flights[i] = trav;\n                        i++;\n                    }\n                }\n            }else{\n                result.count = 0;\n            }\n        }\n    }\n    return result;\n}\n\n/* ==========================================\n   --- PROVIDED FUNCTIONS ---\n   ========================================== */\n\nvoid addFlight(FlightNode **network, int totalHubs, int sourceHub, int destHub, int cost) {\n    FlightNode *temp;\n    if(network != NULL && sourceHub >= 0 && sourceHub < totalHubs\n       && destHub >= 0 && destHub < totalHubs && cost >= 0){\n        temp = malloc(sizeof(FlightNode));\n        if(temp != NULL){\n            temp->sourceHubId = sourceHub;\n            temp->destinationHubId = destHub;\n            temp->flightCostUsd = cost;\n            temp->next = *network;\n            *network = temp;\n        }\n    }\n}\n\nvoid freeNetwork(FlightNode **network) {\n    FlightNode *temp;\n    if(network != NULL){\n        while(*network != NULL){\n            temp = *network;\n            *network = temp->next;\n            free(temp);\n        }\n    }\n}\n\nvoid printNetwork(FlightNode *network, int totalHubs) {\n    FlightNode *trav;\n    (void)totalHubs;\n    printf(\"--- Flight Network ---\\n\");\n    for(trav = network; trav != NULL; trav = trav->next){\n        printf(\"Src %d -> Dst %d, cost %d\\n\", trav->sourceHubId, trav->destinationHubId, trav->flightCostUsd);\n    }\n    printf(\"------------------------------------\\n\");\n}\n"
+   },
+   {
+    "name": "flightNetwork",
+    "ext": ".h",
+    "starterCode": "#ifndef FLIGHTNETWORK_H\n#define FLIGHTNETWORK_H\n\n// Core data structure: a single flight route (source -> destination)\ntypedef struct FlightNode {\n    int sourceHubId;\n    int destinationHubId;\n    int flightCostUsd;\n    struct FlightNode *next;\n} FlightNode;\n\n// Result structure for multiple matches\ntypedef struct {\n    FlightNode **flights;  // dynamically allocated array of pointers\n    int count;             // number of matches\n} FlightSearchResult;\n\n/* --- PROTOTYPES --- */\nFlightSearchResult findBudgetFlights(FlightNode **network, int totalHubs, int sourceHub, int destHub, int maxBudget);\nvoid addFlight(FlightNode **network, int totalHubs, int sourceHub, int destHub, int cost);\nvoid freeNetwork(FlightNode **network);\nvoid printNetwork(FlightNode *network, int totalHubs);\n\n#endif\n",
+    "code": "#ifndef FLIGHTNETWORK_H\n#define FLIGHTNETWORK_H\n\n// Core data structure: a single flight route (source -> destination)\ntypedef struct FlightNode {\n    int sourceHubId;\n    int destinationHubId;\n    int flightCostUsd;\n    struct FlightNode *next;\n} FlightNode;\n\n// Result structure for multiple matches\ntypedef struct {\n    FlightNode **flights;  // dynamically allocated array of pointers\n    int count;             // number of matches\n} FlightSearchResult;\n\n/* --- PROTOTYPES --- */\nFlightSearchResult findBudgetFlights(FlightNode **network, int totalHubs, int sourceHub, int destHub, int maxBudget);\nvoid addFlight(FlightNode **network, int totalHubs, int sourceHub, int destHub, int cost);\nvoid freeNetwork(FlightNode **network);\nvoid printNetwork(FlightNode *network, int totalHubs);\n\n#endif\n"
+   }
+  ],
+  "tests": [
+   {
+    "name": "Test case 1 (under budget, single match)",
+    "stdin": "1\n",
+    "expected": "--- Flight Network ---\nSrc 6 -> Dst 0, cost 500\nSrc 5 -> Dst 6, cost 100\nSrc 4 -> Dst 5, cost 250\nSrc 3 -> Dst 5, cost 150\nSrc 2 -> Dst 4, cost 350\nSrc 2 -> Dst 3, cost 100\nSrc 1 -> Dst 4, cost 400\nSrc 1 -> Dst 3, cost 250\nSrc 0 -> Dst 3, cost 180\nSrc 0 -> Dst 3, cost 200\nSrc 0 -> Dst 2, cost 300\nSrc 0 -> Dst 1, cost 150\n------------------------------------\n\nFlight Budget Search Menu\n  1 – Test 1 (under budget, single match)\n  2 – Test 2 (exact match)\n  3 – Test 3 (multiple matches)\n  4 – Test 4 (non‑existent route)\n  5 – Test 5 (out‑of‑bounds source)\n  0 – Exit\nEnter your choice:\n--- Test 1 ---\nSrc=0, Dest=1, Budget=200 =>   Route 1: cost $150\nGoodbye."
+   },
+   {
+    "name": "Test case 2 (exact match)",
+    "stdin": "2\n",
+    "expected": "--- Flight Network ---\nSrc 6 -> Dst 0, cost 500\nSrc 5 -> Dst 6, cost 100\nSrc 4 -> Dst 5, cost 250\nSrc 3 -> Dst 5, cost 150\nSrc 2 -> Dst 4, cost 350\nSrc 2 -> Dst 3, cost 100\nSrc 1 -> Dst 4, cost 400\nSrc 1 -> Dst 3, cost 250\nSrc 0 -> Dst 3, cost 180\nSrc 0 -> Dst 3, cost 200\nSrc 0 -> Dst 2, cost 300\nSrc 0 -> Dst 1, cost 150\n------------------------------------\n\nFlight Budget Search Menu\n  1 – Test 1 (under budget, single match)\n  2 – Test 2 (exact match)\n  3 – Test 3 (multiple matches)\n  4 – Test 4 (non‑existent route)\n  5 – Test 5 (out‑of‑bounds source)\n  0 – Exit\nEnter your choice:\n--- Test 2 ---\nSrc=0, Dest=2, Budget=300 =>   Route 1: cost $300\nGoodbye."
+   },
+   {
+    "name": "Test case 3 (multiple matches)",
+    "stdin": "3\n",
+    "expected": "--- Flight Network ---\nSrc 6 -> Dst 0, cost 500\nSrc 5 -> Dst 6, cost 100\nSrc 4 -> Dst 5, cost 250\nSrc 3 -> Dst 5, cost 150\nSrc 2 -> Dst 4, cost 350\nSrc 2 -> Dst 3, cost 100\nSrc 1 -> Dst 4, cost 400\nSrc 1 -> Dst 3, cost 250\nSrc 0 -> Dst 3, cost 180\nSrc 0 -> Dst 3, cost 200\nSrc 0 -> Dst 2, cost 300\nSrc 0 -> Dst 1, cost 150\n------------------------------------\n\nFlight Budget Search Menu\n  1 – Test 1 (under budget, single match)\n  2 – Test 2 (exact match)\n  3 – Test 3 (multiple matches)\n  4 – Test 4 (non‑existent route)\n  5 – Test 5 (out‑of‑bounds source)\n  0 – Exit\nEnter your choice:\n--- Test 3 ---\nSrc=0, Dest=3, Budget=200 =>   Route 1: cost $180\n  Route 2: cost $200\nGoodbye."
+   },
+   {
+    "name": "Test case 4 (non-existent route)",
+    "stdin": "4\n",
+    "expected": "--- Flight Network ---\nSrc 6 -> Dst 0, cost 500\nSrc 5 -> Dst 6, cost 100\nSrc 4 -> Dst 5, cost 250\nSrc 3 -> Dst 5, cost 150\nSrc 2 -> Dst 4, cost 350\nSrc 2 -> Dst 3, cost 100\nSrc 1 -> Dst 4, cost 400\nSrc 1 -> Dst 3, cost 250\nSrc 0 -> Dst 3, cost 180\nSrc 0 -> Dst 3, cost 200\nSrc 0 -> Dst 2, cost 300\nSrc 0 -> Dst 1, cost 150\n------------------------------------\n\nFlight Budget Search Menu\n  1 – Test 1 (under budget, single match)\n  2 – Test 2 (exact match)\n  3 – Test 3 (multiple matches)\n  4 – Test 4 (non‑existent route)\n  5 – Test 5 (out‑of‑bounds source)\n  0 – Exit\nEnter your choice:\n--- Test 4 ---\nSrc=0, Dest=4, Budget=500 => NULL\nGoodbye."
+   },
+   {
+    "name": "Test case 5 (out-of-bounds source)",
+    "stdin": "5\n",
+    "expected": "--- Flight Network ---\nSrc 6 -> Dst 0, cost 500\nSrc 5 -> Dst 6, cost 100\nSrc 4 -> Dst 5, cost 250\nSrc 3 -> Dst 5, cost 150\nSrc 2 -> Dst 4, cost 350\nSrc 2 -> Dst 3, cost 100\nSrc 1 -> Dst 4, cost 400\nSrc 1 -> Dst 3, cost 250\nSrc 0 -> Dst 3, cost 180\nSrc 0 -> Dst 3, cost 200\nSrc 0 -> Dst 2, cost 300\nSrc 0 -> Dst 1, cost 150\n------------------------------------\n\nFlight Budget Search Menu\n  1 – Test 1 (under budget, single match)\n  2 – Test 2 (exact match)\n  3 – Test 3 (multiple matches)\n  4 – Test 4 (non‑existent route)\n  5 – Test 5 (out‑of‑bounds source)\n  0 – Exit\nEnter your choice:\n--- Test 5 ---\nSrc=99, Dest=2, Budget=300 => NULL (graceful return)\nGoodbye."
+   }
+  ],
+  "tasks": [
+   {
+    "id": "t1",
+    "title": "Declarations",
+    "instruction": "<code>result</code> as nothing found, a plain <code>trav</code>, and <code>i</code>.",
+    "why": "A struct to return; a walker that only looks; an index for the array.",
+    "file": "main.c",
+    "scope": "findBudgetFlights",
+    "checks": [
+     {
+      "kind": "has",
+      "text": "FlightSearchResult result = { NULL, 0 };"
+     },
+     {
+      "kind": "has",
+      "text": "FlightNode *trav;"
+     },
+     {
+      "kind": "has",
+      "text": "int i;"
+     },
+     {
+      "kind": "mistake",
+      "text": "FlightSearchResult result;",
+      "say": "Start it as \"nothing found\": <code>FlightSearchResult result = { NULL, 0 };</code>. Every path then returns something sensible."
+     },
+     {
+      "kind": "mistake",
+      "text": "result = { 0, NULL }",
+      "say": "The struct lists <code>flights</code> first, then <code>count</code>: <code>{ NULL, 0 }</code>."
+     },
+     {
+      "kind": "not",
+      "text": "FlightNode **trav;",
+      "say": "This function only LOOKS at the flights: a plain <code>FlightNode *trav</code> is enough, as in member(). A pointer to a pointer is for changing links."
+     },
+     {
+      "kind": "not",
+      "text": "FlightNode** trav;",
+      "say": "This function only LOOKS at the flights: a plain <code>FlightNode *trav</code> is enough, as in member(). A pointer to a pointer is for changing links."
+     }
+    ],
+    "order": "after-previous",
+    "run": null,
+    "pass": "Checkpoint: declarations.",
+    "hints": [
+     "Level 101.",
+     null,
+     null
+    ]
+   },
+   {
+    "id": "t2",
+    "title": "One if around the work",
+    "instruction": "Check every input in one <code>if</code> that wraps the rest.",
+    "why": "SESE: no early return for a bad input.",
+    "file": "main.c",
+    "scope": "findBudgetFlights",
+    "checks": [
+     {
+      "kind": "has",
+      "text": "if(network != NULL && totalHubs > 0 && sourceHub >= 0 && sourceHub < totalHubs && destHub >= 0 && destHub < totalHubs && maxBudget >= 0){"
+     },
+     {
+      "kind": "mistake",
+      "text": "maxBudget > 0",
+      "say": "A budget of 0 is still a budget: <code>maxBudget &gt;= 0</code>."
+     },
+     {
+      "kind": "mistake",
+      "text": "sourceHub <= totalHubs",
+      "say": "Hubs run from 0 to totalHubs - 1: <code>sourceHub &lt; totalHubs</code>."
+     },
+     {
+      "kind": "mistake",
+      "text": "destHub <= totalHubs",
+      "say": "Hubs run from 0 to totalHubs - 1: <code>destHub &lt; totalHubs</code>."
+     }
+    ],
+    "order": "after-previous",
+    "run": null,
+    "pass": "Checkpoint: the validation.",
+    "hints": [
+     "Level 102.",
+     null,
+     null
+    ]
+   },
+   {
+    "id": "t3",
+    "title": "Count",
+    "instruction": "Walk from <code>*network</code>; count every flight that fits.",
+    "why": "The count says how big the array must be.",
+    "file": "main.c",
+    "scope": "findBudgetFlights",
+    "checks": [
+     {
+      "kind": "has",
+      "text": "for(trav = *network; trav != NULL; trav = trav->next){"
+     },
+     {
+      "kind": "has",
+      "text": "if(trav->sourceHubId == sourceHub && trav->destinationHubId == destHub\n   && trav->flightCostUsd <= maxBudget){"
+     },
+     {
+      "kind": "has",
+      "text": "result.count++;",
+      "alts": [
+       "++result.count;",
+       "result.count += 1;",
+       "result.count = result.count + 1;"
+      ]
+     },
+     {
+      "kind": "mistake",
+      "text": "(trav = network;",
+      "say": "<code>network</code> is the ADDRESS of the head pointer (a <code>FlightNode **</code>). A plain trav starts on the first flight itself: <code>trav = *network</code>."
+     },
+     {
+      "kind": "mistake",
+      "text": "(trav = &network;",
+      "say": "<code>&amp;network</code> is the address of this function's own parameter. The first flight is <code>*network</code>."
+     },
+     {
+      "kind": "mistake",
+      "text": "trav = &(*trav)->next",
+      "say": "That is the step of a pointer-to-pointer trav. A plain trav steps with <code>trav = trav-&gt;next</code>."
+     },
+     {
+      "kind": "mistake",
+      "text": "*trav != NULL; trav = trav->next",
+      "say": "trav is a plain <code>FlightNode *</code> here: ask <code>trav != NULL</code>."
+     },
+     {
+      "kind": "mistake",
+      "text": "flightCostUsd < maxBudget",
+      "say": "A cost EQUAL to the budget fits (Test 2 is an exact match): <code>&lt;=</code>."
+     }
+    ],
+    "order": "after-previous",
+    "run": null,
+    "pass": "Checkpoint: the count.",
+    "hints": [
+     "Level 102.",
+     null,
+     null
+    ]
+   },
+   {
+    "id": "t4",
+    "title": "Allocate and check",
+    "instruction": "If any fit: room for that many pointers, then the malloc check.",
+    "why": "An array of addresses, not of flights.",
+    "file": "main.c",
+    "scope": "findBudgetFlights",
+    "checks": [
+     {
+      "kind": "has",
+      "text": "if(result.count > 0){"
+     },
+     {
+      "kind": "has",
+      "text": "result.flights = malloc(sizeof(FlightNode *) * result.count);",
+      "alts": [
+       "result.flights = (FlightNode **)malloc(sizeof(FlightNode *) * result.count);",
+       "result.flights = malloc(result.count * sizeof(FlightNode *));"
+      ]
+     },
+     {
+      "kind": "has",
+      "text": "if(result.flights != NULL){"
+     },
+     {
+      "kind": "mistake",
+      "text": "malloc(sizeof(FlightNode) *",
+      "say": "That is room for whole flights. The array holds POINTERS to flights already in the list: <code>sizeof(FlightNode *)</code>."
+     },
+     {
+      "kind": "mistake",
+      "text": "malloc(sizeof(FlightNode *));",
+      "say": "Room for one pointer only. You need <code>result.count</code> of them: <code>sizeof(FlightNode *) * result.count</code>."
+     }
+    ],
+    "order": "after-previous",
+    "run": null,
+    "pass": "Checkpoint: the array.",
+    "hints": [
+     "Level 103.",
+     null,
+     null
+    ]
+   },
+   {
+    "id": "t5",
+    "title": "Fill, or count 0",
+    "instruction": "Walk again storing each match's pointer; else (no memory) count 0. Close both ifs.",
+    "why": "Same walk, same test, same flights, in order.",
+    "file": "main.c",
+    "scope": "findBudgetFlights",
+    "checks": [
+     {
+      "kind": "has",
+      "text": "i = 0;"
+     },
+     {
+      "kind": "has",
+      "text": "for(trav = *network; trav != NULL; trav = trav->next){"
+     },
+     {
+      "kind": "has",
+      "text": "if(trav->sourceHubId == sourceHub && trav->destinationHubId == destHub\n   && trav->flightCostUsd <= maxBudget){"
+     },
+     {
+      "kind": "has",
+      "text": "result.flights[i] = trav;"
+     },
+     {
+      "kind": "has",
+      "text": "i++;",
+      "alts": [
+       "++i;",
+       "i += 1;",
+       "i = i + 1;"
+      ]
+     },
+     {
+      "kind": "has",
+      "text": "}else{ result.count = 0;"
+     },
+     {
+      "kind": "mistake",
+      "text": "(trav = network;",
+      "say": "<code>network</code> is the ADDRESS of the head pointer (a <code>FlightNode **</code>). A plain trav starts on the first flight itself: <code>trav = *network</code>."
+     },
+     {
+      "kind": "mistake",
+      "text": "(trav = &network;",
+      "say": "<code>&amp;network</code> is the address of this function's own parameter. The first flight is <code>*network</code>."
+     },
+     {
+      "kind": "mistake",
+      "text": "trav = &(*trav)->next",
+      "say": "That is the step of a pointer-to-pointer trav. A plain trav steps with <code>trav = trav-&gt;next</code>."
+     },
+     {
+      "kind": "mistake",
+      "text": "*trav != NULL; trav = trav->next",
+      "say": "trav is a plain <code>FlightNode *</code> here: ask <code>trav != NULL</code>."
+     },
+     {
+      "kind": "mistake",
+      "text": "flightCostUsd < maxBudget",
+      "say": "A cost EQUAL to the budget fits (Test 2 is an exact match): <code>&lt;=</code>."
+     },
+     {
+      "kind": "mistake",
+      "text": "result.flights[i] = *trav;",
+      "say": "Store the POINTER, <code>trav</code>. <code>*trav</code> would be a copy of the whole flight, and the array holds addresses."
+     }
+    ],
+    "order": "after-previous",
+    "run": null,
+    "pass": "Checkpoint: filled.",
+    "hints": [
+     "Level 103.",
+     null,
+     null
+    ]
+   },
+   {
+    "id": "t6",
+    "title": "One return",
+    "instruction": "Close the validation if; return <code>result</code>, once.",
+    "why": "One exit for every path.",
+    "file": "main.c",
+    "scope": "findBudgetFlights",
+    "checks": [
+     {
+      "kind": "has",
+      "text": "return result;"
+     }
+    ],
+    "order": "after-previous",
+    "run": null,
+    "pass": "Flight Connections Budget Search: done, from an empty body.",
+    "hints": [
+     "Level 102.",
+     null,
+     null
+    ]
+   }
+  ],
+  "taskSettings": {
+   "intro": "",
+   "runChecks": true,
+   "recheck": true,
+   "showAnswerAfter": 3
+  }
+ },
+ {
+  "id": "pg-107",
+  "n": 107,
+  "title": "Lv 107 · BOSS: Workshop RSVP & Waitlist Manager",
+  "name": "BOSS: Workshop RSVP & Waitlist Manager",
+  "world": 9,
+  "notes": "The Finals, item B1: Workshop RSVP & Waitlist Manager. Two array lists (registered and the\nwaitlist, MAX 5 each). removeAt deletes the element at index and shifts the rest left; cancel\ntakes a name out of registered (promoting the first person waiting) or out of the waitlist.\nThe helpers (findParticipant, appendItem, ...) are the exam's, given.\n\nThe exam's driver and helpers; both bodies empty. Write removeAt first: cancel calls it. The\ntasks are checkpoints, one hint each.",
+  "boss": true,
+  "memcount": false,
+  "write": [
+   "removeAt",
+   "cancel"
+  ],
+  "header": "listUtils.h",
+  "reqs": null,
+  "files": [
+   {
+    "name": "main",
+    "ext": ".c",
+    "starterCode": "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n#include \"listUtils.h\"\n\n/* LEVEL NOTES -- Lv 107 -- BOSS: Workshop RSVP & Waitlist Manager\n   The Finals, item B1: Workshop RSVP & Waitlist Manager. Two array lists (registered and the\n   waitlist, MAX 5 each). removeAt deletes the element at index and shifts the rest left; cancel\n   takes a name out of registered (promoting the first person waiting) or out of the waitlist.\n   The helpers (findParticipant, appendItem, ...) are the exam's, given.\n\n   The exam's driver and helpers; both bodies empty. Write removeAt first: cancel calls it. The\n   tasks are checkpoints, one hint each.\n*/\n\nvoid runTestCase(int testCase) {\n    ArrayList reg, wait;\n\n    switch (testCase) {\n        case 1: { // Cancel registered person with waitlist promotion\n            printf(\"=== Test 1: Cancel Registered Person with Waitlist Promotion ===\\n\");\n            initList(&reg);\n            initList(&wait);\n            // Fill registered, add two to waitlist\n            for (int i = 1; i <= 5; i++) {\n                char name[MAX_NAME];\n                sprintf(name, \"P%d\", i);\n                appendItem(&reg, name);\n            }\n            appendItem(&wait, \"W1\");\n            appendItem(&wait, \"W2\");\n            printf(\"Before:\\n\");\n            displayList(&reg, \"Registered List\");\n            displayList(&wait, \"Waitlist\");\n            cancel(&reg, &wait, \"P3\");\n            printf(\"\\nAfter cancelling P3:\\n\");\n            displayList(&reg, \"Registered List\");\n            displayList(&wait, \"Waitlist\");\n            printf(\"(Expected: P3 removed, W1 promoted, W2 now first on waitlist)\\n\\n\");\n            break;\n        }\n        case 2: { // Cancel registered person with empty waitlist\n            printf(\"=== Test 2: Cancel Registered Person with Empty Waitlist ===\\n\");\n            initList(&reg);\n            initList(&wait);\n            for (int i = 1; i <= 5; i++) {\n                char name[MAX_NAME];\n                sprintf(name, \"P%d\", i);\n                appendItem(&reg, name);\n            }\n            printf(\"Before:\\n\");\n            displayList(&reg, \"Registered List\");\n            displayList(&wait, \"Waitlist\");\n            cancel(&reg, &wait, \"P2\");\n            printf(\"\\nAfter cancelling P2:\\n\");\n            displayList(&reg, \"Registered List\");\n            displayList(&wait, \"Waitlist\");\n            printf(\"(Expected: P2 removed, list now 4, waitlist empty)\\n\\n\");\n            break;\n        }\n        case 3: { // Cancel waitlisted person\n            printf(\"=== Test 3: Cancel Waitlisted Person ===\\n\");\n            initList(&reg);\n            initList(&wait);\n            for (int i = 1; i <= 5; i++) {\n                char name[MAX_NAME];\n                sprintf(name, \"P%d\", i);\n                appendItem(&reg, name);\n            }\n            appendItem(&wait, \"W1\");\n            appendItem(&wait, \"W2\");\n            appendItem(&wait, \"W3\");\n            printf(\"Before:\\n\");\n            displayList(&reg, \"Registered List\");\n            displayList(&wait, \"Waitlist\");\n            cancel(&reg, &wait, \"W2\");\n            printf(\"\\nAfter cancelling W2:\\n\");\n            displayList(&reg, \"Registered List\");\n            displayList(&wait, \"Waitlist\");\n            printf(\"(Expected: W2 removed, W1 stays first, W3 moves to second, reg unchanged)\\n\\n\");\n            break;\n        }\n        case 4: { // Cancel person not in any list\n            printf(\"=== Test 4: Cancel Non-Existent Person ===\\n\");\n            initList(&reg);\n            initList(&wait);\n            appendItem(&reg, \"Alice\");\n            appendItem(&wait, \"Bob\");\n            printf(\"Before:\\n\");\n            displayList(&reg, \"Registered List\");\n            displayList(&wait, \"Waitlist\");\n            printf(\"Attempting to cancel 'Charlie':\\n\");\n            cancel(&reg, &wait, \"Charlie\");\n            printf(\"\\nAfter attempt:\\n\");\n            displayList(&reg, \"Registered List\");\n            displayList(&wait, \"Waitlist\");\n            printf(\"(Expected: Error message, lists unchanged)\\n\\n\");\n            break;\n        }\n        case 5: { // Cancel from waitlist when only one person in waitlist\n            printf(\"=== Test 5: Cancel Last Person in Waitlist ===\\n\");\n            initList(&reg);\n            initList(&wait);\n            for (int i = 1; i <= 5; i++) {\n                char name[MAX_NAME];\n                sprintf(name, \"P%d\", i);\n                appendItem(&reg, name);\n            }\n            appendItem(&wait, \"Only\");\n            printf(\"Before:\\n\");\n            displayList(&reg, \"Registered List\");\n            displayList(&wait, \"Waitlist\");\n            cancel(&reg, &wait, \"Only\");\n            printf(\"\\nAfter cancelling Only:\\n\");\n            displayList(&reg, \"Registered List\");\n            displayList(&wait, \"Waitlist\");\n            printf(\"(Expected: Waitlist empty, reg unchanged)\\n\\n\");\n            break;\n        }\n        default:\n            printf(\"Invalid test case number.\\n\");\n    }\n}\n\n// ---------- Main ----------\n\nint main() {\n    int testCase;\n    printf(\"Enter test case number (1-5):\\n\");\n    printf(\"  1 - Cancel registered with waitlist promotion\\n\");\n    printf(\"  2 - Cancel registered with empty waitlist\\n\");\n    printf(\"  3 - Cancel waitlisted person\\n\");\n    printf(\"  4 - Cancel non-existent person\\n\");\n    printf(\"  5 - Cancel last person in waitlist\\n\");\n    printf(\"Choice: \");\n    scanf(\"%d\", &testCase);\n    getchar(); // consume newline\n\n    runTestCase(testCase);\n\n    return 0;\n}\n\n/* ==========================================\n   --- STUDENT IMPLEMENTATION AREA ---\n   ========================================== */\n\nbool removeAt(ArrayList *list, int index) {\n\n}\n\nvoid cancel(ArrayList *regList, ArrayList *waitList, const char *name) {\n\n}\n\n/* ==========================================\n   --- PROVIDED FUNCTIONS ---\n   ========================================== */\n\nvoid initList(ArrayList *list) {\n    list->length = 0;\n}\n\nint findParticipant(const ArrayList *list, const char *name) {\n    int i;\n    for(i = 0; i < list->length && strcmp(list->items[i].name, name) != 0; i++){}\n    return (i < list->length) ? i : -1;\n}\n\nbool appendItem(ArrayList *list, const char *name) {\n    bool added = false;\n    if(list->length < MAX){\n        strncpy(list->items[list->length].name, name, MAX_NAME - 1);\n        list->items[list->length].name[MAX_NAME - 1] = '\\0';\n        list->length++;\n        added = true;\n    }\n    return added;\n}\n\nvoid displayList(const ArrayList *list, const char *listName) {\n    int i;\n    printf(\"%s (%d/%d):\\n\", listName, list->length, MAX);\n    if(list->length == 0){\n        printf(\"  (empty)\\n\");\n    }\n    for(i = 0; i < list->length; i++){\n        printf(\"  %d. %s\\n\", i + 1, list->items[i].name);\n    }\n}\n\nvoid signUp(ArrayList *regList, ArrayList *waitList, const char *name) {\n    if(appendItem(regList, name)){\n        printf(\"%s registered.\\n\", name);\n    }else if(appendItem(waitList, name)){\n        printf(\"%s added to waitlist.\\n\", name);\n    }else{\n        printf(\"Error: %s could not sign up, both lists are full.\\n\", name);\n    }\n}\n",
+    "code": "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n#include \"listUtils.h\"\n\n/* LEVEL NOTES -- Lv 107 -- BOSS: Workshop RSVP & Waitlist Manager\n   The Finals, item B1: Workshop RSVP & Waitlist Manager. Two array lists (registered and the\n   waitlist, MAX 5 each). removeAt deletes the element at index and shifts the rest left; cancel\n   takes a name out of registered (promoting the first person waiting) or out of the waitlist.\n   The helpers (findParticipant, appendItem, ...) are the exam's, given.\n\n   The exam's driver and helpers; both bodies empty. Write removeAt first: cancel calls it. The\n   tasks are checkpoints, one hint each.\n*/\n\nvoid runTestCase(int testCase) {\n    ArrayList reg, wait;\n\n    switch (testCase) {\n        case 1: { // Cancel registered person with waitlist promotion\n            printf(\"=== Test 1: Cancel Registered Person with Waitlist Promotion ===\\n\");\n            initList(&reg);\n            initList(&wait);\n            // Fill registered, add two to waitlist\n            for (int i = 1; i <= 5; i++) {\n                char name[MAX_NAME];\n                sprintf(name, \"P%d\", i);\n                appendItem(&reg, name);\n            }\n            appendItem(&wait, \"W1\");\n            appendItem(&wait, \"W2\");\n            printf(\"Before:\\n\");\n            displayList(&reg, \"Registered List\");\n            displayList(&wait, \"Waitlist\");\n            cancel(&reg, &wait, \"P3\");\n            printf(\"\\nAfter cancelling P3:\\n\");\n            displayList(&reg, \"Registered List\");\n            displayList(&wait, \"Waitlist\");\n            printf(\"(Expected: P3 removed, W1 promoted, W2 now first on waitlist)\\n\\n\");\n            break;\n        }\n        case 2: { // Cancel registered person with empty waitlist\n            printf(\"=== Test 2: Cancel Registered Person with Empty Waitlist ===\\n\");\n            initList(&reg);\n            initList(&wait);\n            for (int i = 1; i <= 5; i++) {\n                char name[MAX_NAME];\n                sprintf(name, \"P%d\", i);\n                appendItem(&reg, name);\n            }\n            printf(\"Before:\\n\");\n            displayList(&reg, \"Registered List\");\n            displayList(&wait, \"Waitlist\");\n            cancel(&reg, &wait, \"P2\");\n            printf(\"\\nAfter cancelling P2:\\n\");\n            displayList(&reg, \"Registered List\");\n            displayList(&wait, \"Waitlist\");\n            printf(\"(Expected: P2 removed, list now 4, waitlist empty)\\n\\n\");\n            break;\n        }\n        case 3: { // Cancel waitlisted person\n            printf(\"=== Test 3: Cancel Waitlisted Person ===\\n\");\n            initList(&reg);\n            initList(&wait);\n            for (int i = 1; i <= 5; i++) {\n                char name[MAX_NAME];\n                sprintf(name, \"P%d\", i);\n                appendItem(&reg, name);\n            }\n            appendItem(&wait, \"W1\");\n            appendItem(&wait, \"W2\");\n            appendItem(&wait, \"W3\");\n            printf(\"Before:\\n\");\n            displayList(&reg, \"Registered List\");\n            displayList(&wait, \"Waitlist\");\n            cancel(&reg, &wait, \"W2\");\n            printf(\"\\nAfter cancelling W2:\\n\");\n            displayList(&reg, \"Registered List\");\n            displayList(&wait, \"Waitlist\");\n            printf(\"(Expected: W2 removed, W1 stays first, W3 moves to second, reg unchanged)\\n\\n\");\n            break;\n        }\n        case 4: { // Cancel person not in any list\n            printf(\"=== Test 4: Cancel Non-Existent Person ===\\n\");\n            initList(&reg);\n            initList(&wait);\n            appendItem(&reg, \"Alice\");\n            appendItem(&wait, \"Bob\");\n            printf(\"Before:\\n\");\n            displayList(&reg, \"Registered List\");\n            displayList(&wait, \"Waitlist\");\n            printf(\"Attempting to cancel 'Charlie':\\n\");\n            cancel(&reg, &wait, \"Charlie\");\n            printf(\"\\nAfter attempt:\\n\");\n            displayList(&reg, \"Registered List\");\n            displayList(&wait, \"Waitlist\");\n            printf(\"(Expected: Error message, lists unchanged)\\n\\n\");\n            break;\n        }\n        case 5: { // Cancel from waitlist when only one person in waitlist\n            printf(\"=== Test 5: Cancel Last Person in Waitlist ===\\n\");\n            initList(&reg);\n            initList(&wait);\n            for (int i = 1; i <= 5; i++) {\n                char name[MAX_NAME];\n                sprintf(name, \"P%d\", i);\n                appendItem(&reg, name);\n            }\n            appendItem(&wait, \"Only\");\n            printf(\"Before:\\n\");\n            displayList(&reg, \"Registered List\");\n            displayList(&wait, \"Waitlist\");\n            cancel(&reg, &wait, \"Only\");\n            printf(\"\\nAfter cancelling Only:\\n\");\n            displayList(&reg, \"Registered List\");\n            displayList(&wait, \"Waitlist\");\n            printf(\"(Expected: Waitlist empty, reg unchanged)\\n\\n\");\n            break;\n        }\n        default:\n            printf(\"Invalid test case number.\\n\");\n    }\n}\n\n// ---------- Main ----------\n\nint main() {\n    int testCase;\n    printf(\"Enter test case number (1-5):\\n\");\n    printf(\"  1 - Cancel registered with waitlist promotion\\n\");\n    printf(\"  2 - Cancel registered with empty waitlist\\n\");\n    printf(\"  3 - Cancel waitlisted person\\n\");\n    printf(\"  4 - Cancel non-existent person\\n\");\n    printf(\"  5 - Cancel last person in waitlist\\n\");\n    printf(\"Choice: \");\n    scanf(\"%d\", &testCase);\n    getchar(); // consume newline\n\n    runTestCase(testCase);\n\n    return 0;\n}\n\n/* ==========================================\n   --- STUDENT IMPLEMENTATION AREA ---\n   ========================================== */\n\nbool removeAt(ArrayList *list, int index) {\n\n    bool removed = false;\n    if(index >= 0 && index < list->length){\n        list->length--;\n        memmove(list->items + index, list->items + index + 1, sizeof(Participant) * (list->length - index));\n        removed = true;\n    }\n    return removed;\n}\n\nvoid cancel(ArrayList *regList, ArrayList *waitList, const char *name) {\n\n    int i = findParticipant(regList, name);\n\n    if(i != -1){\n        removeAt(regList, i);\n        printf(\"%s removed from registered list.\\n\", name);\n        if(waitList->length > 0){\n            appendItem(regList, waitList->items[0].name);\n            printf(\"%s promoted from waitlist to registered.\\n\", waitList->items[0].name);\n            removeAt(waitList, 0);\n        }\n    }else{\n        i = findParticipant(waitList, name);\n        if(i != -1){\n            removeAt(waitList, i);\n            printf(\"%s removed from waitlist.\\n\", name);\n        }else{\n            printf(\"Error: %s is not registered or waitlisted.\\n\", name);\n        }\n    }\n}\n\n/* ==========================================\n   --- PROVIDED FUNCTIONS ---\n   ========================================== */\n\nvoid initList(ArrayList *list) {\n    list->length = 0;\n}\n\nint findParticipant(const ArrayList *list, const char *name) {\n    int i;\n    for(i = 0; i < list->length && strcmp(list->items[i].name, name) != 0; i++){}\n    return (i < list->length) ? i : -1;\n}\n\nbool appendItem(ArrayList *list, const char *name) {\n    bool added = false;\n    if(list->length < MAX){\n        strncpy(list->items[list->length].name, name, MAX_NAME - 1);\n        list->items[list->length].name[MAX_NAME - 1] = '\\0';\n        list->length++;\n        added = true;\n    }\n    return added;\n}\n\nvoid displayList(const ArrayList *list, const char *listName) {\n    int i;\n    printf(\"%s (%d/%d):\\n\", listName, list->length, MAX);\n    if(list->length == 0){\n        printf(\"  (empty)\\n\");\n    }\n    for(i = 0; i < list->length; i++){\n        printf(\"  %d. %s\\n\", i + 1, list->items[i].name);\n    }\n}\n\nvoid signUp(ArrayList *regList, ArrayList *waitList, const char *name) {\n    if(appendItem(regList, name)){\n        printf(\"%s registered.\\n\", name);\n    }else if(appendItem(waitList, name)){\n        printf(\"%s added to waitlist.\\n\", name);\n    }else{\n        printf(\"Error: %s could not sign up, both lists are full.\\n\", name);\n    }\n}\n"
+   },
+   {
+    "name": "listUtils",
+    "ext": ".h",
+    "starterCode": "#ifndef LISTUTILS_H\n#define LISTUTILS_H\n\n#include <stdbool.h>\n\n#define MAX 5\n#define MAX_NAME 50\n\ntypedef struct {\n    char name[MAX_NAME];\n} Participant;\n\ntypedef struct {\n    Participant items[MAX];\n    int length;\n} ArrayList;\n\n/* --- PROTOTYPES --- */\nbool removeAt(ArrayList *list, int index);\nvoid cancel(ArrayList *regList, ArrayList *waitList, const char *name);\nvoid initList(ArrayList *list);\nint findParticipant(const ArrayList *list, const char *name);\nbool appendItem(ArrayList *list, const char *name);\nvoid displayList(const ArrayList *list, const char *listName);\nvoid signUp(ArrayList *regList, ArrayList *waitList, const char *name);\n\n#endif\n",
+    "code": "#ifndef LISTUTILS_H\n#define LISTUTILS_H\n\n#include <stdbool.h>\n\n#define MAX 5\n#define MAX_NAME 50\n\ntypedef struct {\n    char name[MAX_NAME];\n} Participant;\n\ntypedef struct {\n    Participant items[MAX];\n    int length;\n} ArrayList;\n\n/* --- PROTOTYPES --- */\nbool removeAt(ArrayList *list, int index);\nvoid cancel(ArrayList *regList, ArrayList *waitList, const char *name);\nvoid initList(ArrayList *list);\nint findParticipant(const ArrayList *list, const char *name);\nbool appendItem(ArrayList *list, const char *name);\nvoid displayList(const ArrayList *list, const char *listName);\nvoid signUp(ArrayList *regList, ArrayList *waitList, const char *name);\n\n#endif\n"
+   }
+  ],
+  "tests": [
+   {
+    "name": "Test case 1 (cancel registered with waitlist promotion)",
+    "stdin": "1\n",
+    "expected": "Enter test case number (1-5):\n  1 - Cancel registered with waitlist promotion\n  2 - Cancel registered with empty waitlist\n  3 - Cancel waitlisted person\n  4 - Cancel non-existent person\n  5 - Cancel last person in waitlist\nChoice: === Test 1: Cancel Registered Person with Waitlist Promotion ===\nBefore:\nRegistered List (5/5):\n  1. P1\n  2. P2\n  3. P3\n  4. P4\n  5. P5\nWaitlist (2/5):\n  1. W1\n  2. W2\nP3 removed from registered list.\nW1 promoted from waitlist to registered.\n\nAfter cancelling P3:\nRegistered List (5/5):\n  1. P1\n  2. P2\n  3. P4\n  4. P5\n  5. W1\nWaitlist (1/5):\n  1. W2\n(Expected: P3 removed, W1 promoted, W2 now first on waitlist)"
+   },
+   {
+    "name": "Test case 2 (cancel registered with empty waitlist)",
+    "stdin": "2\n",
+    "expected": "Enter test case number (1-5):\n  1 - Cancel registered with waitlist promotion\n  2 - Cancel registered with empty waitlist\n  3 - Cancel waitlisted person\n  4 - Cancel non-existent person\n  5 - Cancel last person in waitlist\nChoice: === Test 2: Cancel Registered Person with Empty Waitlist ===\nBefore:\nRegistered List (5/5):\n  1. P1\n  2. P2\n  3. P3\n  4. P4\n  5. P5\nWaitlist (0/5):\n  (empty)\nP2 removed from registered list.\n\nAfter cancelling P2:\nRegistered List (4/5):\n  1. P1\n  2. P3\n  3. P4\n  4. P5\nWaitlist (0/5):\n  (empty)\n(Expected: P2 removed, list now 4, waitlist empty)"
+   },
+   {
+    "name": "Test case 3 (cancel waitlisted person)",
+    "stdin": "3\n",
+    "expected": "Enter test case number (1-5):\n  1 - Cancel registered with waitlist promotion\n  2 - Cancel registered with empty waitlist\n  3 - Cancel waitlisted person\n  4 - Cancel non-existent person\n  5 - Cancel last person in waitlist\nChoice: === Test 3: Cancel Waitlisted Person ===\nBefore:\nRegistered List (5/5):\n  1. P1\n  2. P2\n  3. P3\n  4. P4\n  5. P5\nWaitlist (3/5):\n  1. W1\n  2. W2\n  3. W3\nW2 removed from waitlist.\n\nAfter cancelling W2:\nRegistered List (5/5):\n  1. P1\n  2. P2\n  3. P3\n  4. P4\n  5. P5\nWaitlist (2/5):\n  1. W1\n  2. W3\n(Expected: W2 removed, W1 stays first, W3 moves to second, reg unchanged)"
+   },
+   {
+    "name": "Test case 4 (cancel non-existent person)",
+    "stdin": "4\n",
+    "expected": "Enter test case number (1-5):\n  1 - Cancel registered with waitlist promotion\n  2 - Cancel registered with empty waitlist\n  3 - Cancel waitlisted person\n  4 - Cancel non-existent person\n  5 - Cancel last person in waitlist\nChoice: === Test 4: Cancel Non-Existent Person ===\nBefore:\nRegistered List (1/5):\n  1. Alice\nWaitlist (1/5):\n  1. Bob\nAttempting to cancel 'Charlie':\nError: Charlie is not registered or waitlisted.\n\nAfter attempt:\nRegistered List (1/5):\n  1. Alice\nWaitlist (1/5):\n  1. Bob\n(Expected: Error message, lists unchanged)"
+   },
+   {
+    "name": "Test case 5 (cancel last person in waitlist)",
+    "stdin": "5\n",
+    "expected": "Enter test case number (1-5):\n  1 - Cancel registered with waitlist promotion\n  2 - Cancel registered with empty waitlist\n  3 - Cancel waitlisted person\n  4 - Cancel non-existent person\n  5 - Cancel last person in waitlist\nChoice: === Test 5: Cancel Last Person in Waitlist ===\nBefore:\nRegistered List (5/5):\n  1. P1\n  2. P2\n  3. P3\n  4. P4\n  5. P5\nWaitlist (1/5):\n  1. Only\nOnly removed from waitlist.\n\nAfter cancelling Only:\nRegistered List (5/5):\n  1. P1\n  2. P2\n  3. P3\n  4. P4\n  5. P5\nWaitlist (0/5):\n  (empty)\n(Expected: Waitlist empty, reg unchanged)"
+   }
+  ],
+  "tasks": [
+   {
+    "id": "t1",
+    "title": "removeAt: the result and the range",
+    "instruction": "<code>removed</code> starts false; open the range check.",
+    "why": "One return at the end; a bad index leaves it false.",
+    "file": "main.c",
+    "scope": "removeAt",
+    "checks": [
+     {
+      "kind": "has",
+      "text": "bool removed = false;"
+     },
+     {
+      "kind": "has",
+      "text": "if(index >= 0 && index < list->length){"
+     },
+     {
+      "kind": "mistake",
+      "text": "index <= list->length",
+      "say": "The last element is at <code>length - 1</code>: <code>index &lt; list-&gt;length</code>."
+     }
+    ],
+    "order": "after-previous",
+    "run": null,
+    "pass": "Checkpoint: removeAt's check.",
+    "hints": [
+     "Level 104.",
+     null,
+     null
+    ]
+   },
+   {
+    "id": "t2",
+    "title": "removeAt: the delete, one return",
+    "instruction": "<code>length--</code>, one memmove left, true; close the if and return <code>removed</code>.",
+    "why": "The teacher's deleteElem: count first, then the shift.",
+    "file": "main.c",
+    "scope": "removeAt",
+    "checks": [
+     {
+      "kind": "has",
+      "text": "list->length--;",
+      "alts": [
+       "--list->length;",
+       "list->length -= 1;",
+       "list->length = list->length - 1;"
+      ]
+     },
+     {
+      "kind": "has",
+      "text": "memmove(list->items + index, list->items + index + 1, sizeof(Participant) * (list->length - index));",
+      "alts": [
+       "memmove(&list->items[index], &list->items[index + 1], sizeof(Participant) * (list->length - index));"
+      ]
+     },
+     {
+      "kind": "has",
+      "text": "removed = true;"
+     },
+     {
+      "kind": "has",
+      "text": "return removed;"
+     },
+     {
+      "kind": "mistake",
+      "text": "(list->length - index - 1)",
+      "say": "Count AFTER <code>list-&gt;length--</code>: <code>list-&gt;length - index</code> is already the number left to move."
+     },
+     {
+      "kind": "mistake",
+      "text": "sizeof(ArrayList)",
+      "say": "One element is a <code>Participant</code>: <code>sizeof(Participant)</code> times how many."
+     },
+     {
+      "kind": "mistake",
+      "text": "memmove(list->items + index + 1, list->items + index,",
+      "say": "That shifts RIGHT (an insert). A delete pulls the rest LEFT: to <code>items + index</code>, from <code>items + index + 1</code>."
+     }
+    ],
+    "order": "after-previous",
+    "run": null,
+    "pass": "Checkpoint: removeAt done.",
+    "hints": [
+     "Level 104.",
+     null,
+     null
+    ]
+   },
+   {
+    "id": "t3",
+    "title": "cancel: registered first",
+    "instruction": "Search registered with <code>findParticipant</code>; if found (not -1), remove it and say so.",
+    "why": "findParticipant is the teacher's search: an index, or -1.",
+    "file": "main.c",
+    "scope": "cancel",
+    "checks": [
+     {
+      "kind": "has",
+      "text": "int i = findParticipant(regList, name); if(i != -1){ removeAt(regList, i); printf(\"%s removed from registered list.\\n\", name);"
+     }
+    ],
+    "order": "after-previous",
+    "run": null,
+    "pass": "Checkpoint: removed from registered.",
+    "hints": [
+     "findParticipant(regList, name), then if(i != -1){ removeAt(regList, i); printf(...); }",
+     null,
+     null
+    ]
+   },
+   {
+    "id": "t4",
+    "title": "cancel: promote the first one waiting",
+    "instruction": "If anyone waits: append items[0] to registered, print it, THEN remove index 0 from the waitlist.",
+    "why": "Print before removeAt: the shift puts the next person in items[0].",
+    "file": "main.c",
+    "scope": "cancel",
+    "checks": [
+     {
+      "kind": "has",
+      "text": "if(waitList->length > 0){"
+     },
+     {
+      "kind": "has",
+      "text": "appendItem(regList, waitList->items[0].name);"
+     },
+     {
+      "kind": "has",
+      "text": "printf(\"%s promoted from waitlist to registered.\\n\", waitList->items[0].name);"
+     },
+     {
+      "kind": "has",
+      "text": "removeAt(waitList, 0);"
+     },
+     {
+      "kind": "mistake",
+      "text": "items[waitList->length - 1]",
+      "say": "First come, first served: the first person waiting is <code>items[0]</code>."
+     },
+     {
+      "kind": "mistake",
+      "text": "appendItem(waitList,",
+      "say": "The name goes INTO registered: <code>appendItem(regList, ...)</code>."
+     },
+     {
+      "kind": "mistake",
+      "text": "waitList->length >= 0",
+      "say": "An empty waitlist has length 0: promote only when <code>waitList-&gt;length &gt; 0</code>."
+     },
+     {
+      "kind": "mistake",
+      "text": "removeAt(waitList, 0); printf(",
+      "say": "Print FIRST. After <code>removeAt(waitList, 0)</code> the next person has slid into items[0], and you would print the wrong name."
+     },
+     {
+      "kind": "mistake",
+      "text": "removeAt(regList, 0);",
+      "say": "The promoted person leaves the WAITLIST: <code>removeAt(waitList, 0)</code>."
+     }
+    ],
+    "order": "after-previous",
+    "run": null,
+    "pass": "Checkpoint: the promotion.",
+    "hints": [
+     "Level 105.",
+     null,
+     null
+    ]
+   },
+   {
+    "id": "t5",
+    "title": "cancel: else the waitlist",
+    "instruction": "Not registered: search the waitlist the same way; if found, remove it and say so.",
+    "why": "The same search on the other list.",
+    "file": "main.c",
+    "scope": "cancel",
+    "checks": [
+     {
+      "kind": "has",
+      "text": "}else{ i = findParticipant(waitList, name); if(i != -1){ removeAt(waitList, i); printf(\"%s removed from waitlist.\\n\", name);"
+     }
+    ],
+    "order": "after-previous",
+    "run": null,
+    "pass": "Checkpoint: removed from the waitlist.",
+    "hints": [
+     "}else{ i = findParticipant(waitList, name); if(i != -1){ removeAt(waitList, i); printf(...);",
+     null,
+     null
+    ]
+   },
+   {
+    "id": "t6",
+    "title": "cancel: in neither",
+    "instruction": "Else: print <code>Error: &lt;name&gt; is not registered or waitlisted.</code> Close both ifs.",
+    "why": "Every name ends in exactly one message.",
+    "file": "main.c",
+    "scope": "cancel",
+    "checks": [
+     {
+      "kind": "has",
+      "text": "}else{ printf(\"Error: %s is not registered or waitlisted.\\n\", name);"
+     }
+    ],
+    "order": "after-previous",
+    "run": null,
+    "pass": "Workshop RSVP &amp; Waitlist Manager: done, from empty bodies.",
+    "hints": [
+     "}else{ printf(\"Error: ...\", name); } }",
+     null,
+     null
+    ]
+   }
+  ],
+  "taskSettings": {
+   "intro": "",
+   "runChecks": true,
+   "recheck": true,
+   "showAnswerAfter": 3
+  }
+ },
+ {
+  "id": "pg-108",
+  "n": 108,
+  "title": "Lv 108 · BOSS: Gaming Server Cleanup",
+  "name": "BOSS: Gaming Server Cleanup",
+  "world": 9,
+  "notes": "The Finals, item A2: Gaming Server Cleanup. kickLaggers deletes (and frees) every player\nwhose ping is STRICTLY greater than maxPing, printing \"Kicked: <username> (Ping: <ping>)\" for\neach, and must handle laggers side by side. SESE: no break, no early return.\n\nThe exam's driver and helper; an empty body. kickLaggers is the boilerplate's deleteAll with\nthe test ping > maxPing and the links called nextPlayer (server.h). The tasks are checkpoints,\none hint each.",
+  "boss": true,
+  "memcount": false,
+  "write": [
+   "kickLaggers"
+  ],
+  "header": "server.h",
+  "reqs": null,
+  "files": [
+   {
+    "name": "main",
+    "ext": ".c",
+    "starterCode": "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n#include \"server.h\"\n\n/* LEVEL NOTES -- Lv 108 -- BOSS: Gaming Server Cleanup\n   The Finals, item A2: Gaming Server Cleanup. kickLaggers deletes (and frees) every player\n   whose ping is STRICTLY greater than maxPing, printing \"Kicked: <username> (Ping: <ping>)\" for\n   each, and must handle laggers side by side. SESE: no break, no early return.\n\n   The exam's driver and helper; an empty body. kickLaggers is the boilerplate's deleteAll with\n   the test ping > maxPing and the links called nextPlayer (server.h). The tasks are checkpoints,\n   one hint each.\n*/\n\nvoid displayServer(PlayerList server) {\n    PlayerList trav;\n    int count = 0;\n\n    printf(\"\\n--- ACTIVE LOBBY ---\\n\");\n    for (trav = server; trav != NULL; trav = trav->nextPlayer) {\n        printf(\"[%s] %-15s - %d ms\\n\", trav->player.playerID, trav->player.username, trav->player.ping);\n        count++;\n    }\n\n    if (count == 0) {\n        printf(\"The server is completely empty.\\n\");\n    }\n}\n\nint main(void) {\n    PlayerList lobby = NULL;\n    int numPlayers, threshold;\n    PlayerDetails temp;\n\n    // 1. Read maxPing threshold\n    if (scanf(\"%d\", &threshold) != 1) return 0;\n\n    // 2. Read number of players and populate the server\n    if (scanf(\"%d\", &numPlayers) == 1) {\n        for (int i = 0; i < numPlayers; i++) {\n            scanf(\"%s %s %d\", temp.playerID, temp.username, &temp.ping);\n            addPlayer(&lobby, temp); // Handled by hidden helper\n        }\n    }\n\n    // 3. Process the cleanup\n    printf(\"--- SERVER CLEANUP LOG ---\\n\");\n    kickLaggers(&lobby, threshold);\n\n    // 4. Output remaining players\n    displayServer(lobby);\n\n    return 0;\n}\n\n/* ==========================================\n   --- STUDENT IMPLEMENTATION AREA ---\n   ========================================== */\n\nvoid kickLaggers(PlayerList* server, int maxPing) {\n\n}\n\n/* ==========================================\n   --- PROVIDED FUNCTIONS ---\n   ========================================== */\n\nvoid addPlayer(PlayerList* server, PlayerDetails newPlayer) {\n    PlayerList temp;\n    PlayerList* trav;\n\n    for(trav = server; *trav != NULL; trav = &(*trav)->nextPlayer){}\n    temp = malloc(sizeof(playerNode));\n    if(temp != NULL){\n        temp->player = newPlayer;\n        temp->nextPlayer = *trav;\n        *trav = temp;\n    }\n}\n",
+    "code": "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n#include \"server.h\"\n\n/* LEVEL NOTES -- Lv 108 -- BOSS: Gaming Server Cleanup\n   The Finals, item A2: Gaming Server Cleanup. kickLaggers deletes (and frees) every player\n   whose ping is STRICTLY greater than maxPing, printing \"Kicked: <username> (Ping: <ping>)\" for\n   each, and must handle laggers side by side. SESE: no break, no early return.\n\n   The exam's driver and helper; an empty body. kickLaggers is the boilerplate's deleteAll with\n   the test ping > maxPing and the links called nextPlayer (server.h). The tasks are checkpoints,\n   one hint each.\n*/\n\nvoid displayServer(PlayerList server) {\n    PlayerList trav;\n    int count = 0;\n\n    printf(\"\\n--- ACTIVE LOBBY ---\\n\");\n    for (trav = server; trav != NULL; trav = trav->nextPlayer) {\n        printf(\"[%s] %-15s - %d ms\\n\", trav->player.playerID, trav->player.username, trav->player.ping);\n        count++;\n    }\n\n    if (count == 0) {\n        printf(\"The server is completely empty.\\n\");\n    }\n}\n\nint main(void) {\n    PlayerList lobby = NULL;\n    int numPlayers, threshold;\n    PlayerDetails temp;\n\n    // 1. Read maxPing threshold\n    if (scanf(\"%d\", &threshold) != 1) return 0;\n\n    // 2. Read number of players and populate the server\n    if (scanf(\"%d\", &numPlayers) == 1) {\n        for (int i = 0; i < numPlayers; i++) {\n            scanf(\"%s %s %d\", temp.playerID, temp.username, &temp.ping);\n            addPlayer(&lobby, temp); // Handled by hidden helper\n        }\n    }\n\n    // 3. Process the cleanup\n    printf(\"--- SERVER CLEANUP LOG ---\\n\");\n    kickLaggers(&lobby, threshold);\n\n    // 4. Output remaining players\n    displayServer(lobby);\n\n    return 0;\n}\n\n/* ==========================================\n   --- STUDENT IMPLEMENTATION AREA ---\n   ========================================== */\n\nvoid kickLaggers(PlayerList* server, int maxPing) {\n\n    PlayerList temp;\n    PlayerList* trav;\n\n    for(trav = server; *trav != NULL;){\n        if((*trav)->player.ping > maxPing){\n            temp = *trav;\n            *trav = temp->nextPlayer;\n            printf(\"Kicked: %s (Ping: %d)\\n\", temp->player.username, temp->player.ping);\n            free(temp);\n        }else{\n            trav = &(*trav)->nextPlayer;\n        }\n    }\n}\n\n/* ==========================================\n   --- PROVIDED FUNCTIONS ---\n   ========================================== */\n\nvoid addPlayer(PlayerList* server, PlayerDetails newPlayer) {\n    PlayerList temp;\n    PlayerList* trav;\n\n    for(trav = server; *trav != NULL; trav = &(*trav)->nextPlayer){}\n    temp = malloc(sizeof(playerNode));\n    if(temp != NULL){\n        temp->player = newPlayer;\n        temp->nextPlayer = *trav;\n        *trav = temp;\n    }\n}\n"
+   },
+   {
+    "name": "server",
+    "ext": ".h",
+    "starterCode": "#ifndef SERVER_H\n#define SERVER_H\n\ntypedef struct {\n    char playerID[11];\n    char username[33];\n    int ping;\n} PlayerDetails;\n\ntypedef struct playerNode {\n    PlayerDetails player;\n    struct playerNode* nextPlayer;\n} playerNode, *PlayerList;\n\n/* --- PROTOTYPES --- */\nvoid kickLaggers(PlayerList* server, int maxPing);\nvoid addPlayer(PlayerList* server, PlayerDetails newPlayer);\n\n#endif\n",
+    "code": "#ifndef SERVER_H\n#define SERVER_H\n\ntypedef struct {\n    char playerID[11];\n    char username[33];\n    int ping;\n} PlayerDetails;\n\ntypedef struct playerNode {\n    PlayerDetails player;\n    struct playerNode* nextPlayer;\n} playerNode, *PlayerList;\n\n/* --- PROTOTYPES --- */\nvoid kickLaggers(PlayerList* server, int maxPing);\nvoid addPlayer(PlayerList* server, PlayerDetails newPlayer);\n\n#endif\n"
+   }
+  ],
+  "tests": [
+   {
+    "name": "Test case 1 (two laggers, apart)",
+    "stdin": "100\n4\nP01 NoobSlayer 45\nP02 LagKing 250\nP03 TryHard 12\nP04 WifiDrop 105\n",
+    "expected": "--- SERVER CLEANUP LOG ---\nKicked: LagKing (Ping: 250)\nKicked: WifiDrop (Ping: 105)\n\n--- ACTIVE LOBBY ---\n[P01] NoobSlayer      - 45 ms\n[P03] TryHard         - 12 ms"
+   },
+   {
+    "name": "Test case 2 (three laggers in a row)",
+    "stdin": "80\n4\nP01 RubberBand 150\nP02 FrameDrop 99\nP03 RageQuit 300\nP04 SmoothPing 20\n",
+    "expected": "--- SERVER CLEANUP LOG ---\nKicked: RubberBand (Ping: 150)\nKicked: FrameDrop (Ping: 99)\nKicked: RageQuit (Ping: 300)\n\n--- ACTIVE LOBBY ---\n[P04] SmoothPing      - 20 ms"
+   },
+   {
+    "name": "Test case 3 (a ping equal to the max stays)",
+    "stdin": "120\n3\nP01 FastBoi 15\nP02 EdgeCase1 120\nP03 EdgeCase2 120\n",
+    "expected": "--- SERVER CLEANUP LOG ---\n\n--- ACTIVE LOBBY ---\n[P01] FastBoi         - 15 ms\n[P02] EdgeCase1       - 120 ms\n[P03] EdgeCase2       - 120 ms"
+   },
+   {
+    "name": "Test case 4 (everyone kicked)",
+    "stdin": "50\n3\nP01 HeavyLag 800\nP02 Spike 400\nP03 Disconnect 999\n",
+    "expected": "--- SERVER CLEANUP LOG ---\nKicked: HeavyLag (Ping: 800)\nKicked: Spike (Ping: 400)\nKicked: Disconnect (Ping: 999)\n\n--- ACTIVE LOBBY ---\nThe server is completely empty."
+   },
+   {
+    "name": "Test case 5 (no one kicked)",
+    "stdin": "200\n3\nP01 LAN_Party 5\nP02 FiberOptic 10\nP03 Streamer 15\n",
+    "expected": "--- SERVER CLEANUP LOG ---\n\n--- ACTIVE LOBBY ---\n[P01] LAN_Party       - 5 ms\n[P02] FiberOptic      - 10 ms\n[P03] Streamer        - 15 ms"
+   }
+  ],
+  "tasks": [
+   {
+    "id": "t1",
+    "title": "The loop and the test",
+    "instruction": "Declare <code>temp</code> and <code>trav</code>; loop over every link from <code>server</code> with no step; test the ping, strictly greater than <code>maxPing</code>.",
+    "why": "deleteAll's shape: the body decides whether trav moves.",
+    "file": "main.c",
+    "scope": "kickLaggers",
+    "checks": [
+     {
+      "kind": "has",
+      "text": "PlayerList temp;"
+     },
+     {
+      "kind": "has",
+      "text": "PlayerList* trav;"
+     },
+     {
+      "kind": "has",
+      "text": "for(trav = server; *trav != NULL;){"
+     },
+     {
+      "kind": "has",
+      "text": "if((*trav)->player.ping > maxPing){"
+     },
+     {
+      "kind": "mistake",
+      "text": "->player.ping >= maxPing",
+      "say": "STRICTLY greater: a ping equal to the max stays (Test 3)."
+     },
+     {
+      "kind": "mistake",
+      "text": "(*trav)->ping",
+      "say": "ping is inside the record <code>player</code>: <code>(*trav)-&gt;player.ping</code>."
+     },
+     {
+      "kind": "mistake",
+      "text": "(trav = &server;",
+      "say": "<code>server</code> is ALREADY the address of main's pointer: <code>trav = server;</code>."
+     },
+     {
+      "kind": "not",
+      "text": "*trav != NULL; trav = &(*trav)->nextPlayer)",
+      "say": "No step in the header: it would move trav after a kick too, skipping the player who just slid into place. The else moves trav."
+     }
+    ],
+    "order": "after-previous",
+    "run": null,
+    "pass": "Checkpoint: the loop. Still incomplete: the kick and the else.",
+    "hints": [
+     "for(trav = server; *trav != NULL;){",
+     null,
+     null
+    ]
+   },
+   {
+    "id": "t2",
+    "title": "Kick: unlink, print, free",
+    "instruction": "Hold the player in <code>temp</code>, unlink it (<code>*trav = temp-&gt;nextPlayer</code>), print <code>Kicked: &lt;username&gt; (Ping: &lt;ping&gt;)</code>, free it.",
+    "why": "Print through temp BEFORE free: after free the player is gone.",
+    "file": "main.c",
+    "scope": "kickLaggers",
+    "checks": [
+     {
+      "kind": "has",
+      "text": "temp = *trav;"
+     },
+     {
+      "kind": "has",
+      "text": "*trav = temp->nextPlayer;",
+      "alts": [
+       "*trav = (*trav)->nextPlayer;"
+      ]
+     },
+     {
+      "kind": "has",
+      "text": "printf(\"Kicked: %s (Ping: %d)\\n\", temp->player.username, temp->player.ping);"
+     },
+     {
+      "kind": "has",
+      "text": "free(temp);"
+     },
+     {
+      "kind": "mistake",
+      "text": "free(temp); *trav = temp->nextPlayer;",
+      "say": "After <code>free(temp)</code> the node is gone, and <code>temp-&gt;nextPlayer</code> reads freed memory. Unlink first, free last."
+     },
+     {
+      "kind": "mistake",
+      "text": "free(temp); printf(",
+      "say": "Print first: after <code>free(temp)</code> its username is gone."
+     },
+     {
+      "kind": "mistake",
+      "text": "->next;",
+      "say": "This node's link is called <code>nextPlayer</code> (server.h)."
+     }
+    ],
+    "order": "after-previous",
+    "run": null,
+    "pass": "Checkpoint: the kick. Still incomplete: the else.",
+    "hints": [
+     "temp = *trav; *trav = temp-&gt;nextPlayer; printf(...); free(temp);",
+     null,
+     null
+    ]
+   },
+   {
+    "id": "t3",
+    "title": "Else step past",
+    "instruction": "Else: step past the player who stays. Close the loop.",
+    "why": "After a kick trav stays: <code>*trav</code> already holds the next player, not yet checked, so two laggers side by side are both kicked.",
+    "file": "main.c",
+    "scope": "kickLaggers",
+    "checks": [
+     {
+      "kind": "has",
+      "text": "}else{ trav = &(*trav)->nextPlayer;"
+     },
+     {
+      "kind": "not",
+      "text": "free(temp); trav = &(*trav)->nextPlayer;",
+      "say": "After a kick, <code>*trav</code> ALREADY holds the next player. Stepping now skips them. Step only in the <code>else</code>."
+     },
+     {
+      "kind": "not",
+      "text": "free(temp); } trav = &(*trav)->nextPlayer;",
+      "say": "A step after the if runs after a kick too, and skips the player who slid into place. Put it in an <code>else</code>."
+     }
+    ],
+    "order": "after-previous",
+    "run": null,
+    "pass": "Gaming Server Cleanup: done, from an empty body.",
+    "hints": [
+     "}else{ trav = &amp;(*trav)-&gt;nextPlayer; }",
+     null,
+     null
+    ]
+   }
+  ],
+  "taskSettings": {
+   "intro": "",
+   "runChecks": true,
+   "recheck": true,
+   "showAnswerAfter": 3
+  }
  }
 ];
