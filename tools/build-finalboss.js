@@ -72,6 +72,29 @@ const G = (expr) => vm.runInContext(expr, sandbox);
 const OP_KIND = G('CSFB_OP_KIND');
 const CMD = G('CSFB_CMD');
 
+/* ── Tasks (the attempt's Tasks tab) ───────────────────────────
+   The drills' come from the generator (_csfbDrillTasks: each function's body in steps). The
+   exam items' are the Progressive BOSS levels' for the same item, already built and checked by
+   tools/build-progressive.js on the same files (World 9 is laid out as the exam is). Both are
+   checked here by the task engine the attempt runs: the target passes every task, the starter
+   none, and a drill with its first k steps written passes exactly k. */
+const ENG = { console };
+vm.createContext(ENG);
+vm.runInContext(read(path.join(ROOT, 'js', 'guided-tasks-engine.js')), ENG, { filename: 'guided-tasks-engine.js' });
+const checkAll = (tasks, files) => {
+  ENG._t = tasks;
+  ENG._f = files.map((f) => ({ name: f.name + f.ext, code: f.code }));
+  return vm.runInContext('gtCheckAll(_t, _f)', ENG);
+};
+const PG = (() => {
+  const c = {};
+  vm.createContext(c);
+  vm.runInContext(read(path.join(ROOT, 'js', 'coding-starter-progressive-files.js')) + ';this.L = CSPG_LEVELS;', c);
+  return c.L;
+})();
+const EXAM_TASKS_FROM = { 'fb-waitlist': 'pg-097', 'fb-moderation': 'pg-098',
+  'fb-flights': 'pg-106', 'fb-rsvp': 'pg-107', 'fb-lobby': 'pg-108' };
+
 /* ── The exam's items ──────────────────────────────────────── */
 /** main.c with each function of answer.c put over its empty stub. */
 function splice(id, main, answer) {
@@ -514,6 +537,8 @@ G('csfbBoilerplateSpecs()').forEach((spec) => {
 let failed = false;
 const examFiles = {};
 const examMeta = {};
+const examTasks = {};
+let taskCount = 0;
 const allTests = {};
 const weak = [];
 let killed = 0, mutantsTried = 0;
@@ -563,6 +588,56 @@ programs.forEach((p) => {
   if (p.exam) examFiles[p.id] = p.files;
   if (p.meta) examMeta[p.id] = p.meta;
 
+  /* Tasks. */
+  const fileOf = (which) => p.files.map((f) => ({ name: f.name, ext: f.ext, code: f[which] }));
+  const taskFail = (msg) => { console.error(p.id + ': tasks: ' + msg); failed = true; };
+  const firstMiss = (res) => { const r = res[res.length - 1]; return r && !r.pass ? ' (task ' + res.length + ': ' + r.reason + (r.say ? ' -- ' + r.say : '') + ')' : ''; };
+  if (p.exam) {
+    const lv = PG.find((l) => l.id === EXAM_TASKS_FROM[p.id]);
+    if (!lv || !lv.tasks.length) taskFail('no Progressive level ' + EXAM_TASKS_FROM[p.id] + ' with tasks');
+    else {
+      const write = p.multi ? p.multi.write : 'main.c';
+      const tasks = JSON.parse(JSON.stringify(lv.tasks)).map((t) => Object.assign(t, { file: write }));
+      const ref = checkAll(tasks, fileOf('code'));
+      if (ref.filter((r) => r.pass).length !== tasks.length) taskFail('the target does not pass them all' + firstMiss(ref));
+      const st = checkAll(tasks, fileOf('starterCode'));
+      if (st[0] && st[0].pass) taskFail('the starter already passes task 1');
+      examTasks[p.id] = { tasks: tasks, settings: Object.assign({}, lv.taskSettings, { intro: '' }), from: lv.id };
+    }
+  }
+  if (p.spec) {
+    const specExpr = 'csfbBoilerplateSpecs().find(s => s.id === ' + JSON.stringify(p.id) + ')';
+    const tasks = G('_csfbDrillTasks(' + specExpr + ')');
+    const steps = p.spec.ops.map((op) => ({ op: op, sig: G('_csfbSig(' + JSON.stringify(op) + ', ' + specExpr + '.theme)'),
+      steps: G('_csfbBodySteps(' + JSON.stringify(op) + ', ' + specExpr + '.theme)') }));
+    const total = steps.reduce((a, s) => a + s.steps.filter((x) => x.task).length, 0);
+    if (total !== tasks.length) taskFail(tasks.length + ' tasks for ' + total + ' steps');
+    /* main.c with the first k steps written, in the order the tasks are. */
+    const partial = (k) => {
+      let code = p.files[0].starterCode, left = k;
+      steps.forEach((s) => {
+        const take = s.steps.slice(0, Math.max(0, Math.min(left, s.steps.length)));
+        left -= take.length;
+        const stub = s.sig + ' {\n\n}';
+        if (code.split(stub).length !== 2) throw new Error(p.id + ': no single empty stub for ' + s.sig);
+        code = code.replace(stub, () => s.sig + ' {\n' + take.map((x) => x.lines.join('\n')).join('\n') + '\n}');
+      });
+      return code;
+    };
+    for (let k = 0; k <= tasks.length; k++) {
+      const code = partial(k);
+      if (k === tasks.length && code !== p.files[0].code) taskFail('every step written is not the target');
+      const res = checkAll(tasks, [{ name: 'main', ext: '.c', code: code }, p.files[1]].map((f) => ({ name: f.name, ext: f.ext, code: f.code })));
+      const passedN = res.filter((r) => r.pass).length;
+      if (k < tasks.length && (passedN !== k || res.length !== k + 1)) {
+        taskFail('with ' + k + ' step(s) written, ' + passedN + ' task(s) pass' + (passedN > k ? ' (task ' + (k + 1) + ' passes before it is written)' : firstMiss(res)));
+        break;
+      }
+      if (k === tasks.length && passedN !== k) { taskFail('the target fails' + firstMiss(res)); break; }
+    }
+    taskCount += tasks.length;
+  }
+
   /* An item in more files: the starter must fail a test (or not build), and
      each slip in exam.json must fail one too. */
   if (p.multi) {
@@ -601,6 +676,9 @@ programs.forEach((p) => {
 });
 
 console.log('\nslips caught: ' + killed + ' of ' + mutantsTried);
+console.log('tasks: ' + taskCount + ' drill steps checked step by step; exam items from '
+  + Object.keys(examTasks).map((id) => id + ' <- ' + examTasks[id].from + ' (' + examTasks[id].tasks.length + ')').join(', '));
+Object.keys(examTasks).forEach((id) => { delete examTasks[id].from; });
 if (weak.length) { console.error('NOT caught by any test:\n  ' + weak.join('\n  ')); failed = true; }
 if (failed) { console.error('\nNot written: fix the errors above.'); process.exit(1); }
 
@@ -616,6 +694,9 @@ const out =
 + 'const CSFB_EXAM_FILES = ' + JSON.stringify(examFiles, null, 1) + ';\n\n'
 + '/* Items in more files (exam.json): the tab to open, starter lock, requirements, variant. */\n'
 + 'const CSFB_EXAM_META = ' + JSON.stringify(examMeta, null, 1) + ';\n\n'
++ '/* The exam items\' Tasks tab: the Progressive BOSS level\'s tasks for the same item, checked\n'
++ '   here against these files (the drills\' come from coding-starter-finalboss.js). */\n'
++ 'const CSFB_EXAM_TASKS = ' + JSON.stringify(examTasks, null, 1) + ';\n\n'
 + 'const CSFB_TESTS = ' + JSON.stringify(allTests) + ';\n';
 fs.writeFileSync(OUT_FILE, out);
 console.log('wrote ' + path.relative(process.cwd(), OUT_FILE) + ' (' + Math.round(out.length / 1024) + ' KB)');

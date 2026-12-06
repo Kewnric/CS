@@ -458,6 +458,12 @@ test. `node tools/build-finalboss.js` writes each drill's tests
 tests into `coding-starter-finalboss-files.js`, and breaks each drill on purpose (skip after
 delete, `<` for `<=`, wrong end, no 0 guard, ...) -- every slip must fail a test. Run it after
 any change there, then `node tools/verify-pack.js .`.
+Every Final Boss program has guided **tasks**. A drill's come from its functions' bodies: `_csfbBodyList` puts a
+task marker (`_csfbT`: title, instruction, why, mistakes/not) before each step, and `_csfbDrillTasks` makes one
+task per step from those lines, so a task cannot drift from the code. The five exam items take the Progressive
+BOSS level's tasks for the same item (`EXAM_TASKS_FROM` in the build: pg-097, 098, 106, 107, 108) into
+`CSFB_EXAM_TASKS`. The build checks them with the task engine: the target passes all, the starter none, and a
+drill with k steps written passes exactly k.
 
 **Progressive** (Final Boss > Progressive, `coding-starter-progressive.js`): a game of levels from "what is a
 node" to the exam itself, one line or block at a time, in nine world subfolders (`CSPG_WORLDS`, levels 1-108).

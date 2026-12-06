@@ -519,9 +519,21 @@ function _csfbSig(op, t) {
   return '';
 }
 
-/** The body of one function: the boilerplate's code with this theme's names. */
-function _csfbBody(op, t) {
-  const L = t.List, E = t.elem, S = t.S, N = t.N, nv = t.nv;
+/** A task marker in a body (_csfbBodyList): the lines after it, up to the next marker, are one
+    step of the drill's Tasks tab. `mistakes` (seen anywhere in the function) and `not` get their
+    own explanation; their texts use this theme's names. */
+function _csfbT(title, instruction, why, extra) {
+  return Object.assign({ task: true, title: title, instruction: instruction, why: why }, extra || {});
+}
+function _csfbEsc(s) {
+  return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+}
+const _csfbK = (s) => '<code>' + _csfbEsc(s) + '</code>';
+
+/** One function's body as the boilerplate writes it, with this theme's names: its lines (not yet
+    indented) and, before each step, the task marker that step is checked by. */
+function _csfbBodyList(op, t) {
+  const L = t.List, E = t.elem, S = t.S, N = t.N, nv = t.nv, K = _csfbK;
   const add = _csfbVerb(t.add, op, 'Added');
   const del = _csfbVerb(t.del, op, 'Deleted');
   const addLine = 'printf("' + add + ': %s(%d)\\n", ' + nv + '.' + S + ', ' + nv + '.' + N + ');';
@@ -529,24 +541,64 @@ function _csfbBody(op, t) {
   const cond = t.sortBy === 'str'
     ? 'strcmp((*trav)->' + E + '.' + S + ', ' + nv + '.' + S + ') <= 0'
     : '(*trav)->' + E + '.' + N + ' <= ' + nv + '.' + N;
+  /* The steps several functions share. */
+  const declBoth = _csfbT('Declare temp and trav',
+    'Declare ' + K(L + ' temp;') + ' for the node, and ' + K(L + '* trav;') + ', which points at the pointer to a node.',
+    'trav stands on a LINK (head itself, or a node\'s next), so the front of the list needs no special case.');
+  const declTemp = (why) => _csfbT('Declare temp', 'Declare ' + K(L + ' temp;') + '.', why);
+  const mallocCheck = () => _csfbT('Allocate and check',
+    'Allocate one whole node into ' + K('temp') + ' (' + K('sizeof(' + t.node + ')') + '), then open the check '
+      + K('if(temp != NULL){') + ': only a node that was given gets filled in.',
+    'malloc can fail. Everything that uses temp goes inside the check.',
+    { mistakes: [{ text: 'malloc(sizeof(' + L + '))', say: K(L) + ' is a POINTER type: sizeof it is the size of an address. Allocate a whole node: ' + K('sizeof(' + t.node + ')') + '.' }] });
+  const linkAt = (title, where, at) => _csfbT(title,
+    'Copy ' + K(nv) + ' into the node (' + K('temp->' + E) + '), link it to the rest (' + K('temp->next = ' + at) + '), put it '
+      + where + ' (' + K(at + ' = temp') + '), then print ' + K('"' + add + ': ..."') + '.',
+    'Link the new node to the rest FIRST, then point ' + at + ' at it. The other way round, temp->next would point at temp itself.',
+    { mistakes: [{ text: at + ' = temp; temp->next = ' + at + ';', say: 'Link first: ' + K('temp->next = ' + at + ';') + ', THEN ' + K(at + ' = temp;') + '. This order makes temp point at itself.' }] });
+  const unlinkFree = (title, from, next) => _csfbT(title,
+    'Hold the node in ' + K('temp') + ' (' + K('temp = ' + from) + '), unlink it (' + K(from + ' = ' + next) + '), print '
+      + K('"' + del + ': ..."') + ' through temp, then ' + K('free(temp)') + '.',
+    'Print BEFORE free: after free(temp) its data is gone.',
+    { mistakes: [{ text: 'free(temp); printf(', say: 'Print first: after ' + K('free(temp)') + ' the node\'s data is gone.' },
+                 { text: 'free(temp); ' + from + ' = temp->next;', say: 'Unlink first, free last: after ' + K('free(temp)') + ', ' + K('temp->next') + ' reads freed memory.' }] });
+  const deleteOrStep = _csfbT('Delete, or step past',
+    'If it matches: hold it in ' + K('temp') + ', unlink it (' + K('*trav = temp->next') + '), print, ' + K('free(temp)') + '. '
+      + K('else') + ': step past it with ' + K('trav = &(*trav)->next') + '.',
+    'After a delete, *trav already holds the next node, not yet checked. Only the else moves trav, so two side by side are both deleted.',
+    { mistakes: [{ text: 'free(temp); trav = &(*trav)->next;', say: 'After a delete, ' + K('*trav') + ' ALREADY holds the next node: stepping now skips it. Step only in the ' + K('else') + '.' },
+                 { text: 'free(temp); } trav = &(*trav)->next;', say: 'A step after the if runs after a delete too, and skips the node that slid into place. Put it in an ' + K('else') + '.' }] });
+  const noStep = [{ text: '*trav != NULL; trav = &(*trav)->next){', say: 'No step in the for: after a delete, ' + K('*trav') + ' already holds the next node. The ' + K('else') + ' moves trav.' }];
+
   const B = {
     initList: [
+      _csfbT('Start empty', 'Make the caller\'s list empty: ' + K('*head = NULL;'),
+        'An empty list is a NULL pointer. head is the ADDRESS of the caller\'s pointer, so *head is what changes.'),
       '/*An empty list is a NULL pointer. ' + L + '* is needed because this changes the caller\'s pointer.*/',
       '*head = NULL;'
     ],
     insertSorted: [
+      declBoth,
       '/*Step 1: Declare temp and trav.*/',
       L + ' temp;',
       L + '* trav;',
       '',
+      _csfbT('Find the place',
+        'Start ' + K('trav') + ' at ' + K('head') + ' and move it on (' + K('trav = &(*trav)->next') + ') while there is a node AND it sorts at or before the new one ('
+          + K('<=') + '). The for does the walking: its body is empty, ' + K('{}') + '.',
+        '<= walks past equal values, so a duplicate goes AFTER them. Ask *trav != NULL first: at the end there is no node to compare.',
+        { mistakes: [{ text: cond.replace(' <= ', ' < '), say: 'With ' + K('<') + ' a duplicate goes BEFORE the equal ones. The boilerplate uses ' + K('<=') + ', so it goes after them.' },
+                     { text: cond + ' && *trav != NULL', say: 'Ask ' + K('*trav != NULL') + ' FIRST: at the end of the list ' + K('(*trav)->') + ' would read NULL.' }] }),
       '/*Step 2: Assign trav to head, and traverse the list until you find the right place for',
       '          insertion. Using <= places a duplicate AFTER the equal values already in the list.*/',
       'for(trav = head; *trav != NULL && ' + cond + '; trav = &(*trav)->next){}',
       '',
+      mallocCheck(),
       '/*Step 3: Allocate memory for a node using temp. After which, check if the malloc succeeded.*/',
       'temp = malloc(sizeof(' + t.node + '));',
       'if(temp != NULL){',
       '',
+      linkAt('Fill it and link it in', 'where trav stopped', '*trav'),
       '    /*Step 4: Assign the data of temp to be the data which is to be inserted, then insert the',
       '              new node.*/',
       '    temp->' + E + ' = ' + nv + ';',
@@ -556,13 +608,16 @@ function _csfbBody(op, t) {
       '}'
     ],
     insertFirst: [
+      declTemp('The new node is made in temp. The front of the list is *head itself, so no trav is needed.'),
       '/*Step 1: Declare temp.*/',
       L + ' temp;',
       '',
+      mallocCheck(),
       '/*Step 2: Allocate memory for a node using temp, and check if the malloc succeeded.*/',
       'temp = malloc(sizeof(' + t.node + '));',
       'if(temp != NULL){',
       '',
+      linkAt('Link it in at the front', 'at the front', '*head'),
       '    /*Step 3: The new node points to the old first node, then becomes the new head.*/',
       '    temp->' + E + ' = ' + nv + ';',
       '    temp->next = *head;',
@@ -571,17 +626,25 @@ function _csfbBody(op, t) {
       '}'
     ],
     insertLast: [
+      declBoth,
       '/*Step 1: Declare temp and trav.*/',
       L + ' temp;',
       L + '* trav;',
       '',
+      _csfbT('Walk to the end',
+        'Start ' + K('trav') + ' at ' + K('head') + ' and move it on until ' + K('*trav') + ' is the NULL at the end: '
+          + K('for(trav = head; *trav != NULL; trav = &(*trav)->next){}') + '.',
+        'trav then points at the last link (head itself when the list is empty), the one the new node goes into.',
+        { mistakes: [{ text: '(*trav)->next != NULL', say: 'That stops ON the last node, and crashes on an empty list. Stop on the NULL at the end: ' + K('*trav != NULL') + '.' }] }),
       '/*Step 2: Traverse until trav points to the NULL at the end of the list.*/',
       'for(trav = head; *trav != NULL; trav = &(*trav)->next){}',
       '',
+      mallocCheck(),
       '/*Step 3: Allocate memory for a node using temp, and check if the malloc succeeded.*/',
       'temp = malloc(sizeof(' + t.node + '));',
       'if(temp != NULL){',
       '',
+      linkAt('Link it in at the end', 'at the end', '*trav'),
       '    /*Step 4: Insert the new node at the end (*trav is NULL here, so temp->next becomes NULL).*/',
       '    temp->' + E + ' = ' + nv + ';',
       '    temp->next = *trav;',
@@ -590,18 +653,32 @@ function _csfbBody(op, t) {
       '}'
     ],
     member: [
+      _csfbT('Walk with a plain trav',
+        'Declare ' + K(L + ' trav;') + ' (a plain one) and walk from ' + K('head') + ' while there is a node and its ' + K(S)
+          + ' is not the one asked for: ' + K('strcmp(trav->' + E + '.' + S + ', ' + S + ') != 0') + '. An empty body, ' + K('{}') + '.',
+        'member only reads the list, so trav stands ON the nodes and steps with trav = trav->next.',
+        { mistakes: [{ text: L + '* trav;', say: 'member only READS the list: a plain ' + K(L + ' trav;') + ' is enough. A pointer to a pointer is for changing links.' },
+                     { text: 'strcmp(trav->' + E + '.' + S + ', ' + S + ') == 0;', say: 'Keep walking while it does NOT match: ' + K('!= 0') + '.' }] }),
       '/*Read-only, so a plain ' + L + ' is enough. trav is a normal node pointer here.*/',
       L + ' trav;',
       'for(trav = head; trav != NULL && strcmp(trav->' + E + '.' + S + ', ' + S + ') != 0; trav = trav->next){}',
+      _csfbT('One return',
+        'Return ' + K('0') + ' if the walk fell off the end (' + K('trav == NULL') + '), else ' + K('1') + ': ' + K('return trav == NULL ? 0 : 1;'),
+        'SESE: one return, the last line, for both answers.',
+        { alts: ['return (trav == NULL) ? 0 : 1;', 'return trav != NULL;', 'return (trav != NULL);'] }),
       'return trav == NULL ? 0 : 1;'
     ],
     deleteFirst: [
+      declTemp('temp holds the first node while head moves past it, so it can still be printed and freed.'),
       '/*Step 1: Declare temp.*/',
       L + ' temp;',
       '',
+      _csfbT('Only if not empty', 'Open ' + K('if(*head != NULL){') + ': an empty list has nothing to delete.',
+        'SESE: the work goes inside the if instead of returning early.'),
       '/*Step 2: Only delete if the list is not empty.*/',
       'if(*head != NULL){',
       '',
+      unlinkFree('Unlink, print, free', '*head', 'temp->next'),
       '    /*Step 3: Remember the first node, move head to the second node, then free the first.*/',
       '    temp = *head;',
       '    *head = temp->next;',
@@ -610,16 +687,25 @@ function _csfbBody(op, t) {
       '}'
     ],
     deleteLast: [
+      declBoth,
       '/*Step 1: Declare temp and trav.*/',
       L + ' temp;',
       L + '* trav;',
       '',
+      _csfbT('Only if not empty', 'Open ' + K('if(*head != NULL){') + ': an empty list has no last node.',
+        'The walk below reads (*trav)->next, which needs a node to be there.'),
       '/*Step 2: Only delete if the list is not empty.*/',
       'if(*head != NULL){',
       '',
+      _csfbT('Walk to the LAST node',
+        'Move ' + K('trav') + ' on until ' + K('*trav') + ' is the last node, the one whose next is NULL: '
+          + K('for(trav = head; (*trav)->next != NULL; trav = &(*trav)->next){}') + '.',
+        'trav then points at the link that holds the last node, so setting *trav = NULL cuts it off.',
+        { mistakes: [{ text: 'for(trav = head; *trav != NULL; trav = &(*trav)->next){}', say: 'That walks PAST the last node onto the NULL. Stop when ' + K('(*trav)->next') + ' is NULL: then ' + K('*trav') + ' is the last node.' }] }),
       '    /*Step 3: Traverse until (*trav) is the LAST node (its next is NULL).*/',
       '    for(trav = head; (*trav)->next != NULL; trav = &(*trav)->next){}',
       '',
+      unlinkFree('Unlink it, print, free', '*trav', 'NULL'),
       '    /*Step 4: Unlink the last node, then free it.*/',
       '    temp = *trav;',
       '    *trav = NULL;',
@@ -628,17 +714,26 @@ function _csfbBody(op, t) {
       '}'
     ],
     deleteElem: [
+      declBoth,
       '/*Step 1: Declare temp and trav.*/',
       L + ' temp;',
       L + '* trav;',
       '',
+      _csfbT('Find it',
+        'Move ' + K('trav') + ' on while there is a node and its ' + K(S) + ' is not the one to delete: '
+          + K('strcmp((*trav)->' + E + '.' + S + ', ' + S + ') != 0') + '. An empty body, ' + K('{}') + '.',
+        'It stops on the first match, or on the NULL at the end when there is none.',
+        { mistakes: [{ text: 'strcmp((*trav)->' + E + '.' + S + ', ' + S + ') == 0;', say: 'Keep walking while it does NOT match: ' + K('!= 0') + '.' }] }),
       '/*Step 2: Assign trav to head, and traverse the list until you find the node to delete',
       '          or you\'ve reached the end of the list.*/',
       'for(trav = head; *trav != NULL && strcmp((*trav)->' + E + '.' + S + ', ' + S + ') != 0; trav = &(*trav)->next){}',
       '',
+      _csfbT('Found?', 'Open ' + K('if(*trav != NULL){') + ': trav did not reach the end, so ' + K('*trav') + ' is the node to delete.',
+        'No match leaves trav on the NULL at the end: nothing to delete.'),
       '/*Step 3: Check if you\'ve reached the end of the list. If you haven\'t, then *trav is the node',
       '          to be deleted. (Only the FIRST occurrence is deleted.)*/',
       'if(*trav != NULL){',
+      unlinkFree('Delete it', '*trav', 'temp->next'),
       '    /*Step 4: Delete the node*/',
       '    temp = *trav;',
       '    *trav = temp->next;',
@@ -647,13 +742,20 @@ function _csfbBody(op, t) {
       '}'
     ],
     deleteAll: [
+      declBoth,
       '/*Deletes EVERY ' + t.noun + ' whose ' + N + ' matches.*/',
       L + ' temp;',
       L + '* trav;',
       '',
+      _csfbT('Loop with no step, then the test',
+        'Walk every link: ' + K('for(trav = head; *trav != NULL;){') + ' (no step), and test the node there: '
+          + K('if((*trav)->' + E + '.' + N + ' == ' + N + '){') + '.',
+        'The body decides whether trav moves: not after a delete, only past a node that stays.',
+        { not: noStep }),
       'for(trav = head; *trav != NULL;){',
       '',
       '    if((*trav)->' + E + '.' + N + ' == ' + N + '){',
+      deleteOrStep,
       '        /*Delete the node. Do NOT move trav: *trav now holds the next node,',
       '          which has not been checked yet.*/',
       '        temp = *trav;',
@@ -666,18 +768,27 @@ function _csfbBody(op, t) {
       '}'
     ],
     deleteMultiples: [
+      declBoth,
       '/*Deletes every ' + t.noun + ' whose ' + N + ' is a multiple of n (same pattern as deleteAll,',
       '  with a different condition).*/',
       L + ' temp;',
       L + '* trav;',
       '',
+      _csfbT('Guard against 0', 'Open ' + K('if(n != 0){') + ' around all the work.',
+        'x % 0 is undefined (it crashes). SESE: the work goes inside the if instead of returning early.'),
       '/*Guard: x % 0 is undefined (crashes), so 0 cannot be used here. SESE: the work goes',
       '  inside the if instead of returning early.*/',
       'if(n != 0){',
       '',
+      _csfbT('Loop with no step, then the test',
+        'Walk every link: ' + K('for(trav = head; *trav != NULL;){') + ' (no step), and test for a multiple: '
+          + K('if((*trav)->' + E + '.' + N + ' % n == 0){') + '.',
+        'deleteAll\'s pattern with a different condition: the body decides whether trav moves.',
+        { not: noStep }),
       '    for(trav = head; *trav != NULL;){',
       '',
       '        if((*trav)->' + E + '.' + N + ' % n == 0){',
+      deleteOrStep,
       '            temp = *trav;',
       '            *trav = temp->next;',
       '            ' + delLine,
@@ -689,9 +800,15 @@ function _csfbBody(op, t) {
       '}'
     ],
     freeList: [
+      declTemp('temp holds the front node while head moves past it, then it is freed.'),
       '/*Deletes every node, one at a time from the front. When done, *head is NULL (empty list).*/',
       L + ' temp;',
       '',
+      _csfbT('Free from the front',
+        'While there is a node (' + K('while(*head != NULL){') + '): hold the first in ' + K('temp') + ', move '
+          + K('*head') + ' on to ' + K('temp->next') + ', then ' + K('free(temp)') + '.',
+        'Move head on BEFORE freeing: after free the node, and its next, are gone. At the end *head is NULL: the list is empty and can be used again.',
+        { mistakes: [{ text: 'free(*head); *head = (*head)->next;', say: 'After ' + K('free(*head)') + ' its next is gone. Hold it in ' + K('temp') + ', move head on, then free temp.' }] }),
       'while(*head != NULL){',
       '    temp = *head;',
       '    *head = temp->next;',
@@ -699,8 +816,14 @@ function _csfbBody(op, t) {
       '}'
     ],
     displayList: [
+      _csfbT('The label', 'Print the label first: ' + K('printf("' + t.place + ': ");'),
+        'It comes before the list, empty or not.'),
       '/*SESE: an if-else for the empty list instead of an early return.*/',
       'printf("' + t.place + ': ");',
+      _csfbT('Empty, or every one',
+        'If ' + K('head == NULL') + ' print ' + K('(empty)') + '; ' + K('else') + ' walk with ' + K('head') + ' itself and print each one as '
+          + K(S + '(' + N + ')') + ', then ' + K('", "') + ' between them and a newline after the last.',
+        'SESE: an if-else for the empty list instead of an early return. head is this function\'s own copy, so walking it changes nothing outside.'),
       'if(head == NULL){',
       '    printf("(empty)\\n");',
       '}else{',
@@ -724,7 +847,73 @@ function _csfbBody(op, t) {
       '}'
     ]
   };
-  return B[op].map(l => (l ? '    ' + l : '')).join('\n');
+  return B[op] || [];
+}
+
+/** The body of one function: the boilerplate's code with this theme's names. */
+function _csfbBody(op, t) {
+  return _csfbBodyList(op, t).filter(l => typeof l === 'string').map(l => (l ? '    ' + l : '')).join('\n');
+}
+
+/** The body in steps: [{ task, lines }], each step's lines indented as in the body. */
+function _csfbBodySteps(op, t) {
+  const out = [];
+  _csfbBodyList(op, t).forEach(l => {
+    if (typeof l !== 'string') { out.push({ task: l, lines: [] }); return; }
+    if (!out.length) out.push({ task: null, lines: [] });
+    out[out.length - 1].lines.push(l ? '    ' + l : '');
+  });
+  return out;
+}
+
+/** A step's "must have" lines: each statement of its code (comments and lone closing braces left
+    out), in order. A malloc may be cast; an empty-body for may end in ; instead of {}. */
+function _csfbStepChecks(lines) {
+  const code = lines.join('\n').replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/.*$/gm, '');
+  return code.split('\n').map(l => l.trim()).filter(l => l && l !== '}').map(text => {
+    const c = { kind: 'has', text: text };
+    const alts = [];
+    const m = /^(\w+) = malloc\((.*)\);$/.exec(text);
+    if (m) alts.push(m[1] + ' = ({id})malloc(' + m[2] + ');', m[1] + ' = ({id}*)malloc(' + m[2] + ');');
+    if (/\)\{\}$/.test(text)) alts.push(text.replace(/\{\}$/, ';'));
+    if (alts.length) c.alts = alts;
+    return c;
+  });
+}
+
+/** A step's code as its first hint: the statements, comments out, indented from its own start. */
+function _csfbStepCode(lines) {
+  const code = lines.join('\n').replace(/\/\*[\s\S]*?\*\/\n?/g, '').split('\n').filter(l => l.trim());
+  const cut = Math.min.apply(null, code.map(l => l.match(/^ */)[0].length));
+  return code.map(l => l.slice(cut)).join('\n');
+}
+
+/** A drill's Tasks tab: every function you write, step by step, in the order they appear. */
+function _csfbDrillTasks(spec) {
+  const t = spec.theme;
+  const steps = [];
+  spec.ops.forEach(op => _csfbBodySteps(op, t).forEach(s => { if (s.task) steps.push({ op: op, task: s.task, lines: s.lines }); }));
+  return steps.map((s, i) => {
+    const next = steps[i + 1];
+    const m = s.task;
+    const checks = _csfbStepChecks(s.lines);
+    if (m.alts && checks.length) checks[checks.length - 1].alts = (checks[checks.length - 1].alts || []).concat(m.alts);
+    return {
+      id: 't' + (i + 1),
+      title: s.op + ' · ' + m.title,
+      instruction: m.instruction,
+      why: _csfbEsc(m.why),
+      file: 'main.c', scope: s.op, order: 'after-previous',
+      checks: checks
+        .concat((m.mistakes || []).map(x => ({ kind: 'mistake', text: x.text, say: x.say })))
+        .concat((m.not || []).map(x => ({ kind: 'not', text: x.text, say: x.say }))),
+      run: null,
+      pass: !next ? 'Every function written. Check Code runs the tests next.'
+        : next.op !== s.op ? _csfbK(s.op + '()') + ' done. Next: ' + _csfbEsc(next.op) + '.'
+        : 'Next: ' + _csfbEsc(next.task.title) + '.',
+      hints: ['<pre>' + _csfbEsc(_csfbStepCode(s.lines)) + '</pre>', null, null]
+    };
+  });
 }
 
 const _CSFB_BANNER = (title) => '/* ==========================================\n   --- ' + title
@@ -920,17 +1109,23 @@ function _csfbSamples(tests) {
    replaced (its old drafts stay with the old one), `active` is the file you
    write, `lock: false` when that file is a stub of its own (cancel.c) rather
    than main.c, `reqs` the minimum requirements. */
-function _csfbProgram(id, title, description, parentId, files, meta) {
+function _csfbProgram(id, title, description, parentId, files, meta, guide) {
   meta = meta || {};
   const tests = (typeof CSFB_TESTS !== 'undefined' && CSFB_TESTS[id]) || [];
   const first = files[0] || { starterCode: '', code: '' };
+  /* The Tasks tab (js/guided-tasks.js): the drills' steps come from their bodies (_csfbDrillTasks);
+     the exam items' are the Progressive BOSS levels' (CSFB_EXAM_TASKS). tools/build-finalboss.js
+     checks every one against the target and the starter. */
+  const tasks = guide && guide.tasks && guide.tasks.length ? guide.tasks : null;
+  if (tasks) description += '<br><br><strong>Tasks:</strong> the Tasks tab walks through it in '
+    + tasks.length + ' step' + (tasks.length === 1 ? '' : 's') + ', checked in order.';
   return {
     id: 'starter-' + id,
     title: title,
     parentId: parentId,
     description: description,
     createdAt: 1700000000000,
-    variants: [{
+    variants: [Object.assign({
       id: 'starter-' + id + '-v' + (meta.ver || 1),
       name: 'C',
       description: '',
@@ -949,8 +1144,18 @@ function _csfbProgram(id, title, description, parentId, files, meta) {
       samples: _csfbSamples(tests),
       tests: tests,
       minRequirements: (meta.reqs || ['loop', 'pointer']).map(t => ({ type: t }))
-    }]
+    }, tasks ? {
+      tasks: tasks,
+      taskSettings: Object.assign({ intro: '', runChecks: true, recheck: true, showAnswerAfter: 3 }, guide.settings || {}, {
+        intro: (guide.settings && guide.settings.intro) || (title + '. ' + tasks.length + ' task' + (tasks.length === 1 ? '' : 's') + '.')
+      })
+    } : {})]
   };
+}
+
+/** The exam items' tasks, as the build wrote them (CSFB_EXAM_TASKS: { tasks, settings }). */
+function _csfbExamGuide(id) {
+  return (typeof CSFB_EXAM_TASKS !== 'undefined' && CSFB_EXAM_TASKS[id]) || null;
 }
 
 function codingStarterFinalBoss() {
@@ -960,8 +1165,8 @@ function codingStarterFinalBoss() {
                                               scope: 'challenge', order: i })));
   const exam = CSFB_EXAM.map(p => _csfbProgram(p.id, p.title, p.description, 'starter-folder-fb',
     (typeof CSFB_EXAM_FILES !== 'undefined' && CSFB_EXAM_FILES[p.id]) || [],
-    (typeof CSFB_EXAM_META !== 'undefined' && CSFB_EXAM_META[p.id]) || null));
+    (typeof CSFB_EXAM_META !== 'undefined' && CSFB_EXAM_META[p.id]) || null, _csfbExamGuide(p.id)));
   const drills = csfbBoilerplateSpecs().map(s => _csfbProgram(s.id, s.title, _csfbDescribe(s), s.folder,
-    _csfbFiles(s)));
+    _csfbFiles(s), null, { tasks: _csfbDrillTasks(s) }));
   return { nodes: nodes, challenges: exam.concat(drills) };
 }
