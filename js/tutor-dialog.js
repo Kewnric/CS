@@ -15,7 +15,8 @@
    ============================================================ */
 
 const TD_KEY = 'ssp.tutor';
-const TD_DEFAULTS = { theme: 'system', style: 1, avatar: true, speed: 26, intro: true, runChecks: true, scan: true, autoCheck: false };
+const TD_DEFAULTS = { theme: 'system', style: 1, avatar: true, speed: 26, intro: true, runChecks: true, scan: true, autoCheck: false,
+  voice: false, voiceName: '', voiceRate: 1, predict: true, toured: false };
 const TD_SPEEDS = [{ v: 44, name: 'Slow' }, { v: 26, name: 'Normal' }, { v: 14, name: 'Fast' }];
 const TD_SPEAKER = { system: 'SYSTEM', link: 'Mira', reactor: 'Vera' };
 
@@ -29,7 +30,9 @@ function tdSettings() {
   if (['system', 'link', 'reactor'].indexOf(raw.theme) !== -1) s.theme = raw.theme;
   if (Number.isInteger(raw.style) && raw.style >= 1 && raw.style <= 5) s.style = raw.style;
   if (TD_SPEEDS.some(x => x.v === raw.speed)) s.speed = raw.speed;
-  ['avatar', 'intro', 'runChecks', 'scan', 'autoCheck'].forEach(k => { if (typeof raw[k] === 'boolean') s[k] = raw[k]; });
+  ['avatar', 'intro', 'runChecks', 'scan', 'autoCheck', 'voice', 'predict', 'toured'].forEach(k => { if (typeof raw[k] === 'boolean') s[k] = raw[k]; });
+  if (typeof raw.voiceName === 'string' && raw.voiceName.length < 200) s.voiceName = raw.voiceName;
+  if ([0.85, 1, 1.2].indexOf(raw.voiceRate) !== -1) s.voiceRate = raw.voiceRate;
   return s;
 }
 
@@ -118,7 +121,10 @@ function tdSay(o) {
     + ' td-mood-' + (o.mood || 'info');
   host.setAttribute('role', 'status');
   host.setAttribute('aria-live', 'polite');
+  const canSpeak = typeof tvAvailable === 'function' && tvAvailable();
   host.innerHTML = '<button type="button" class="td-x" aria-label="Close" title="Close (Esc)">×</button>'
+    + (canSpeak ? '<button type="button" class="td-voice' + (s.voice ? ' is-on' : '') + '" aria-pressed="' + !!s.voice + '"'
+      + ' aria-label="Voice" title="' + (s.voice ? 'Voice on: click to mute' : 'Voice off: click to hear me') + '"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M19 5a10 10 0 0 1 0 14"/></svg></button>' : '')
     + _tdMarkup(s.theme, _tdStyleIndex(s.theme, s.style, o.mood), s.avatar, o.name);
   const dlg = host.querySelector('.dlg');
   if (!dlg) { host.remove(); return; }
@@ -134,10 +140,20 @@ function tdSay(o) {
   const plain = _tdPlain(html);
   _tdBox = { host, dlg, html, plain, n: -8, L: plain.length, acc: 0, choices: o.choices || [], busy: false, timer: null };
   _tdPaint();
+  if (typeof tvSpeak === 'function') tvSpeak(plain);
 
   host.addEventListener('click', (e) => {
     if (!_tdBox || _tdBox.host !== host) return;
     if (e.target.closest('.td-x')) { tdClose(); return; }
+    const vb = e.target.closest('.td-voice');
+    if (vb) {
+      const on = !tdSettings().voice;
+      if (typeof tvSetVoice === 'function') tvSetVoice(on);
+      vb.classList.toggle('is-on', on);
+      vb.setAttribute('aria-pressed', String(on));
+      vb.title = on ? 'Voice on: click to mute' : 'Voice off: click to hear me';
+      return;
+    }
     if (e.target.closest('.tx')) { if (_tdBox.n < _tdBox.L) _tdFinish(); return; }
     const b = e.target.closest('.op');
     if (b && !_tdBox.busy) {
@@ -166,6 +182,7 @@ function tdSay(o) {
 }
 
 function tdClose() {
+  if (typeof tvStop === 'function') tvStop();
   if (!_tdBox) return;
   if (_tdBox.timer) clearInterval(_tdBox.timer);
   if (_tdBox.host && _tdBox.host.parentElement) _tdBox.host.remove();
@@ -192,7 +209,8 @@ function tdPreview() {
 function tdPick(key, value) {
   tdSetSetting(key, value);
   if (key === 'theme' || key === 'style' || key === 'avatar' || key === 'speed') tdPreview();
-  if (key === 'autoCheck' && typeof gtSetAuto === 'function') gtSetAuto(value);   // the Tasks tab's switch, and a check now
+  if (key === 'autoCheck' && typeof gtSetAuto === 'function') gtSetAuto(value);
+  if (key === 'voice' && typeof tvSetVoice === 'function') tvSetVoice(value);   // off stops it now; on reads the line on screen   // the Tasks tab's switch, and a check now
 }
 
 function tdFeelRows() {
@@ -215,5 +233,6 @@ function tdFeelRows() {
     + onOff('intro', 'Greeting', 'says what the level is when it opens', 'quiet until you check')
     + onOff('runChecks', 'Run Code checks tasks', 'a run also checks the current task', 'only Check Code checks tasks')
     + onOff('autoCheck', 'Auto-check tasks', 'a pause in your typing checks the current task', 'only when you check')
-    + onOff('scan', 'Scan animation', 'a sweep over the lines being checked', 'no sweep');
+    + onOff('scan', 'Scan animation', 'a sweep over the lines being checked', 'no sweep')
+    + (typeof tvFeelRows === 'function' ? tvFeelRows(s, onOff) : '');
 }

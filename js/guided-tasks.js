@@ -530,6 +530,8 @@ function gtTabHtml() {
         + '<div class="gt-actions">'
         + '<button type="button" class="btn btn-secondary gt-check-btn" onclick="gtVerify({ from: \'button\' })"><i data-lucide="scan-line"></i> Check task</button>'
         + '<button type="button" class="btn btn-ghost gt-where-btn" onclick="gtShowMe(\'' + _gtEsc(t.id) + '\')"><i data-lucide="crosshair"></i> Show me where</button>'
+        + (typeof tvAvailable === 'function' && tvAvailable()
+          ? '<button type="button" class="btn btn-ghost gt-read-btn" title="Read this task aloud" onclick="tvReadTask(\'' + _gtEsc(t.id) + '\')"><i data-lucide="volume-2"></i> Read it</button>' : '')
         + '</div></li>';
     }
     return '<li class="gt-row is-locked" title="Finish the task before it first"><i data-lucide="lock" class="gt-ic"></i>' + title + '</li>';

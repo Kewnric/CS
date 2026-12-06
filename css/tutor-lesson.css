@@ -1,0 +1,17 @@
+/* ============================================================
+   TUTOR-LESSON.CSS — the super tutorial around the tutor's box
+   The voice button on the box (js/tutor-voice.js). The box itself is
+   css/tutor-dialog.css, written by tools/port-dialogue.js: nothing here is
+   ported, so a re-port never touches it.
+   ============================================================ */
+
+/* ── The voice button, beside the box's close button ───────── */
+.td-host .td-voice {
+  position: absolute; top: -10px; right: 18px; z-index: 2;
+  width: 22px; height: 22px; border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.35); background: rgba(8, 12, 22, 0.85); color: #8b949e;
+  cursor: pointer; display: grid; place-items: center; padding: 0;
+}
+.td-host .td-voice:hover { background: rgba(40, 60, 100, 0.95); color: #e8f3ff; }
+.td-host .td-voice.is-on { color: #34d399; border-color: rgba(52, 211, 153, 0.6); }
+.td-host .td-voice:focus-visible { outline: 2px solid var(--color-primary, #6366f1); outline-offset: 2px; }
