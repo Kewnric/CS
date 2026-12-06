@@ -70,3 +70,27 @@
 
 @media (max-width: 640px) { .tl-panes { grid-template-columns: 1fr; } }
 @media (prefers-reduced-motion: reduce) { .tl-card { animation: none; } }
+
+/* ── Watch me: the ghost line (js/tutor-ghost.js) ──────────────
+   In #editor-pre like the task sweep: a picture over the code, never text
+   in the file. Same font and size as the code, so it sits on the row. */
+.tg-ghost {
+  position: absolute; left: 0; right: 0; z-index: 4; pointer-events: none;
+  padding: 0; /* the left padding is the editor's own, set by tgWatch */
+  font-family: var(--font-mono, monospace); font-size: inherit; line-height: inherit; white-space: pre; tab-size: 2;
+}
+.tg-ghost.is-floating { position: fixed; left: 50%; top: 30%; right: auto; transform: translateX(-50%); padding: 0.6rem 0.8rem; background: rgba(13, 17, 23, 0.95); border-radius: 8px; font-family: 'Consolas', 'Courier New', monospace; }
+.tg-code { color: rgba(167, 243, 208, 0.72); background: rgba(16, 185, 129, 0.08); box-shadow: inset 3px 0 0 rgba(52, 211, 153, 0.7); border-radius: 3px; text-shadow: 0 0 6px rgba(52, 211, 153, 0.35); }
+.tg-cur { font-weight: inherit; color: #ecfdf5; background: rgba(52, 211, 153, 0.28); border-radius: 2px; }
+.tg-caret { display: inline-block; width: 2px; height: 1.05em; margin-left: 1px; vertical-align: text-bottom; background: #34d399; animation: tg-blink 0.9s steps(1) infinite; }
+.tg-ghost.is-done .tg-caret { display: none; }
+.tg-ghost.is-done .tg-code { color: rgba(167, 243, 208, 0.5); }
+.tg-note {
+  display: inline-block; margin-top: 4px; max-width: min(520px, 100%); white-space: normal;
+  padding: 0.3rem 0.55rem; border-radius: 6px; font: 600 0.76rem/1.35 system-ui, sans-serif;
+  color: #e6edf3; background: rgba(13, 17, 23, 0.94); border: 1px solid rgba(52, 211, 153, 0.45);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
+}
+.tg-note code { font-family: 'Consolas', 'Courier New', monospace; color: #6ee7b7; background: none; }
+@keyframes tg-blink { 50% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .tg-caret { animation: none; } }
