@@ -3,8 +3,21 @@
    VS Code Dark+ Theme Color Parity
    ============================================================ */
 
+/* The HTML parser drops a NUL (U+0000) from text, so a file holding one was
+   painted a character short of the textarea from that point on, and
+   everything measured from the painted copy by offset (the letter animation,
+   the bracket boxes) landed one character to the right, in the colour of the
+   character after it. Lv 075's notes had a real NUL where '\0' was meant, and
+   every draft of that level keeps it. It is painted as a WORD JOINER: one
+   character, as wide as the textarea draws a NUL (nothing). */
+const SYNTAX_NUL = /\u0000/g;
+function syntaxKeepNul(code) {
+  return (typeof code === 'string' && code.indexOf('\u0000') !== -1) ? code.replace(SYNTAX_NUL, '⁠') : code;
+}
+
 function syntaxHighlight(code) {
   if (!code) return '';
+  code = syntaxKeepNul(code);
   let escaped = code.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 
   // Tokenization order matters — strings & comments first to avoid inner matches
@@ -275,7 +288,7 @@ function syntaxHighlight(code) {
 /** Paint code as a file of type `ext`: C for .c/.h, the others by js/fg-lang-syntax.js. */
 function edHighlightExt(ext, code) {
   const e = String(ext || '').toLowerCase();
-  if (e !== '.c' && e !== '.h' && typeof fgLangHighlight === 'function') return fgLangHighlight(e, code);
+  if (e !== '.c' && e !== '.h' && typeof fgLangHighlight === 'function') return fgLangHighlight(e, syntaxKeepNul(code));
   return syntaxHighlight(code);
 }
 
@@ -293,7 +306,7 @@ function edHighlight(code, ta) {
   if (c && (c.isFreeground || (c.lang && c.lang !== 'c')) && typeof fgLangHighlight === 'function') {
     const f = (state.userFiles || [])[state.activeFileIndex || 0];
     const ext = f ? String(f.ext || '').toLowerCase() : '.c';
-    if (ext !== '.c' && ext !== '.h') return fgLangHighlight(ext, code);
+    if (ext !== '.c' && ext !== '.h') return fgLangHighlight(ext, syntaxKeepNul(code));
   }
   return syntaxHighlight(code);
 }

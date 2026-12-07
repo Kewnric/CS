@@ -308,7 +308,10 @@ against itself renamed, Allman-braced and in the other statement style; all must
   **Languages** (`tab.lang`, `FG_LANGS`; none = C): the button beside the title sets the open tab's
   (`fgSetTabLang`: an untouched starter is swapped, written code stays); MySQL is listed as coming soon.
   The stand-in program carries `fgLang`. Colouring: `edHighlight` (syntax.js) hands non-.c/.h files to
-  `js/fg-lang-syntax.js` by extension — every painter must give back the text unchanged. **JavaScript** runs
+  `js/fg-lang-syntax.js` by extension — every painter must give back the text unchanged (overlays find a
+  character by its offset in the painted copy; a NUL, which the HTML parser drops, is painted as U+2060 by
+  `syntaxKeepNul`, and a `'\0'` in a level's template literal is a real NUL, so write `'\\0'`;
+  `node tools/test-syntax-paint.js`). **JavaScript** runs
   through the C terminal: `fgTermLang()` makes `_termInit` skip the C merge and `_termCompile` call
   `fgJsRun` (`js/fg-run.js`), a blob Worker whose source is the prelude `fgJsWorkerMain` + the file; it answers
   in the compiler's result shape and marks `prompt()` reads with TERM_MARK, so input works like scanf.

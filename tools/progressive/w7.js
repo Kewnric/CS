@@ -143,7 +143,7 @@ module.exports = [
   n: 75, title: 'Read the header: waitlist.h', theme: 'waitlist', protoOrder: WL_ORDER, provided: ['readWaitlist', 'displayWaitlist'],
   notes: `The exam starts with a header to read. In waitlist.h:
 
-Student is a record: studID (8 characters and the '\0'), name, hasPaid (1 or 0). waitlistNode
+Student is a record: studID (8 characters and the '\\0'), name, hasPaid (1 or 0). waitlistNode
 is a node: a Student called data, and next. Waitlist is a pointer to a waitlistNode, as
 LinkedList was a pointer to a node.
 
