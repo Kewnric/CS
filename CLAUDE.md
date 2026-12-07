@@ -260,7 +260,8 @@ against the *whole* file so a folded partner is not mismatched), `editor-fx.js`
 peek also goes on Esc, typing, or a click outside it: your code merged with the
 reference `code` -- missing lines faint, wrong tokens wavy-red, compared as C
 tokens so spacing and comments never count, though a string or name still being written is merged by
-character, `peekNearTok`, and a comment you have word for word somewhere else is never drawn as missing;
+character, `peekNearTok` (a string ending in the quote the editor closed, `"Got off: "`, is the target's
+begun, `peekTokStarts`; lines sharing only punctuation never pair, `peekPairScore`), and a comment you have word for word somewhere else is never drawn as missing;
 off in Recall mode). While it is up,
 Ctrl+A selects the target and Ctrl+C copies the target file as written. Its merge is
 pure (`peekRender`); after any change to it run `node tools/test-code-peek.js .`

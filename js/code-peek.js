@@ -357,6 +357,9 @@ function peekPairScore(u, r) {
   let lead = 0;
   while (lead < a.length && lead < b.length && a[lead] === b[lead]) lead++;
   const c = peekLCS(a, b, (x, y) => x === y).length;
+  /* Lines that share nothing but punctuation are not the same line: `printf("Got on: ")` and `free(temp);` share
+     `( ... )` and scored 0.44, over the 0.34 of the printf line it is (its text not yet the target's). */
+  if (!peekLCS(a, b, (x, y) => x === y && /\w/.test(x)).length) return -1;
   const dice = (2 * c) / (a.length + b.length);
   if (dice >= 0.34) return dice;
   if (lead >= 2 && c / a.length >= 0.6) return 0.34;
@@ -378,8 +381,20 @@ const PEEK_LIT_CLOSED = { '"': /^"(?:[^"\\]|\\.)*"$/, "'": /^'(?:[^'\\]|\\.)*'$/
 /** A word or a string / character literal: what may be half written. */
 const peekTokTyped = t => PEEK_WORD.test(t) || t[0] === '"' || t[0] === "'";
 
-/** Your token is the start of the target's, as typed so far. */
-const peekTokStarts = (u, r) => peekTokTyped(u) && r.length > u.length && r.startsWith(u);
+/**
+ * Your token is the start of the target's, as typed so far. A string or
+ * character literal may end in the quote the editor closed for you:
+ * `"Got off: "` is `"Got off: %s(%d)\n"` begun. Read as a whole token it was
+ * not, so `printf("Got off: ")` lost its printf line to the shorter
+ * `free(temp);` (they share `( ... )`) and was drawn merged into it, as
+ * `printf free("Got off: "temp);`, with the printf drawn missing above.
+ */
+const peekTokStarts = (u, r) => {
+  if (!peekTokTyped(u) || r.length <= u.length) return false;
+  const q = u[0];
+  const typed = (q === '"' || q === "'") && PEEK_LIT_CLOSED[q].test(u) ? u.slice(0, -1) : u;
+  return r.startsWith(typed);
+};
 
 /**
  * How surely your token u is the target's token r being written: a score in

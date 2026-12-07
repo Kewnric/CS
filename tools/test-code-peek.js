@@ -482,5 +482,33 @@ run('missing code goes under your comment', () => {
   // (A missing COMMENT still comes before yours: see "a comment the target has elsewhere".)
 });
 
+/* Reported (Final boss, Bus Passengers, deleteAll): `printf("Got off: ")`, its quote closed by the editor, was
+   drawn merged into `free(temp);` as `printf free("Got off: "temp);`, with the printf drawn missing above it.
+   `"Got off: "` read as a whole token is not the start of `"Got off: %s(%d)\n"`, and the two lines share
+   `( ... )`, which outscored the printf. A closed quote may be the editor's; brackets alone pair nothing. */
+run('a printf with its quote closed is its printf line', () => {
+  const head = 'void deleteAll(PassengerList* head, int stop) {\n  PassengerList temp;\n  PassengerList *trav;\n'
+    + '  for(trav = head; *trav != NULL;){\n    if((*trav)->data.stop == stop){\n      temp = *trav;\n'
+    + '      *trav = temp->next;\n';
+  const target = head + '      printf("Got off: %s(%d)\\n", temp->data.name, temp->data.stop);\n      free(temp);\n'
+    + '    }else{\n      trav = &(*trav)->next;\n    }\n  }\n}\n';
+  for (const typed of ['printf("Got off: ")', 'printf("Got off: ");', 'printf("")', 'printf("Got off: %s")',
+                       'printf("Got on: ")', 'printf("Got off: %d")']) {
+    const rows = rowsOf(head + '      ' + typed + '\n    }\n  }\n}\n', target);
+    const at = rows.findIndex(r => r.startsWith('pair|') && r.includes('printf'));
+    check('pairs with the printf line: ' + typed, at >= 0 && !rows[at].includes('free'), rows.join('  /  '));
+    check('free(temp); missing under it: ' + typed,
+          at >= 0 && rows[at + 1] === 'ghost|      free(temp);', rows.join('  /  '));
+    check('printf not drawn missing as well: ' + typed,
+          !rows.some(r => r.startsWith('ghost|') && r.includes('printf')), rows.join('  /  '));
+  }
+  eq('the editor\'s quote: incomplete, not different',
+     countsOf(head + '      printf("Got off: ")\n    }\n  }\n}\n', target), { missing: 3, incomplete: 2, different: 0 });
+  check('a closed string that is not the start is not a start',
+        !G('peekBegun')(['printf', '(', '"Got on: "', ')'], tokensOf('printf("Got off: %s(%d)\\n", x);')));
+  check('lines sharing only brackets do not pair',
+        G('peekPairScore')(G('peekTokenize')('printf("Got on: ")')[0], G('peekTokenize')('free(temp);')[0]) < 0);
+});
+
 console.log(`${pass}/${pass + fail} passed`);
 process.exit(fail ? 1 : 0);
