@@ -1563,8 +1563,12 @@ function brainNodeClick(e, nodeId) {
   brain.selectedNodeIds.clear();
   vizUpdateSelectionChip();
   brain.selectedNodeId = nodeId;
-  _brainHarvestSize(nodeId);
-  brainRenderCanvas();
+  // Selecting is only a mark on the notes. Redrawing the canvas for it ran
+  // twice in every double-click that opens a note, and the redraw's sizing
+  // pass then landed in the editor's opening frames (traced: a 15 ms stall).
+  // A size taken from a corner drag still redraws, as below.
+  if (_brainHarvestSize(nodeId)) brainRenderCanvas();
+  else brainPaintSelection();
 }
 
 /* A size dragged by the corner handle, read straight off the note before a
@@ -1573,18 +1577,20 @@ function brainNodeClick(e, nodeId) {
    it from the size it had before: it sprang back. A note dragged smaller than
    its words is first fitted to them, so what is kept is the nearest size that
    fits. A size the render set itself (no height of its own, or the one it was
-   given) is left alone, and so is one that typing in the editor caused. */
+   given) is left alone, and so is one that typing in the editor caused.
+   True when it kept a new size, and the note is to be redrawn with it. */
 function _brainHarvestSize(nodeId) {
   const node = brain.nodes.find(n => n.id === nodeId);
   const el = document.querySelector(`.viz-node[data-node-id="${nodeId}"]`);
   const inner = el && el.querySelector(':scope > .viz-node-inner');
-  if (!node || !inner || !inner.style.height || !inner.offsetWidth) return;
-  if (el._liveEditAt && performance.now() - el._liveEditAt < 250) return;   // typing, not a drag
+  if (!node || !inner || !inner.style.height || !inner.offsetWidth) return false;
+  if (el._liveEditAt && performance.now() - el._liveEditAt < 250) return false;   // typing, not a drag
   vizFitNoteHeight(inner);
   const w = inner.offsetWidth, h = inner.offsetHeight;
-  if (node.userSized && w === node.w && h === node.h) return;
+  if (node.userSized && w === node.w && h === node.h) return false;
   node.w = w; node.h = h; node.userSized = true;
   brainSaveCurrentVersion();
+  return true;
 }
 
 /* ── Copy, paste and duplicate notes ────────────────────────────
@@ -1684,9 +1690,6 @@ function brainNodeDrag(e) {
     brain._hasDragged = true;
     if (brain._undoArmed) { brainPushUndo(); brain._undoArmed = false; }
     brain._prevDragPos = { x: e.clientX, y: e.clientY };
-    // The Electric border's crackle is noise recomputed every frame; held
-    // still while a note is dragged, the canvas is not redrawn under it.
-    if (typeof perfSmilHold === 'function') perfSmilHold('brain-drag', true);
   }
   const node = brain.nodes.find(n => n.id === brain.draggingNode);
   if (!node) return;
@@ -1791,7 +1794,6 @@ function brainNodeDragEnd() {
   document.removeEventListener('pointerup', brainNodeDragEnd);
   document.removeEventListener('pointercancel', brainNodeDragEnd);
   vizGeomRelease();
-  if (typeof perfSmilHold === 'function') perfSmilHold('brain-drag', false);
   if (brain._hasDragged) {
     // Land on the grid the canvas draws, when snapping is on.
     if (brainOpts().snap && droppedId) {

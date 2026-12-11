@@ -201,13 +201,13 @@ test('a dragged note moves by translate; left/top stay until the drop', () => {
   eq(el.style.left, '100px', 'left untouched while dragging');
   eq(el.style.translate, '100px 60px', 'moved on its layer');
   eq(el.style.willChange, 'translate', 'promoted while dragging');
-  eq(smil[0], 'brain-drag:true', 'the Electric crackle held for the drag');
   ctx.brainNodeDragEnd();
   eq(el.style.left, '200px', 'left written on the drop');
   eq(el.style.top, '110px', 'top written on the drop');
   eq(el.style.translate, '', 'layer offset cleared');
   eq(el.style.willChange, '', 'layer released');
-  if (smil.indexOf('brain-drag:false') === -1) throw new Error('crackle never resumed');
+  // Traced: holding the Electric crackle for a drag changed nothing.
+  if (smil.some(s => s.indexOf(':') !== -1)) throw new Error('a drag paused SMIL: ' + smil.join(' '));
 });
 
 test('a group moves with the held note, all on layers', () => {
@@ -280,7 +280,7 @@ function freezePage() {
     console, Set, Map, WeakSet, Array, Object,
     document: {
       getAnimations: () => [], querySelectorAll: (sel) => (/animate/.test(sel) ? anims : []),
-      body: {}, documentElement: { classList: { contains: () => false } }
+      body: {}, addEventListener() {}, documentElement: { classList: { contains: () => false } }
     },
     MutationObserver: function () { this.observe = () => {}; },
     queueMicrotask() {}, setTimeout() { return 1; }, clearTimeout() {}, getComputedStyle: () => ({}),
@@ -295,10 +295,10 @@ test('SMIL pauses with the first holder and resumes with the last', () => {
   const { ctx, electric } = freezePage();
   ctx.perfSmilHold('window', true);
   eq(electric.paused, true, 'paused for a window');
-  ctx.perfSmilHold('brain-drag', true);
+  ctx.perfSmilHold('other', true);
   ctx.perfSmilHold('window', false);
-  eq(electric.paused, true, 'still held by the drag');
-  ctx.perfSmilHold('brain-drag', false);
+  eq(electric.paused, true, 'still held by the other holder');
+  ctx.perfSmilHold('other', false);
   eq(electric.paused, false, 'running again');
 });
 
@@ -315,6 +315,93 @@ test('a window freeze holds SMIL, and the thaw lets it go even with no CSS loops
   eq(electric.paused, true, 'frozen with the window');
   ctx._pfThaw();
   eq(electric.paused, false, 'thawed');
+});
+
+/* ── Which windows freeze the page (perf-freeze.js) ────────── */
+
+// A full-screen window, blurred or only dimmed, under a given Blur setting.
+function windowPage(htmlClass, blurred) {
+  const win = { hasAttribute: () => false, classList: { contains: () => false },
+    getBoundingClientRect: () => ({ width: 1000, height: 800 }) };
+  const ctx = {
+    console, Set, Map, WeakSet, Array, Object,
+    document: {
+      getAnimations: () => [], querySelectorAll: (sel) => (/overlay/.test(sel) ? [win] : []),
+      body: {}, addEventListener() {}, documentElement: { classList: { contains: (c) => c === htmlClass } }
+    },
+    MutationObserver: function () { this.observe = () => {}; },
+    queueMicrotask() {}, setTimeout() { return 1; }, clearTimeout() {},
+    getComputedStyle: (el, pseudo) => ({ display: 'flex', visibility: 'visible', position: 'fixed',
+      backdropFilter: blurred && !pseudo ? 'blur(10px)' : 'none' }),
+    innerWidth: 1000, innerHeight: 800
+  };
+  vm.createContext(ctx);
+  vm.runInContext(fs.readFileSync(path.join(ROOT, 'js/perf-freeze.js'), 'utf8'), ctx);
+  return ctx;
+}
+
+test('a dimmed window (Blur Light or Off) does not freeze the page', () => {
+  // Traced in Chrome/Edge: with the page behind paused, the window's own
+  // frames were skipped (the note editor's X drew 3 frames of 58).
+  eq(windowPage('glass-lite', false).perfFreezeOpen().length, 0, 'Light');
+  eq(windowPage('no-glass', false).perfFreezeOpen().length, 0, 'Off');
+});
+
+test('a blurred window (Blur Full) still freezes the page', () => {
+  eq(windowPage('', true).perfFreezeOpen().length, 1, 'Full');
+});
+
+test('behind a blurred window a dot keeps frames drawn while it is used, and goes with the thaw', () => {
+  // Traced under Blur Full: with the page paused the window's own hovers drew
+  // 19 frames of 50; a running compositor animation brought every frame back.
+  let clock = 0, windows = 1, timer = null;
+  const made = [], anims = [], listeners = {};
+  const win = { hasAttribute: () => false, classList: { contains: () => false },
+    getBoundingClientRect: () => ({ width: 1000, height: 800 }) };
+  const body = { appendChild(el) { el.isConnected = true; made.push(el); } };
+  const ctx = {
+    console, Set, Map, WeakSet, Array, Object,
+    performance: { now: () => clock },
+    document: {
+      getAnimations: () => [],
+      querySelectorAll: (sel) => (/overlay/.test(sel) ? (windows ? [win] : []) : []),
+      addEventListener(type, fn) { listeners[type] = fn; },
+      createElement() {
+        const el = { style: {}, isConnected: false, setAttribute() {},
+          remove() { this.isConnected = false; },
+          animate(kf, opts) { const a = { opts, cancelled: false, cancel() { this.cancelled = true; } }; anims.push(a); return a; } };
+        return el;
+      },
+      body, documentElement: { classList: { contains: () => false } }
+    },
+    MutationObserver: function () { this.observe = () => {}; },
+    queueMicrotask() {}, setTimeout(fn) { timer = fn; return 1; }, clearTimeout() {},
+    getComputedStyle: (el, pseudo) => ({ display: 'flex', visibility: 'visible', position: 'fixed',
+      backdropFilter: pseudo ? 'none' : 'blur(10px)' }),
+    innerWidth: 1000, innerHeight: 800
+  };
+  vm.createContext(ctx);
+  vm.runInContext(fs.readFileSync(path.join(ROOT, 'js/perf-freeze.js'), 'utf8'), ctx);
+
+  listeners.pointermove();
+  eq(made.length, 0, 'no dot while nothing is frozen');
+  ctx.perfFreezeCheck();
+  eq(made.length, 1, 'a dot as the window opens');
+  eq(anims.length, 1, 'pulsing');
+  eq(anims[0].opts.iterations === Infinity, false, 'a finite pulse, or the freeze would pause it');
+  clock = 200; listeners.pointermove();
+  eq(anims.length, 1, 'not restarted on every move');
+  clock = 700; listeners.keydown();
+  eq(anims.length, 2, 'restarted once half run out');
+  eq(anims[0].cancelled, true, 'the old pulse cancelled');
+  windows = 0; clock = 1000;
+  ctx.perfFreezeCheck();
+  eq(anims.length, 2, 'the closing fade is still within the last pulse');
+  timer();
+  eq(made[0].isConnected, false, 'the dot goes with the thaw');
+  eq(anims[1].cancelled, true, 'and its pulse');
+  listeners.pointermove();
+  eq(made.length, 1, 'none after the thaw');
 });
 
 console.log(failed ? `${failed} failed, ${passed} passed` : `all passed (${passed})`);

@@ -644,7 +644,10 @@ left the banner up after every Update. `node tools/test-pack-update.js` covers t
   in ONE pass, all reads then all writes (`_brainFitRendered`), never a task per note: that laid the canvas
   out once per note. A new note's editor opens in a task after that pass. SMIL (`<animate>`, the Electric
   border's noise) is not in `document.getAnimations()`: `perfSmilHold(who, on)` (perf-freeze.js) pauses it
-  for a covering window and for a note drag. A brain note's selection is an `!important` box-shadow, so the
+  behind a blurred covering window (not for a drag: traced, that changed nothing). A plain click on a note
+  marks the selection (`brainPaintSelection`) and redraws the canvas only when `_brainHarvestSize` kept a
+  new size: the redraw ran twice per double-click and its fit pass landed in the editor's opening frames.
+  A brain note's selection is an `!important` box-shadow, so the
   `selectedGlow` pulse is off on comment notes (it never showed, and repainted every frame).
 - **Select tool** (`js/visualization/viz-select.js`, `viz.selectMode`, V): a box on empty canvas, a click
   adds/removes, no dragging; Space / middle button pan. Brain's group is `brain.selectedNodeIds`. Menu
@@ -890,8 +893,13 @@ buttons.
   **Settings > Blur: Light / Off / Full**, Light the default (stored `ssp.glass` absent = `'auto'`): full-screen
   windows dim instead of frosting (`html.glass-lite`, the list in css/components.css — a new full-screen blurred
   window joins it AND `PERF_FREEZE_SEL`). The radius buys nothing: without the GPU Settings opened at 47-49 fps
-  with blur(10px), (4px) or (2px), 60 with none. perf-freeze still pauses what is behind a window whose blur
-  the setting dropped (`_pfBlurDropped`): covered, it cost ~5% of the GPU for nothing.
+  with blur(10px), (4px) or (2px), 60 with none. perf-freeze does NOT pause what is behind a dimmed window
+  (Light/Off): **with everything behind a window paused, Chrome/Edge skip drawing most of the window's own
+  changes** (traced, Radeon RX 580 at 120 Hz: the note editor's X spun in 3 drawn frames of 58, the New
+  Canvas box dropped 25 frames opening). Behind a blurred window (Full) it still pauses, and a 2px all-but-
+  invisible dot pulses (`_pfKeepDrawing`) for a second after the freeze, the close and each move, press, wheel
+  or key: any running compositor animation keeps every frame drawn. Count drawn frames
+  (`SkiaOutputSurfaceImplOnGpu::SwapBuffers` in a trace), not just main-thread time: the main thread was idle.
 - **What actually cost the GPU** (new headless, `channel: 'chromium'`, gets the real GPU; Windows'
   `\GPU Engine(pid_<gpu process>*engtype_3D)\Running Time` counter gives its 3D time): an animated `filter` on
   the boss bar's tiny SVG crystal in its 3D context was 13 of an idle attempt's 15% (now a static glow); the

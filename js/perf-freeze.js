@@ -10,14 +10,22 @@
    blurred out of sight anyway -- the blur is drawn once and stays.
 
    An open window counts when it is fixed over (nearly) the whole screen and
-   has a backdrop blur, on itself or on its ::before -- or would have, but
-   Settings > Blur (Light, the default, or Off) dims the page instead: what
-   moves behind a dimmed window is still drawn every frame for nothing. A
-   floating window (the terminal's dash, the note editor unblurred) is marked
-   .is-floating and does not count, so the page behind keeps moving. Each frozen element gets an inline
-   animation-play-state that is taken off again (so its own CSS, hover pauses
-   included, rules it afterwards); animations on pseudo-elements and script
-   animations are paused and played through the API.
+   has a backdrop blur, on itself or on its ::before: in practice Settings >
+   Blur > Full. A window whose blur that setting took away (Light, the
+   default, or Off) only dims the page, and does NOT count. Freezing behind
+   those saved ~5% of the GPU, and in Chrome/Edge (traced on a Radeon RX 580,
+   120 Hz) it stopped the window itself from being drawn: with everything
+   behind it paused, the compositor skipped almost every frame of the
+   window's own animations. The Brain note editor's X spun in 3 drawn frames
+   of 58, the New Canvas name box dropped 25 frames opening, and every icon
+   and hover in the window looked stuck. Left moving, both drew every frame.
+   Behind a blurred window the same happens, so there a dot keeps the frames
+   coming while you use the window (_pfKeepDrawing, below).
+   A floating window (the terminal's dash, the note editor unblurred) is
+   marked .is-floating and does not count either. Each frozen element gets an
+   inline animation-play-state that is taken off again (so its own CSS, hover
+   pauses included, rules it afterwards); animations on pseudo-elements and
+   script animations are paused and played through the API.
    ============================================================ */
 
 const PERF_FREEZE_SEL = '.modal-overlay, .smp-overlay, .run-code-overlay, .cheat-overlay, .viz-comment-editor-overlay, '
@@ -41,16 +49,8 @@ function _pfHasBlur(el) {
   return blurred(getComputedStyle(el)) || blurred(getComputedStyle(el, '::before'));
 }
 
-/** Was this window's blur taken away by Settings > Blur (Light or Off)? It
- *  still covers the page, dimmed, and what moves behind it is still drawn for
- *  nothing: Session Setup left open cost 0% of the GPU paused, ~5% not. */
-function _pfBlurDropped() {
-  const c = document.documentElement.classList;
-  return c.contains('glass-lite') || c.contains('no-glass');
-}
-
-/** The windows covering the screen right now: blurred, or dimmed where the
- *  blur setting took their blur away. */
+/** The blurred windows covering the screen right now. A dimmed one (its
+ *  blur taken away by Settings > Blur) is left out: see the top of the file. */
 function perfFreezeOpen() {
   const out = [];
   document.querySelectorAll(PERF_FREEZE_SEL).forEach(el => {
@@ -59,7 +59,7 @@ function perfFreezeOpen() {
     if (cs.display === 'none' || cs.visibility === 'hidden' || cs.position !== 'fixed') return;
     const r = el.getBoundingClientRect();
     if (r.width < innerWidth * 0.9 || r.height < innerHeight * 0.9) return;
-    if (_pfHasBlur(el) || _pfBlurDropped()) out.push(el);
+    if (_pfHasBlur(el)) out.push(el);
   });
   return out;
 }
@@ -67,10 +67,11 @@ function perfFreezeOpen() {
 /* SMIL animations (an <animate> inside an <svg>) are not in
    document.getAnimations(), so they never froze. The Electric note border is
    one: four noise fields scrolled every frame, the whole filter recomputed
-   each time, still running behind every window opened on the canvas. Each
+   each time, re-blurring a frosted window over the canvas every frame. Each
    one's outermost <svg> is a time container, paused and resumed whole.
-   Holders: 'window' (a covering window, below) and 'brain-drag' (a Brain note
-   being dragged); the animations run again once no holder is left. */
+   Holders: 'window' (a blurred covering window, below); the animations run
+   again once no holder is left. Not held for a note drag: traced, holding it
+   then changed nothing. */
 const _pfSmil = { holders: new Set(), paused: new Set() };
 
 function perfSmilHold(who, on) {
@@ -108,7 +109,43 @@ function _pfFreeze(open) {
   });
 }
 
+/* With everything behind a window paused, Chrome/Edge skip drawing most of
+   the window's own changes too: under Blur Full the New Canvas box's button
+   hover drew 19 frames of 50 and the note editor's opening 50 of 102. Any
+   running compositor animation keeps every frame drawn, so while the page is
+   frozen a 2px dot in the corner, all but invisible, pulses for a second
+   after the freeze starts, as the window closes, and after each move, press,
+   wheel or key: then both drew every frame. Idle, it stops and the GPU rests
+   (traced, note editor open: 10 ms a second still, 130 with the dot pulsing,
+   610 with the page moving). Its pulse is finite, so _pfFreeze leaves it be. */
+const PERF_KEEP_MS = 1000;
+const _pfKeep = { el: null, anim: null, until: 0 };
+
+function _pfKeepDrawing() {
+  if (!_pf.open) return;
+  const now = performance.now();
+  if (_pfKeep.anim && _pfKeep.until - now > PERF_KEEP_MS / 2) return;
+  if (!_pfKeep.el || !_pfKeep.el.isConnected) {
+    const el = document.createElement('div');
+    el.className = 'perf-keep';
+    el.setAttribute('aria-hidden', 'true');
+    el.style.cssText = 'position:fixed;left:0;top:0;width:2px;height:2px;pointer-events:none;'
+      + 'z-index:2147483647;background:#000;opacity:.004;will-change:opacity;contain:strict';
+    document.body.appendChild(el);
+    _pfKeep.el = el;
+  }
+  if (_pfKeep.anim) _pfKeep.anim.cancel();
+  _pfKeep.anim = _pfKeep.el.animate([{ opacity: 0.004 }, { opacity: 0.006 }], { duration: PERF_KEEP_MS });
+  _pfKeep.until = now + PERF_KEEP_MS;
+}
+
+function _pfKeepStop() {
+  if (_pfKeep.anim) { _pfKeep.anim.cancel(); _pfKeep.anim = null; }
+  if (_pfKeep.el) { _pfKeep.el.remove(); _pfKeep.el = null; }
+}
+
 function _pfThaw() {
+  _pfKeepStop();
   perfSmilHold('window', false);
   _pf.els.forEach((prev, el) => { el.style.animationPlayState = prev || ''; });
   _pf.els.clear();
@@ -127,10 +164,12 @@ function perfFreezeCheck() {
     if (!_pf.open && typeof glassProbe === 'function' && open.some(_pfHasBlur)) glassProbe();
     _pf.open = true;
     _pfFreeze(open);   // also catches loops that started behind it since
+    _pfKeepDrawing();  // its opening
     return;
   }
-  if (!_pf.els.size && !_pf.anims.size && !_pfSmil.holders.has('window')) { _pf.open = false; return; }
+  if (!_pf.els.size && !_pf.anims.size && !_pfSmil.holders.has('window')) { _pf.open = false; _pfKeepStop(); return; }
   if (_pf.thaw) return;
+  _pfKeepDrawing();    // its closing fade
   _pf.thaw = setTimeout(() => {
     _pf.thaw = 0;
     if (perfFreezeOpen().length) return;
@@ -164,4 +203,6 @@ function _pfWatch(el) {
       for (const n of r.removedNodes) if (n.nodeType === 1 && n.matches(PERF_FREEZE_SEL)) _pfQueue();
     }
   }).observe(document.body, { childList: true });
+  ['pointermove', 'pointerdown', 'wheel', 'keydown'].forEach(type =>
+    document.addEventListener(type, () => { if (_pf.open) _pfKeepDrawing(); }, { capture: true, passive: true }));
 })();

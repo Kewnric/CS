@@ -346,7 +346,6 @@ function destroyVisualization(opts) {
   }
   if (typeof brain !== 'undefined') brain._livePreview = null;
   if (typeof vizForceStop === 'function') vizForceStop(true); // halt physics loop
-  if (typeof perfSmilHold === 'function') perfSmilHold('brain-drag', false);   // a drag cut short by leaving
   if (typeof vizHoverClear === 'function') vizHoverClear();
   if (typeof vizStopTween === 'function') vizStopTween();
   if (typeof vizCancelScheduledPaint === 'function') vizCancelScheduledPaint();
