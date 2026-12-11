@@ -1242,6 +1242,7 @@ function brainRenderCanvas() {
     brain.selectedNodeIds.forEach(id => { if (!here.has(id)) brain.selectedNodeIds.delete(id); });
   }
   const brainVisibleIds = new Set(brainVisibleNodes.map(n => n.id));
+  const fits = [];   // every note's after-render fit, done together (_brainFitRendered)
 
   brainVisibleNodes.forEach(node => {
     const el = document.createElement('div');
@@ -1343,25 +1344,9 @@ function brainRenderCanvas() {
         extend.addEventListener('click', e => { e.stopPropagation(); brainExtendTimeline(node.id); });
       }
     }
-    setTimeout(() => {
-      const inner = el.querySelector('.viz-node-inner');
-      if (!inner) return;
-      // The observer is kept OFF the node. Storing it there meant it went
-      // through brainSaveCurrentVersion's JSON round-trip, so it was written
-      // into localStorage as an empty object and came back as one — and the
-      // next render then called .disconnect() on a plain object and threw.
-      const prev = _brainObservers.get(node.id);
-      if (prev) prev.disconnect();                  // no per-render leak
-      // A dragged height is the note's size while its text fits, never a cap
-      // that hides the rest (vizFitNoteHeight). Before observing, so the fit
-      // is part of the size the observer starts from. Links were drawn to the
-      // old edge during render, so repaint them if it grew.
-      const grew = vizFitNoteHeight(inner);
-      if (brainFitBubble(el, inner) || grew) brainUpdateSVGLinks();
-      else if (node.border === 'manhua') brainPaintBubbles();
-      brainSizeElectric(el, inner); if (typeof brainSizeBorderFx === 'function') brainSizeBorderFx(el, inner);
-      if (node.shape) brainPaintShape(el, node);
-      if (node.task && typeof brainTaskLayout === 'function') brainTaskLayout(el);   // the timer's leader line
+    // Measured and fitted after the render, with every other note, in one
+    // pass (_brainFitRendered); then watched for a resize by hand.
+    fits.push({ el, node, watch: (inner) => {
       // ResizeObserver always fires once for the current size the moment it
       // starts observing. Treating that as a resize baked the first layout's
       // height into the note for good, and the text was then clipped as soon as
@@ -1387,7 +1372,7 @@ function brainRenderCanvas() {
       });
       obs.observe(inner);
       _brainObservers.set(node.id, obs);
-    }, 0);
+    } });
     if (!isGhost) {
       el.addEventListener('pointerdown', (e) => brainNodeMouseDown(e, node.id));
       el.addEventListener('click', (e) => brainNodeClick(e, node.id));
@@ -1434,6 +1419,7 @@ function brainRenderCanvas() {
     nodesLayer.appendChild(el);
     renderedNodeMap.set(node.id, el);
   });
+  setTimeout(() => _brainFitRendered(fits), 0);
 
   let svgContent = '';
   brain.links.filter(l => brainVisibleIds.has(l.from) && brainVisibleIds.has(l.to)).forEach(link => {
@@ -1698,6 +1684,9 @@ function brainNodeDrag(e) {
     brain._hasDragged = true;
     if (brain._undoArmed) { brainPushUndo(); brain._undoArmed = false; }
     brain._prevDragPos = { x: e.clientX, y: e.clientY };
+    // The Electric border's crackle is noise recomputed every frame; held
+    // still while a note is dragged, the canvas is not redrawn under it.
+    if (typeof perfSmilHold === 'function') perfSmilHold('brain-drag', true);
   }
   const node = brain.nodes.find(n => n.id === brain.draggingNode);
   if (!node) return;
@@ -1717,7 +1706,7 @@ function brainNodeDrag(e) {
   node.x = newX;
   node.y = newY;
   const el = document.querySelector(`.viz-node[data-node-id="${node.id}"]`);
-  if (el) { el.style.left = node.x + 'px'; el.style.top = node.y + 'px'; el.classList.add('dragging'); }
+  if (el) { _brainDragPlace(el, node, true); el.classList.add('dragging'); }
   // The rest of the group comes along.
   if (brain.selectedNodeIds.size > 1 && brain.selectedNodeIds.has(node.id) && (gdx || gdy)) {
     brain._hasDraggedGroup = true;
@@ -1727,10 +1716,43 @@ function brainNodeDrag(e) {
       if (!o) return;
       o.x += gdx; o.y += gdy;
       const oe = document.querySelector(`.viz-node[data-node-id="${id}"]`);
-      if (oe) { oe.style.left = o.x + 'px'; oe.style.top = o.y + 'px'; }
+      if (oe) _brainDragPlace(oe, o);
     });
   }
   vizSchedulePaint(() => { brainUpdateSVGLinks(); brainUpdateMinimap(); });
+}
+
+/* A note being dragged moves on its own GPU layer: `translate` from where it
+   was drawn, not left/top. left/top laid the canvas out again and repainted
+   the note and everything under it on every frame of the drag -- its border's
+   glow and blur layers, pictures, the notes it passed over -- which is what
+   made dragging lag. The layer is only moved; nothing is redrawn. left/top
+   are written once, on the drop (_brainDragSettle). With the force layout on,
+   the simulation writes left/top of every note but the one held, so the
+   others it moves (a group, Flowy drag) keep left/top there. */
+function _brainDragPlace(el, n, held) {
+  const sim = typeof vizForce !== 'undefined' && vizForce.enabled;
+  if (!held && sim) { el.style.left = n.x + 'px'; el.style.top = n.y + 'px'; return; }
+  if (!el._dragBase) {
+    el._dragBase = { x: parseFloat(el.style.left) || 0, y: parseFloat(el.style.top) || 0 };
+    el.style.willChange = 'translate';
+    (brain._dragEls || (brain._dragEls = new Set())).add(el);
+  }
+  el.style.translate = (n.x - el._dragBase.x) + 'px ' + (n.y - el._dragBase.y) + 'px';
+}
+
+/** The drop: every note moved on a layer goes back to plain left/top. */
+function _brainDragSettle() {
+  const els = brain._dragEls;
+  brain._dragEls = null;
+  if (!els) return;
+  els.forEach(el => {
+    const n = brain.nodes.find(x => x.id === el.dataset.nodeId);
+    if (n) { el.style.left = n.x + 'px'; el.style.top = n.y + 'px'; }
+    el.style.translate = '';
+    el.style.willChange = '';
+    el._dragBase = null;
+  });
 }
 
 function brainFlowDragConnected(nodeId, dx, dy, visited) {
@@ -1744,7 +1766,7 @@ function brainFlowDragConnected(nodeId, dx, dy, visited) {
     if (n) {
       n.x += dx; n.y += dy;
       const el = document.querySelector(`.viz-node[data-node-id="${id}"]`);
-      if (el) { el.style.left = n.x + 'px'; el.style.top = n.y + 'px'; }
+      if (el) _brainDragPlace(el, n);
     }
     brainFlowDragConnected(id, dx, dy, visited);
   });
@@ -1769,6 +1791,7 @@ function brainNodeDragEnd() {
   document.removeEventListener('pointerup', brainNodeDragEnd);
   document.removeEventListener('pointercancel', brainNodeDragEnd);
   vizGeomRelease();
+  if (typeof perfSmilHold === 'function') perfSmilHold('brain-drag', false);
   if (brain._hasDragged) {
     // Land on the grid the canvas draws, when snapping is on.
     if (brainOpts().snap && droppedId) {
@@ -1778,8 +1801,10 @@ function brainNodeDragEnd() {
         if (n) { n.x = brainSnap(n.x); n.y = brainSnap(n.y); }
       });
     }
+    _brainDragSettle();
     brainRenderCanvas(); brainSaveCurrentVersion();
   }
+  _brainDragSettle();   // nothing moved, or the redraw was held: still no layer left behind
   brain._hasDragged = false;
   brain._undoArmed = false;
 }
@@ -1964,7 +1989,13 @@ function brainAddCommentNode(x, y) {
   brain.nodes.push(node);
   brain.selectedNodeId = id;
   brainRenderCanvas();
-  brainOpenEditor(node);
+  // Opened once the redraw's fit pass (queued by the render, so it runs first)
+  // is done: in the same task, the redraw and the fitting of every note landed
+  // on the editor's first frames and its entrance stuttered.
+  setTimeout(() => {
+    const n = brain.nodes.find(x => x.id === id);
+    if (n && document.body.dataset.route === 'visualization') brainOpenEditor(n);
+  }, 0);
 }
 
 function brainDeleteNode(nodeId, sure) {
@@ -3641,10 +3672,10 @@ const BRAIN_BUBBLE_ROOM = {
   caption: [0, 0], yell: [0.33, 0.33], announce: [0.24, 0.24],
   'two-part': [0.3, 0.3], 'off-panel': [0.3, 0.3], 'speech-v': [0.14, 0.42]
 };
-function brainFitBubble(el, inner) {
+function brainFitBubble(el, inner, w, h) {
   if (!el || el.dataset.border !== 'manhua') return false;
   const [kx, ky] = BRAIN_BUBBLE_ROOM[el.dataset.bubble] || [0.21, 0.21];
-  const m = Math.round(inner.offsetHeight * ky + 6) + 'px ' + Math.round(inner.offsetWidth * kx + 8) + 'px';
+  const m = Math.round((h != null ? h : inner.offsetHeight) * ky + 6) + 'px ' + Math.round((w != null ? w : inner.offsetWidth) * kx + 8) + 'px';
   if (inner.style.margin === m) return false;
   inner.style.margin = m;
   return true;
@@ -3692,9 +3723,57 @@ function brainBubbleResizeStart(e, nodeId, el) {
 }
 
 /** Electric's halo and sheen blur in proportion to the note (CSS --el-min). */
-function brainSizeElectric(el, inner) {
+function brainSizeElectric(el, inner, w, h) {
   if (el.dataset.border !== 'electric') return;
-  el.style.setProperty('--el-min', Math.min(inner.offsetWidth, inner.offsetHeight) + 'px');
+  el.style.setProperty('--el-min', Math.min(w != null ? w : inner.offsetWidth, h != null ? h : inner.offsetHeight) + 'px');
+}
+
+/* After a render, every note is fitted at once: all the reads, then all the
+   writes. Each note used to do this in a task of its own, reading its size
+   right after the note before it had written one, so the canvas was laid out
+   again once per note (and the links and bubbles repainted once per note that
+   grew) -- dozens of layouts in a row after every redraw, landing on the
+   first frames of whatever opened next, the new note's editor included. */
+function _brainFitRendered(fits) {
+  const live = [];
+  fits.forEach(f => {
+    if (!f.el.isConnected) return;   // drawn over by a newer render, which fits its own
+    const inner = f.el.querySelector('.viz-node-inner');
+    if (!inner) return;
+    // The observer is kept OFF the node. Storing it there meant it went
+    // through brainSaveCurrentVersion's JSON round-trip, so it was written
+    // into localStorage as an empty object and came back as one — and the
+    // next render then called .disconnect() on a plain object and threw.
+    const prev = _brainObservers.get(f.node.id);
+    if (prev) prev.disconnect();                  // no per-render leak
+    live.push({ f, inner, el: f.el, node: f.node });
+  });
+  if (!live.length) return;
+  // A dragged height is the note's size while its text fits, never a cap that
+  // hides the rest (vizFitNoteHeight, read and written in two passes here).
+  // Before observing, so the fit is part of the size the observer starts from.
+  // Links were drawn to the old edge during render, so they repaint if it grew.
+  live.forEach(j => {
+    const over = j.inner.scrollHeight - j.inner.clientHeight;
+    j.fitH = over > 1 ? parseFloat(getComputedStyle(j.inner).height) + over : null;
+  });
+  let relink = false;
+  live.forEach(j => { if (j.fitH != null) { j.inner.style.height = j.fitH + 'px'; relink = true; } });
+  // Sizes for the Manhua balloon, the Electric glow and the animated borders.
+  const sized = live.filter(j => j.node.border === 'manhua' || j.el.dataset.border === 'electric' || j.el.classList.contains('bfx-card'));
+  sized.forEach(j => { j.w = j.inner.offsetWidth; j.h = j.inner.offsetHeight; });
+  sized.forEach(j => {
+    if (brainFitBubble(j.el, j.inner, j.w, j.h)) relink = true;
+    brainSizeElectric(j.el, j.inner, j.w, j.h);
+    if (typeof brainSizeBorderFx === 'function') brainSizeBorderFx(j.el, j.inner, j.w, j.h);
+  });
+  live.forEach(j => {
+    if (j.node.shape) brainPaintShape(j.el, j.node);
+    if (j.node.task && typeof brainTaskLayout === 'function') brainTaskLayout(j.el);   // the timer's leader line
+  });
+  if (relink) brainUpdateSVGLinks();   // the bubbles with them
+  else if (live.some(j => j.node.border === 'manhua')) brainPaintBubbles();
+  live.forEach(j => j.f.watch(j.inner));
 }
 
 function brainEnsureElectricFilter() {

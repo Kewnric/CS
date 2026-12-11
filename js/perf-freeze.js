@@ -64,7 +64,34 @@ function perfFreezeOpen() {
   return out;
 }
 
+/* SMIL animations (an <animate> inside an <svg>) are not in
+   document.getAnimations(), so they never froze. The Electric note border is
+   one: four noise fields scrolled every frame, the whole filter recomputed
+   each time, still running behind every window opened on the canvas. Each
+   one's outermost <svg> is a time container, paused and resumed whole.
+   Holders: 'window' (a covering window, below) and 'brain-drag' (a Brain note
+   being dragged); the animations run again once no holder is left. */
+const _pfSmil = { holders: new Set(), paused: new Set() };
+
+function perfSmilHold(who, on) {
+  if (on) _pfSmil.holders.add(who); else _pfSmil.holders.delete(who);
+  if (_pfSmil.holders.size) {
+    document.querySelectorAll('animate, animateTransform, animateMotion').forEach(a => {
+      let svg = a.ownerSVGElement;
+      while (svg && svg.ownerSVGElement) svg = svg.ownerSVGElement;
+      if (!svg || _pfSmil.paused.has(svg) || typeof svg.pauseAnimations !== 'function') return;
+      if (svg.animationsPaused && svg.animationsPaused()) return;   // paused by its own code: not ours to resume
+      svg.pauseAnimations();
+      _pfSmil.paused.add(svg);
+    });
+    return;
+  }
+  _pfSmil.paused.forEach(svg => { try { svg.unpauseAnimations(); } catch (_) { /* gone */ } });
+  _pfSmil.paused.clear();
+}
+
 function _pfFreeze(open) {
+  perfSmilHold('window', true);
   document.getAnimations().forEach(a => {
     const fx = a.effect;
     const t = fx && fx.target;
@@ -82,6 +109,7 @@ function _pfFreeze(open) {
 }
 
 function _pfThaw() {
+  perfSmilHold('window', false);
   _pf.els.forEach((prev, el) => { el.style.animationPlayState = prev || ''; });
   _pf.els.clear();
   _pf.anims.forEach(a => { try { a.play(); } catch (_) { /* gone */ } });
@@ -101,7 +129,7 @@ function perfFreezeCheck() {
     _pfFreeze(open);   // also catches loops that started behind it since
     return;
   }
-  if (!_pf.els.size && !_pf.anims.size) { _pf.open = false; return; }
+  if (!_pf.els.size && !_pf.anims.size && !_pfSmil.holders.has('window')) { _pf.open = false; return; }
   if (_pf.thaw) return;
   _pf.thaw = setTimeout(() => {
     _pf.thaw = 0;

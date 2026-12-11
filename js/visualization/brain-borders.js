@@ -82,9 +82,9 @@ function brainBorderFx(border) {
 }
 
 /** The note's size in px, for the borders that move along it or turn round it. */
-function brainSizeBorderFx(el, inner) {
+function brainSizeBorderFx(el, inner, sw, sh) {
   if (!el || !inner || !el.classList.contains('bfx-card')) return;
-  const w = inner.offsetWidth, h = inner.offsetHeight;
+  const w = sw != null ? sw : inner.offsetWidth, h = sh != null ? sh : inner.offsetHeight;
   if (!w) return;
   el.style.setProperty('--bfx-w', w + 'px');
   el.style.setProperty('--bfx-h', h + 'px');

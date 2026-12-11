@@ -2246,6 +2246,13 @@
   border-color: var(--color-primary);
   animation: selectedGlow 2.4s ease-in-out infinite;
 }
+/* A note's selection is its slab's lit edge, a box-shadow set !important
+   (below), which outranks any animation: the pulse never showed on a note,
+   yet it restyled and repainted the selected note every frame, for as long as
+   it stayed selected -- under the note editor opening, under every drag. */
+.viz-node[data-type="comment"].selected:not(.viz-node-entering):not(.viz-fog-reveal) .viz-node-inner {
+  animation: none;
+}
 
 /* ============================================================
    LINKING HINT IMPROVEMENTS

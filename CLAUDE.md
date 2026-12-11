@@ -638,6 +638,14 @@ left the banner up after every Update. `node tools/test-pack-update.js` covers t
 - **Animated borders** (`js/visualization/brain-borders.js`, `css/brain-borders.css`): nine, keyed on
   `.bfx-card` + `data-border`, each with a `.bfx-<id>` layer; animated parts are `.bfx-a` (transform /
   opacity only). `brainSizeBorderFx` sets `--bfx-w/h/d` for Circuit and Aurora.
+- **Keeping the canvas fast** (after any change: `node tools/test-brain-lag.js`): a dragged note moves by
+  `translate` on its own layer (`_brainDragPlace`), left/top written once on the drop (`_brainDragSettle`);
+  under the force layout the notes the simulation moves keep left/top. After a render every note is fitted
+  in ONE pass, all reads then all writes (`_brainFitRendered`), never a task per note: that laid the canvas
+  out once per note. A new note's editor opens in a task after that pass. SMIL (`<animate>`, the Electric
+  border's noise) is not in `document.getAnimations()`: `perfSmilHold(who, on)` (perf-freeze.js) pauses it
+  for a covering window and for a note drag. A brain note's selection is an `!important` box-shadow, so the
+  `selectedGlow` pulse is off on comment notes (it never showed, and repainted every frame).
 - **Select tool** (`js/visualization/viz-select.js`, `viz.selectMode`, V): a box on empty canvas, a click
   adds/removes, no dragging; Space / middle button pan. Brain's group is `brain.selectedNodeIds`. Menu
   actions on a group go through `brainForEachTarget` (one undo, one render, one save via `brain._batch`)
