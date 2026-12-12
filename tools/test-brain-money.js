@@ -2,14 +2,14 @@
    - amounts as people write them: 1,000 / ₱1000 / P1000 / 1000 pesos / 1.5k,
      estimates (100-120, 100 to 120), signs (- 1000 spends, +500 comes in), $;
    - math in an amount (1020+618, 3x150, (100+20)*2, 1020-618) and its preview;
-   - Spend / Add steps: their own objects, counted like costs, drawn as cards;
-   - which notes count from their text alone, and what the Cost box starts with;
+   - Spend / Add steps: the only things that cost anything, drawn as cards;
+   - plain notes never count, whatever their text or an old stored cost says;
    - how amounts and ranges are written (₱120 – 500, −₱50 – ₱200);
-   - budgets through links: every note joined to the wallet, however the
+   - budgets through links: every step joined to the wallet, however the
      arrows point; another wallet is a border; ranges add up as ranges;
    - "left after this" follows the arrows from the wallet (a running balance);
    - money coming in; might-run-short and short;
-   - the chip and the wallet as drawn.
+   - the wallet as drawn.
    Run: node tools/test-brain-money.js */
 const fs = require('fs');
 const path = require('path');
@@ -79,23 +79,6 @@ test('math in an amount', () => {
   eq(pv('12+'), '= ?', 'not finished yet');
 });
 
-test('a note counts from its text only when the text is an amount with a sign or a currency', () => {
-  const ft = t => run(`brainMoneyFromText(${JSON.stringify(t)})`);
-  eq(ft('- 1000'), { lo: 1000, hi: 1000 }, '- 1000');
-  eq(ft('₱150'), { lo: 150, hi: 150 }, '₱150');
-  eq(ft('100-120 pesos'), { lo: 100, hi: 120 }, 'range in pesos');
-  eq(ft('+ 500'), { lo: 500, hi: 500, in: true }, '+ 500 comes in');
-  eq(ft('  - 1000  \n\n'), { lo: 1000, hi: 1000 }, 'blank lines around it');
-  ['1000', 'Buy ticket for boat', 'Buy ticket 1000', '- 1000\nmore', 'Total Money', '-0'].forEach(t => eq(ft(t), null, JSON.stringify(t)));
-});
-
-test('the Cost box starts with the amount written in the note', () => {
-  const g = t => run(`brainMoneyGuess(${JSON.stringify(t)})`);
-  eq(g('Buy ticket ₱1000'), '1000', 'ticket');
-  eq(g('Van ride 100 - 120 pesos'), '100-120', 'range');
-  eq(g('Buy Van ride Ormoc to Baybay'), '', 'none');
-});
-
 test('how amounts and ranges are written', () => {
   eq(run(`brainMoneyRange(1000, 1000, '₱')`), '₱1,000', 'one amount');
   eq(run(`brainMoneyRange(120, 500, '₱')`), '₱120 – 500', 'a range');
@@ -107,34 +90,38 @@ test('how amounts and ranges are written', () => {
     ['ok', 'risk', 'short'], 'tones');
 });
 
-// The trip: Total ₱5,000 -> Ticket (₱1,000) -> Boat (₱100-120) -> "- 50" (its text) -> Refund (+₱500),
-// a Snack (₱200) whose arrow points INTO the ticket, a Clock (time range) on the way, a note with a cost
-// and no links, and a second wallet with its own costs, linked to the first.
+// The trip, all Spend / Add steps: Total ₱5,000 -> Ticket (₱1,000) -> Boat (₱100-120) -> Fare (₱50) ->
+// Refund (+₱500), a Snack (₱200) whose arrow points INTO the ticket, a Clock (time range) on the way, a step
+// with no links, and a second wallet with its own steps, linked to the first. Plain notes on the way --
+// one whose text is "- 999", one carrying an old stored cost -- count for nothing.
 run(`
   var trip = [
     { id: 'W', wallet: { lo: 5000, hi: 5000, cur: '₱' } },
-    { id: 'A', commentContent: 'Buy ticket for boat', money: { lo: 1000, hi: 1000 } },
-    { id: 'B', commentContent: 'Boat Cebu to Ormoc', money: { lo: 100, hi: 120 } },
-    { id: 'C', commentContent: '- 50' },
-    { id: 'H', commentContent: 'Refund', money: { lo: 500, hi: 500, in: true } },
-    { id: 'D', commentContent: 'Snack', money: { lo: 200, hi: 200 } },
+    { id: 'A', commentContent: '', cash: { lo: 1000, hi: 1000 } },
+    { id: 'B', commentContent: '', cash: { lo: 100, hi: 120 } },
+    { id: 'C', commentContent: '', cash: { lo: 50, hi: 50 } },
+    { id: 'H', commentContent: '', cash: { lo: 500, hi: 500, in: true } },
+    { id: 'D', commentContent: '', cash: { lo: 200, hi: 200 } },
     { id: 'T', time: { from: 330, to: 540 } },
-    { id: 'X', commentContent: 'Arrow', shape: 'arrow', money: { lo: 999, hi: 999 } },
-    { id: 'E', commentContent: 'Loose', money: { lo: 70, hi: 70 } },
+    { id: 'X', commentContent: 'Arrow', shape: 'arrow' },
+    { id: 'P', commentContent: '- 999' },
+    { id: 'Q', commentContent: 'Old cost', money: { lo: 777, hi: 777 } },
+    { id: 'E', commentContent: '', cash: { lo: 70, hi: 70 } },
     { id: 'W2', wallet: { lo: 300, hi: 300, cur: '₱' } },
-    { id: 'F', commentContent: 'Jeep', money: { lo: 100, hi: 100 } }
+    { id: 'F', commentContent: '', cash: { lo: 100, hi: 100 } }
   ];
   var tripLinks = [
     { id: 'l1', from: 'W', to: 'A' }, { id: 'l2', from: 'A', to: 'B' }, { id: 'l3', from: 'B', to: 'C' },
     { id: 'l4', from: 'C', to: 'H' }, { id: 'l5', from: 'D', to: 'A' }, { id: 'l6', from: 'T', to: 'B' },
-    { id: 'l7', from: 'B', to: 'X' }, { id: 'l8', from: 'W2', to: 'F' }, { id: 'l9', from: 'W', to: 'W2' }
+    { id: 'l7', from: 'B', to: 'X' }, { id: 'l8', from: 'W2', to: 'F' }, { id: 'l9', from: 'W', to: 'W2' },
+    { id: 'l10', from: 'B', to: 'P' }, { id: 'l11', from: 'A', to: 'Q' }
   ];
   var calc = brainMoneyCompute(trip, tripLinks);
 `);
 
 test('a budget is every note joined to its wallet, however the arrows point', () => {
   const w = run(`calc.wallets.get('W')`);
-  eq(w.spent, { lo: 1350, hi: 1370 }, 'spent: ticket + boat + "- 50" + snack (pointing in)');
+  eq(w.spent, { lo: 1350, hi: 1370 }, 'spent: ticket + boat + fare + snack (pointing in); never the plain notes');
   eq(w.income, { lo: 500, hi: 500 }, 'coming in');
   eq(w.left, { lo: 4130, hi: 4150 }, 'left: the low end spends every estimate\'s high end');
   eq([w.count, w.est], [5, 1], 'five costs, one an estimate');
@@ -148,24 +135,26 @@ test('another wallet is a border: its costs are its own', () => {
 test('"left after this" is a running balance along the arrows from the wallet', () => {
   eq(run(`calc.notes.get('A').left`), { lo: 4000, hi: 4000 }, 'after the ticket');
   eq(run(`calc.notes.get('B').left`), { lo: 3880, hi: 3900 }, 'after the boat (an estimate)');
-  eq(run(`calc.notes.get('C').left`), { lo: 3830, hi: 3850 }, 'after "- 50", counted from its text');
-  eq(run(`calc.notes.get('C').cost.auto`), true, 'from its text');
+  eq(run(`calc.notes.get('C').left`), { lo: 3830, hi: 3850 }, 'after the fare');
   eq(run(`calc.notes.get('H').left`), { lo: 4330, hi: 4350 }, 'after the refund comes in');
   eq(run(`calc.notes.get('D').left`), null, 'the snack points in: in the budget, no place on the way');
   eq(run(`calc.notes.get('D').walletId`), 'W', 'but it is the wallet\'s');
 });
 
-test('drawings, clocks and loose notes', () => {
-  eq(run(`calc.notes.has('X')`), false, 'an arrow drawing never costs');
-  eq(run(`calc.notes.has('T')`), false, 'a time range never costs');
-  eq(run(`calc.notes.get('E').walletId`), null, 'a note with no links is in no budget');
+test('only Spend / Add steps cost anything', () => {
+  eq(run(`calc.notes.has('P')`), false, 'a plain note whose text is "- 999" counts for nothing');
+  eq(run(`calc.notes.has('Q')`), false, 'nor one carrying an old stored cost');
+  eq(run(`calc.notes.has('X')`), false, 'nor an arrow drawing');
+  eq(run(`calc.notes.has('T')`), false, 'nor a time range');
+  eq(run(`calc.notes.get('E').walletId`), null, 'a step with no links is in no budget');
+  eq(run(`typeof brainMoneyFromText + typeof brainMoneyMenuHTML + typeof brainMoneyChipHTML`), 'undefinedundefinedundefined', 'the note Cost box, chip and text reading are gone');
 });
 
 test('a branch reads as "if I go this way"', () => {
   run(`
     var c2 = brainMoneyCompute([
       { id: 'W', wallet: { lo: 1000, hi: 1000 } },
-      { id: 'bus', money: { lo: 300, hi: 300 } }, { id: 'plane', money: { lo: 800, hi: 800 } }
+      { id: 'bus', cash: { lo: 300, hi: 300 } }, { id: 'plane', cash: { lo: 800, hi: 800 } }
     ], [{ id: 'a', from: 'W', to: 'bus' }, { id: 'b', from: 'W', to: 'plane' }]);
   `);
   eq(run(`c2.notes.get('bus').left`), { lo: 700, hi: 700 }, 'bus way');
@@ -175,12 +164,12 @@ test('a branch reads as "if I go this way"', () => {
 
 test('might run short, and short', () => {
   run(`
-    var c3 = brainMoneyCompute([{ id: 'W', wallet: { lo: 1000, hi: 1000 } }, { id: 'n', money: { lo: 900, hi: 1200 } }],
+    var c3 = brainMoneyCompute([{ id: 'W', wallet: { lo: 1000, hi: 1000 } }, { id: 'n', cash: { lo: 900, hi: 1200 } }],
       [{ id: 'a', from: 'W', to: 'n' }]);
   `);
   eq(run(`c3.wallets.get('W').left`), { lo: -200, hi: 100 }, 'left');
   eq(run(`brainMoneyTone(c3.wallets.get('W').left)`), 'risk', 'might run short');
-  run(`brain.nodes = [{ id: 'W', wallet: { lo: 100, hi: 100, cur: '₱' } }, { id: 'n', money: { lo: 120, hi: 500 } }];
+  run(`brain.nodes = [{ id: 'W', wallet: { lo: 100, hi: 100, cur: '₱' } }, { id: 'n', cash: { lo: 120, hi: 500 } }];
        brain.links = [{ id: 'a', from: 'W', to: 'n' }]; brainMoneyBeginRender();`);
   const html = run(`brainMoneyWalletHTML(brain.nodes[0])`);
   if (!html.includes('>Short by<') || !html.includes('>₱20 – 400<')) throw new Error('short by ₱20 – 400: ' + html);
@@ -201,21 +190,7 @@ test('the wallet as drawn: start, spent, expected left, the bar', () => {
   if (!empty.includes('>₱0</button>') || empty.includes('bmw-bar')) throw new Error('a new wallet: ₱0, no bar');
 });
 
-test('the chip as drawn', () => {
-  const chip = id => run(`brainMoneyChipHTML(calc.notes.get('${id}'))`);
-  const b = chip('B');
-  if (!b.includes('<span class="bmc-cost">−₱100 – 120</span>') || !b.includes('<span class="bmc-left is-ok">₱3,880 – 3,900 left</span>')) throw new Error('boat chip: ' + b);
-  if (!b.includes('(an estimate)')) throw new Error('says it is an estimate');
-  const c = chip('C');
-  if (c.includes('bmc-cost') || !c.includes('₱3,830 – 3,850 left')) throw new Error('a note that says its amount shows only the balance: ' + c);
-  const h = chip('H');
-  if (!h.includes('<span class="bmc-cost is-in">+₱500</span>')) throw new Error('money in: ' + h);
-  const e = chip('E');
-  if (!e.includes('class="bmc is-loose"') || e.includes('bmc-left')) throw new Error('loose: ' + e);
-  eq(run(`brainMoneyChipHTML({ walletId: 'W', cost: { lo: 50, hi: 50, auto: true }, left: null, cur: '₱' })`), '', 'nothing to add');
-});
-
-test('Spend / Add steps count like costs and are never given one', () => {
+test('Spend / Add steps as a running balance', () => {
   run(`
     var steps = [
       { id: 'W', wallet: { lo: 5000, hi: 5000, cur: '₱' } },
@@ -232,13 +207,9 @@ test('Spend / Add steps count like costs and are never given one', () => {
   eq(run(`sc.notes.get('S1').left`), { lo: 4000, hi: 4000 }, 'after the first step');
   eq(run(`sc.notes.get('S2').left`), { lo: 3880, hi: 3900 }, 'after an estimate');
   eq(run(`sc.notes.get('S3').left`), { lo: 4180, hi: 4200 }, 'after money comes in, through a plain note');
-  eq(run(`sc.notes.get('S2').cost.step`), true, 'marked as a step');
   eq(run(`sc.notes.has('S0')`), false, 'a step with no amount yet costs nothing');
   eq(run(`sc.wallets.get('W').left`), { lo: 4180, hi: 4200 }, 'the wallet');
-  eq(run(`_bmCostable(steps[1])`), false, 'a step has no Cost box: its amount is its own');
-  eq(run(`_bmCostable(steps[5])`), true, 'a plain note does');
-  // A step that also has a stray cost: its own amount wins.
-  eq(run(`brainMoneyCostOf({ id: 'z', cash: { lo: 50, hi: 50 }, money: { lo: 999, hi: 999 } }).lo`), 50, 'the step\'s amount wins');
+  eq(run(`brainMoneyCostOf({ id: 'z', cash: { lo: 50, hi: 50 }, money: { lo: 999, hi: 999 } }).lo`), 50, 'a stray old cost is ignored');
 });
 
 test('a Spend / Add step as drawn', () => {

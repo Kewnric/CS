@@ -640,15 +640,17 @@ left the banner up after every Update. `node tools/test-pack-update.js` covers t
   the edit's undo step. A clock is never a task itself. After any change: `node tools/test-brain-time.js`.
 - **Money** (`js/visualization/brain-money.js`, Insert > Money, canvas right-click): two objects of their own.
   **Total money** is a wallet note `wallet = { lo, hi, cur }`; a **Spend / Add** step is `cash = { lo, hi, in? }`
-  (its − Spend | + Add switch sets `in`). A plain note can still carry `money = { lo, hi, in? }` (right-click >
-  Cost) or count from a whole-text signed/currency amount ("- 1000", "₱150"; `brainMoneyFromText`). Every amount
+  (its − Spend | + Add switch sets `in`). **Only steps cost anything** (`brainMoneyCostOf`): a plain note never
+  counts, whatever its text says, and an old stored `money` on a note is ignored (the user wanted notes and money
+  apart; the note menu's Cost box and the chip under notes are gone). Every amount
   box takes math (`_bmExpr`, a small parser, never eval: + - * / x, brackets, k) and ranges for estimates;
   "100-120" (second bigger) is a range, "1020-618" subtracts, "100+20 to 150" is a range of sums; the box shows
   "= ₱1,638" while typing (`brainMoneyPreview`). A wallet's budget is every note joined to it by links in either
   direction, another wallet being a border; "left after this" follows arrows from the wallet (its amount plus
   every amount before it). Ranges add as ranges (left.lo spends every hi). Nothing derived is stored:
   `brainMoneyCompute` runs once per render (`brainMoneyBeginRender`) and in place after an amount change
-  (`brainMoneyRepaint`). Wallets and steps have no text: `brainOpenEditor` opens the amount. After any change:
+  (`brainMoneyRepaint`). Wallets and steps have no text: `brainOpenEditor` opens the amount. Restyling one of these
+  objects (or a time range, bag, drawing) is not remembered for the next new note (`_brainRememberStyle`). After any change:
   `node tools/test-brain-money.js`.
 - **Packing** (`js/visualization/brain-pack.js`, Insert > Packing, canvas right-click > Add Bag / Add Tray):
   `pack = { name, items: [{ id, t, ok? }], tray? }` on a note with no text. A Bag ticks things as packed

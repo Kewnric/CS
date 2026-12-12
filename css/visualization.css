@@ -7231,12 +7231,11 @@ button.brain-dir-crumb:hover { color: var(--text-primary); background: color-mix
   .btm-dig.is-bad { animation: none; }
 }
 
-/* ── Money: the wallet, cost chips, the Cost box (brain-money.js) ──────────
+/* ── Money: Total money and Spend / Add cards (brain-money.js) ──────────────
    The wallet scales with its card like the time range (a size container,
    everything in em off a cqw font-size). Expected left is green while it
    holds at the bad end of every estimate, amber when it might run short,
-   red when it is short whatever happens. The chip hangs under its note's
-   left edge (the task timer floats over the right), and is not the note. */
+   red when it is short whatever happens. */
 .viz-node[data-type="comment"].is-wallet > .viz-node-inner {
   container-type: inline-size;
   min-width: 220px !important;
@@ -7327,48 +7326,6 @@ button.brain-dir-crumb:hover { color: var(--text-primary); background: color-mix
   background: repeating-linear-gradient(135deg, rgba(248, 113, 113, 0.9) 0 3px, rgba(248, 113, 113, 0.35) 3px 6px);
 }
 
-.viz-node > .bmc {
-  position: absolute;
-  left: 0;
-  top: calc(100% + 7px);
-  z-index: 11;
-  display: inline-flex;
-  align-items: stretch;
-  height: 22px;
-  padding: 0;
-  border: 1px solid rgba(255, 255, 255, 0.13);
-  border-radius: 999px;
-  background: rgba(13, 17, 23, 0.92);
-  color: #e6edf3;
-  font: 700 0.7rem/1 'Consolas', 'Courier New', monospace;
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-  overflow: hidden;
-  cursor: pointer;
-  box-shadow: 0 6px 16px -8px rgba(0, 0, 0, 0.75);
-  transition: border-color var(--transition-fast);
-}
-.viz-node > .bmc:hover { border-color: rgba(255, 255, 255, 0.32); }
-.viz-node > .bmc.is-loose { border-style: dashed; opacity: 0.8; }
-.bmc-cost,
-.bmc-left { display: inline-flex; align-items: center; padding: 0 0.6rem; }
-.bmc-cost { color: #fca5a5; background: rgba(248, 113, 113, 0.12); }
-.bmc-cost.is-in { color: #6ee7b7; background: rgba(16, 185, 129, 0.12); }
-.bmc-left { color: #6ee7b7; }
-.bmc-left.is-risk { color: #fbbf24; }
-.bmc-left.is-short { color: #f87171; }
-.bmc-cost + .bmc-left { border-left: 1px solid rgba(255, 255, 255, 0.1); }
-
-/* The note menu's Cost box (uses the timer box's input row). */
-.bnm-money { margin-top: 0.4rem; padding-top: 0.35rem; border-top: 1px solid var(--border-color); }
-.bnm-money.hidden { display: none; }
-.bnm-money .bnm-task-custom { margin-top: 0; }
-.bnm-money .bnm-task-custom button { padding: 0.3rem 0.55rem; }
-.bnm-money .bnm-task-custom button.hidden { display: none; }
-.bnm-money-hint { margin-top: 5px; font-size: 0.66rem; line-height: 1.35; color: var(--text-tertiary); }
-.bnm-act#brain-ctx-money-btn.is-on { color: #34d399; }
-.bnm-act#brain-ctx-money-btn.hidden { display: none; }
-
 /* The amount being typed, and what it comes to ("= ₱1,638") just under it. */
 .bm-edit { position: relative; display: inline-flex; flex: none; }
 .bm-eq {
@@ -7386,7 +7343,6 @@ button.brain-dir-crumb:hover { color: var(--text-primary); background: color-mix
   pointer-events: none;
 }
 .bm-eq:empty { display: none; }
-.bnm-money-hint.is-eq { color: #34d399; font-weight: 700; font-family: 'Consolas', 'Courier New', monospace; font-size: 0.75rem; }
 
 /* A Spend / Add step: the switch, the amount (red out, green in), what is left after it. */
 .bmx {

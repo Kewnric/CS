@@ -3075,8 +3075,6 @@ function brainNodeCtx(e, nodeId) {
   }
   if (typeof brainDirSyncCtx === 'function') brainDirSyncCtx(node);   // the Directory switch
   if (typeof brainTaskSyncCtx === 'function') brainTaskSyncCtx(node);  // the Task switch and its timer
-  if (typeof brainMoneyCtxAt === 'function') brainMoneyCtxAt(e.clientX, e.clientY);
-  if (typeof brainMoneySyncCtx === 'function') brainMoneySyncCtx(node); // the Cost switch and its box (brain-money.js)
   if (typeof brainDatesSyncCtx === 'function') brainDatesSyncCtx(node); // made, edited, done (brain-dates.js)
   if (typeof vizPositionMenu === 'function') vizPositionMenu(menu, e.clientX, e.clientY);
   else { menu.style.left = e.clientX + 'px'; menu.style.top = e.clientY + 'px'; menu.classList.remove('hidden'); }
@@ -3397,7 +3395,9 @@ function brainPaintShape(el, node) {
 const BRAIN_STYLE_KEYS = ['border', 'bubble', 'color', 'bg', 'textColor', 'textAlign', 'fontFamily', 'lineSpacing', 'paraSpacing',
   'fontSize', 'codeSize', 'codeLine', 'codeTab', 'codeWrap'];
 function _brainRememberStyle(node) {
-  if (!node || node.shape) return;
+  // Only a plain note's look is remembered for the next one: restyling a drawing, a
+  // time range, a money card or a bag must not dress the next double-clicked note as it.
+  if (!node || node.shape || node.time || node.wallet || node.cash || node.pack) return;
   const style = {};
   BRAIN_STYLE_KEYS.forEach(k => { if (node[k] != null) style[k] = node[k]; });
   try { localStorage.setItem('ssp.brainNoteStyle', JSON.stringify(style)); } catch (_) { /* private mode */ }
