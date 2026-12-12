@@ -190,5 +190,22 @@ test('the clock draws only the two faces and the length between them', () => {
   if (!zero.includes('btm-dur is-zero') || !zero.includes('>0m<')) throw new Error('same time: 0m, dimmed');
 });
 
+test('under the clock: Now, Starts in, Ended, through midnight', () => {
+  const at = (from, to, now) => run(`brainTimeNow({ from: ${from}, to: ${to} }, ${now})`);
+  eq(at(540, 810, 600), { state: 'now', text: 'Now · 3h 30m left' }, '9 AM-1:30 PM at 10 AM');
+  eq(at(540, 810, 500), { state: 'soon', text: 'Starts in 40m' }, 'within the hour');
+  eq(at(540, 810, 300), { state: 'later', text: 'Starts in 4h' }, 'later today');
+  eq(at(540, 810, 930), { state: 'done', text: 'Ended 2h ago' }, 'after it ends');
+  eq(at(540, 810, 810), { state: 'done', text: 'Ended 0m ago' }, 'the minute it ends');
+  eq(at(1320, 120, 1380), { state: 'now', text: 'Now · 3h left' }, '10 PM-2 AM at 11 PM');
+  eq(at(1320, 120, 60), { state: 'now', text: 'Now · 1h left' }, '10 PM-2 AM at 1 AM');
+  eq(at(1320, 120, 180), { state: 'done', text: 'Ended 1h ago' }, 'just after, the next morning');
+  eq(at(1320, 120, 1260), { state: 'soon', text: 'Starts in 1h' }, 'just before');
+  eq(at(600, 600, 0), null, 'a zero-length range says nothing');
+  const html = run(`brainTimeBodyHTML({ id: 'c5', time: { from: 0, to: 1439 } })`);
+  if (!/<\/div><div class="btm-now is-(now|done)">/.test(html)) throw new Error('drawn after the clock: ' + html.slice(-80));
+  if (/>\s+</.test(html)) throw new Error('whitespace between tags');
+});
+
 console.log(`\n${passed} passed, ${failed} failed`);
 process.exit(failed ? 1 : 0);

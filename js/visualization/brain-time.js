@@ -35,6 +35,7 @@ let _btmBurst = null;       // { id, at }
 let _btmSaveTimer = 0;
 let _btmWheel = { acc: 0, at: 0 };
 let _btmTyped = null;       // { key, d, at }: a first hour digit "1", waiting for 0-2
+let _btmNowTimer = 0;       // the once-a-minute repaint of every clock's "Now / Starts in" line
 
 const _BTM_SVG = {
   arrow: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>',
@@ -282,7 +283,68 @@ function brainTimeBodyHTML(node) {
     + `<span class="btm-mid"><span class="btm-dur${dur ? '' : ' is-zero'}" role="status" title="${_btmDurTitle(t)}">${_btmDurHTML(t)}</span>`
     + `<span class="btm-arrow">${_BTM_SVG.arrow}</span></span>`
     + _btmFaceHTML('to', t.to)
-    + '</div>';
+    + '</div>' + _btmNowHTML(t);
+}
+
+/* ── Now, soon, or done ───────────────────────────────────────
+   Under the clock, where the day is against it: "Now · 1h 20m left",
+   "Starts in 40m" (amber within the hour), "Ended 2h ago". Times are a time
+   of day, so it is today's: a range that runs past midnight is "Now" from its
+   start until its end the next morning. Repainted on the minute while a clock
+   is on screen (_btmNowTick). */
+
+/** { state: 'now' | 'soon' | 'later' | 'done', text } for minutes after midnight `now`, or null for a zero-length range. */
+function brainTimeNow(t, now) {
+  const D = BRAIN_TIME_DAY;
+  if (!t || !brainTimeDur(t)) return null;
+  const m = ((Math.floor(now) % D) + D) % D;
+  const across = t.to < t.from;
+  const inside = across ? (m >= t.from || m < t.to) : (m >= t.from && m < t.to);
+  if (inside) return { state: 'now', text: 'Now · ' + brainTimeFmtDur(((t.to - m) % D + D) % D) + ' left' };
+  const until = ((t.from - m) % D + D) % D;
+  const ago = ((m - t.to) % D + D) % D;
+  const starts = { state: until <= 60 ? 'soon' : 'later', text: 'Starts in ' + brainTimeFmtDur(until) };
+  if (!across) return m < t.from ? starts : { state: 'done', text: 'Ended ' + brainTimeFmtDur(ago) + ' ago' };
+  return ago < until ? { state: 'done', text: 'Ended ' + brainTimeFmtDur(ago) + ' ago' } : starts;
+}
+
+function _btmMinutesNow(d) {
+  const x = d || new Date();
+  return x.getHours() * 60 + x.getMinutes();
+}
+
+function _btmNowHTML(t) {
+  const n = brainTimeNow(t, _btmMinutesNow());
+  return n ? `<div class="btm-now is-${n.state}">${n.text}</div>` : '<div class="btm-now is-none"></div>';
+}
+
+/** Every clock on the canvas: its line brought up to date. */
+function _btmPaintNow() {
+  const els = document.querySelectorAll('#viz-nodes-layer > .viz-node.is-time');
+  const now = _btmMinutesNow();
+  els.forEach(el => {
+    const node = brain.nodes.find(n => n.id === el.dataset.nodeId && n.time);
+    const line = el.querySelector('.btm-now');
+    if (!node || !line) return;
+    const n = brainTimeNow(node.time, now);
+    const cls = 'btm-now is-' + (n ? n.state : 'none'), text = n ? n.text : '';
+    if (line.className !== cls) line.className = cls;
+    if (line.textContent !== text) line.textContent = text;
+  });
+  return els.length;
+}
+
+/** On the minute, while a clock is on screen; it stops by itself when none is. */
+function _btmNowTick() {
+  _btmNowTimer = 0;
+  if (document.body.dataset.route !== 'visualization' || !_btmPaintNow()) return;
+  _btmNowSchedule();
+}
+
+function _btmNowSchedule() {
+  if (_btmNowTimer) return;
+  const d = new Date();
+  _btmNowTimer = setTimeout(_btmNowTick, (60 - d.getSeconds()) * 1000 - d.getMilliseconds() + 50);
 }
 
 /** Mark the rendered note as a clock and wire its wheels (brainRenderCanvas). */
@@ -290,6 +352,7 @@ function brainTimeDecorate(el, node) {
   el.classList.add('is-time');
   const root = el.querySelector('.btm-clock');
   if (root) _btmBind(root, node.id);
+  _btmNowSchedule();
 }
 
 /** Bring every digit and the length up to date, in place. */
@@ -323,6 +386,7 @@ function _btmPaint(root, node, moved) {
     chip.classList.toggle('is-zero', !brainTimeDur(t));
     chip.title = _btmDurTitle(t);
   }
+  _btmPaintNow();   // a new time moves the Now / Starts in line with it
 }
 
 /** The new value rolls in: from below when it went up, from above when it went down. */

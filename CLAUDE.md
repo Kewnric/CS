@@ -633,14 +633,18 @@ left the banner up after every Update. `node tools/test-pack-update.js` covers t
 - **Time objects** (`js/visualization/brain-time.js`, Insert > Time range, canvas right-click > Add Time Range):
   a note with `time = { from, to }` (minutes after midnight) drawn as two 12-hour faces with the length between
   them (`brainTimeBodyHTML`), each digit a wheel (scroll, arrows, typing; `brainTimeStep` / `brainTimeType`, each
-  wheel wraps on its own). No text, so `brainOpenEditor` refuses it. Resizable: the card is a size container and
+  wheel wraps on its own). Under the faces, `brainTimeNow` says "Now · 1h left" / "Starts in 40m" (amber within the
+  hour) / "Ended 2h ago" for today's time, repainted on the minute while a clock is on screen (`_btmNowTick`, stops by
+  itself). No text, so `brainOpenEditor` refuses it. Resizable: the card is a size container and
   the clock is sized in em off a `cqw` font-size, so it scales; no `text-shadow` (doubled under the hover lift). Linked
   to a note either way it sets that note's `task.dur` to the range's length (several clocks add up):
   `brainTimeSync` runs inside `brainSaveCurrentVersion`, so every way of linking is covered and the change owns
   the edit's undo step. A clock is never a task itself. After any change: `node tools/test-brain-time.js`.
 - **Money** (`js/visualization/brain-money.js`, Insert > Money, canvas right-click): two objects of their own.
   **Total money** is a wallet note `wallet = { lo, hi, cur }`; a **Spend / Add** step is `cash = { lo, hi, in? }`
-  (its − Spend | + Add switch sets `in`). **Only steps cost anything** (`brainMoneyCostOf`): a plain note never
+  (its − Spend | + Add switch sets `in`; an optional label `name`, "+ Label" on the card, `brainMoneyEditName`; every
+  rebuild of `cash` goes through `_bmCash(lo, hi, in, name)` so the label survives). Hovering Total money's Spent lists
+  the steps behind it (`brainMoneyBreakdown`, reading order). **Only steps cost anything** (`brainMoneyCostOf`): a plain note never
   counts, whatever its text says, and an old stored `money` on a note is ignored (the user wanted notes and money
   apart; the note menu's Cost box and the chip under notes are gone). Every amount
   box takes math (`_bmExpr`, a small parser, never eval: + - * / x, brackets, k) and ranges for estimates;
@@ -653,7 +657,11 @@ left the banner up after every Update. `node tools/test-pack-update.js` covers t
   objects (or a time range, bag, drawing) is not remembered for the next new note (`_brainRememberStyle`). After any change:
   `node tools/test-brain-money.js`.
 - **Packing** (`js/visualization/brain-pack.js`, Insert > Packing, canvas right-click > Add Bag / Add Tray):
-  `pack = { name, items: [{ id, t, ok? }], tray? }` on a note with no text. A Bag ticks things as packed
+  `pack = { name, items: [{ id, t, n?, ok? }], tray? }` on a note with no text. How many: "Socks x3" / "3x Socks"
+  (`brainPackQty`; "2x4" and "Size 10 x 3" stay text) gives a ×3 chip, scroll on it to change (`brainPackSetQty`).
+  A bag's copy button makes a new bag with the list unticked (`brainPackCopyToNewBag`); a tray's Pack all moves
+  everything into the one linked bag, else a picked one (`brainPackAllInto`). A pasted bag gets fresh item ids
+  (`brainPackFreshIds`). A Bag ticks things as packed
   ("4 / 7", All packed, Unpack all); a Tray lists things not packed (no ticks). Add at the foot (commas or pasted
   lines for several, `brainPackSplit`), double-click a thing to rename, click the name to rename the bag
   (`brainOpenEditor` does too), drag a thing to reorder or into another card (`elementFromPoint` on release; the

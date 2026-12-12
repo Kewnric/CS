@@ -41,6 +41,7 @@ const BRAIN_MONEY_STEP = 100;            // a scroll notch on Total money; Shift
 const BRAIN_MONEY_CASH_STEP = 10;        // a scroll notch on a Spend / Add step; Shift: 10x
 const BRAIN_MONEY_BURST_MS = 1500;       // amount changes closer than this are one undo step
 const BRAIN_MONEY_SAVE_MS = 400;
+const BRAIN_MONEY_NAME_MAX = 80;          // a step's label (cash.name), characters
 const _BM_NUM = '(\\d[\\d,]*(?:\\.\\d+)?|\\.\\d+)\\s*(k)?';
 
 let _bmCache = null;
@@ -249,6 +250,7 @@ function brainMoneyCompute(nodes, links) {
     const s = sum(budget);
     wallets.set(wn.id, {
       start: w, cur, count: s.count, est: s.est,
+      steps: [...budget].filter(id => costs.has(id)),   // for the Spent breakdown (brainMoneyBreakdown)
       spent: { lo: _bmRound(s.sLo), hi: _bmRound(s.sHi) },
       income: { lo: _bmRound(s.iLo), hi: _bmRound(s.iHi) },
       left: leftOf(w, s)
@@ -290,7 +292,7 @@ function _bmCalc() {
 }
 
 /** Called at the top of every canvas render: the notes or links may have changed. */
-function brainMoneyBeginRender() { _bmCache = null; }
+function brainMoneyBeginRender() { _bmCache = null; _bmHideTip(); }
 
 /* ── Making one ───────────────────────────────────────────────── */
 
@@ -335,7 +337,7 @@ function brainCtxAddCash() {
 
 function _bmEmpty(node) {
   const w = { lo: +node.wallet.lo || 0, hi: +node.wallet.hi || 0 };
-  return { start: w, cur: node.wallet.cur || BRAIN_MONEY_CUR, count: 0, est: 0,
+  return { start: w, cur: node.wallet.cur || BRAIN_MONEY_CUR, count: 0, est: 0, steps: [],
     spent: { lo: 0, hi: 0 }, income: { lo: 0, hi: 0 }, left: { lo: w.lo, hi: w.hi } };
 }
 
@@ -345,7 +347,8 @@ function _bmStatsHTML(s) {
   const counted = s.count
     ? `${s.count} cost${s.count === 1 ? '' : 's'} linked${s.est ? `, ${s.est} of them an estimate` : ''}`
     : 'No costs linked yet';
-  let html = `<div class="bmw-row" title="${counted}"><span>Spent</span><b>${brainMoneyRange(s.spent.lo, s.spent.hi, cur)}</b></div>`;
+  // Hovering Spent lists the steps that make it up (brainMoneyBreakdown, _bmShowTip).
+  let html = `<div class="bmw-row bmw-spent-row"${s.count ? ' data-bm-tip="1"' : ` title="${counted}"`}><span>Spent${s.count ? '<i class="bmw-more" aria-hidden="true">▾</i>' : ''}</span><b>${brainMoneyRange(s.spent.lo, s.spent.hi, cur)}</b></div>`;
   if (s.income.hi > 0) html += `<div class="bmw-row is-in"><span>Coming in</span><b>+${brainMoneyRange(s.income.lo, s.income.hi, cur)}</b></div>`;
   const label = tone === 'short' ? 'Short by' : 'Expected left';
   const val = tone === 'short' ? brainMoneyRange(-s.left.hi, -s.left.lo, cur) : brainMoneyRange(s.left.lo, s.left.hi, cur);
@@ -389,9 +392,18 @@ function _bmCashInner(node) {
     + `<button type="button" role="radio" data-mode="out" aria-checked="${!c.in}" title="Spend: takes it off">− Spend</button>`
     + `<button type="button" role="radio" data-mode="in" aria-checked="${!!c.in}" title="Add: puts it in">+ Add</button></span>`
     + (c.lo !== c.hi ? '<span class="bmx-est" title="A range: an estimate">est.</span>' : '') + '</div>'
+    + _bmNameHTML(c)
     + `<button type="button" class="bmx-amt" title="${_BM_AMT_TIP} Scroll to change it by ${BRAIN_MONEY_CASH_STEP} (Shift: ${BRAIN_MONEY_CASH_STEP * 10}).">`
     + `${c.in ? '+' : '−'}${brainMoneyRange(c.lo, c.hi, cur)}</button>`
     + `<div class="bmx-left${tone ? ' is-' + tone : ''}"${leftTip}>${left}</div>`;
+}
+
+/** A step's label: what the money is for ("Boat Cebu to Ormoc"); a faint "+ Label" until it has one. */
+function _bmNameHTML(c) {
+  const name = String(c.name || '').trim();
+  return name
+    ? `<button type="button" class="bmx-name" title="Click to rename">${escapeHTML(name)}</button>`
+    : '<button type="button" class="bmx-name is-empty" title="Say what this is for">+ Label</button>';
 }
 
 /** A Spend / Add step, inside its note's body (brainRenderCanvas). */
@@ -433,7 +445,7 @@ function _bmPaintWallet(root, node) {
 
 function _bmPaintCash(root, node) {
   root.classList.toggle('is-in', !!node.cash.in);
-  if (!root.querySelector('.bm-edit')) { root.innerHTML = _bmCashInner(node); return; }
+  if (!root.querySelector('.bm-edit, .bmx-name-edit')) { root.innerHTML = _bmCashInner(node); return; }
   // Typing in it: leave the box alone, bring the balance up to date.
   const tmp = document.createElement('div');
   tmp.innerHTML = _bmCashInner(node);
@@ -456,9 +468,12 @@ function _bmSet(nodeId, field, value) {
   _bmSaveTimer = setTimeout(() => { _bmSaveTimer = 0; brainSaveCurrentVersion(); }, BRAIN_MONEY_SAVE_MS);
 }
 
-/** A step's amount as stored: `in` only when it is money coming in. */
-function _bmCash(lo, hi, isIn) {
-  return isIn ? { lo, hi, in: true } : { lo, hi };
+/** A step as stored: `in` only when it is money coming in, `name` only when it has a label. */
+function _bmCash(lo, hi, isIn, name) {
+  const c = isIn ? { lo, hi, in: true } : { lo, hi };
+  const label = String(name || '').trim().slice(0, BRAIN_MONEY_NAME_MAX);
+  if (label) c.name = label;
+  return c;
 }
 
 /** Type a card's amount (a click on it, a double-click on the card, or its menu's Edit). */
@@ -503,7 +518,7 @@ function brainMoneyEditAmount(nodeId) {
     if (!p) return;
     let next;
     if (isWallet) next = { lo: p.lo, hi: p.hi, cur: p.cur || was.cur || BRAIN_MONEY_CUR };
-    else next = _bmCash(p.lo, p.hi, p.sign > 0 ? true : p.sign < 0 ? false : !!was.in);
+    else next = _bmCash(p.lo, p.hi, p.sign > 0 ? true : p.sign < 0 ? false : !!was.in, was.name);
     if (JSON.stringify(next) === JSON.stringify(was)) return;
     _bmBurst = null;   // a typed amount is its own undo step
     _bmSet(nodeId, isWallet ? 'wallet' : 'cash', next);
@@ -544,7 +559,7 @@ function _bmWheelSteps(e) {
 
 /** Total money's or a step's card: its amount (click to type, scroll to step) and a step's switch. */
 function _bmBindCard(root, nodeId) {
-  const own = e => e.target.closest && e.target.closest('.bmw-amt, .bmx-amt, .bm-edit, .bmx-modes');
+  const own = e => e.target.closest && e.target.closest('.bmw-amt, .bmx-amt, .bm-edit, .bmx-modes, .bmx-name, .bmx-name-edit');
   root.addEventListener('pointerdown', e => { if (own(e)) e.stopPropagation(); });
   root.addEventListener('dblclick', e => { if (own(e)) e.stopPropagation(); });
   root.addEventListener('click', e => {
@@ -557,11 +572,21 @@ function _bmBindCard(root, nodeId) {
       const isIn = mode.dataset.mode === 'in';
       if (node && node.cash && !!node.cash.in !== isIn) {
         _bmBurst = null;
-        _bmSet(nodeId, 'cash', _bmCash(node.cash.lo, node.cash.hi, isIn));
+        _bmSet(nodeId, 'cash', _bmCash(node.cash.lo, node.cash.hi, isIn, node.cash.name));
       }
       return;
     }
+    if (e.target.closest('.bmx-name')) { brainMoneyEditName(nodeId); return; }
     if (e.target.closest('.bmw-amt, .bmx-amt')) brainMoneyEditAmount(nodeId);
+  });
+  // Spent on Total money: the steps behind it, while the pointer is on it.
+  root.addEventListener('pointerover', e => {
+    const row = e.target.closest && e.target.closest('[data-bm-tip]');
+    if (row) _bmShowTip(row, nodeId);
+  });
+  root.addEventListener('pointerout', e => {
+    const row = e.target.closest && e.target.closest('[data-bm-tip]');
+    if (row && !(e.relatedTarget && row.contains(e.relatedTarget))) _bmHideTip();
   });
   // Scroll on the amount: up adds a step, down takes one off, never below 0.
   root.addEventListener('wheel', e => {
@@ -578,6 +603,109 @@ function _bmBindCard(root, nodeId) {
     const lo = Math.max(0, _bmRound(v.lo + step));
     const hi = Math.max(lo, _bmRound(v.hi + step));
     if (lo === v.lo && hi === v.hi) return;
-    _bmSet(nodeId, field, field === 'wallet' ? { lo, hi, cur: v.cur || BRAIN_MONEY_CUR } : _bmCash(lo, hi, !!v.in));
+    _bmSet(nodeId, field, field === 'wallet' ? { lo, hi, cur: v.cur || BRAIN_MONEY_CUR } : _bmCash(lo, hi, !!v.in, v.name));
   }, { passive: false });
+}
+
+/* ── A step's label ────────────────────────────────────────────── */
+
+/** Name a Spend / Add step (a click on its label line): Enter or a click away keeps it, Esc leaves it. */
+function brainMoneyEditName(nodeId) {
+  const node = brain.nodes.find(n => n.id === nodeId && n.cash);
+  const el = node && document.querySelector(`#viz-nodes-layer > .viz-node[data-node-id="${nodeId}"]`);
+  const btn = el && el.querySelector('.bmx .bmx-name');
+  if (!btn || el.querySelector('.bmx-name-edit')) return;
+  const input = document.createElement('input');
+  input.className = 'bmx-name-edit';
+  input.type = 'text';
+  input.maxLength = BRAIN_MONEY_NAME_MAX;
+  input.placeholder = 'What is it for?';
+  input.setAttribute('aria-label', 'Label: what this money is for');
+  input.value = node.cash.name || '';
+  btn.replaceWith(input);
+  el._liveEditAt = performance.now();
+  let done = false;
+  const finish = keep => {
+    if (done) return;
+    done = true;
+    const now = brain.nodes.find(n => n.id === nodeId && n.cash);
+    const name = input.value.trim().slice(0, BRAIN_MONEY_NAME_MAX);
+    input.remove();   // the card is drawn again below either way
+    if (keep && now && name !== (now.cash.name || '')) {
+      _bmBurst = null;   // its own undo step
+      _bmSet(nodeId, 'cash', _bmCash(now.cash.lo, now.cash.hi, !!now.cash.in, name));
+      clearTimeout(_bmSaveTimer); _bmSaveTimer = 0;
+      brainSaveCurrentVersion();
+    } else brainMoneyRepaint();
+  };
+  input.addEventListener('keydown', e => {
+    e.stopPropagation();   // the canvas's keys never act while you type
+    if (e.key === 'Enter') { e.preventDefault(); finish(true); }
+    else if (e.key === 'Escape') { e.preventDefault(); finish(false); }
+  });
+  input.addEventListener('pointerdown', e => e.stopPropagation());
+  input.addEventListener('dblclick', e => e.stopPropagation());
+  input.addEventListener('blur', () => finish(true));
+  input.focus({ preventScroll: true });
+  input.select();
+}
+
+// The Spent list goes with any press or scroll (the card may move or be redrawn under it).
+document.addEventListener('wheel', () => _bmHideTip(), { capture: true, passive: true });
+
+// A press anywhere off the label box finishes it, as with the amount box.
+document.addEventListener('pointerdown', e => {
+  _bmHideTip();
+  const a = document.activeElement;
+  if (a && a.classList && a.classList.contains('bmx-name-edit') && e.target !== a) a.blur();
+}, true);
+
+/* ── What Total money's Spent is made of ───────────────────────── */
+
+/**
+ * The steps counted in a wallet, in reading order (top to bottom, then left
+ * to right, as a chain is usually laid out): [{ id, name, sign, lo, hi }].
+ */
+function brainMoneyBreakdown(walletId, nodes, links) {
+  const s = brainMoneyCompute(nodes, links).wallets.get(walletId);
+  if (!s) return [];
+  const byId = new Map(nodes.map(n => [n.id, n]));
+  return s.steps.map(id => byId.get(id)).filter(Boolean)
+    .sort((a, b) => (Math.round(a.y / 40) - Math.round(b.y / 40)) || (a.x - b.x))
+    .map(n => ({
+      id: n.id,
+      name: String(n.cash.name || '').trim() || (n.cash.in ? 'Add' : 'Spend'),
+      sign: n.cash.in ? 1 : -1, lo: n.cash.lo, hi: n.cash.hi
+    }));
+}
+
+function _bmHideTip() {
+  const tip = document.getElementById('bmw-tip');
+  if (tip) tip.remove();
+}
+
+function _bmShowTip(row, walletId) {
+  _bmHideTip();
+  const wn = brain.nodes.find(n => n.id === walletId && n.wallet);
+  if (!wn) return;
+  const cur = wn.wallet.cur || BRAIN_MONEY_CUR;
+  const list = brainMoneyBreakdown(walletId, brain.nodes, brain.links);
+  if (!list.length) return;
+  const shown = list.slice(0, 14);
+  const tip = document.createElement('div');
+  tip.id = 'bmw-tip';
+  tip.className = 'bmw-tip';
+  tip.setAttribute('role', 'tooltip');
+  tip.innerHTML = '<div class="bmw-tip-head">What makes it up</div>'
+    + shown.map(it => `<div class="bmw-tip-row${it.sign > 0 ? ' is-in' : ''}"><span>${escapeHTML(it.name)}</span>`
+      + `<b>${it.sign > 0 ? '+' : '−'}${brainMoneyRange(it.lo, it.hi, cur)}</b></div>`).join('')
+    + (list.length > shown.length ? `<div class="bmw-tip-more">+${list.length - shown.length} more</div>` : '');
+  document.body.appendChild(tip);
+  const r = row.getBoundingClientRect();
+  const w = tip.offsetWidth, h = tip.offsetHeight;
+  let x = r.left, y = r.bottom + 6;
+  if (x + w > innerWidth - 8) x = Math.max(8, innerWidth - 8 - w);
+  if (y + h > innerHeight - 8) y = Math.max(8, r.top - 6 - h);
+  tip.style.left = Math.round(x) + 'px';
+  tip.style.top = Math.round(y) + 'px';
 }

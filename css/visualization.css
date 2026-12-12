@@ -7240,6 +7240,25 @@ button.brain-dir-crumb:hover { color: var(--text-primary); background: color-mix
 .btm-dur.is-zero { color: var(--text-tertiary); border-color: color-mix(in srgb, var(--text-tertiary) 35%, transparent); background: none; }
 .btm-night { display: inline-grid; place-items: center; color: #a5b4fc; }
 .btm-night svg { width: 0.9em; height: 0.9em; }
+/* Under the clock: "Now · 1h 20m left", "Starts in 40m", "Ended 2h ago". */
+.btm-now {
+  margin-top: 0.45em;
+  font: 700 3.1cqw/1.2 'Consolas', 'Courier New', monospace;
+  text-align: center;
+  color: var(--text-tertiary);
+}
+.btm-now.is-none { display: none; }
+.btm-now.is-now { color: var(--viz-node-accent, #22d3ee); }
+.btm-now.is-now::before {
+  content: '';
+  display: inline-block;
+  width: 0.5em; height: 0.5em;
+  margin-right: 0.45em;
+  border-radius: 50%;
+  background: currentColor;
+  vertical-align: 0.05em;
+}
+.btm-now.is-soon { color: #fbbf24; }
 .btm-arrow { display: grid; place-items: center; color: var(--text-tertiary); }
 .btm-arrow svg { width: 1.2em; height: 1.2em; }
 @media (prefers-reduced-motion: reduce) {
@@ -7313,6 +7332,29 @@ button.brain-dir-crumb:hover { color: var(--text-primary); background: color-mix
 .bmw-row > span { font-weight: 700; letter-spacing: 0.04em; }
 .bmw-row > b { font: 700 1.1em/1 'Consolas', 'Courier New', monospace; color: #f87171; white-space: nowrap; }
 .bmw-row.is-in > b { color: #34d399; }
+.bmw-spent-row[data-bm-tip] { cursor: help; }
+.bmw-more { margin-left: 0.3em; font-style: normal; font-size: 0.8em; opacity: 0.6; }
+
+/* Hovering Spent: the steps that make it up (brain-money.js _bmShowTip). */
+.bmw-tip {
+  position: fixed;
+  z-index: 10050;
+  min-width: 190px;
+  max-width: 300px;
+  padding: 0.55rem 0.7rem;
+  border-radius: var(--radius-md, 10px);
+  background: var(--bg-elevated, #161b22);
+  border: 1px solid var(--border-color, rgba(255, 255, 255, 0.1));
+  box-shadow: var(--shadow-xl, 0 12px 32px rgba(0, 0, 0, 0.4));
+  font-size: 0.78rem;
+  pointer-events: none;
+}
+.bmw-tip-head { margin-bottom: 0.35rem; font-size: 0.66rem; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; color: var(--text-tertiary); }
+.bmw-tip-row { display: flex; justify-content: space-between; gap: 0.9rem; padding: 0.15rem 0; color: var(--text-secondary); }
+.bmw-tip-row > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bmw-tip-row > b { font: 700 0.95em/1.3 'Consolas', 'Courier New', monospace; color: #f87171; white-space: nowrap; }
+.bmw-tip-row.is-in > b { color: #34d399; }
+.bmw-tip-more { margin-top: 0.25rem; color: var(--text-tertiary); font-size: 0.72rem; }
 .bmw-left {
   display: flex; flex-direction: column; gap: 0.3em;
   padding: 0.55em 0.7em 0.65em;
@@ -7426,6 +7468,25 @@ button.brain-dir-crumb:hover { color: var(--text-primary); background: color-mix
 .bmx-amt:hover { border-color: color-mix(in srgb, var(--bmw-c) 45%, transparent); background: color-mix(in srgb, var(--bmw-c) 8%, transparent); }
 .bmx > .bm-edit { align-self: flex-start; }
 .bmw-input.bmx-input { width: 8em; font-size: 1.5em; }
+.bmx-name,
+.bmx-name-edit {
+  align-self: stretch;
+  min-width: 0;
+  margin: -0.1em 0 -0.25em -0.25em;
+  padding: 0.15em 0.25em;
+  border: 1px solid transparent;
+  border-radius: 0.4em;
+  background: transparent;
+  color: var(--text-primary);
+  font: 700 0.95em/1.25 var(--font-sans, inherit);
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.bmx-name { cursor: text; transition: border-color var(--transition-fast), background-color var(--transition-fast); }
+.bmx-name:hover { border-color: rgba(255, 255, 255, 0.12); background: rgba(255, 255, 255, 0.04); }
+.bmx-name.is-empty { color: var(--text-tertiary); font-weight: 600; font-size: 0.8em; opacity: 0.7; }
+.bmx-name.is-empty:hover { opacity: 1; }
+.bmx-name-edit { outline: none; border-color: var(--bmw-c); background: rgba(0, 0, 0, 0.25); }
 .bmx-left { font: 700 0.82em/1.2 'Consolas', 'Courier New', monospace; color: var(--text-tertiary); }
 .bmx-left.is-ok { color: #6ee7b7; }
 .bmx-left.is-risk { color: #fbbf24; }
@@ -7588,7 +7649,8 @@ button.brain-dir-crumb:hover { color: var(--text-primary); background: color-mix
   user-select: text;
 }
 .bpk-add::placeholder { color: var(--text-tertiary); }
-.bpk-reset {
+.bpk-reset,
+.bpk-packall {
   flex: none;
   padding: 0.3em 0.65em;
   border: 1px solid rgba(255, 255, 255, 0.12);
@@ -7600,6 +7662,34 @@ button.brain-dir-crumb:hover { color: var(--text-primary); background: color-mix
   cursor: pointer;
 }
 .bpk-reset:hover { color: var(--text-primary); border-color: rgba(255, 255, 255, 0.28); }
+.bpk-packall { color: var(--bpk-c); border-color: color-mix(in srgb, var(--bpk-c) 40%, transparent); }
+.bpk-packall:hover { color: var(--text-primary); background: color-mix(in srgb, var(--bpk-c) 16%, transparent); }
+/* How many of a thing: "×3". Scroll on it to change it. */
+.bpk-qty {
+  flex: none;
+  padding: 0.12em 0.45em;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--bpk-c) 16%, transparent);
+  color: var(--bpk-c);
+  font: 700 0.78em/1.2 'Consolas', 'Courier New', monospace;
+  cursor: ns-resize;
+}
+.bpk-row.is-ok .bpk-qty { opacity: 0.55; }
+/* A bag's copy button: a new bag with the same list, shown on hover. */
+.bpk-dup {
+  display: grid; place-items: center; flex: none;
+  width: 1.6em; height: 1.6em; padding: 0;
+  border: 0; border-radius: 0.35em;
+  background: transparent;
+  color: var(--text-tertiary);
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity var(--transition-fast), color var(--transition-fast), background-color var(--transition-fast);
+}
+.bpk:hover .bpk-dup,
+.bpk-dup:focus-visible { opacity: 1; }
+.bpk-dup:hover { color: var(--bpk-c); background: color-mix(in srgb, var(--bpk-c) 14%, transparent); }
+.bpk-dup svg { width: 0.95em; height: 0.95em; }
 .bpk-ghost {
   position: fixed; left: 0; top: 0; z-index: 3000;
   max-width: 260px;

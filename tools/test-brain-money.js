@@ -9,7 +9,9 @@
      arrows point; another wallet is a border; ranges add up as ranges;
    - "left after this" follows the arrows from the wallet (a running balance);
    - money coming in; might-run-short and short;
-   - the wallet as drawn.
+   - the wallet as drawn;
+   - a step's label: drawn, kept through the switch and a new amount, and
+     the Spent breakdown in reading order.
    Run: node tools/test-brain-money.js */
 const fs = require('fs');
 const path = require('path');
@@ -32,6 +34,7 @@ const ctx = vm.createContext({
   setTimeout: () => 0, clearTimeout: () => {},
   document: { addEventListener() {}, querySelector: () => null, getElementById: () => null, body: { dataset: {} } },
   BRAIN_PORTLESS: new Set(['arrow', 'double', 'line', 'timeline']),
+  escapeHTML: s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'),
   brain: { nodes: [], links: [] }
 });
 vm.runInContext(fs.readFileSync(path.join(ROOT, 'js/visualization/brain-money.js'), 'utf8'), ctx, { filename: 'brain-money.js' });
@@ -180,7 +183,7 @@ test('the wallet as drawn: start, spent, expected left, the bar', () => {
   run(`brain.nodes = trip; brain.links = tripLinks; brainMoneyBeginRender();`);
   const html = run(`brainMoneyWalletHTML(trip[0])`);
   if (!html.includes('class="bmw-amt"') || !html.includes('>₱5,000</button>')) throw new Error('start amount');
-  if (!html.includes('<span>Spent</span><b>₱1,350 – 1,370</b>')) throw new Error('spent');
+  if (!html.includes('<span>Spent<i class="bmw-more" aria-hidden="true">▾</i></span><b>₱1,350 – 1,370</b>')) throw new Error('spent');
   if (!html.includes('<span>Coming in</span><b>+₱500</b>')) throw new Error('coming in');
   if (!html.includes('>Expected left<') || !html.includes('>₱4,130 – 4,150<')) throw new Error('expected left');
   if (!html.includes('class="bmw-est"')) throw new Error('the estimates\' spread on the bar');
@@ -227,6 +230,28 @@ test('a Spend / Add step as drawn', () => {
   run(`brain.nodes = [{ id: 'L', cash: { lo: 0, hi: 0 } }, { id: 'M', cash: { lo: 80, hi: 80 } }]; brain.links = []; brainMoneyBeginRender();`);
   if (!run(`brainMoneyCashHTML(brain.nodes[0])`).includes('>Type an amount<')) throw new Error('a new step asks for its amount');
   if (!run(`brainMoneyCashHTML(brain.nodes[1])`).includes('>Not linked to Total money<')) throw new Error('a loose step says so');
+});
+
+test('a step\'s label: drawn, kept, and listed under Spent', () => {
+  const named = run(`brainMoneyCashHTML({ id: 'Q', cash: { lo: 1000, hi: 1000, name: 'Boat <Cebu>' } })`);
+  if (!named.includes('<button type="button" class="bmx-name" title="Click to rename">Boat &lt;Cebu&gt;</button>')) throw new Error('label: ' + named);
+  if (!run(`brainMoneyCashHTML({ id: 'R', cash: { lo: 5, hi: 5 } })`).includes('class="bmx-name is-empty"')) throw new Error('no label: a faint + Label');
+  eq(run(`_bmCash(10, 20, true, '  Jeep  ')`), { lo: 10, hi: 20, in: true, name: 'Jeep' }, 'kept and trimmed');
+  eq(run(`_bmCash(10, 10, false, '')`), { lo: 10, hi: 10 }, 'no empty label stored');
+  eq(run(`_bmCash(1, 1, false, 'x'.repeat(200)).name.length`), 80, 'capped');
+  run(`var bn = [
+    { id: 'W', x: 0, y: 0, wallet: { lo: 5000, hi: 5000 } },
+    { id: 'B', x: 600, y: 0, cash: { lo: 200, hi: 200, name: 'Lunch' } },
+    { id: 'A', x: 300, y: 10, cash: { lo: 1000, hi: 1000, name: 'Boat' } },
+    { id: 'C', x: 300, y: 300, cash: { lo: 50, hi: 80, in: true } },
+    { id: 'X', x: 900, y: 0, cash: { lo: 9, hi: 9 } }];
+    var bl = [{ id: '1', from: 'W', to: 'A' }, { id: '2', from: 'A', to: 'B' }, { id: '3', from: 'W', to: 'C' }];`);
+  eq(run(`brainMoneyBreakdown('W', bn, bl)`), [
+    { id: 'A', name: 'Boat', sign: -1, lo: 1000, hi: 1000 },
+    { id: 'B', name: 'Lunch', sign: -1, lo: 200, hi: 200 },
+    { id: 'C', name: 'Add', sign: 1, lo: 50, hi: 80 }], 'linked steps only, in reading order');
+  run(`brain.nodes = bn; brain.links = bl; brainMoneyBeginRender();`);
+  if (!run(`brainMoneyWalletHTML(bn[0])`).includes('class="bmw-row bmw-spent-row" data-bm-tip="1"')) throw new Error('Spent offers its list');
 });
 
 console.log(`\n${passed} passed, ${failed} failed`);

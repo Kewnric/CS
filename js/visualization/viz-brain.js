@@ -1683,6 +1683,8 @@ function brainPasteNode(fromId) {
   delete copy._collapsedChildren;
   // A directory gets its own copies of its canvases (brain-dir.js).
   if (typeof brainDirUnpack === 'function') brainDirUnpack(copy); else delete copy.dirPack;
+  // A bag's things get ids of their own: two cards sharing one confused a move between them.
+  if (copy.pack && typeof brainPackFreshIds === 'function') brainPackFreshIds(copy.pack);
   // Under the pointer when it is over the canvas; otherwise just down and to
   // the right of the original, stepping further for each paste in a row.
   const c = document.getElementById('viz-canvas-container');

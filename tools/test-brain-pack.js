@@ -6,7 +6,8 @@
    - where the Move menu offers to send a thing (linked first, bags first);
    - each change is one undo step and one save; a change that cannot happen
      leaves neither;
-   - the bag and the tray as drawn.
+   - the bag and the tray as drawn;
+   - how many of a thing (Socks x3), a new bag from a list, Pack all.
    Run: node tools/test-brain-pack.js */
 const fs = require('fs');
 const path = require('path');
@@ -35,7 +36,7 @@ const ctx = vm.createContext({
   brain: { nodes: [], links: [] },
   undos: 0, saves: 0
 });
-vm.runInContext('function brainPushUndo() { undos++; } function brainSaveCurrentVersion() { saves++; }', ctx);
+vm.runInContext('function brainPushUndo() { undos++; } function brainSaveCurrentVersion() { saves++; } var renders = 0, toasts = []; function brainRenderCanvas() { renders++; } function toast(m) { toasts.push(m); }', ctx);
 vm.runInContext(fs.readFileSync(path.join(ROOT, 'js/visualization/brain-pack.js'), 'utf8'), ctx, { filename: 'brain-pack.js' });
 const run = src => vm.runInContext(src, ctx);
 
@@ -152,6 +153,68 @@ test('the tray as drawn', () => {
   if (h.includes('bpk-box') || h.includes('bpk-bar') || h.includes('bpk-reset')) throw new Error('no ticks, bar or Unpack all on a tray');
   if (!h.includes('>3 things</span>')) throw new Error('count');
   if (!h.includes('title="Pack into a bag"')) throw new Error('each thing can be packed');
+});
+
+test('how many: Socks x3, 3x Shirts, never 2x4 or a size', () => {
+  const q = t => run(`brainPackQty(${JSON.stringify(t)})`);
+  eq(q('Socks x3'), { t: 'Socks', n: 3 }, 'x3');
+  eq(q('Socks ×3'), { t: 'Socks', n: 3 }, '×3');
+  eq(q('USB cable x 2'), { t: 'USB cable', n: 2 }, 'x 2');
+  eq(q('3x Shirts'), { t: 'Shirts', n: 3 }, '3x before');
+  eq(q('2x4 lumber'), { t: '2x4 lumber', n: 1 }, '2x4 stays');
+  eq(q('Size 10 x 3'), { t: 'Size 10 x 3', n: 1 }, 'a number before x stays text');
+  eq(q('Box'), { t: 'Box', n: 1 }, 'a word ending in x');
+  eq(q('Pens x5000'), { t: 'Pens', n: 999 }, 'capped');
+  run(`var qp = { name: 'Bag', items: [] }; brainPackAddItems(qp, 'Socks x3, Charger, 3x Shirts');`);
+  eq(run(`qp.items.map(i => [i.t, i.n || 1])`), [['Socks', 3], ['Charger', 1], ['Shirts', 3]], 'added with how many');
+  eq(run(`'n' in qp.items[1]`), false, 'one of it stores no n');
+});
+
+test('how many: a scroll changes it, one step each, never below one', () => {
+  run(`brain.nodes = [{ id: 'B', pack: { name: 'Bag', items: [{ id: 'i1', t: 'Socks', n: 2 }] } }]; undos = 0; saves = 0;`);
+  eq(run(`brainPackSetQty('B', 'i1', 3)`), true, 'up');
+  eq(run(`brain.nodes[0].pack.items[0].n`), 3, 'three');
+  eq(run(`brainPackSetQty('B', 'i1', 1)`), true, 'down to one');
+  eq(run(`'n' in brain.nodes[0].pack.items[0]`), false, 'one stores no n');
+  eq(run(`brainPackSetQty('B', 'i1', 0)`), false, 'not below one');
+  eq(run(`[undos, saves]`), [2, 2], 'one step per change');
+});
+
+test('Pack all: the tray into a bag, unticked, as room allows', () => {
+  run(`brain.nodes = [
+    { id: 'T', x: 0, y: 0, pack: { name: 'Tray', tray: true, items: [{ id: 'a', t: 'Laptop' }, { id: 'b', t: 'Cap', n: 2 }] } },
+    { id: 'B', x: 400, y: 0, pack: { name: 'Bag', items: [{ id: 'c', t: 'Towel', ok: true }] } }]; undos = 0; toasts = [];`);
+  eq(run(`brainPackAllInto('T', 'B')`), true, 'packed');
+  eq(run(`[brain.nodes[0].pack.items.length, brain.nodes[1].pack.items.map(i => i.t + (i.n ? 'x' + i.n : ''))]`), [0, ['Towel', 'Laptop', 'Capx2']], 'all moved, in order, counts kept');
+  eq(run(`undos`), 1, 'one undo step');
+  eq(run(`toasts[0]`), 'Packed 2 things.', 'said so');
+  eq(run(`brainPackAllInto('T', 'B')`), false, 'nothing left to pack');
+  run(`var full = { items: [] }; for (let i = 0; i < BRAIN_PACK_MAX_ITEMS - 1; i++) full.items.push({ id: 'f' + i, t: 'x' });
+    var from = { items: [{ id: 'p', t: 'P' }, { id: 'q', t: 'Q' }] };`);
+  eq(run(`[brainPackMoveAll(from, full), from.items.map(i => i.id)]`), [1, ['q']], 'only what fits');
+});
+
+test('a new bag from this list: same things, none ticked, new ids', () => {
+  run(`brain.nodes = [{ id: 'B', x: 10, y: 20, color: 'blue', pack: { name: 'Sling bag', items: [{ id: 'i1', t: 'Wallet', ok: true }, { id: 'i2', t: 'Socks', n: 3 }] } }]; undos = 0; renders = 0;`);
+  const node = run(`brainPackCopyToNewBag('B')`);
+  eq(node.pack.name, 'Sling bag (copy)', 'named after it');
+  eq(node.pack.items.map(i => [i.t, i.n || 1, !!i.ok]), [['Wallet', 1, false], ['Socks', 3, false]], 'the list, unticked');
+  eq(node.pack.items.some(i => i.id === 'i1' || i.id === 'i2'), false, 'its own ids');
+  eq([node.x > 10, node.y, node.color], [true, 20, 'blue'], 'beside it, same colour');
+  eq(run(`[brain.nodes.length, brain.nodes[0].pack.items[0].ok, undos, renders]`), [2, true, 1, 1], 'the original is untouched; one step');
+  run(`var fp = { items: [{ id: 'z', t: 'A' }] }; brainPackFreshIds(fp);`);
+  eq(run(`fp.items[0].id !== 'z'`), true, 'fresh ids');
+});
+
+test('drawn: the ×N chip, a bag\'s copy button, a tray\'s Pack all', () => {
+  const b = run(`brainPackBodyHTML({ id: 'B', pack: { name: 'Bag', items: [{ id: 'i1', t: 'Socks', n: 3 }, { id: 'i2', t: 'Cap' }] } })`);
+  if (!b.includes('<span class="bpk-qty bpk-ctl" title="How many: scroll to change, double-click to rename">×3</span>')) throw new Error('chip: ' + b);
+  if ((b.match(/bpk-qty/g) || []).length !== 1) throw new Error('only on more than one');
+  if (!b.includes('class="bpk-dup bpk-ctl"') || b.includes('bpk-packall')) throw new Error('a bag copies, it does not pack all');
+  const t = run(`brainPackBodyHTML({ id: 'T', pack: { name: 'Tray', tray: true, items: [{ id: 'a', t: 'Laptop' }] } })`);
+  if (!t.includes('class="bpk-packall bpk-ctl"') || t.includes('bpk-dup')) throw new Error('a tray packs all');
+  if (run(`brainPackBodyHTML({ id: 'E', pack: { name: 'Tray', tray: true, items: [] } })`).includes('bpk-packall')) throw new Error('an empty tray has nothing to pack');
+  if (/>\s+</.test(b + t)) throw new Error('whitespace between tags');
 });
 
 console.log(`\n${passed} passed, ${failed} failed`);

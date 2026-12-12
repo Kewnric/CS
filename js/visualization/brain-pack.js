@@ -20,7 +20,13 @@
    The arrow's menu lists the bags and trays linked to this one first, then
    the rest on the canvas, and can start a new bag beside this one.
 
-   DATA: pack = { name, items: [{ id, t, ok? }], tray? } on a note with no text
+   How many: "Socks x3", "Socks ×3" or "3x Socks" adds 3 socks as one thing
+   with a ×3 chip (scroll on the chip to change it, or rename it "Socks x4").
+   A bag's copy button starts a new bag beside it with the same things, none
+   ticked (the next trip's list). A tray's Pack all moves everything on it
+   into a bag (the linked one, or pick one).
+
+   DATA: pack = { name, items: [{ id, t, n?, ok? }], tray? } on a note with no text
    of its own (brainOpenEditor renames the bag instead). Every change is one
    undo step and is saved at once; the card is redrawn in place, not the canvas.
    ============================================================ */
@@ -28,9 +34,10 @@
 const BRAIN_PACK_MAX_ITEMS = 300;
 const BRAIN_PACK_MAX_LEN = 140;
 const BRAIN_PACK_DRAG_PX = 5;
+const BRAIN_PACK_MAX_QTY = 999;
 
 let _bpkDrag = null;      // a thing being dragged: { from, item, x, y, on, ghost, el, target, index }
-let _bpkMenuFor = null;   // the thing the Move menu was opened for: { from, item }
+let _bpkMenuFor = null;   // the thing the Move menu was opened for: { from, item }, or { from, all: true } for Pack all
 
 const _BPK_SVG = {
   bag: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10a4 4 0 0 1 4-4h8a4 4 0 0 1 4 4v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/><path d="M8 6V4.5A2.5 2.5 0 0 1 10.5 2h3A2.5 2.5 0 0 1 16 4.5V6"/><path d="M8 14h8"/><path d="M8 14v3"/><path d="M16 14v3"/></svg>',
@@ -38,6 +45,7 @@ const _BPK_SVG = {
   check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>',
   move: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>',
   x: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>',
+  copy: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="13" height="13" x="9" y="9" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>',
   plus: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14"/><path d="M5 12h14"/></svg>'
 };
 
@@ -55,6 +63,38 @@ function brainPackSplit(text) {
     .filter(Boolean);
 }
 
+/** "Socks x3" / "Socks ×3" / "Socks*3" / "3x Socks" -> { t: 'Socks', n: 3 }; anything else is one of it. */
+function brainPackQty(text) {
+  const s = String(text == null ? '' : text).replace(/\s+/g, ' ').trim();
+  let m = s.match(/^(.+?)\s*[x×*]\s*(\d{1,4})$/i);
+  if (m && !/\d$/.test(m[1])) return _bpkQty(m[1], +m[2]);
+  m = s.match(/^(\d{1,4})\s*[x×]\s+(.+)$/i);
+  if (m) return _bpkQty(m[2], +m[1]);
+  return { t: s, n: 1 };
+}
+
+function _bpkQty(t, n) {
+  return { t: t.trim(), n: Math.max(1, Math.min(BRAIN_PACK_MAX_QTY, Math.round(n) || 1)) };
+}
+
+/** A thing as stored: n only when it is more than one. */
+function _bpkItem(t, n, id) {
+  const it = { id: id || _bpkId(), t: String(t).slice(0, BRAIN_PACK_MAX_LEN) };
+  if (n > 1) it.n = Math.min(BRAIN_PACK_MAX_QTY, n);
+  return it;
+}
+
+/** How a thing reads in a rename box: "Socks ×3". */
+function _bpkItemText(it) {
+  return it.t + (it.n > 1 ? ' ×' + it.n : '');
+}
+
+/** New ids for every thing on a copied card (Ctrl+V / Ctrl+D, New bag from this list). */
+function brainPackFreshIds(pack) {
+  (pack.items || []).forEach(i => { i.id = _bpkId(); });
+  return pack;
+}
+
 /** { total, ok, done }: done when there is something and all of it is ticked. */
 function brainPackStats(pack) {
   const items = (pack && pack.items) || [];
@@ -66,7 +106,7 @@ function brainPackStats(pack) {
 function brainPackAddItems(pack, text) {
   const room = BRAIN_PACK_MAX_ITEMS - pack.items.length;
   const names = brainPackSplit(text).slice(0, Math.max(0, room));
-  names.forEach(t => pack.items.push({ id: _bpkId(), t }));
+  names.forEach(t => { const q = brainPackQty(t); if (q.t) pack.items.push(_bpkItem(q.t, q.n)); });
   return names.length;
 }
 
@@ -132,6 +172,7 @@ function _bpkRowHTML(pack, item) {
     : `<button type="button" class="bpk-box bpk-ctl" role="checkbox" aria-checked="${!!item.ok}" aria-label="Packed: ${t}" title="${item.ok ? 'Packed: click to untick' : 'Tick when it is in the bag'}">${_BPK_SVG.check}</button>`;
   return `<li class="bpk-row${item.ok ? ' is-ok' : ''}" data-item="${item.id}">${box}`
     + `<span class="bpk-t bpk-ctl" title="Double-click to rename; drag to move">${t}</span>`
+    + (item.n > 1 ? `<span class="bpk-qty bpk-ctl" title="How many: scroll to change, double-click to rename">×${item.n}</span>` : '')
     + `<span class="bpk-acts"><button type="button" class="bpk-mv bpk-ctl" title="${pack.tray ? 'Pack into a bag' : 'Move to another bag or the tray'}" aria-label="${pack.tray ? 'Pack' : 'Move'} ${t}">${_BPK_SVG.move}</button>`
     + `<button type="button" class="bpk-x bpk-ctl" title="Remove it from the list" aria-label="Remove ${t}">${_BPK_SVG.x}</button></span></li>`;
 }
@@ -146,9 +187,11 @@ function _bpkInner(node) {
     : `<div class="bpk-bar" aria-hidden="true"><i style="width:${(s.ok / s.total * 100).toFixed(1)}%"></i></div>`;
   const list = s.total ? `<ul class="bpk-list">${p.items.map(i => _bpkRowHTML(p, i)).join('')}</ul>`
     : `<div class="bpk-empty">${p.tray ? 'Things you have but are not packing' : 'Nothing in it yet: add what goes in'}</div>`;
-  const reset = !p.tray && s.ok ? '<button type="button" class="bpk-reset bpk-ctl" title="Untick everything, for the next trip">Unpack all</button>' : '';
+  const reset = !p.tray && s.ok ? '<button type="button" class="bpk-reset bpk-ctl" title="Untick everything, for the next trip">Unpack all</button>'
+    : p.tray && s.total ? '<button type="button" class="bpk-packall bpk-ctl" title="Move everything on the tray into a bag">Pack all</button>' : '';
+  const dup = !p.tray && s.total ? `<button type="button" class="bpk-dup bpk-ctl" title="New bag with this list, nothing ticked" aria-label="New bag with this list">${_BPK_SVG.copy}</button>` : '';
   return `<div class="bpk-head"><span class="bpk-ic">${p.tray ? _BPK_SVG.tray : _BPK_SVG.bag}</span>`
-    + `<button type="button" class="bpk-name bpk-ctl" title="Click to rename">${escapeHTML(p.name || (p.tray ? 'Tray' : 'Bag'))}</button>${count}</div>`
+    + `<button type="button" class="bpk-name bpk-ctl" title="Click to rename">${escapeHTML(p.name || (p.tray ? 'Tray' : 'Bag'))}</button>${count}${dup}</div>`
     + bar + list
     + `<div class="bpk-foot"><span class="bpk-plus">${_BPK_SVG.plus}</span>`
     + `<input class="bpk-add bpk-ctl" type="text" maxlength="600" placeholder="Add a thing, Enter" aria-label="Add to ${escapeHTML(p.name || 'the list')} (commas for several)">${reset}</div>`;
@@ -210,9 +253,11 @@ function _bpkEditText(id, itemId) {
   const root = el && el.querySelector('.bpk');
   if (!node || !root || root.querySelector('.bpk-edit')) return;
   const target = itemId ? root.querySelector(`.bpk-row[data-item="${itemId}"] > .bpk-t`) : root.querySelector('.bpk-name');
+  const qty = itemId ? root.querySelector(`.bpk-row[data-item="${itemId}"] > .bpk-qty`) : null;
+  if (qty) qty.style.display = 'none';   // "×3" is in the box while it is renamed
   const item = itemId ? node.pack.items.find(i => i.id === itemId) : null;
   if (!target || (itemId && !item)) return;
-  const was = itemId ? item.t : (node.pack.name || '');
+  const was = itemId ? _bpkItemText(item) : (node.pack.name || '');
   const input = document.createElement('input');
   input.type = 'text';
   input.className = 'bpk-edit bpk-ctl' + (itemId ? '' : ' is-name');
@@ -228,12 +273,15 @@ function _bpkEditText(id, itemId) {
     const v = input.value.replace(/\s+/g, ' ').trim();
     input.remove();
     target.style.display = '';
+    if (qty) qty.style.display = '';
     if (!keep || !v || v === was) return;
     _bpkChange([id], p => {
       if (!itemId) { p.name = v; return; }
       const it = p.items.find(i => i.id === itemId);
-      if (!it) return false;
-      it.t = v;
+      const q = brainPackQty(v);
+      if (!it || !q.t) return false;
+      it.t = q.t.slice(0, BRAIN_PACK_MAX_LEN);
+      if (q.n > 1) it.n = q.n; else delete it.n;
     });
   };
   input.addEventListener('keydown', e => {
@@ -284,8 +332,56 @@ function brainPackMoveTo(fromId, itemId, toId, index) {
 
 /** A new bag just right of this card, with the thing already in it. */
 function brainPackMoveToNewBag(fromId, itemId) {
-  const from = _bpkNode(fromId), el = _bpkEl(fromId);
+  const from = _bpkNode(fromId);
   if (!from || !from.pack.items.some(i => i.id === itemId)) return;
+  _bpkNewBagBeside(fromId, (f, node) => { brainPackMoveItem(f.pack, itemId, node.pack); });
+}
+
+/** Pack all into a new bag beside the tray. */
+function brainPackAllToNewBag(fromId) {
+  const from = _bpkNode(fromId);
+  if (!from || !from.pack.items.length) return;
+  _bpkNewBagBeside(fromId, (f, node) => { brainPackMoveAll(f.pack, node.pack); });
+}
+
+/** Change how many of a thing (a scroll on its ×N chip): never below one. */
+function brainPackSetQty(id, itemId, n) {
+  return _bpkChange([id], p => {
+    const it = p.items.find(i => i.id === itemId);
+    const next = Math.max(1, Math.min(BRAIN_PACK_MAX_QTY, Math.round(n) || 1));
+    if (!it || next === (it.n || 1)) return false;
+    if (next > 1) it.n = next; else delete it.n;
+  });
+}
+
+/** Everything on one card moved into another (a tray's Pack all), unticked, in order, as room allows. */
+function brainPackMoveAll(from, to) {
+  if (!from || !to || from === to || !from.items.length) return 0;
+  let moved = 0;
+  while (from.items.length && to.items.length < BRAIN_PACK_MAX_ITEMS) {
+    const it = from.items.shift();
+    delete it.ok;
+    to.items.push(it);
+    moved++;
+  }
+  return moved;
+}
+
+/** Pack all: the tray's things into this bag (one undo step). */
+function brainPackAllInto(fromId, toId) {
+  let moved = 0;
+  const done = _bpkChange([fromId, toId], (from, to) => { moved = brainPackMoveAll(from, to); return moved ? undefined : false; });
+  if (done && typeof toast === 'function') {
+    const left = (_bpkNode(fromId) || { pack: { items: [] } }).pack.items.length;
+    toast(`Packed ${moved} thing${moved === 1 ? '' : 's'}${left ? `; ${left} did not fit` : ''}.`, { type: 'success' });
+  }
+  return done;
+}
+
+/** A new bag just right of this card, holding its things (`all`: every one) or a copy of its list (`copy`). */
+function _bpkNewBagBeside(fromId, fill) {
+  const from = _bpkNode(fromId), el = _bpkEl(fromId);
+  if (!from) return null;
   const w = el ? el.offsetWidth : 260;
   brainPushUndo();
   const node = {
@@ -294,11 +390,21 @@ function brainPackMoveToNewBag(fromId, itemId) {
     pack: { name: 'Bag', items: [] }
   };
   ['bg', 'textColor'].forEach(k => { if (from[k] != null) node[k] = from[k]; });
-  brainPackMoveItem(from.pack, itemId, node.pack);
+  fill(from, node);
   brain.nodes.push(node);
   brain.selectedNodeId = node.id;
   brainRenderCanvas(); brainSaveCurrentVersion();
   setTimeout(() => brainPackRename(node.id), 0);
+  return node;
+}
+
+/** The copy button: the same list in a new bag, nothing ticked, named after this one. */
+function brainPackCopyToNewBag(fromId) {
+  return _bpkNewBagBeside(fromId, (from, node) => {
+    node.pack.name = ((from.pack.name || 'Bag') + ' (copy)').slice(0, 60);
+    node.pack.items = from.pack.items.map(i => { const c = { ...i }; delete c.ok; return c; });
+    brainPackFreshIds(node.pack);
+  });
 }
 
 /* ── The Move menu ────────────────────────────────────────────── */
@@ -330,7 +436,8 @@ function _bpkMenu() {
       if (!b || !_bpkMenuFor) return;
       const f = _bpkMenuFor;
       _bpkCloseMenu();
-      if (b.dataset.to === '+') brainPackMoveToNewBag(f.from, f.item);
+      if (f.all) { if (b.dataset.to === '+') brainPackAllToNewBag(f.from); else brainPackAllInto(f.from, b.dataset.to); }
+      else if (b.dataset.to === '+') brainPackMoveToNewBag(f.from, f.item);
       else brainPackMoveTo(f.from, f.item, b.dataset.to);
     });
     document.body.appendChild(m);
@@ -348,14 +455,15 @@ function _bpkOpenMenu(fromId, itemId, anchor) {
   const node = _bpkNode(fromId);
   if (!node) return;
   const m = _bpkMenu();
-  const opts = brainPackTargets(fromId, brain.nodes, brain.links);
+  const all = itemId == null;   // Pack all: bags only
+  const opts = brainPackTargets(fromId, brain.nodes, brain.links).filter(o => !all || !o.tray);
   const ic = o => o.tray ? _BPK_SVG.tray : _BPK_SVG.bag;
-  m.innerHTML = `<div class="bpk-menu-title">${node.pack.tray ? 'Pack into' : 'Move to'}</div>`
+  m.innerHTML = `<div class="bpk-menu-title">${all ? 'Pack everything into' : node.pack.tray ? 'Pack into' : 'Move to'}</div>`
     + opts.map(o => `<button type="button" class="viz-ctx-item" role="menuitem" data-to="${o.id}">${ic(o)}<span class="bpk-menu-name">${escapeHTML(o.name)}</span>`
       + `<span class="bpk-menu-meta">${o.linked ? 'linked · ' : ''}${o.count}</span></button>`).join('')
     + (opts.length ? '<div class="viz-ctx-divider"></div>' : '')
     + `<button type="button" class="viz-ctx-item" role="menuitem" data-to="+">${_BPK_SVG.plus}<span class="bpk-menu-name">New bag</span></button>`;
-  _bpkMenuFor = { from: fromId, item: itemId };
+  _bpkMenuFor = all ? { from: fromId, all: true } : { from: fromId, item: itemId };
   const r = anchor.getBoundingClientRect();
   if (typeof vizPositionMenu === 'function') vizPositionMenu(m, r.right, r.top);
   else { m.style.left = r.right + 'px'; m.style.top = r.top + 'px'; m.classList.remove('hidden'); }
@@ -452,7 +560,7 @@ function _bpkBind(root, nodeId) {
   root.addEventListener('dblclick', e => {
     if (!ctl(e)) return;
     e.stopPropagation();
-    const t = e.target.closest('.bpk-t');
+    const t = e.target.closest('.bpk-t, .bpk-qty');
     if (t) _bpkEditText(nodeId, t.closest('.bpk-row').dataset.item);
   });
   root.addEventListener('click', e => {
@@ -470,6 +578,14 @@ function _bpkBind(root, nodeId) {
     }
     else if (c.classList.contains('bpk-name')) brainPackRename(nodeId);
     else if (c.classList.contains('bpk-reset')) brainPackUnpackAll(nodeId);
+    else if (c.classList.contains('bpk-dup')) brainPackCopyToNewBag(nodeId);
+    else if (c.classList.contains('bpk-packall')) {
+      // Straight into the one bag linked to the tray; otherwise pick one.
+      const linked = brainPackTargets(nodeId, brain.nodes, brain.links).filter(o => o.linked && !o.tray);
+      if (linked.length === 1) brainPackAllInto(nodeId, linked[0].id);
+      else if (_bpkMenuFor && _bpkMenuFor.all) _bpkCloseMenu();
+      else _bpkOpenMenu(nodeId, null, c);
+    }
   });
   root.addEventListener('keydown', e => {
     const add = e.target.closest && e.target.closest('.bpk-add');
@@ -491,6 +607,16 @@ function _bpkBind(root, nodeId) {
     e.stopPropagation();
     if (_bpkAdd(nodeId, add.value + '\n' + text)) add.value = '';
   });
+  // Scroll on a ×N chip: one more or one fewer.
+  root.addEventListener('wheel', e => {
+    const q = e.target.closest && e.target.closest('.bpk-qty');
+    if (!q || e.ctrlKey || e.metaKey || !e.deltaY) return;
+    e.preventDefault();
+    e.stopPropagation();
+    const item = q.closest('.bpk-row').dataset.item;
+    const it = (_bpkNode(nodeId) || { pack: { items: [] } }).pack.items.find(i => i.id === item);
+    if (it) brainPackSetQty(nodeId, item, (it.n || 1) + (e.deltaY < 0 ? 1 : -1));
+  }, { passive: false });
   // A long list scrolls under the pointer instead of zooming the canvas.
   root.addEventListener('wheel', e => {
     const list = e.target.closest && e.target.closest('.bpk-list');
@@ -503,5 +629,5 @@ document.addEventListener('pointerdown', e => {
   const a = document.activeElement;
   if (a && a.classList && (a.classList.contains('bpk-add') || a.classList.contains('bpk-edit')) && e.target !== a) a.blur();
   const m = document.getElementById('bpk-move-menu');
-  if (m && !m.classList.contains('hidden') && !m.contains(e.target) && !(e.target.closest && e.target.closest('.bpk-mv'))) _bpkCloseMenu();
+  if (m && !m.classList.contains('hidden') && !m.contains(e.target) && !(e.target.closest && e.target.closest('.bpk-mv, .bpk-packall'))) _bpkCloseMenu();
 }, true);
