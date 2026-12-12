@@ -9,6 +9,9 @@
    they were drawn; a plain note ends the chain, and a step that is done
    is never restarted (so a loop back to an earlier step stops there).
    Checking a task by hand finishes it now and starts what comes next.
+   A Time range linked to a task starts it when the day reaches the range's
+   start (_btClockStarts, rules in brain-time.js), and the chain goes on
+   from there as above.
 
    DATA, on the note: task = { dur, state, endsAt?, left? }
      dur     seconds
@@ -169,10 +172,20 @@ function _btSchedule() {
   clearTimeout(_btTimer);
   _btTimer = 0;
   let next = Infinity;
-  _btCanvases().forEach(c => _btGraph(c).nodes.forEach(n => {
-    const t = n.task;
-    if (t && t.state === 'running' && t.endsAt < next) next = t.endsAt;
-  }));
+  const now = Date.now();
+  _btCanvases().forEach(c => {
+    const g = _btGraph(c);
+    g.nodes.forEach(n => {
+      const t = n.task;
+      if (t && t.state === 'running' && t.endsAt < next) next = t.endsAt;
+    });
+    // A time range's start starts its task (brain-time.js): look then, or now if one is on and not seen to.
+    if (typeof brainTimeWants === 'function') {
+      const w = brainTimeWants(g.nodes, g.links, now);
+      if (w.list.some(x => x.act !== 'wait')) next = Math.min(next, now);
+      if (w.next < next) next = w.next;
+    }
+  });
   // Task cards' due reminders are timed alongside (brain-todo.js).
   if (typeof brainTodoScheduleDue === 'function') brainTodoScheduleDue();
   if (next === Infinity) return;
@@ -193,13 +206,51 @@ function _btFire() {
     if (!due) break;
     _btFinish(due.c, due.n, due.n.task.endsAt, report, now);
   }
-  if (report.finished.length) {
+  const onTime = _btClockStarts(now, report);
+  if (report.finished.length || onTime.marked) {
     // The version save writes the whole brain, stored canvases included.
     if (report.live) brainSaveCurrentVersion(); else if (report.stored) brainSave();
     if (report.chime) brainTaskChime();
     if (report.toast && typeof toast === 'function') toast(report.toast, { type: 'success' });
   }
+  if (onTime.shown.length) {
+    onTime.shown.forEach(s => brainTaskRepaint(s.m.id));
+    if (onTime.pulse.length) brainTaskPulses(onTime.pulse);
+  }
+  if (onTime.started.length && typeof brainTodoPanelRefresh === 'function') brainTodoPanelRefresh();
   _btSchedule();
+}
+
+/**
+ * Time ranges whose start has come start the tasks they are linked to
+ * (brain-time.js brainTimeWants): timed from the range's start, once per day's
+ * range. Chimes and says so when the start was under a minute ago; caught up
+ * later (the app opened mid-range) it starts quietly.
+ */
+function _btClockStarts(now, report) {
+  const out = { marked: 0, started: [], shown: [], pulse: [] };
+  if (typeof brainTimeWants !== 'function') return out;
+  _btCanvases().forEach(c => {
+    const g = _btGraph(c);
+    brainTimeWants(g.nodes, g.links, now).list.forEach(x => {
+      if (x.act === 'wait') return;   // a task before it is still going; its end starts this one
+      x.clock.time = brainTimeMarkFired(x.clock.time, x.note.id, x.start);
+      out.marked++;
+      if (g.live) report.live = true; else report.stored = true;
+      if (x.act !== 'start') return;
+      x.note.task = _btTask(x.note.task, 'running', { endsAt: x.start + x.note.task.dur * 1000, startedAt: x.start });
+      const s = { m: x.note, link: x.link, at: x.start };
+      out.started.push(s);
+      report.started.push(x.note);
+      const recent = now - x.start < BRAIN_TASK_RECENT_MS;
+      if (g.live) { out.shown.push(s); if (recent) out.pulse.push(s); }
+      if (recent) {
+        report.chime = true;
+        if (!report.toast) report.toast = '“' + _btName(x.note) + '” started: ' + brainTimeLabel(x.clock.time.from) + ' to ' + brainTimeLabel(x.clock.time.to) + '.';
+      }
+    });
+  });
+  return out;
 }
 
 /** One step is over: check it, start what its arrows lead to, and show it. */

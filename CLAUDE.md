@@ -654,7 +654,13 @@ left the banner up after every Update. `node tools/test-pack-update.js` covers t
   the clock is sized in em off a `cqw` font-size, so it scales; no `text-shadow` (doubled under the hover lift). Linked
   to a note either way it sets that note's `task.dur` to the range's length (several clocks add up):
   `brainTimeSync` runs inside `brainSaveCurrentVersion`, so every way of linking is covered and the change owns
-  the edit's undo step. A clock is never a task itself. After any change: `node tools/test-brain-time.js`.
+  the edit's undo step. A clock is never a task itself. **Starting on time**: when the day reaches a range's start
+  the linked task's idle timer starts, timed from the range's start (`brainTimeWants` → `_btClockStarts` in `_btFire`;
+  `_btSchedule` wakes at the next start), and its end runs the usual arrow chain. Only while the range is on (one that
+  passed while closed starts nothing), once per day's range and task (`time.fired = { noteId: start ms }`, not an edit
+  in `brainNoteSig`), and it waits while a task with an arrow into it is running or paused (that task's end starts it).
+  `brainTimeSync` clears the mark when it resets a timer, so a changed range fires again. The phone (Kewnric/next)
+  does not know clocks yet. After any change: `node tools/test-brain-time.js` and `node tools/test-brain-time-start.js`.
 - **Money** (`js/visualization/brain-money.js`, Insert > Money, canvas right-click): two objects of their own.
   **Total money** is a wallet note `wallet = { lo, hi, cur }`; a **Spend / Add** step is `cash = { lo, hi, in? }`
   (its − Spend | + Add switch sets `in`; an optional label `name`, "+ Label" on the card, `brainMoneyEditName`; every
@@ -699,7 +705,8 @@ left the banner up after every Update. `node tools/test-pack-update.js` covers t
   focus to a press in the calendar must not redraw the calendar under that click (`_btkPressCal`);
   a due time arriving while the app is open chimes and toasts once (`brainTodoScheduleDue`, from `_btSchedule`, all
   canvases via `_btCanvases`; `dueSeen` is not an edit in `brainNoteSig`; one passed while closed is marked, not
-  announced). Steps: Enter or pasted lines, double-click to rename. A note becomes a card from its menu's Timer box
+  announced). Steps: Enter or pasted lines, double-click to rename; the Steps line folds the list (`todo.fold`,
+  `brainTodoFoldSubs`: no undo, not an edit, a hand-sized card refits its height; adding a step unfolds). A note becomes a card from its menu's Timer box
   (`brainTodoConvert`: same id, links, timer, check; first line the title, a list the steps). The **Tasks panel**
   (`#brain-todo-btn`, beside Activity, one of the two at a time): every card on every canvas by Overdue / Today /
   Upcoming / No due date / Done (`brainTodoGroups`), tick from there, click to go (`brainActivityGo`). Every change

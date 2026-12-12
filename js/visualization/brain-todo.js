@@ -24,6 +24,8 @@
      month calendar, and the date and time typed one box to a field
      (MM / DD / YYYY, hh : mm, AM | PM; the wheel and arrows turn a field).
    - Steps: a checklist with a count and a bar; double-click to rename.
+     Click the Steps line to fold the list away (todo.fold; the count and the
+     bar stay; a step added opens it again).
    - Timer: the same engine as a note's (task = { dur, state, … }), drawn
      inside the card instead of floating above it; a linked Time range sets
      its length like any note's. Its ↦ switch (task.carry, also in the timer
@@ -35,7 +37,7 @@
      box): first line the title, a list below it the steps, the rest details.
 
    DATA: todo = { title, note?, pri? (1-3), due? (epoch ms), dueSeen?, doing?,
-                  subs?: [{ id, t, ok? }] }
+                  subs?: [{ id, t, ok? }], fold? }
          on a note with no text; done is the note's own `checked` (with
          checkedAt), the timer its own `task`.
    Every change is one undo step, saved at once, the card redrawn in place.
@@ -320,9 +322,12 @@ function _btkInner(n, now) {
     + '</div>';
   html += _btkTimerHTML(n);
   if (subs.total) {
-    html += `<div class="btk-subs-head"><span>Steps</span><span class="btk-subs-count">${subs.ok} / ${subs.total}</span></div>`
+    const open = !td.fold;
+    html += `<button type="button" class="btk-subs-head btk-ctl" aria-expanded="${open}" title="${open ? 'Fold the steps away' : 'Show the steps'}">`
+      + `<span class="btk-subs-word"><span class="btk-fold" aria-hidden="true">${_BTK_SVG.right}</span>Steps</span>`
+      + `<span class="btk-subs-count">${subs.ok} / ${subs.total}</span></button>`
       + `<div class="btk-bar" aria-hidden="true"><i style="width:${(subs.ok / subs.total * 100).toFixed(1)}%"></i></div>`
-      + `<ul class="btk-subs">${td.subs.map(_btkSubHTML).join('')}</ul>`;
+      + (open ? `<ul class="btk-subs">${td.subs.map(_btkSubHTML).join('')}</ul>` : '');
   }
   html += `<div class="btk-foot"><span class="btk-plus">${_BTK_SVG.plus}</span>`
     + `<input class="btk-add btk-ctl" type="text" maxlength="${BRAIN_TODO_MAX_LEN}" placeholder="Add a step, Enter" aria-label="Add a step">`
@@ -469,7 +474,33 @@ function brainTodoRemoveSub(id, subId) {
 
 function _btkAddSubs(id, text) {
   if (!String(text || '').trim()) return false;
-  return _btkChange(id, td => brainTodoAddSubs(td, text) > 0 ? undefined : false, 'add');
+  // A step added to a folded list opens it, so you see where it went.
+  return _btkChange(id, td => { if (brainTodoAddSubs(td, text) <= 0) return false; delete td.fold; }, 'add');
+}
+
+/**
+ * Fold the steps away (the count and bar stay) or show them again. Where
+ * you are looking, not an edit: no undo step, and brainNoteSig skips it. A
+ * card sized by hand fits its height to what is shown.
+ */
+function brainTodoFoldSubs(id, fold) {
+  const node = _btkNode(id);
+  if (!node || !brainTodoSubStats(node.todo).total) return false;
+  const want = fold == null ? !node.todo.fold : !!fold;
+  if (!!node.todo.fold === want) return false;
+  node.todo = Object.assign({}, node.todo);
+  if (want) node.todo.fold = true; else delete node.todo.fold;
+  brainTodoRepaint(id);
+  const el = _btkEl(id), inner = el && el.querySelector('.viz-node-inner');
+  if (inner && node.userSized && node.h) {
+    el._liveEditAt = performance.now();   // not a resize by hand
+    inner.style.height = '';
+    node.h = inner.offsetHeight;
+    inner.style.height = node.h + 'px';
+    if (typeof brainUpdateSVGLinks === 'function') brainUpdateSVGLinks();
+  }
+  brainSaveCurrentVersion();
+  return true;
 }
 
 /** Type over the title, the details or a step in place. Enter (Ctrl+Enter for details) or a click away keeps it; Esc does not. */
@@ -1079,6 +1110,7 @@ function _btkBind(root, id) {
     else if (has('btk-carry')) { if (typeof brainTaskSetCarry === 'function') brainTaskSetCarry(id, c.getAttribute('aria-pressed') !== 'true'); }
     else if (has('btk-play')) { if (typeof brainTaskPlay === 'function') brainTaskPlay(id); brainTodoAfter(); }
     else if (has('btk-treset')) { if (typeof brainTaskReset === 'function') brainTaskReset(id); brainTodoAfter(); }
+    else if (has('btk-subs-head')) brainTodoFoldSubs(id);
     else if (has('btk-sbox') && sub) brainTodoToggleSub(id, sub.dataset.sub);
     else if (has('btk-sx') && sub) brainTodoRemoveSub(id, sub.dataset.sub);
   });

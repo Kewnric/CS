@@ -7862,7 +7862,14 @@ body.bpk-dragging .bpk-t { cursor: grabbing; }
 .btk-treset:hover { color: var(--text-primary); background: color-mix(in srgb, var(--text-primary) 7%, transparent); }
 .btk-treset { padding: 0; }
 .btk-treset svg { width: 1em; height: 1em; }
-.btk-subs-head { display: flex; justify-content: space-between; align-items: baseline; margin: 0.1em 0 -0.25em 0.2em; font-size: 0.68em; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-tertiary); }
+.btk-subs-head { display: flex; justify-content: space-between; align-items: center; width: 100%; margin: 0.1em 0 -0.25em; padding: 0.15em 0.2em; border: 0; border-radius: 0.4em; background: transparent; font-family: inherit; font-size: 0.68em; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-tertiary); text-align: left; cursor: pointer; transition: color var(--transition-fast), background var(--transition-fast); }
+.btk-subs-head:hover { color: var(--text-secondary); background: color-mix(in srgb, var(--text-primary) 5%, transparent); }
+.btk-subs-head:focus-visible { outline: 2px solid var(--btk-c); outline-offset: 1px; }
+.btk-subs-word { display: inline-flex; align-items: center; gap: 0.35em; }
+.btk-fold { display: inline-flex; transition: transform 0.18s ease; }
+.btk-fold svg { width: 1.15em; height: 1.15em; }
+.btk-subs-head[aria-expanded="true"] .btk-fold { transform: rotate(90deg); }
+@media (prefers-reduced-motion: reduce) { .btk-fold { transition: none; } }
 .btk-subs-count { font-family: 'Consolas', 'Courier New', monospace; letter-spacing: 0; }
 .btk-bar { height: 0.3em; border-radius: 999px; background: color-mix(in srgb, var(--text-primary) 8%, transparent); overflow: hidden; }
 .btk-bar > i { display: block; height: 100%; border-radius: inherit; background: #34d399; transition: width 0.25s ease; }

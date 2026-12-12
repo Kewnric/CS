@@ -32,7 +32,8 @@ function brainNoteSig(n) {
   const o = {};
   Object.keys(n).sort().forEach(k => { if (!BRAIN_SIG_SKIP.has(k)) o[k] = n[k]; });
   if (o.task) o.task = { dur: o.task.dur, carry: o.task.carry };   // its run and where its timer floats are not edits
-  if (o.todo && o.todo.dueSeen != null) { o.todo = Object.assign({}, o.todo); delete o.todo.dueSeen; }   // a reminder shown is not an edit
+  if (o.todo && (o.todo.dueSeen != null || o.todo.fold != null)) { o.todo = Object.assign({}, o.todo); delete o.todo.dueSeen; delete o.todo.fold; }   // a reminder shown, steps folded: not edits
+  if (o.time && o.time.fired) { o.time = Object.assign({}, o.time); delete o.time.fired; }   // a range that started its task on time is not an edit (brain-time.js)
   return JSON.stringify(o);
 }
 

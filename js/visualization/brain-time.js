@@ -18,9 +18,12 @@
    (brain-tasks.js) of that length; a note linked to several takes their
    total. Change the time and the note's timer follows (back to the start,
    with the new length). While linked, the time object sets the timer;
-   unlinking leaves the task as it was.
+   unlinking leaves the task as it was. When the day reaches the start, that
+   timer starts by itself (see "Starting on time" below).
 
-   DATA, on the note: time = { from, to }, minutes after midnight (0-1439).
+   DATA, on the note: time = { from, to, fired? }, minutes after midnight
+   (0-1439); fired = { noteId: epoch ms } is the day's range that already
+   started each linked task (not an edit, brainNoteSig skips it).
    It has no text to edit (brainOpenEditor refuses it). A run of changes to
    one clock is one undo step, saved once it settles (brainTimeSync then
    runs inside brainSaveCurrentVersion, so every way of linking is covered).
@@ -126,10 +129,10 @@ function brainTimeDefault(now) {
 
 /* ── Linking: what a time object times ────────────────────────── */
 
-/** Note id -> total minutes of every time object linked to it, either way. */
-function brainTimeTotals(nodes, links) {
+/** Every time object joined to a note it times, either way: [{ clock, note, link }], each pair once. */
+function brainTimePairs(nodes, links) {
   const byId = new Map(nodes.map(n => [n.id, n]));
-  const out = new Map();
+  const out = [];
   const seen = new Set();
   (links || []).forEach(l => {
     const a = byId.get(l.from), b = byId.get(l.to);
@@ -141,9 +144,97 @@ function brainTimeTotals(nodes, links) {
     const key = clock.id + '>' + note.id;
     if (seen.has(key)) return;   // two links between the same pair count once
     seen.add(key);
-    out.set(note.id, (out.get(note.id) || 0) + brainTimeDur(clock.time));
+    out.push({ clock, note, link: l });
   });
   return out;
+}
+
+/** Note id -> total minutes of every time object linked to it, either way. */
+function brainTimeTotals(nodes, links) {
+  const out = new Map();
+  brainTimePairs(nodes, links).forEach(p => out.set(p.note.id, (out.get(p.note.id) || 0) + brainTimeDur(p.clock.time)));
+  return out;
+}
+
+/* ── Starting on time ─────────────────────────────────────────────
+   When the day reaches a range's start, the task it is linked to starts by
+   itself (brain-tasks.js _btClockStarts), timed from the range's start: the
+   app opened at 3:05 PM for 3:00-3:20 PM gives it 15 minutes. From there the
+   chain is the usual one: its end starts what its arrows lead to.
+   - Only while the range is on: a range that came and went while the app was
+     closed starts nothing (its task is not checked off unseen).
+   - Once per day's range and task (time.fired = { noteId: start ms }), so a
+     timer reset or paused by hand inside its range stays as you left it.
+   - It waits while a task with an arrow into it is still running or paused:
+     you are behind, and that task's end starts it along the arrow.
+   Changing the clock (brainTimeSync resets the timer) lets it fire again. */
+
+/** The range's occurrence that `nowMs` is inside: { start, end } in epoch ms, or null. Last night's counts for a range past midnight. */
+function brainTimeOccurrence(t, nowMs) {
+  const dur = brainTimeDur(t);
+  if (!dur) return null;
+  const d = new Date(nowMs);
+  for (let back = 0; back <= 1; back++) {
+    const start = new Date(d.getFullYear(), d.getMonth(), d.getDate() - back, 0, t.from).getTime();
+    const end = start + dur * 60000;
+    if (nowMs >= start && nowMs < end) return { start, end };
+  }
+  return null;
+}
+
+/** The next time the range starts after `nowMs` (epoch ms); Infinity for a zero-length range. */
+function brainTimeNextStart(t, nowMs) {
+  if (!brainTimeDur(t)) return Infinity;
+  const d = new Date(nowMs);
+  for (let ahead = 0; ahead <= 2; ahead++) {
+    const start = new Date(d.getFullYear(), d.getMonth(), d.getDate() + ahead, 0, t.from).getTime();
+    if (start > nowMs) return start;
+  }
+  return Infinity;
+}
+
+/** Is a task with an arrow into `note` still going (running or paused)? */
+function _btmBehind(note, byId, links) {
+  return (links || []).some(l => {
+    if (l.to !== note.id) return false;
+    const a = byId.get(l.from);
+    return !!(a && a !== note && a.task && (a.task.state === 'running' || a.task.state === 'paused'));
+  });
+}
+
+/**
+ * What the clocks on one canvas want at `nowMs` (no DOM, changes nothing):
+ *   list  [{ clock, note, link, start, end, act }] for ranges on now that have not
+ *         fired for that note: act 'start' (its timer is idle: start it, from
+ *         `start`), 'wait' (a task before it is still going) or 'spend' (its timer
+ *         is going or done already: nothing to start, the range is used up);
+ *   next  the next range start after now (epoch ms), Infinity when none.
+ */
+function brainTimeWants(nodes, links, nowMs) {
+  const out = { list: [], next: Infinity };
+  if (!(nodes || []).some(n => n.time)) return out;
+  const byId = new Map(nodes.map(n => [n.id, n]));
+  brainTimePairs(nodes, links).forEach(p => {
+    const task = p.note.task;
+    if (!task || !(task.dur > 0)) return;
+    const t = p.clock.time;
+    const ns = brainTimeNextStart(t, nowMs);
+    if (ns < out.next) out.next = ns;
+    const occ = brainTimeOccurrence(t, nowMs);
+    if (!occ || (t.fired && t.fired[p.note.id] === occ.start)) return;
+    let act = 'spend';
+    if (task.state === 'idle' && !p.note.checked && occ.start + task.dur * 1000 > nowMs) act = _btmBehind(p.note, byId, links) ? 'wait' : 'start';
+    out.list.push({ clock: p.clock, note: p.note, link: p.link, start: occ.start, end: occ.end, act });
+  });
+  return out;
+}
+
+/** The clock's time with its range marked as fired for `noteId`; marks older than two days are dropped. */
+function brainTimeMarkFired(t, noteId, start) {
+  const fired = {};
+  Object.keys(t.fired || {}).forEach(k => { if (t.fired[k] > start - 2 * 86400000) fired[k] = t.fired[k]; });
+  fired[noteId] = start;
+  return Object.assign({}, t, { fired });
 }
 
 /**
@@ -168,6 +259,13 @@ function brainTimeSync() {
     if (unchecked) delete n.checked;
     changed.push({ id, unchecked });
   });
+  // A timer set afresh may start on time again, its range being on now.
+  changed.forEach(c => brain.nodes.forEach(k => {
+    if (!k.time || !k.time.fired || k.time.fired[c.id] == null) return;
+    const fired = Object.assign({}, k.time.fired);
+    delete fired[c.id];
+    k.time = Object.assign({}, k.time, { fired });
+  }));
   if (changed.length) setTimeout(() => _btmShowSynced(changed), 0);
   return changed;
 }
