@@ -638,6 +638,14 @@ left the banner up after every Update. `node tools/test-pack-update.js` covers t
   to a note either way it sets that note's `task.dur` to the range's length (several clocks add up):
   `brainTimeSync` runs inside `brainSaveCurrentVersion`, so every way of linking is covered and the change owns
   the edit's undo step. A clock is never a task itself. After any change: `node tools/test-brain-time.js`.
+- **Money** (`js/visualization/brain-money.js`, Insert > Total money, canvas right-click > Add Total Money): a
+  wallet note `wallet = { lo, hi, cur }` and costs on notes, `money = { lo, hi, in? }` (right-click > Cost; a range
+  is an estimate, `+` is money coming in), or read from a note whose whole text is a signed or currency amount
+  ("- 1000", "₱150"; `brainMoneyFromText`). A wallet's budget is every note joined to it by links in either
+  direction, another wallet being a border; "left after this" on a note's chip follows arrows from the wallet
+  (its cost plus every cost before it). Ranges add as ranges (left.lo spends every hi). Nothing derived is
+  stored: `brainMoneyCompute` runs once per render (`brainMoneyBeginRender`) and in place after an amount
+  change (`brainMoneyRepaint`). After any change: `node tools/test-brain-money.js`.
 - **Dates** (`js/visualization/brain-dates.js`): `createdAt` / `updatedAt` on notes, canvases and folders,
   `checkedAt`, `task.startedAt` / `doneAt`. Notes are stamped only in `brainSaveCurrentVersion`
   (`brainDatesStamp` compares `brainNoteSig` with the saved copy; position, size and the task's run are

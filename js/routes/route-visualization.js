@@ -201,6 +201,9 @@ function vizTemplate() {
                            sets that note's task timer (brain-time.js). -->
                       <div class="viz-popup-title">Time</div>
                       <div class="viz-link-type-option" role="menuitem" onclick="brainTimeInsert()"><i data-lucide="clock" style="width:14px;height:14px;"></i> Time range</div>
+                      <!-- Money: a wallet whose budget counts down through the
+                           costs of the notes linked to it (brain-money.js). -->
+                      <div class="viz-link-type-option" role="menuitem" onclick="brainMoneyInsert()"><i data-lucide="wallet" style="width:14px;height:14px;"></i> Total money</div>
                       <div class="viz-ctx-divider"></div>
                       <div class="viz-popup-title">Objects</div>
                       ${(typeof BRAIN_SHAPES !== 'undefined' ? BRAIN_SHAPES : []).map(([id, label, icon]) =>
@@ -505,6 +508,7 @@ function vizTemplate() {
     <div id="brain-canvas-ctx" class="viz-context-menu hidden" role="menu">
       <button class="viz-ctx-item" onclick="brainCtxAddComment()"><i data-lucide="message-circle"></i> Add Comment</button>
       <button class="viz-ctx-item" onclick="brainCtxAddTime()"><i data-lucide="clock"></i> Add Time Range</button>
+      <button class="viz-ctx-item" onclick="brainCtxAddMoney()"><i data-lucide="wallet"></i> Add Total Money</button>
       <div class="viz-ctx-divider"></div>
       <button class="viz-ctx-item" onclick="brainAutoLayout()"><i data-lucide="layout"></i> Auto Layout</button>
       <button class="viz-ctx-item" onclick="brainCenterCanvas()"><i data-lucide="maximize-2"></i> Center View</button>
@@ -602,6 +606,8 @@ function vizTemplate() {
 
       <!-- A task's time: presets and your own (brain-tasks.js). -->
       ${typeof brainTaskMenuHTML === 'function' ? brainTaskMenuHTML() : ''}
+      <!-- A note's cost, or an estimate range (brain-money.js). -->
+      ${typeof brainMoneyMenuHTML === 'function' ? brainMoneyMenuHTML() : ''}
 
       <!-- Actions, one row. -->
       <div class="bnm-actions">
@@ -610,6 +616,8 @@ function vizTemplate() {
         <button type="button" class="bnm-act" id="brain-ctx-check-btn" aria-pressed="false" onclick="brainCtxToggleCheck()" title="Put a check mark on this note"><i data-lucide="circle-check"></i><span>Check</span></button>
         <!-- A switch: on, the note is a task with a countdown (brain-tasks.js). -->
         <button type="button" class="bnm-act" id="brain-ctx-task-btn" aria-pressed="false" onclick="brainCtxToggleTask()" title="Make this a task with a countdown"><i data-lucide="timer"></i><span>Task</span></button>
+        <!-- Opens the Cost box: what this note costs, or an estimate (brain-money.js). -->
+        <button type="button" class="bnm-act" id="brain-ctx-money-btn" aria-pressed="false" onclick="brainCtxMoneyToggle()" title="Give this note a cost (or an estimate, like 100-120)"><i data-lucide="coins"></i><span>Cost</span></button>
         <!-- A switch: on, the note has a canvas of its own and a double-click opens it (brain-dir.js). -->
         <button type="button" class="bnm-act ctx-single" id="brain-ctx-dir-btn" aria-pressed="false" onclick="brainCtxToggleDir()" title="Directory: give this note a canvas of its own"><i data-lucide="folder-tree"></i><span>Directory</span></button>
         <button type="button" class="bnm-act" id="brain-ctx-collapse-btn" style="display:none;" onclick="brainCtxCollapseChildren()" title="Collapse Children"><i data-lucide="chevrons-up"></i><span>Collapse</span></button>

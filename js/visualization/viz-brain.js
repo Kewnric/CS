@@ -1246,6 +1246,7 @@ function brainRenderCanvas() {
   }
   const brainVisibleIds = new Set(brainVisibleNodes.map(n => n.id));
   const fits = [];   // every note's after-render fit, done together (_brainFitRendered)
+  if (typeof brainMoneyBeginRender === 'function') brainMoneyBeginRender();   // budgets worked out again (brain-money.js)
 
   brainVisibleNodes.forEach(node => {
     const el = document.createElement('div');
@@ -1320,7 +1321,9 @@ function brainRenderCanvas() {
         ? '<div class="shape-tl-labels" aria-hidden="true"></div><button class="shape-tl-add" type="button" title="Extend the timeline" aria-label="Extend the timeline">+</button>' : '';
       el.innerHTML = `${isElectric ? BRAIN_ELECTRIC_BACK : ''}${objectLayer}<div class="viz-node-inner" style="${styleW}${styleH}">
         <div class="viz-comment-body">
-          <div class="viz-comment-content">${node.time && typeof brainTimeBodyHTML === 'function' ? brainTimeBodyHTML(node) : brainNoteBodyHTML(node, brainShownText(node))}</div>
+          <div class="viz-comment-content">${node.time && typeof brainTimeBodyHTML === 'function' ? brainTimeBodyHTML(node)
+            : node.wallet && typeof brainMoneyWalletHTML === 'function' ? brainMoneyWalletHTML(node)
+            : brainNoteBodyHTML(node, brainShownText(node))}</div>
         </div>
       </div>${isElectric ? BRAIN_ELECTRIC_FRONT : ''}${isMedieval ? BRAIN_MEDIEVAL_FRONT : ''}${bfx ? BRAIN_BORDER_FX[bfx] : ''}${node.border === 'manhua' ? '<div class="bb-resize" title="Resize" aria-hidden="true"></div>' : ''}${brainCollapseBadge}`;
       const grip = el.querySelector('.bb-resize');
@@ -1329,6 +1332,8 @@ function brainRenderCanvas() {
       if (node.ref && typeof brainRefDecorate === 'function') brainRefDecorate(el, node);
       // A time range: its wheels (brain-time.js).
       if (node.time && typeof brainTimeDecorate === 'function') brainTimeDecorate(el, node);
+      // A wallet's card, and the cost chip under a note with a cost (brain-money.js).
+      if (typeof brainMoneyDecorate === 'function') brainMoneyDecorate(el, node);
       // The check mark put on it from its menu (brainCtxToggleCheck).
       if (node.checked) el.insertAdjacentHTML('beforeend', _brainCheckPop && _brainCheckPop.has(node.id) ? BRAIN_CHECK_BADGE.replace('brain-check-badge', 'brain-check-badge is-new') : BRAIN_CHECK_BADGE);
       // A task: its countdown pill on the bottom edge (brain-tasks.js).
@@ -2074,6 +2079,8 @@ const BRAIN_FONT_NAMES = { '': 'Default', arial: 'Arial', sans: 'Sans', comic: '
 
 function brainOpenEditor(node) {
   if (node && node.time) return;   // a time range has no text to edit: its digits are its wheels (brain-time.js)
+  // A wallet's only words are its amount: type that instead (brain-money.js).
+  if (node && node.wallet) { if (typeof brainMoneyEditAmount === 'function') brainMoneyEditAmount(node.id); return; }
   if (typeof vizHoverClear === 'function') vizHoverClear();
   let overlay = document.getElementById('viz-comment-editor-overlay');
   // Unblurred, the canvas behind takes clicks, so another note can be opened
@@ -3062,6 +3069,8 @@ function brainNodeCtx(e, nodeId) {
   }
   if (typeof brainDirSyncCtx === 'function') brainDirSyncCtx(node);   // the Directory switch
   if (typeof brainTaskSyncCtx === 'function') brainTaskSyncCtx(node);  // the Task switch and its timer
+  if (typeof brainMoneyCtxAt === 'function') brainMoneyCtxAt(e.clientX, e.clientY);
+  if (typeof brainMoneySyncCtx === 'function') brainMoneySyncCtx(node); // the Cost switch and its box (brain-money.js)
   if (typeof brainDatesSyncCtx === 'function') brainDatesSyncCtx(node); // made, edited, done (brain-dates.js)
   if (typeof vizPositionMenu === 'function') vizPositionMenu(menu, e.clientX, e.clientY);
   else { menu.style.left = e.clientX + 'px'; menu.style.top = e.clientY + 'px'; menu.classList.remove('hidden'); }
@@ -3488,6 +3497,7 @@ function _brainImgSize(src) {
 /** How wide a note starts before you size it: code and pictures get more room. */
 function brainNoteDefaultW(node, lang) {
   if (node && node.time) return 360;   // a time range: two clock faces and their length (brain-time.js)
+  if (node && node.wallet) return 300;  // a wallet (brain-money.js)
   return lang || brainShownImages(node).length ? 360 : 250;
 }
 

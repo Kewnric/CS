@@ -7230,3 +7230,136 @@ button.brain-dir-crumb:hover { color: var(--text-primary); background: color-mix
 @media (prefers-reduced-motion: reduce) {
   .btm-dig.is-bad { animation: none; }
 }
+
+/* ── Money: the wallet, cost chips, the Cost box (brain-money.js) ──────────
+   The wallet scales with its card like the time range (a size container,
+   everything in em off a cqw font-size). Expected left is green while it
+   holds at the bad end of every estimate, amber when it might run short,
+   red when it is short whatever happens. The chip hangs under its note's
+   left edge (the task timer floats over the right), and is not the note. */
+.viz-node[data-type="comment"].is-wallet > .viz-node-inner {
+  container-type: inline-size;
+  min-width: 220px !important;
+}
+.viz-node[data-type="comment"].is-wallet .viz-comment-content {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  white-space: normal;
+  text-shadow: none;
+  text-align: left;
+  text-transform: none;
+  line-height: 1.2;
+}
+.bmw {
+  --bmw-c: var(--viz-node-accent, #10b981);
+  display: flex;
+  flex-direction: column;
+  gap: 0.55em;
+  font-size: 4cqw;   /* ~11px on the 300px card it starts as */
+  font-variant-numeric: tabular-nums;
+  text-shadow: none;
+  user-select: none;
+}
+.bmw-head { display: flex; align-items: center; gap: 0.5em; min-width: 0; }
+.bmw-ic {
+  display: grid; place-items: center; flex: none;
+  width: 1.9em; height: 1.9em; border-radius: 0.55em;
+  color: var(--bmw-c);
+  background: color-mix(in srgb, var(--bmw-c) 14%, transparent);
+}
+.bmw-ic svg { width: 1.1em; height: 1.1em; }
+.bmw-name {
+  flex: 1; min-width: 0;
+  font-size: 0.72em; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase;
+  color: var(--text-secondary);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.bmw-amt,
+.bmw-input {
+  flex: none;
+  padding: 0.3em 0.6em;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 0.5em;
+  background: rgba(0, 0, 0, 0.25);
+  color: var(--text-primary);
+  font: 700 1.15em/1 'Consolas', 'Courier New', monospace;
+  font-variant-numeric: tabular-nums;
+}
+.bmw-amt { cursor: pointer; transition: border-color var(--transition-fast), background-color var(--transition-fast); }
+.bmw-amt:hover { border-color: var(--bmw-c); background: color-mix(in srgb, var(--bmw-c) 12%, transparent); }
+.bmw-input { width: 7.5em; outline: none; border-color: var(--bmw-c); box-shadow: 0 0 0 1.5px color-mix(in srgb, var(--bmw-c) 45%, transparent); }
+.bmw-stats { display: flex; flex-direction: column; gap: 0.45em; }
+.bmw-row { display: flex; align-items: baseline; justify-content: space-between; gap: 0.6em; font-size: 0.8em; color: var(--text-tertiary); }
+.bmw-row > span { font-weight: 700; letter-spacing: 0.04em; }
+.bmw-row > b { font: 700 1.1em/1 'Consolas', 'Courier New', monospace; color: #f87171; white-space: nowrap; }
+.bmw-row.is-in > b { color: #34d399; }
+.bmw-left {
+  display: flex; flex-direction: column; gap: 0.3em;
+  padding: 0.55em 0.7em 0.65em;
+  border-radius: 0.8em;
+  background: rgba(0, 0, 0, 0.26);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
+}
+.bmw-left-label { font-size: 0.66em; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; color: var(--text-tertiary); }
+.bmw-left-val { font: 800 1.85em/1.05 'Consolas', 'Courier New', monospace; color: #34d399; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bmw-left.is-risk .bmw-left-val { color: #fbbf24; }
+.bmw-left.is-short .bmw-left-val { color: #f87171; }
+.bmw-bar {
+  position: relative;
+  height: 0.42em;
+  margin-top: 0.15em;
+  border-radius: 999px;
+  overflow: hidden;
+  background: color-mix(in srgb, #34d399 35%, transparent);
+}
+.bmw-left.is-risk .bmw-bar { background: color-mix(in srgb, #fbbf24 30%, transparent); }
+.bmw-left.is-short .bmw-bar { background: #f87171; }
+.bmw-spent { position: absolute; left: 0; top: 0; bottom: 0; background: #f87171; }
+.bmw-est {
+  position: absolute; top: 0; bottom: 0;
+  background: repeating-linear-gradient(135deg, rgba(248, 113, 113, 0.9) 0 3px, rgba(248, 113, 113, 0.35) 3px 6px);
+}
+
+.viz-node > .bmc {
+  position: absolute;
+  left: 0;
+  top: calc(100% + 7px);
+  z-index: 11;
+  display: inline-flex;
+  align-items: stretch;
+  height: 22px;
+  padding: 0;
+  border: 1px solid rgba(255, 255, 255, 0.13);
+  border-radius: 999px;
+  background: rgba(13, 17, 23, 0.92);
+  color: #e6edf3;
+  font: 700 0.7rem/1 'Consolas', 'Courier New', monospace;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  overflow: hidden;
+  cursor: pointer;
+  box-shadow: 0 6px 16px -8px rgba(0, 0, 0, 0.75);
+  transition: border-color var(--transition-fast);
+}
+.viz-node > .bmc:hover { border-color: rgba(255, 255, 255, 0.32); }
+.viz-node > .bmc.is-loose { border-style: dashed; opacity: 0.8; }
+.bmc-cost,
+.bmc-left { display: inline-flex; align-items: center; padding: 0 0.6rem; }
+.bmc-cost { color: #fca5a5; background: rgba(248, 113, 113, 0.12); }
+.bmc-cost.is-in { color: #6ee7b7; background: rgba(16, 185, 129, 0.12); }
+.bmc-left { color: #6ee7b7; }
+.bmc-left.is-risk { color: #fbbf24; }
+.bmc-left.is-short { color: #f87171; }
+.bmc-cost + .bmc-left { border-left: 1px solid rgba(255, 255, 255, 0.1); }
+
+/* The note menu's Cost box (uses the timer box's input row). */
+.bnm-money { margin-top: 0.4rem; padding-top: 0.35rem; border-top: 1px solid var(--border-color); }
+.bnm-money.hidden { display: none; }
+.bnm-money .bnm-task-custom { margin-top: 0; }
+.bnm-money .bnm-task-custom button { padding: 0.3rem 0.55rem; }
+.bnm-money .bnm-task-custom button.hidden { display: none; }
+.bnm-money-hint { margin-top: 5px; font-size: 0.66rem; line-height: 1.35; color: var(--text-tertiary); }
+.bnm-act#brain-ctx-money-btn.is-on { color: #34d399; }
+.bnm-act#brain-ctx-money-btn.hidden { display: none; }
