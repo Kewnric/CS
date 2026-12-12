@@ -81,6 +81,18 @@ function brainTaskLeft(task) {
   return task.dur;
 }
 
+/** The whole length of this run: its own time plus any handed on by the task before it. */
+function brainTaskTotal(task) {
+  if (!task) return 0;
+  return task.dur + ((task.state === 'running' || task.state === 'paused') && task.bonus > 0 ? task.bonus : 0);
+}
+
+/** Time not used when a timed task is finished early: whole seconds, only for a timer that ran. */
+function brainTaskLeftover(task) {
+  if (!task || (task.state !== 'running' && task.state !== 'paused')) return 0;
+  return Math.floor(brainTaskLeft(task));
+}
+
 function _btLastDur() {
   let v = null;
   try { v = parseInt(localStorage.getItem('ssp.brainTaskDur'), 10); } catch (_) { v = null; }
@@ -101,6 +113,8 @@ function _btTask(old, state, extra) {
   const t = { dur: old.dur, state };
   if (old.pos) t.pos = old.pos;
   if (old.startedAt) t.startedAt = old.startedAt;
+  if (old.carry) t.carry = true;   // leftover time goes on to the next task (a setting, kept)
+  if (old.bonus > 0 && (state === 'running' || state === 'paused')) t.bonus = old.bonus;   // time handed on, for this run only
   return Object.assign(t, extra || {});
 }
 
@@ -207,15 +221,31 @@ function _btFinish(c, n, endAt, report, now) {
 }
 
 /** Each task an arrow from `n` leads to starts, timed from when `n` ended. */
-function _btStartNext(g, n, endAt) {
+/**
+ * Start every task an arrow from n leads to. `bonus` (seconds, from a task
+ * finished early with carry on) is added to each: one that is already running
+ * runs that much longer, one that starts gets it on top of its own time.
+ * Several tasks after one each get it all: they run side by side.
+ */
+function _btStartNext(g, n, endAt, bonus) {
   const started = [];
+  const extra = bonus > 0 ? Math.round(bonus) : 0;
   g.links.forEach(l => {
     if (l.from !== n.id) return;
     const m = g.nodes.find(x => x.id === l.to);
-    if (!m || !m.task || m.task.state === 'done' || m.task.state === 'running') return;
+    if (!m || !m.task || m.task.state === 'done') return;
+    if (m.task.state === 'running') {
+      if (!extra) return;
+      m.task = _btTask(m.task, 'running', { endsAt: m.task.endsAt + extra * 1000, bonus: (m.task.bonus || 0) + extra });
+      started.push({ m, link: l, bonus: extra, more: true });
+      return;
+    }
     const left = m.task.state === 'paused' && m.task.left > 0 ? m.task.left : m.task.dur;
-    m.task = _btTask(m.task, 'running', { endsAt: endAt + left * 1000, startedAt: m.task.startedAt || endAt });
-    started.push({ m, link: l });
+    const had = m.task.state === 'paused' && m.task.bonus > 0 ? m.task.bonus : 0;
+    const add = { endsAt: endAt + (left + extra) * 1000, startedAt: m.task.startedAt || endAt };
+    if (had + extra) add.bonus = had + extra;
+    m.task = _btTask(m.task, 'running', add);
+    started.push(extra ? { m, link: l, bonus: extra } : { m, link: l });
   });
   return started;
 }
@@ -272,9 +302,10 @@ function brainTaskSet(nodeIds, durSecs) {
   brainPushUndo();
   nodes.forEach(n => {
     if (durSecs == null) { delete n.task; return; }
-    const pos = n.task && n.task.pos;
+    const pos = n.task && n.task.pos, carry = n.task && n.task.carry;
     n.task = { dur: durSecs, state: 'idle' };
     if (pos) n.task.pos = pos;   // a new time keeps the timer where you put it
+    if (carry) n.task.carry = true;   // and its leftover setting
     if (!n.todo) delete n.checked;   // a Task card done stays done when its timer changes (brain-todo.js)
   });
   if (durSecs != null) { try { localStorage.setItem('ssp.brainTaskDur', String(durSecs)); } catch (_) { /* private mode */ } }
@@ -310,7 +341,7 @@ function brainTaskReset(nodeId) {
   const f = _btFind(nodeId);
   if (!f || !f.n.task) return;
   const wasDone = f.n.task.state === 'done';
-  f.n.task = _btTask({ dur: f.n.task.dur, pos: f.n.task.pos }, 'idle');
+  f.n.task = _btTask({ dur: f.n.task.dur, pos: f.n.task.pos, carry: f.n.task.carry }, 'idle');
   if (wasDone) delete f.n.checked;
   _btCommit(f.live);
   if (wasDone) brainRenderCanvas(); else brainTaskRepaint(nodeId);
@@ -322,14 +353,41 @@ function brainTaskFinishNow(node) {
   if (!node || !node.task || node.task.state === 'done') return [];
   const g = { nodes: brain.nodes, links: brain.links, live: true };
   const now = Date.now();
+  const bonus = node.task.carry ? brainTaskLeftover(node.task) : 0;   // finished early: the rest goes on
   node.task = _btTask(node.task, 'done', { doneAt: now });
-  const started = _btStartNext(g, node, now);
+  const started = _btStartNext(g, node, now, bonus);
+  if (bonus >= 1) _btCarryToast(started, bonus);
   return started;
+}
+
+/** Say where the leftover time went (or that nothing could take it). */
+function _btCarryToast(started, bonus) {
+  if (typeof toast !== 'function') return;
+  const got = started.filter(s => s.bonus > 0);
+  const t = '+' + brainTaskFmt(bonus);
+  if (!got.length) toast(brainTaskFmt(bonus) + ' left over, but no task after this one has a timer to take it.', { type: 'info' });
+  else toast(t + ' given to “' + _btName(got[0].m) + '”' + (got.length > 1 ? ' and ' + (got.length - 1) + ' more' : '') + '.', { type: 'success' });
+}
+
+/**
+ * Leftover time on or off: finished early, the time this timer did not use
+ * is added to the task(s) its arrows lead to (brainTaskFinishNow). A setting
+ * of the timer, kept through every run; one undo step on screen.
+ */
+function brainTaskSetCarry(nodeId, on) {
+  const f = _btFind(nodeId);
+  if (!f || !f.n.task || !!f.n.task.carry === !!on) return false;
+  if (f.live) brainPushUndo();
+  f.n.task = Object.assign({}, f.n.task);
+  if (on) f.n.task.carry = true; else delete f.n.task.carry;
+  _btCommit(f.live);
+  brainTaskRepaint(nodeId);
+  return true;
 }
 
 /** Unchecked by hand: a done task is ready to run again. */
 function brainTaskUndone(node) {
-  if (node && node.task && node.task.state === 'done') node.task = _btTask({ dur: node.task.dur, pos: node.task.pos }, 'idle');
+  if (node && node.task && node.task.state === 'done') node.task = _btTask({ dur: node.task.dur, pos: node.task.pos, carry: node.task.carry }, 'idle');
 }
 
 /* ── The floating timer ──────────────────────────────────────────
@@ -346,7 +404,8 @@ function brainTaskPillHTML(node) {
   const t = node.task;
   if (!t) return '';
   const left = brainTaskLeft(t);
-  const frac = t.dur > 0 ? Math.min(1, left / t.dur) : 0;
+  const total = brainTaskTotal(t);
+  const frac = total > 0 ? Math.min(1, left / total) : 0;
   const running = t.state === 'running';
   const label = t.state === 'done' ? 'Done' : brainTaskFmt(left);
   const playLabel = running ? 'Pause' : (t.state === 'paused' ? 'Resume' : (t.state === 'done' ? 'Run again' : 'Start'));
@@ -472,7 +531,8 @@ function _btEnsureTick() {
       const txt = brainTaskFmt(left);
       if (out && out.textContent !== txt) out.textContent = txt;
       const ring = p.querySelector('.bt-ring');
-      if (ring && n.task.dur > 0) ring.style.setProperty('--p', Math.min(1, left / n.task.dur).toFixed(4));
+      const total = brainTaskTotal(n.task);
+      if (ring && total > 0) ring.style.setProperty('--p', Math.min(1, left / total).toFixed(4));
     });
   }, 1000);
 }
@@ -518,7 +578,9 @@ function brainTaskMenu(e, nodeId) {
     <div class="bnm-task-custom">
       <input id="brain-task-ctx-custom" type="text" inputmode="numeric" placeholder="mm:ss" value="${brainTaskFmt(t.dur)}" aria-label="Custom time, minutes:seconds">
       <button type="button" data-act="custom">Set</button>
-    </div>`;
+    </div>
+    <button type="button" class="btm-carry${t.carry ? ' is-on' : ''}" data-act="carry" role="menuitemcheckbox" aria-checked="${!!t.carry}"
+      title="Finish early and the time you did not use is added to the task its arrow leads to"><span class="btm-carry-box" aria-hidden="true"></span><span>Pass leftover time to the next task</span></button>`;
   if (typeof vizPositionMenu === 'function') vizPositionMenu(menu, e.clientX, e.clientY);
   else { menu.style.left = e.clientX + 'px'; menu.style.top = e.clientY + 'px'; menu.classList.remove('hidden'); }
 }
@@ -530,6 +592,14 @@ function _btMenuClick(e) {
   if (b.dataset.secs) { brainTaskSet([id], +b.dataset.secs); brainHideAllMenus(); return; }
   const a = b.dataset.act;
   if (a === 'custom') { _btMenuCustom(); return; }
+  if (a === 'carry') {   // a switch: the menu stays open
+    const f = _btFind(id);
+    const on = !(f && f.n.task && f.n.task.carry);
+    brainTaskSetCarry(id, on);
+    b.classList.toggle('is-on', on);
+    b.setAttribute('aria-checked', String(on));
+    return;
+  }
   brainHideAllMenus();
   if (a === 'play') brainTaskPlay(id);
   else if (a === 'reset') brainTaskReset(id);

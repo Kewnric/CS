@@ -31,7 +31,7 @@ const BRAIN_EDIT_GAP_MS = 60000;   // an edit within a minute of making it is pa
 function brainNoteSig(n) {
   const o = {};
   Object.keys(n).sort().forEach(k => { if (!BRAIN_SIG_SKIP.has(k)) o[k] = n[k]; });
-  if (o.task) o.task = { dur: o.task.dur };   // its run and where its timer floats are not edits
+  if (o.task) o.task = { dur: o.task.dur, carry: o.task.carry };   // its run and where its timer floats are not edits
   if (o.todo && o.todo.dueSeen != null) { o.todo = Object.assign({}, o.todo); delete o.todo.dueSeen; }   // a reminder shown is not an edit
   return JSON.stringify(o);
 }

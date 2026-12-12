@@ -160,11 +160,12 @@ function brainTimeSync() {
     const n = brain.nodes.find(x => x.id === id);
     const secs = mins * 60;
     if (!n || !(secs > 0) || (n.task && n.task.dur === secs)) return;
-    const pos = n.task && n.task.pos;
+    const pos = n.task && n.task.pos, carry = n.task && n.task.carry;
     n.task = { dur: secs, state: 'idle' };
     if (pos) n.task.pos = pos;   // the timer stays where you put it
-    const unchecked = !!n.checked;
-    delete n.checked;
+    if (carry) n.task.carry = true;   // so does its leftover setting (brain-tasks.js)
+    const unchecked = !!n.checked && !n.todo;   // a Task card done stays done (brain-todo.js)
+    if (unchecked) delete n.checked;
     changed.push({ id, unchecked });
   });
   if (changed.length) setTimeout(() => _btmShowSynced(changed), 0);

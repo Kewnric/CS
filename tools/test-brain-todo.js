@@ -12,7 +12,11 @@
    - every change one undo step and one save; no change, neither;
    - done by hand finishes the timer and starts what its arrows lead to;
    - brain-tasks.js: a timer change keeps a card done; no floating pill;
-   - its words for search, names and the panel (brain-labels.js).
+   - its words for search, names and the panel (brain-labels.js);
+   - leftover time handed on (carry): idle, running and paused next tasks,
+     off, never started, nothing to take it; the setting kept, its undo;
+   - the due picker: parts, ranges, a digit at a time, the wheel, the month
+     calendar, pasting, the line under it.
    Run: node tools/test-brain-todo.js */
 const fs = require('fs');
 const path = require('path');
@@ -294,6 +298,158 @@ test('its words: search, names, the panel', () => {
   ok(run(`brainSearchMatchIds([w], 'fold')`).has ? run(`brainSearchMatchIds([w], 'fold').has('w')`) : run(`brainSearchMatchIds([w], 'fold').includes('w')`), 'search finds a step');
   run(`w.checked = true`);
   eq(run(`brainNodeLines(w)[0]`), '✓ Laundry', 'done shows a tick');
+});
+
+test('leftover time goes on to the next task', () => {
+  reset();
+  const now = Date.now();
+  ctx.NOW2 = now;
+  run(`brain.nodes = [
+    { id: 'a', commentContent: '', todo: { title: 'A' }, task: { dur: 600, state: 'running', endsAt: NOW2 + 200000, carry: true } },
+    { id: 'b', commentContent: '', todo: { title: 'B' }, task: { dur: 300, state: 'idle' } },
+    { id: 'c', commentContent: '', todo: { title: 'C' }, task: { dur: 300, state: 'running', endsAt: NOW2 + 60000, bonus: 30 } },
+    { id: 'd', commentContent: '', todo: { title: 'D' }, task: { dur: 300, state: 'paused', left: 100, bonus: 50 } },
+    { id: 'e', commentContent: '', todo: { title: 'E' } }
+  ]; brain.links = [{ from: 'a', to: 'b' }, { from: 'a', to: 'c' }, { from: 'a', to: 'd' }, { from: 'a', to: 'e' }];`);
+  run(`brainTodoSetDone('a', true)`);
+  const b = run(`brain.nodes[1].task`), c = run(`brain.nodes[2].task`), d = run(`brain.nodes[3].task`);
+  ok(Math.abs(b.endsAt - (now + 500000)) < 1500, 'an idle one starts with its own time plus the 200s left');
+  eq([b.state, b.bonus], ['running', 200], 'and knows it was handed 200s');
+  ok(Math.abs(c.endsAt - (now + 260000)) < 1500, 'a running one runs 200s longer');
+  eq(c.bonus, 230, 'on top of what it had');
+  ok(Math.abs(d.endsAt - (now + 300000)) < 1500, 'a paused one: what it had left plus 200s');
+  eq(d.bonus, 250, 'its own bonus kept');
+  eq(run(`'bonus' in brain.nodes[0].task`), false, 'the finished one keeps no bonus');
+  eq(run(`brain.nodes[0].task.carry`), true, 'and keeps its setting');
+  ok(/^\+3:20 given to “B” and 2 more/.test(run(`toasts[toasts.length - 1]`)), 'says where it went: ' + run(`toasts[toasts.length - 1]`));
+  eq(run(`brainTaskTotal(brain.nodes[1].task)`), 500, 'the bar counts the whole run');
+  eq(run(`brainTodoBodyHTML(brain.nodes[1]).includes('btk-bonus') && brainTodoBodyHTML(brain.nodes[1]).includes('+3:20')`), true, 'the card shows the time handed on');
+});
+
+test('leftover time: off, never started, nothing to take it', () => {
+  reset();
+  const now = Date.now();
+  ctx.NOW2 = now;
+  run(`brain.nodes = [
+    { id: 'a', commentContent: '', todo: { title: 'A' }, task: { dur: 600, state: 'running', endsAt: NOW2 + 200000 } },
+    { id: 'b', commentContent: '', todo: { title: 'B' }, task: { dur: 300, state: 'idle' } }
+  ]; brain.links = [{ from: 'a', to: 'b' }];`);
+  run(`brainTodoSetDone('a', true)`);
+  ok(Math.abs(run(`brain.nodes[1].task.endsAt`) - (now + 300000)) < 1500, 'off: the next runs its own time');
+  eq(run(`'bonus' in brain.nodes[1].task`), false, 'no bonus');
+  eq(run(`toasts.length`), 0, 'nothing said');
+  run(`brain.nodes = [
+    { id: 'a', commentContent: '', todo: { title: 'A' }, task: { dur: 600, state: 'idle', carry: true } },
+    { id: 'b', commentContent: '', todo: { title: 'B' }, task: { dur: 300, state: 'idle' } }
+  ]; brainTodoSetDone('a', true);`);
+  eq(run(`'bonus' in brain.nodes[1].task`), false, 'a timer never started hands nothing on');
+  run(`brain.nodes = [
+    { id: 'a', commentContent: '', todo: { title: 'A' }, task: { dur: 600, state: 'paused', left: 90, carry: true } },
+    { id: 'b', commentContent: '', todo: { title: 'B' } }
+  ]; toasts = []; brainTodoSetDone('a', true);`);
+  ok(/^1:30 left over, but no task after this one has a timer/.test(run(`toasts[0]`)), 'says nothing could take it: ' + run(`toasts[0]`));
+});
+
+test('the carry setting is kept; switching it is one undo step', () => {
+  eq(run(`_btTask({ dur: 60, carry: true, bonus: 20 }, 'paused', { left: 5 })`), { dur: 60, state: 'paused', carry: true, bonus: 20, left: 5 }, 'paused keeps both');
+  eq(run(`_btTask({ dur: 60, carry: true, bonus: 20 }, 'done')`), { dur: 60, state: 'done', carry: true }, 'done drops the bonus');
+  eq(run(`brainTaskLeftover({ dur: 60, state: 'idle' })`), 0, 'idle: nothing left over');
+  eq(run(`brainTaskLeftover({ dur: 60, state: 'paused', left: 12.7 })`), 12, 'whole seconds');
+  run(`brain.nodes = [{ id: 'k', commentContent: '', todo: { title: 'K' }, task: { dur: 60, state: 'done', carry: true }, checked: true }];`);
+  run(`brainTaskUndone(brain.nodes[0])`);
+  eq(run(`brain.nodes[0].task`), { dur: 60, state: 'idle', carry: true }, 'unticked keeps it');
+  run(`brainTaskSet(['k'], 120)`);
+  eq(run(`brain.nodes[0].task.carry`), true, 'a new length keeps it');
+  ctx.document.body.dataset.route = 'visualization';
+  run(`brain.activeVersionId = 'v1';`);
+  reset();
+  eq(run(`brainTaskSetCarry('k', false)`), true, 'switched off');
+  eq(run(`['carry' in brain.nodes[0].task, undos]`), [false, 1], 'one undo step');
+  eq(run(`brainTaskSetCarry('k', false)`), false, 'already off');
+  run(`brainTaskSetCarry('k', true)`);
+  ok(run(`brainTodoBodyHTML(brain.nodes[0])`).includes('btk-carry btk-ctl" aria-pressed="true"'), 'the card shows it on');
+  run(`brain.activeVersionId = null;`);
+  ctx.document.body.dataset.route = '';
+});
+
+test('the steps ring on the done box', () => {
+  ok(run(`brainTodoBodyHTML({ id: 'r', todo: { title: 'R', subs: [{ id: 'a', t: 'a', ok: true }, { id: 'b', t: 'b' }, { id: 'c', t: 'c' }, { id: 'd', t: 'd' }] } })`).includes('has-ring" role="checkbox" aria-checked="false" aria-label="Done" title="Mark it done" style="--p:0.250"'), 'a quarter done');
+  ok(!run(`brainTodoBodyHTML({ id: 'r', checked: true, todo: { title: 'R', subs: [{ id: 'a', t: 'a' }] } })`).includes('has-ring'), 'none once done');
+});
+
+test('picker: parts, ranges, digits', () => {
+  eq(run(`[brainTodoDaysIn(2026, 2), brainTodoDaysIn(2028, 2), brainTodoDaysIn(2026, 12)]`), [28, 29, 31], 'days in a month');
+  eq(run(`brainTodoParts(new Date(2026, 11, 13, 0, 10).getTime())`), { y: 2026, mo: 12, d: 13, h: 12, mi: 10, pm: false }, '12:10 AM');
+  eq(run(`brainTodoParts(new Date(2026, 11, 13, 12, 5).getTime())`), { y: 2026, mo: 12, d: 13, h: 12, mi: 5, pm: true }, '12:05 PM');
+  eq(run(`brainTodoPartsMs({ y: 2026, mo: 12, d: 13, h: 12, mi: 10, pm: false })`), new Date(2026, 11, 13, 0, 10).getTime(), '12 AM is midnight');
+  eq(run(`brainTodoPartsMs({ y: 2026, mo: 12, d: 13, h: 9, mi: 30, pm: true })`), new Date(2026, 11, 13, 21, 30).getTime(), '9:30 PM');
+  eq(run(`brainTodoFixParts({ y: 2026, mo: 13, d: 40, h: 0, mi: 75, pm: 1 })`), { y: 2026, mo: 12, d: 31, h: 12, mi: 59, pm: true }, 'all put in range; 00 o\'clock is 12');
+  eq(run(`brainTodoFixParts({ y: 2026, mo: 2, d: 31, h: 9, mi: 0, pm: false }).d`), 28, 'the 31st of February is the 28th');
+  eq(run(`brainTodoDigits({ y: 2026, mo: 3, d: 7, h: 9, mi: 5 })`), { mo: '03', d: '07', y: '2026', h: '09', mi: '05' }, 'zero-padded');
+});
+
+test('picker: a digit at a time', () => {
+  ctx.P = { y: 2026, mo: 5, d: 20, h: 9, mi: 30, pm: false };
+  let r = run(`brainTodoTypeDigit(P, 'mo', 0, 4)`);
+  eq([r.parts.mo, r.next], [4, ['d', 0]], 'a 4 for the month is April, on to the day');
+  r = run(`brainTodoTypeDigit(P, 'mo', 0, 1)`);
+  eq([r.parts.mo, r.next], [15, ['mo', 1]], 'a 1 waits for the second digit');
+  ctx.Q = r.parts;
+  r = run(`brainTodoTypeDigit(Q, 'mo', 1, 3)`);
+  eq([r.parts.mo, r.next], [12, ['d', 0]], '13 is put back to 12');
+  r = run(`brainTodoTypeDigit(P, 'd', 0, 7)`);
+  eq([r.parts.d, r.next], [7, ['y', 0]], 'a 7 for the day is the 7th');
+  r = run(`brainTodoTypeDigit(P, 'y', 0, 0)`);
+  eq([r.parts.y, r.next], [26, ['y', 1]], 'a year being typed is not put in range yet');
+  ctx.Q = r.parts;
+  eq(run(`brainTodoDigits(Q).y`), '0026', 'it shows as typed');
+  r = run(`brainTodoTypeDigit(P, 'y', 3, 8)`);
+  eq([r.parts.y, r.next], [2028, ['h', 0]], 'the last year digit, on to the hour');
+  r = run(`brainTodoTypeDigit(P, 'h', 0, 3)`);
+  eq([r.parts.h, r.next], [3, ['mi', 0]], 'a 3 for the hour is 3 o\'clock');
+  r = run(`brainTodoTypeDigit(P, 'mi', 0, 7)`);
+  eq([r.parts.mi, r.next], [7, null], 'a 7 for the minutes is :07, the last field (on to AM / PM)');
+  r = run(`brainTodoTypeDigit(P, 'mi', 0, 4)`);
+  eq([r.parts.mi, r.next], [40, ['mi', 1]], 'a 4 waits for the second minute digit');
+  r = run(`brainTodoTypeDigit(P, 'mi', 1, 5)`);
+  eq([r.parts.mi, r.next], [35, null], 'the last box');
+});
+
+test('picker: the wheel and arrow keys', () => {
+  ctx.P = { y: 2026, mo: 12, d: 31, h: 11, mi: 55, pm: false };
+  eq(run(`brainTodoStepField(P, 'mo', 1, 1)`).mo, 1, 'December turns over to January');
+  eq(run(`brainTodoStepField(P, 'd', 1, 1)`).d, 1, 'the 31st turns over to the 1st');
+  eq(run(`brainTodoStepField({ y: 2026, mo: 1, d: 31, h: 9, mi: 0, pm: false }, 'mo', 1, 1).d`), 28, 'into February the day fits it');
+  eq(run(`brainTodoStepField(P, 'mi', 1, 1)`).mi, 56, 'a minute');
+  eq(run(`brainTodoStepField(P, 'mi', 0, 1)`).mi, 5, 'the first minute box moves ten, around the hour');
+  eq(run(`[brainTodoStepField(P, 'h', 1, 1).h, brainTodoStepField(P, 'h', 1, 1).pm]`), [12, true], '11 AM up is 12 PM');
+  eq(run(`[brainTodoStepField({ y: 2026, mo: 1, d: 1, h: 12, mi: 0, pm: true }, 'h', 0, 1).h, brainTodoStepField({ y: 2026, mo: 1, d: 1, h: 12, mi: 0, pm: true }, 'h', 0, 1).pm]`), [1, true], '12 PM up is 1 PM');
+  eq(run(`brainTodoStepField(P, 'y', 0, -1).y`), 2025, 'a year back');
+});
+
+test('picker: the month calendar', () => {
+  const g = run(`brainTodoMonthGrid(2026, 12)`);
+  eq(g.length, 42, 'six weeks');
+  eq(g[0], { y: 2026, mo: 11, d: 29, out: true }, 'from the Sunday before the 1st');
+  eq(g[2], { y: 2026, mo: 12, d: 1, out: false }, 'December 1, 2026 is a Tuesday');
+  eq(g[41], { y: 2027, mo: 1, d: 9, out: true }, 'into January');
+  eq(run(`brainTodoMonthGrid(2026, 2)[0]`), { y: 2026, mo: 2, d: 1, out: false }, 'February 2026 starts on a Sunday');
+});
+
+test('picker: pasting a date or time', () => {
+  ctx.B = { y: 2026, mo: 12, d: 12, h: 9, mi: 0, pm: false };
+  eq(run(`brainTodoParseWhen('12/25/2026', B)`), { y: 2026, mo: 12, d: 25, h: 9, mi: 0, pm: false }, 'MM/DD/YYYY');
+  eq(run(`brainTodoParseWhen('2027-01-03', B)`), { y: 2027, mo: 1, d: 3, h: 9, mi: 0, pm: false }, 'ISO');
+  eq(run(`brainTodoParseWhen('9:30 PM', B)`), { y: 2026, mo: 12, d: 12, h: 9, mi: 30, pm: true }, '12-hour');
+  eq(run(`brainTodoParseWhen('21:45', B)`), { y: 2026, mo: 12, d: 12, h: 9, mi: 45, pm: true }, '24-hour');
+  eq(run(`brainTodoParseWhen('1/5/27 7:05am', B)`), { y: 2027, mo: 1, d: 5, h: 7, mi: 5, pm: false }, 'both, short year');
+  eq(run(`brainTodoParseWhen('hello', B)`), null, 'neither');
+});
+
+test('picker: the line under it', () => {
+  eq(run(`brainTodoPickWords(new Date(2026, 11, 13, 0, 10).getTime(), NOW)`), { when: 'Sun, Dec 13 · 12:10 AM', rel: 'in 10h', past: false }, 'ahead');
+  eq(run(`brainTodoPickWords(NOW - 2 * 3600000, NOW)`), { when: 'Sat, Dec 12 · 12:00 PM', rel: '2h ago', past: true }, 'past');
+  eq(run(`brainTodoPickWords(new Date(2027, 2, 1, 9, 0).getTime(), NOW).when`), 'Mon, Mar 1, 2027 · 9:00 AM', 'another year names it');
 });
 
 console.log(`\n${passed} passed, ${failed} failed`);

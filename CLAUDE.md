@@ -629,7 +629,11 @@ left the banner up after every Update. `node tools/test-pack-update.js` covers t
   `v.dirs[id]`), the on-screen one in `brain.nodes`. Ticks never push undo. Tests stub `brainTaskChime`.
   The timer floats above its note (`.brain-task` + `.bt-lead` leader line, `brainTaskLayout`), draggable
   (`task.pos`, not an edit), right-click for `#brain-task-ctx`. Every state change goes through `_btTask`,
-  which keeps `dur`, `pos` and `startedAt`. It bobs, so tests click it with `force`.
+  which keeps `dur`, `pos` and `startedAt`. It bobs, so tests click it with `force`. **Leftover time** (`task.carry`,
+  a setting `_btTask` keeps through every run, `brainTaskSetCarry`; the timer menu's switch): finished early by hand
+  (`brainTaskFinishNow`), the seconds a running or paused timer had left (`brainTaskLeftover`) go to every task its
+  arrows lead to (`_btStartNext(g, n, endAt, bonus)`: an idle one starts with its time plus that, a running one runs
+  longer, a paused one gets it on top) as `task.bonus`, for that run only; bars measure `brainTaskTotal`.
 - **Time objects** (`js/visualization/brain-time.js`, Insert > Time range, canvas right-click > Add Time Range):
   a note with `time = { from, to }` (minutes after midnight) drawn as two 12-hour faces with the length between
   them (`brainTimeBodyHTML`), each digit a wheel (scroll, arrows, typing; `brainTimeStep` / `brainTimeType`, each
@@ -675,7 +679,10 @@ left the banner up after every Update. `node tools/test-pack-update.js` covers t
   skips it and `brainTaskRepaint` hands it to `brainTodoRepaint`; `brainTaskSet` leaves a done card done). Status
   To do / Doing / Done (`brainTodoStatus`: checked, else a running or paused timer or `doing`); done by hand
   (`brainTodoSetDone`) finishes the timer and starts what its arrows lead to. Due words (`brainTodoDue`, 12-hour,
-  "Overdue · 2h") repaint on the minute, the timer digits each second (`_btkLiveTick`, stops when no card needs it);
+  "Overdue · 2h") repaint on the minute, the timer digits each second (`_btkLiveTick`, stops when no card needs it).
+  The due popover is a month calendar plus one box per digit (MM / DD / YYYY, hh : mm, AM | PM); its rules are
+  pure (`brainTodoTypeDigit`: a field is put in range when its last box is typed or it is left, a too-big first
+  digit is the whole field; `brainTodoStepField` for the wheel and arrows; `brainTodoParseWhen` for a paste);
   a due time arriving while the app is open chimes and toasts once (`brainTodoScheduleDue`, from `_btSchedule`, all
   canvases via `_btCanvases`; `dueSeen` is not an edit in `brainNoteSig`; one passed while closed is marked, not
   announced). Steps: Enter or pasted lines, double-click to rename. A note becomes a card from its menu's Timer box
