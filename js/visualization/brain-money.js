@@ -219,9 +219,9 @@ function brainMoneyTone(left) {
 
 /* ── What a note costs, and what is left ──────────────────────── */
 
-/** Wallets, time ranges and drawings never cost anything. */
+/** Wallets, time ranges, bags and drawings never cost anything. */
 function brainMoneyNoCost(n) {
-  return !n || !!n.wallet || !!n.time
+  return !n || !!n.wallet || !!n.time || !!n.pack
     || !!(n.shape && typeof BRAIN_PORTLESS !== 'undefined' && BRAIN_PORTLESS.has(n.shape));
 }
 
@@ -476,10 +476,12 @@ function brainMoneyRepaint() {
   layer.querySelectorAll(':scope > .viz-node').forEach(el => {
     const n = byId.get(el.dataset.nodeId);
     if (!n) return;
+    if (n.wallet || n.cash) el._liveEditAt = performance.now();   // a card that grows is not a resize by hand
     if (n.wallet) { const root = el.querySelector('.bmw'); if (root) _bmPaintWallet(root, n); }
     else if (n.cash) { const root = el.querySelector('.bmx'); if (root) _bmPaintCash(root, n); }
     _bmPlaceChip(el, n);
   });
+  if (typeof brainUpdateSVGLinks === 'function') brainUpdateSVGLinks();
 }
 
 function _bmPaintWallet(root, node) {

@@ -1324,6 +1324,7 @@ function brainRenderCanvas() {
           <div class="viz-comment-content">${node.time && typeof brainTimeBodyHTML === 'function' ? brainTimeBodyHTML(node)
             : node.wallet && typeof brainMoneyWalletHTML === 'function' ? brainMoneyWalletHTML(node)
             : node.cash && typeof brainMoneyCashHTML === 'function' ? brainMoneyCashHTML(node)
+            : node.pack && typeof brainPackBodyHTML === 'function' ? brainPackBodyHTML(node)
             : brainNoteBodyHTML(node, brainShownText(node))}</div>
         </div>
       </div>${isElectric ? BRAIN_ELECTRIC_FRONT : ''}${isMedieval ? BRAIN_MEDIEVAL_FRONT : ''}${bfx ? BRAIN_BORDER_FX[bfx] : ''}${node.border === 'manhua' ? '<div class="bb-resize" title="Resize" aria-hidden="true"></div>' : ''}${brainCollapseBadge}`;
@@ -1335,6 +1336,8 @@ function brainRenderCanvas() {
       if (node.time && typeof brainTimeDecorate === 'function') brainTimeDecorate(el, node);
       // Total money's and a Spend / Add step's cards, and the cost chip under a plain note (brain-money.js).
       if (typeof brainMoneyDecorate === 'function') brainMoneyDecorate(el, node);
+      // A bag's checklist or a tray of things (brain-pack.js).
+      if (node.pack && typeof brainPackDecorate === 'function') brainPackDecorate(el, node);
       // The check mark put on it from its menu (brainCtxToggleCheck).
       if (node.checked) el.insertAdjacentHTML('beforeend', _brainCheckPop && _brainCheckPop.has(node.id) ? BRAIN_CHECK_BADGE.replace('brain-check-badge', 'brain-check-badge is-new') : BRAIN_CHECK_BADGE);
       // A task: its countdown pill on the bottom edge (brain-tasks.js).
@@ -2082,6 +2085,8 @@ function brainOpenEditor(node) {
   if (node && node.time) return;   // a time range has no text to edit: its digits are its wheels (brain-time.js)
   // Total money's and a Spend / Add step's only words are their amount: type that instead (brain-money.js).
   if (node && (node.wallet || node.cash)) { if (typeof brainMoneyEditAmount === 'function') brainMoneyEditAmount(node.id); return; }
+  // A bag or tray: its things are edited on the card; Edit renames it (brain-pack.js).
+  if (node && node.pack) { if (typeof brainPackRename === 'function') brainPackRename(node.id); return; }
   if (typeof vizHoverClear === 'function') vizHoverClear();
   let overlay = document.getElementById('viz-comment-editor-overlay');
   // Unblurred, the canvas behind takes clicks, so another note can be opened
@@ -3500,6 +3505,7 @@ function brainNoteDefaultW(node, lang) {
   if (node && node.time) return 360;   // a time range: two clock faces and their length (brain-time.js)
   if (node && node.wallet) return 300;  // Total money (brain-money.js)
   if (node && node.cash) return 230;    // a Spend / Add step (brain-money.js)
+  if (node && node.pack) return 260;    // a bag or a tray (brain-pack.js)
   return lang || brainShownImages(node).length ? 360 : 250;
 }
 

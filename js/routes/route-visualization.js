@@ -208,6 +208,12 @@ function vizTemplate() {
                       <div class="viz-link-type-option" role="menuitem" onclick="brainMoneyInsert()"><i data-lucide="wallet" style="width:14px;height:14px;"></i> Total money</div>
                       <div class="viz-link-type-option" role="menuitem" onclick="brainMoneyInsertCash()"><i data-lucide="banknote" style="width:14px;height:14px;"></i> Spend / Add</div>
                       <div class="viz-ctx-divider"></div>
+                      <!-- Packing: a bag's checklist, and a tray of the things you
+                           have but are not packing (brain-pack.js). -->
+                      <div class="viz-popup-title">Packing</div>
+                      <div class="viz-link-type-option" role="menuitem" onclick="brainPackInsert()"><i data-lucide="briefcase" style="width:14px;height:14px;"></i> Bag</div>
+                      <div class="viz-link-type-option" role="menuitem" onclick="brainPackInsertTray()"><i data-lucide="inbox" style="width:14px;height:14px;"></i> Tray of things</div>
+                      <div class="viz-ctx-divider"></div>
                       <div class="viz-popup-title">Objects</div>
                       ${(typeof BRAIN_SHAPES !== 'undefined' ? BRAIN_SHAPES : []).map(([id, label, icon]) =>
                         `<div class="viz-link-type-option" role="menuitem" onclick="brainInsertShape('${id}')"><i data-lucide="${icon}" style="width:14px;height:14px;"></i> ${label}</div>`).join('')}
@@ -513,6 +519,8 @@ function vizTemplate() {
       <button class="viz-ctx-item" onclick="brainCtxAddTime()"><i data-lucide="clock"></i> Add Time Range</button>
       <button class="viz-ctx-item" onclick="brainCtxAddMoney()"><i data-lucide="wallet"></i> Add Total Money</button>
       <button class="viz-ctx-item" onclick="brainCtxAddCash()"><i data-lucide="banknote"></i> Add Spend / Add</button>
+      <button class="viz-ctx-item" onclick="brainCtxAddBag()"><i data-lucide="briefcase"></i> Add Bag</button>
+      <button class="viz-ctx-item" onclick="brainCtxAddTray()"><i data-lucide="inbox"></i> Add Tray of Things</button>
       <div class="viz-ctx-divider"></div>
       <button class="viz-ctx-item" onclick="brainAutoLayout()"><i data-lucide="layout"></i> Auto Layout</button>
       <button class="viz-ctx-item" onclick="brainCenterCanvas()"><i data-lucide="maximize-2"></i> Center View</button>

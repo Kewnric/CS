@@ -650,6 +650,15 @@ left the banner up after every Update. `node tools/test-pack-update.js` covers t
   `brainMoneyCompute` runs once per render (`brainMoneyBeginRender`) and in place after an amount change
   (`brainMoneyRepaint`). Wallets and steps have no text: `brainOpenEditor` opens the amount. After any change:
   `node tools/test-brain-money.js`.
+- **Packing** (`js/visualization/brain-pack.js`, Insert > Packing, canvas right-click > Add Bag / Add Tray):
+  `pack = { name, items: [{ id, t, ok? }], tray? }` on a note with no text. A Bag ticks things as packed
+  ("4 / 7", All packed, Unpack all); a Tray lists things not packed (no ticks). Add at the foot (commas or pasted
+  lines for several, `brainPackSplit`), double-click a thing to rename, click the name to rename the bag
+  (`brainOpenEditor` does too), drag a thing to reorder or into another card (`elementFromPoint` on release; the
+  next click is swallowed), or its arrow's menu (linked cards first, `brainPackTargets`; New bag). Moved into
+  another list a thing arrives unticked (`brainPackMoveItem`). Every change goes through `_bpkChange`: made on
+  copies, then one undo step and one save, the card redrawn in place (`el._liveEditAt` so the note's resize
+  watcher does not freeze the grown height). After any change: `node tools/test-brain-pack.js`.
 - **Dates** (`js/visualization/brain-dates.js`): `createdAt` / `updatedAt` on notes, canvases and folders,
   `checkedAt`, `task.startedAt` / `doneAt`. Notes are stamped only in `brainSaveCurrentVersion`
   (`brainDatesStamp` compares `brainNoteSig` with the saved copy; position, size and the task's run are
