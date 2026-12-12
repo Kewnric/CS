@@ -18,7 +18,13 @@
            done on the phone hands its leftover time on from then, not from
            when this tab read it.
    Applying sets a value (never toggles), so two tabs reading the same item
-   agree; applied items are taken off the list (arrayRemove).
+   agree; applied items are taken off the list (arrayRemove). Each is played
+   in at its own time: the chain is caught up to it first (_btCatchUp), and
+   on opening the timer engine waits for the inbox (phoneInboxHolds, 10 s at
+   most), so the PC ends up where the phone already is.
+
+   Time ranges ride along on their tasks (rng), so the phone starts a task
+   when its range begins with this page closed (brain-time.js, next/src/sim.js).
 
    Never for Guest, nor while the cloud load failed or another account holds
    the device's online slot. Off with localStorage ssp.phoneFeed = '0'.
@@ -34,6 +40,9 @@ let _pfSent = '';          // the last feed written, as text, and for whom
 let _pfSentUid = null;
 let _pfInboxOff = null;
 let _pfInboxUid = null;
+let _pfInboxSeen = false;  // the inbox has been read once for this account (the engine waits for it, phoneInboxHolds)
+let _pfHoldFrom = 0;
+const PHONE_INBOX_HOLD_MS = 10000;   // the engine waits this long at most for the phone's ticks
 const _pfApplied = new Set();
 
 /** The account to publish for, or null (Guest, signed out, switched off, not this device's slot). */
@@ -81,8 +90,10 @@ function _pfTask(t) {
 /**
  * The feed: { v, canvases: [{ name }], tasks: [...], links: [{ f, t }] }. A task is
  * { k, c (canvas index), title, card?, note?, pri?, due?, doing?, subs?: [{ i, t, ok? }],
- * done?, doneAt?, task? }. Lists of lists are not allowed in Firestore, so steps and
- * links are objects.
+ * done?, doneAt?, task?, rng?: [{ f, t, x? }] }. Lists of lists are not allowed in
+ * Firestore, so steps and links are objects. rng: the time ranges that start the task
+ * (brain-time.js), minutes after midnight from f to t, and x the last start already
+ * dealt with (time.fired) -- the phone starts it on time with this page closed.
  */
 function phoneFeedBuild(now) {
   now = now || Date.now();
@@ -91,6 +102,14 @@ function phoneFeedBuild(now) {
     const g = _btGraph(c);
     const here = new Map();
     let ci = -1;
+    const ranges = new Map();   // note id -> its ranges, in the engine's order
+    if (typeof brainTimePairs === 'function') brainTimePairs(g.nodes || [], g.links || []).forEach(p => {
+      const r = { f: p.clock.time.from, t: p.clock.time.to };
+      const x = p.clock.time.fired && p.clock.time.fired[p.note.id];
+      if (x > 0) r.x = x;
+      if (!ranges.has(p.note.id)) ranges.set(p.note.id, []);
+      ranges.get(p.note.id).push(r);
+    });
     (g.nodes || []).forEach(n => {
       if (!n || (!n.todo && !n.task) || tasks.length >= PHONE_FEED_MAX) return;
       const doneAt = n.checked ? (n.checkedAt || (n.task && n.task.doneAt) || 0) : 0;
@@ -112,6 +131,7 @@ function phoneFeedBuild(now) {
       }
       if (n.checked) { t.done = true; if (doneAt) t.doneAt = doneAt; }
       if (n.task) t.task = _pfTask(n.task);
+      if (n.task && ranges.has(n.id)) t.rng = ranges.get(n.id).slice(0, 8);
       here.set(n.id, k);
       tasks.push(t);
     });
@@ -161,15 +181,47 @@ function _pfInboxWatch() {
   if (uid === _pfInboxUid) return;
   if (_pfInboxOff) { try { _pfInboxOff(); } catch (_) { /* gone already */ } }
   _pfInboxOff = null;
+  if (_pfInboxUid) _pfHoldFrom = 0;   // another account: its own wait (not the sign-in coming back after a refresh)
   _pfInboxUid = uid;
+  _pfInboxSeen = false;
   if (!uid || typeof fbDb === 'undefined') return;
   const ref = fbDb.collection('users').doc(uid).collection('phone').doc('inbox');
   _pfInboxOff = ref.onSnapshot(snap => {
     if (snap.metadata && snap.metadata.hasPendingWrites) return;
     const d = snap.exists ? snap.data() : null;
     const items = d && Array.isArray(d.items) ? d.items : [];
-    if (items.length) phoneInboxApply(items, ref);
-  }, e => console.warn('[Phone inbox]', e));
+    if (items.length) phoneInboxApply(items, ref);   // marks the inbox read once they are in
+    else _pfInboxRead();
+  }, e => { console.warn('[Phone inbox]', e); _pfInboxRead(); });
+}
+
+/** The phone's ticks are in (or there were none): the engine may play back the rest. */
+function _pfInboxRead() {
+  if (_pfInboxSeen) return;
+  _pfInboxSeen = true;
+  if (typeof _btBooted !== 'undefined' && _btBooted && typeof _btFire === 'function') _btFire();   // it was waiting
+}
+
+/**
+ * Should the timer engine wait before playing back what came due while this
+ * page was closed? Yes while the phone's ticks have not been read yet for the
+ * account it publishes for (a task done on the phone at 3:10 PM must be in
+ * place before 3:20 PM's end is played back), for 10 s at most.
+ */
+function phoneInboxHolds() {
+  if (_pfInboxSeen) return false;
+  // This device publishes for an account (its online slot has an owner), even if the
+  // sign-in has not come back yet after a refresh: wait for that account's inbox.
+  let expected = false;
+  try {
+    expected = localStorage.getItem('ssp.phoneFeed') !== '0' && typeof storageMode !== 'undefined'
+      && storageMode === 'online' && !!localStorage.getItem('ssp.onlineOwner');
+  } catch (_) { expected = false; }
+  if (!expected) return false;
+  if (!_pfHoldFrom) _pfHoldFrom = Date.now();
+  if (Date.now() - _pfHoldFrom > PHONE_INBOX_HOLD_MS) return false;
+  _pfInboxWatch();
+  return true;
 }
 
 /** Seconds a timer had left at `at`: what a task done then hands on. */
@@ -196,13 +248,16 @@ function _pfFind(k) {
  */
 function phoneInboxRun(items, now) {
   const r = { live: false, stored: false, steps: 0, done: 0, undone: 0, names: [], applied: [], undo: false, started: [] };
+  const caught = typeof _btReport === 'function' ? _btReport() : null;
   items.slice().sort((a, b) => (a.at || 0) - (b.at || 0)).forEach(it => {
     if (!it || !it.id) return;
     r.applied.push(it);
+    const at = Math.min(it.at > 0 ? it.at : now, now);
+    // The chain as it stood then: every end and range start up to the tick, as the phone saw it.
+    if (caught && typeof _btCatchUp === 'function') _btCatchUp(at, now, caught);
     const f = _pfFind(it.k);
     if (!f) return;   // gone from the PC: nothing to do
     const { c, g, n } = f;
-    const at = Math.min(it.at > 0 ? it.at : now, now);
     let changed = false;
     if (it.sub != null) {
       const s = n.todo && (n.todo.subs || []).find(x => String(x.id) === String(it.sub));
@@ -238,6 +293,10 @@ function phoneInboxRun(items, now) {
     if (g.live) r.live = true;
     else { r.stored = true; c.v.updatedAt = Math.max(c.v.updatedAt || 0, now); }
   });
+  if (caught) {
+    if (caught.live) r.live = true;
+    if (caught.stored) r.stored = true;
+  }
   return r;
 }
 
@@ -245,7 +304,7 @@ function phoneInboxApply(items, ref) {
   // The account's brain must be read first; the listener calls again on the next change.
   if (typeof _btBooted === 'undefined' || !_btBooted) { setTimeout(() => phoneInboxApply(items, ref), 2000); return; }
   const fresh = items.filter(it => it && it.id && !_pfApplied.has(it.id));
-  if (!fresh.length) return;
+  if (!fresh.length) { _pfInboxRead(); return; }
   const r = phoneInboxRun(fresh, Date.now());
   r.applied.forEach(it => _pfApplied.add(it.id));
   if (r.live) {
@@ -268,6 +327,7 @@ function phoneInboxApply(items, ref) {
     ref.update({ items: firebase.firestore.FieldValue.arrayRemove(...r.applied) })
       .catch(e => console.warn('[Phone inbox] not cleared', e));
   }
+  _pfInboxRead();
 }
 
 /* ── Wiring ───────────────────────────────────────────────────── */

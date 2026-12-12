@@ -4,7 +4,8 @@
    - typing a time, "530a" and the two-digit hours 10-12;
    - which notes a time object times (a link either way, totals, the same pair once);
    - brainTimeSync: a linked note gets a task of that length, keeps its timer's
-     place, loses a stale check mark, and a task of the right length is left alone.
+     place, loses a stale check mark, a running timer goes on with the new
+     length, and a task of the right length is left alone.
    Run: node tools/test-brain-time.js */
 const fs = require('fs');
 const path = require('path');
@@ -139,14 +140,16 @@ test('brainTimeSync gives linked notes a task of that length', () => {
       { id: 'a', from: 'c1', to: 'n1' }, { id: 'b', from: 'n2', to: 'c1' }, { id: 'c', from: 'c1', to: 'n3' }
     ];
   `);
-  const changed = run('brainTimeSync()');
+  const NOON = new Date(2026, 11, 13, 12, 0).getTime();   // outside 5:30-10:00 AM
+  const changed = run(`brainTimeSync(${NOON})`);
   eq(changed.map(c => c.id), ['n1', 'n2'], 'changed notes');
   eq(run(`brain.nodes.find(n => n.id === 'n1').task`), { dur: 16200, state: 'idle' }, 'n1 task');
   eq(run(`'checked' in brain.nodes.find(n => n.id === 'n1')`), false, 'a stale check goes');
-  eq(run(`brain.nodes.find(n => n.id === 'n2').task`), { dur: 16200, state: 'idle', pos: { x: 5, y: -40 } }, 'n2 keeps its timer place');
+  // A running timer goes on with the new length (its old end long past: it ends now), and keeps its place.
+  eq(run(`brain.nodes.find(n => n.id === 'n2').task`), { dur: 16200, state: 'running', endsAt: NOON, pos: { x: 5, y: -40 } }, 'n2 keeps going and keeps its timer place');
   eq(run(`brain.nodes.find(n => n.id === 'n3').task`), { dur: 16200, state: 'running', endsAt: 77 }, 'right length: left running');
   eq(run(`'task' in brain.nodes.find(n => n.id === 'n4')`), false, 'unlinked note untouched');
-  eq(run('brainTimeSync().length'), 0, 'a second pass changes nothing');
+  eq(run(`brainTimeSync(${NOON}).length`), 0, 'a second pass changes nothing');
   eq(run(`brain.nodes.find(n => n.id === 'c1').task`), undefined, 'the clock is never a task');
 });
 

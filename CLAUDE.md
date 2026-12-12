@@ -640,7 +640,9 @@ left the banner up after every Update. `node tools/test-pack-update.js` covers t
   timed notes from every canvas (`_btCanvases`), their `task`, steps, due, priority, the links between them; done
   ones older than 36 h drop off. Key per task: `version id|dir id|note id` (`_pfKey`). The phone works the chain
   out itself with a copy of this engine's rules (next/src/sim.js; its test runs this file and brain-tasks.js in a
-  vm and compares), so **a change to how timers start, carry or finish must be made there too**. What the phone
+  vm and compares), so **a change to how timers start, carry or finish must be made there too** (time ranges included). Opening
+  signed in, the engine waits for the inbox (`phoneInboxHolds`, 10 s at most) and `phoneInboxRun` catches the chain up to
+  each tick's time first (`_btCatchUp`), so a task done on the phone at 3:10 PM is in place before 3:20 PM's end. What the phone
   ticks comes back in `users/{uid}/phone/inbox` `{items: [{id, k, at, sub?, ok?, done?}]}`; `_pfInboxWatch`
   applies it (`phoneInboxRun`: steps are set, not toggled; done finishes at `min(at, now)` with leftover carried
   through `_btStartNext`; one undo per batch on the live canvas), toasts "From your phone: …" and removes the
@@ -656,13 +658,19 @@ left the banner up after every Update. `node tools/test-pack-update.js` covers t
   long; else the newest clock on the canvas; else the next half hour. Linked
   to a note either way it sets that note's `task.dur` to the range's length (several clocks add up):
   `brainTimeSync` runs inside `brainSaveCurrentVersion`, so every way of linking is covered and the change owns
-  the edit's undo step. A clock is never a task itself. **Starting on time**: when the day reaches a range's start
-  the linked task's idle timer starts, timed from the range's start (`brainTimeWants` → `_btClockStarts` in `_btFire`;
-  `_btSchedule` wakes at the next start), and its end runs the usual arrow chain. Only while the range is on (one that
-  passed while closed starts nothing), once per day's range and task (`time.fired = { noteId: start ms }`, not an edit
-  in `brainNoteSig`), and it waits while a task with an arrow into it is running or paused (that task's end starts it).
-  `brainTimeSync` clears the mark when it resets a timer, so a changed range fires again. The phone (Kewnric/next)
-  does not know clocks yet. After any change: `node tools/test-brain-time.js` and `node tools/test-brain-time-start.js`.
+  the edit's undo step. A clock is never a task itself. A new length keeps a running or paused timer going
+  (`brainTimeKeepGoing`: ends with the range when it is on now, else that much later/sooner); a done one stays done; a
+  timer's length changed by hand moves its range's end (`_btMoveRangeEnd`, brain-tasks.js). Started by hand while its
+  range is on, a task ends with the range (`brainTimeAlignedStart` in `brainTaskPlay`). **Starting on time**: when the
+  day reaches a range's start the linked idle, unchecked task starts, timed from that start, and its end runs the usual
+  arrow chain. `_btCatchUp(limit, now)` plays timer ends and range starts (`brainTimeEvents`) oldest first, an end before
+  a start at the same moment; `_btSchedule` wakes at the next start. Ranges missed while the page was closed are played
+  back (8 days at most), so the page shows what the phone already worked out. Per range and task, `time.fired =
+  { noteId: start ms }` is the last start dealt with (not an edit in `brainNoteSig`); a range never seen (just linked,
+  or its times changed: `_btmApply` drops `fired`) starts its task if on now and is only marked if over. It waits while
+  a task with an arrow into it is running or paused. `brainTimeSync` drops marks for notes no longer linked. The phone
+  app has the same rules (next/src/sim.js); the feed carries each task's ranges (`rng: [{ f, t, x? }]`). After any
+  change: `node tools/test-brain-time.js`, `node tools/test-brain-time-start.js` and next's `node tools/test-sim.mjs`.
 - **Money** (`js/visualization/brain-money.js`, Insert > Money, canvas right-click): two objects of their own.
   **Total money** is a wallet note `wallet = { lo, hi, cur }`; a **Spend / Add** step is `cash = { lo, hi, in? }`
   (its − Spend | + Add switch sets `in`; an optional label `name`, "+ Label" on the card, `brainMoneyEditName`; every
