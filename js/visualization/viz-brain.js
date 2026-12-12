@@ -117,6 +117,7 @@ function brainSaveCurrentVersion() {
   into.zoom = brain.zoom;
   brainSave();
   brainMarkSaved();
+  if (typeof brainTodoPanelRefresh === 'function') brainTodoPanelRefresh();   // the Tasks panel follows edits (brain-todo.js)
 }
 
 function brainSwitchVersion(id) {
@@ -1371,6 +1372,7 @@ function brainRenderCanvas() {
             : node.wallet && typeof brainMoneyWalletHTML === 'function' ? brainMoneyWalletHTML(node)
             : node.cash && typeof brainMoneyCashHTML === 'function' ? brainMoneyCashHTML(node)
             : node.pack && typeof brainPackBodyHTML === 'function' ? brainPackBodyHTML(node)
+            : node.todo && typeof brainTodoBodyHTML === 'function' ? brainTodoBodyHTML(node)
             : brainNoteBodyHTML(node, brainShownText(node))}</div>
         </div>
       </div>${isElectric ? BRAIN_ELECTRIC_FRONT : ''}${isMedieval ? BRAIN_MEDIEVAL_FRONT : ''}${bfx ? BRAIN_BORDER_FX[bfx] : ''}${node.border === 'manhua' ? '<div class="bb-resize" title="Resize" aria-hidden="true"></div>' : ''}${brainCollapseBadge}`;
@@ -1384,8 +1386,10 @@ function brainRenderCanvas() {
       if (typeof brainMoneyDecorate === 'function') brainMoneyDecorate(el, node);
       // A bag's checklist or a tray of things (brain-pack.js).
       if (node.pack && typeof brainPackDecorate === 'function') brainPackDecorate(el, node);
+      // A Task card: its title, steps, due date and timer (brain-todo.js).
+      if (node.todo && typeof brainTodoDecorate === 'function') brainTodoDecorate(el, node);
       // The check mark put on it from its menu (brainCtxToggleCheck).
-      if (node.checked) el.insertAdjacentHTML('beforeend', _brainCheckPop && _brainCheckPop.has(node.id) ? BRAIN_CHECK_BADGE.replace('brain-check-badge', 'brain-check-badge is-new') : BRAIN_CHECK_BADGE);
+      if (node.checked && !node.todo) el.insertAdjacentHTML('beforeend', _brainCheckPop && _brainCheckPop.has(node.id) ? BRAIN_CHECK_BADGE.replace('brain-check-badge', 'brain-check-badge is-new') : BRAIN_CHECK_BADGE);
       // A task: its countdown pill on the bottom edge (brain-tasks.js).
       if (typeof brainTaskDecorate === 'function') brainTaskDecorate(el, node);
       // A directory: the folder mark on its other corner (brain-dir.js).
@@ -2009,6 +2013,7 @@ function brainNodeKind(node) {
   if (node.wallet) return 'wallet';
   if (node.time) return 'time';
   if (node.pack) return node.pack.tray ? 'tray' : 'bag';
+  if (node.todo) return 'todo';
   return 'note';
 }
 
@@ -2036,6 +2041,7 @@ function brainCanvasDblClick(e) {
   if ((kind === 'cash' || kind === 'wallet') && typeof brainMoneyInsert === 'function') brainMoneyInsert(x, y, kind === 'cash' ? 'cash' : undefined);
   else if (kind === 'time' && typeof brainTimeInsert === 'function') brainTimeInsert(x, y);
   else if ((kind === 'bag' || kind === 'tray') && typeof brainPackInsert === 'function') brainPackInsert(x, y, kind === 'tray');
+  else if (kind === 'todo' && typeof brainTodoInsert === 'function') brainTodoInsert(x, y);
   else brainAddCommentNode(x, y);
 }
 
@@ -2170,6 +2176,8 @@ function brainOpenEditor(node) {
   if (node && (node.wallet || node.cash)) { if (typeof brainMoneyEditAmount === 'function') brainMoneyEditAmount(node.id); return; }
   // A bag or tray: its things are edited on the card; Edit renames it (brain-pack.js).
   if (node && node.pack) { if (typeof brainPackRename === 'function') brainPackRename(node.id); return; }
+  // A Task card: Edit renames it; its steps and details are edited on the card (brain-todo.js).
+  if (node && node.todo) { if (typeof brainTodoRename === 'function') brainTodoRename(node.id); return; }
   if (typeof vizHoverClear === 'function') vizHoverClear();
   let overlay = document.getElementById('viz-comment-editor-overlay');
   // Unblurred, the canvas behind takes clicks, so another note can be opened
@@ -3521,7 +3529,7 @@ const BRAIN_STYLE_KEYS = ['border', 'bubble', 'color', 'bg', 'textColor', 'textA
 function _brainRememberStyle(node) {
   // Only a plain note's look is remembered for the next one: restyling a drawing, a
   // time range, a money card or a bag must not dress the next double-clicked note as it.
-  if (!node || node.shape || node.time || node.wallet || node.cash || node.pack) return;
+  if (!node || node.shape || node.time || node.wallet || node.cash || node.pack || node.todo) return;
   const style = {};
   BRAIN_STYLE_KEYS.forEach(k => { if (node[k] != null) style[k] = node[k]; });
   try { localStorage.setItem('ssp.brainNoteStyle', JSON.stringify(style)); } catch (_) { /* private mode */ }
@@ -3630,6 +3638,7 @@ function brainNoteDefaultW(node, lang) {
   if (node && node.wallet) return 300;  // Total money (brain-money.js)
   if (node && node.cash) return 230;    // a Spend / Add step (brain-money.js)
   if (node && node.pack) return 260;    // a bag or a tray (brain-pack.js)
+  if (node && node.todo) return 280;    // a Task card (brain-todo.js)
   return lang || brainShownImages(node).length ? 360 : 250;
 }
 

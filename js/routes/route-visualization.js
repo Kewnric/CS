@@ -106,6 +106,10 @@ function vizTemplate() {
                 <button class="tutorial-trigger-btn hidden" id="brain-activity-btn" onclick="brainActivityToggle()" title="Activity: what you made and changed" aria-label="Activity" aria-pressed="false">
                   <i data-lucide="history"></i>
                 </button>
+                <!-- Tasks: every Task card on every canvas, by due date (brain-todo.js). -->
+                <button class="tutorial-trigger-btn hidden" id="brain-todo-btn" onclick="brainTodoPanelToggle()" title="Tasks: every task on every canvas" aria-label="Tasks" aria-pressed="false">
+                  <i data-lucide="list-todo"></i>
+                </button>
                 <button class="tutorial-trigger-btn" id="viz-toggle-items-btn" onclick="vizToggleTreeItems()" title="Toggle item visibility" aria-label="Toggle item visibility">
                   <i data-lucide="${localStorage.getItem('vizHideItems') === 'true' ? 'eye-off' : 'eye'}" id="viz-toggle-items-icon"></i>
                 </button>
@@ -215,6 +219,11 @@ function vizTemplate() {
                       <div class="viz-popup-title">Packing</div>
                       <div class="viz-link-type-option" role="menuitem" onclick="brainPackInsert()"><i data-lucide="briefcase" style="width:14px;height:14px;"></i> Bag</div>
                       <div class="viz-link-type-option" role="menuitem" onclick="brainPackInsertTray()"><i data-lucide="inbox" style="width:14px;height:14px;"></i> Tray of things</div>
+                      <div class="viz-ctx-divider"></div>
+                      <!-- Task: a card of its own with steps, a due date and a
+                           timer that runs arrow to arrow (brain-todo.js). -->
+                      <div class="viz-popup-title">Tasks</div>
+                      <div class="viz-link-type-option" role="menuitem" onclick="brainTodoInsert()"><i data-lucide="list-todo" style="width:14px;height:14px;"></i> Task</div>
                       <div class="viz-ctx-divider"></div>
                       <div class="viz-popup-title">Objects</div>
                       ${(typeof BRAIN_SHAPES !== 'undefined' ? BRAIN_SHAPES : []).map(([id, label, icon]) =>
@@ -523,6 +532,7 @@ function vizTemplate() {
       <button class="viz-ctx-item" onclick="brainCtxAddCash()"><i data-lucide="banknote"></i> Add Spend / Add</button>
       <button class="viz-ctx-item" onclick="brainCtxAddBag()"><i data-lucide="briefcase"></i> Add Bag</button>
       <button class="viz-ctx-item" onclick="brainCtxAddTray()"><i data-lucide="inbox"></i> Add Tray of Things</button>
+      <button class="viz-ctx-item" onclick="brainCtxAddTodo()"><i data-lucide="list-todo"></i> Add Task</button>
       <div class="viz-ctx-divider"></div>
       <button class="viz-ctx-item" onclick="brainAutoLayout()"><i data-lucide="layout"></i> Auto Layout</button>
       <button class="viz-ctx-item" onclick="brainCenterCanvas()"><i data-lucide="maximize-2"></i> Center View</button>

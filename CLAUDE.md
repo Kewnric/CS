@@ -669,8 +669,23 @@ left the banner up after every Update. `node tools/test-pack-update.js` covers t
   another list a thing arrives unticked (`brainPackMoveItem`). Every change goes through `_bpkChange`: made on
   copies, then one undo step and one save, the card redrawn in place (`el._liveEditAt` so the note's resize
   watcher does not freeze the grown height). After any change: `node tools/test-brain-pack.js`.
+- **Task cards** (`js/visualization/brain-todo.js`, Insert > Tasks > Task, canvas right-click > Add Task): a note
+  with `todo = { title, note?, pri? 1-3, due? (epoch ms), dueSeen?, doing?, subs?: [{ id, t, ok? }] }` and no text;
+  done is the note's own `checked`, the timer its own `task` (same engine, drawn INSIDE the card: `brainTaskDecorate`
+  skips it and `brainTaskRepaint` hands it to `brainTodoRepaint`; `brainTaskSet` leaves a done card done). Status
+  To do / Doing / Done (`brainTodoStatus`: checked, else a running or paused timer or `doing`); done by hand
+  (`brainTodoSetDone`) finishes the timer and starts what its arrows lead to. Due words (`brainTodoDue`, 12-hour,
+  "Overdue · 2h") repaint on the minute, the timer digits each second (`_btkLiveTick`, stops when no card needs it);
+  a due time arriving while the app is open chimes and toasts once (`brainTodoScheduleDue`, from `_btSchedule`, all
+  canvases via `_btCanvases`; `dueSeen` is not an edit in `brainNoteSig`; one passed while closed is marked, not
+  announced). Steps: Enter or pasted lines, double-click to rename. A note becomes a card from its menu's Timer box
+  (`brainTodoConvert`: same id, links, timer, check; first line the title, a list the steps). The **Tasks panel**
+  (`#brain-todo-btn`, beside Activity, one of the two at a time): every card on every canvas by Overdue / Today /
+  Upcoming / No due date / Done (`brainTodoGroups`), tick from there, click to go (`brainActivityGo`). Every change
+  goes through `_btkChange` (one undo step, one save, redrawn in place). After any change:
+  `node tools/test-brain-todo.js`.
 - **Double-click on empty canvas** (`brainCanvasDblClick`, viz-brain.js) makes another of the kind last pressed,
-  right-clicked or added (`_brainLastKind` via `brainNodeKind`: cash / wallet / time / bag / tray / note), so the
+  right-clicked or added (`_brainLastKind` via `brainNodeKind`: cash / wallet / time / bag / tray / todo / note), so the
   user can make a run of Spend / Add steps fast. A document capture pointerdown records presses (cards stop theirs
   before the note sees them); each object's insert calls `brainRememberKind`; `brainAddCommentNode` resets to note;
   pressing a drawing changes nothing. Memory only, not saved. After any change: `node tools/test-brain-dblclick.js`.

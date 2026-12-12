@@ -89,6 +89,8 @@ function _btLastDur() {
 
 /** A task note's name for a toast: its first line, short. */
 function _btName(node) {
+  // A Task card's title, an object's own words (brain-labels.js), or a note's first line.
+  if (typeof brainNodeName === 'function') { const n = brainNodeName(node, 40); return n === 'Empty note' ? 'Task' : n; }
   const line = String((node && node.commentContent) || '').split('\n').map(s => s.trim()).find(Boolean) || 'Task';
   return line.length > 40 ? line.slice(0, 39) + '…' : line;
 }
@@ -156,6 +158,8 @@ function _btSchedule() {
     const t = n.task;
     if (t && t.state === 'running' && t.endsAt < next) next = t.endsAt;
   }));
+  // Task cards' due reminders are timed alongside (brain-todo.js).
+  if (typeof brainTodoScheduleDue === 'function') brainTodoScheduleDue();
   if (next === Infinity) return;
   _btTimer = setTimeout(_btFire, Math.min(Math.max(0, next - Date.now()), 2147483647));
 }
@@ -271,7 +275,7 @@ function brainTaskSet(nodeIds, durSecs) {
     const pos = n.task && n.task.pos;
     n.task = { dur: durSecs, state: 'idle' };
     if (pos) n.task.pos = pos;   // a new time keeps the timer where you put it
-    delete n.checked;
+    if (!n.todo) delete n.checked;   // a Task card done stays done when its timer changes (brain-todo.js)
   });
   if (durSecs != null) { try { localStorage.setItem('ssp.brainTaskDur', String(durSecs)); } catch (_) { /* private mode */ } }
   brainRenderCanvas(); brainSaveCurrentVersion();
@@ -359,6 +363,7 @@ function brainTaskPillHTML(node) {
 
 /** Put the timer on a rendered note (brainRenderCanvas) and wire it. */
 function brainTaskDecorate(el, node) {
+  if (node.todo) return;   // a Task card draws its timer inside itself (brain-todo.js)
   el.classList.toggle('is-task', !!node.task);
   if (!node.task) return;
   el.insertAdjacentHTML('beforeend', brainTaskPillHTML(node));
@@ -441,6 +446,7 @@ function brainTaskRepaint(nodeId) {
   const el = document.querySelector(`#viz-nodes-layer > .viz-node[data-node-id="${nodeId}"]`);
   const node = brain.nodes.find(n => n.id === nodeId);
   if (!el || !node) return;
+  if (node.todo) { if (typeof brainTodoRepaint === 'function') brainTodoRepaint(nodeId); return; }
   el.querySelectorAll(':scope > .brain-task, :scope > .bt-lead').forEach(x => x.remove());
   if (node.task) {
     el.insertAdjacentHTML('beforeend', brainTaskPillHTML(node));
@@ -651,6 +657,9 @@ function brainTaskSyncCtx(node) {
   const box = document.getElementById('brain-ctx-task');
   const portless = !!(node && ((node.shape && BRAIN_PORTLESS.has(node.shape)) || node.time || node.wallet || node.cash || node.pack));
   const on = !!(node && node.task);
+  // A note with a timer can become a Task card; a Task card or an object cannot.
+  const conv = document.getElementById('brain-ctx-todo-convert');
+  if (conv) conv.classList.toggle('hidden', !node || !!(node.todo || node.shape || node.ref || portless));
   if (btn) {
     btn.classList.toggle('is-on', on);
     btn.setAttribute('aria-pressed', String(on));
@@ -676,5 +685,7 @@ function brainTaskMenuHTML() {
         onkeydown="if (event.key === 'Enter') { event.preventDefault(); brainCtxTaskCustom(); }">
       <button type="button" onclick="brainCtxTaskCustom()">Set</button>
     </div>
+    <button type="button" class="bnm-task-convert hidden" id="brain-ctx-todo-convert" onclick="brainCtxTodoFromNote()"
+      title="A card of its own: title, steps, due date and this timer (brain-todo.js)">Turn into a Task card</button>
   </div>`;
 }

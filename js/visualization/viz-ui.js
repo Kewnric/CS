@@ -2853,7 +2853,9 @@ function vizSyncModuleTools() {
   show('brain-saved-chip', isBrain);
   show('brain-new-btn', isBrain);
   show('brain-activity-btn', isBrain);
+  show('brain-todo-btn', isBrain);
   if (!isBrain && typeof brainActivityToggle === 'function') brainActivityToggle(false);   // its list is Brain's
+  if (!isBrain && typeof brainTodoPanelToggle === 'function') brainTodoPanelToggle(false);
   // The library canvases own these four; Brain has its own arrangement menu
   // and no library scope to filter by.
   showWrap('viz-depth-btn', !isBrain);

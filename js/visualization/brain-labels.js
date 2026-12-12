@@ -24,6 +24,14 @@ function brainNodeLines(n) {
     const name = String(n.cash.name || '').trim();
     return name ? [name, amt] : [(n.cash.in ? 'Add ' : 'Spend ') + amt];
   }
+  if (n.todo) {
+    const td = n.todo;
+    const due = td.due > 0 && typeof brainTodoDue === 'function' ? brainTodoDue(td.due, Date.now(), !!n.checked) : null;
+    return [(n.checked ? '✓ ' : '') + String(td.title || 'Task')]
+      .concat(String(td.note || '').split('\n').map(s => s.trim()).filter(Boolean))
+      .concat((td.subs || []).map(s => (s.ok ? '✓ ' : '☐ ') + s.t))
+      .concat(due ? [due.text] : []);
+  }
   if (n.pack) {
     const p = n.pack;
     return [String(p.name || (p.tray ? 'Tray' : 'Bag'))].concat((p.items || []).map(i =>
@@ -35,7 +43,7 @@ function brainNodeLines(n) {
 /** A node's name: its first line, short ("Empty note" for a note with no words, a drawing's kind for a drawing). */
 function brainNodeName(n, max) {
   const cap = max || 48;
-  let name = brainNodeLines(n)[0] || '';
+  let name = n && n.todo ? String(n.todo.title || 'Task') : (brainNodeLines(n)[0] || '');
   if (!name && n && n.shape && typeof BRAIN_SHAPES !== 'undefined') name = (BRAIN_SHAPES.find(s => s[0] === n.shape) || [0, 'Object'])[1];
   if (!name) name = 'Empty note';
   return name.length > cap ? name.slice(0, cap - 1) + '…' : name;
@@ -53,6 +61,7 @@ function brainNodeIcon(n) {
   if (n.wallet) return 'wallet';
   if (n.cash) return 'banknote';
   if (n.pack) return n.pack.tray ? 'inbox' : 'briefcase';
+  if (n.todo) return 'list-todo';
   return 'brain';
 }
 
@@ -92,6 +101,7 @@ function brainNodeKindName(n) {
   if (n.wallet) return 'Total money';
   if (n.cash) return n.cash.in ? 'Add' : 'Spend';
   if (n.pack) return n.pack.tray ? 'Tray' : 'Bag';
+  if (n.todo) return 'Task';
   if (n.shape) return 'Drawing';
   return 'Note';
 }

@@ -199,7 +199,7 @@ function brainDirLeave() {
 
 /** An object with a card of its own (brain-time / brain-money / brain-pack): not made a directory. */
 function brainDirObject(node) {
-  return !!(node && (node.time || node.wallet || node.cash || node.pack));
+  return !!(node && (node.time || node.wallet || node.cash || node.pack || node.todo));
 }
 
 function brainCtxToggleDir() {

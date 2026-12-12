@@ -32,6 +32,7 @@ function brainNoteSig(n) {
   const o = {};
   Object.keys(n).sort().forEach(k => { if (!BRAIN_SIG_SKIP.has(k)) o[k] = n[k]; });
   if (o.task) o.task = { dur: o.task.dur };   // its run and where its timer floats are not edits
+  if (o.todo && o.todo.dueSeen != null) { o.todo = Object.assign({}, o.todo); delete o.todo.dueSeen; }   // a reminder shown is not an edit
   return JSON.stringify(o);
 }
 
@@ -291,11 +292,12 @@ function brainActivityToggle(force) {
   const btn = document.getElementById('brain-activity-btn');
   if (!want) {
     document.getElementById('brain-activity').remove();
-    if (body) body.classList.remove('hidden');
+    if (body && !document.getElementById('brain-todo-panel')) body.classList.remove('hidden');
     if (btn) { btn.classList.remove('is-active'); btn.setAttribute('aria-pressed', 'false'); }
     return;
   }
   if (!body) return;
+  if (typeof brainTodoPanelToggle === 'function' && document.getElementById('brain-todo-panel')) brainTodoPanelToggle(false);   // one panel at a time
   const panel = document.createElement('section');
   panel.id = 'brain-activity';
   panel.className = 'brain-activity';

@@ -187,7 +187,7 @@ async function brainExportSVG() {
       top += ih + 8;
     }
     const lines = brainNodeLines(n);
-    const objectish = !!(n.time || n.wallet || n.cash || n.pack);
+    const objectish = !!(n.time || n.wallet || n.cash || n.pack || n.todo);
     const lineH = 17;
     let ty = top + 13, shown = 0, cut = false;
     lines.forEach((t, k) => {
