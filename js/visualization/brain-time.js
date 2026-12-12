@@ -2,9 +2,10 @@
    BRAIN TIME — a time range that times the notes it is linked to
    ------------------------------------------------------------
    Insert > Time range (or right-click the canvas > Add Time Range) puts a
-   small clock on the canvas: a start and an end in 12-hour time
-   (5:30 AM -> 10:00 AM), how long that is (4h 30m), and where it falls in
-   the day on a 24-hour track.
+   small clock on the canvas: a start face and an end face in 12-hour time
+   (05:30 AM, 10:00 AM) and, between them, how long that is (4h 30m; a moon
+   when it runs past midnight). Resize it from its corner and the whole
+   clock scales with it (container query units on the card).
 
    Every digit is its own wheel. Rest the pointer on it and scroll: up goes
    up. Or click it and use the arrow keys, or type ("530a" sets 5:30 AM).
@@ -20,17 +21,15 @@
    unlinking leaves the task as it was.
 
    DATA, on the note: time = { from, to }, minutes after midnight (0-1439).
-   The note's text is an optional label, edited like any note's
-   (double-click the card away from the digits). A run of changes to one
-   clock is one undo step, saved once it settles (brainTimeSync then runs
-   inside brainSaveCurrentVersion, so every way of linking is covered).
+   It has no text to edit (brainOpenEditor refuses it). A run of changes to
+   one clock is one undo step, saved once it settles (brainTimeSync then
+   runs inside brainSaveCurrentVersion, so every way of linking is covered).
    ============================================================ */
 
 const BRAIN_TIME_DAY = 1440;
 const BRAIN_TIME_STEP_PX = 50;          // this much trackpad scroll is one step; a mouse notch always is
 const BRAIN_TIME_BURST_MS = 1500;       // changes closer together than this are one undo step
 const BRAIN_TIME_SAVE_MS = 400;         // saved (and linked timers set) this long after the last change
-const BRAIN_TIME_ORDER = ['h', 'mt', 'mo', 'ap'];
 
 let _btmBurst = null;       // { id, at }
 let _btmSaveTimer = 0;
@@ -38,7 +37,6 @@ let _btmWheel = { acc: 0, at: 0 };
 let _btmTyped = null;       // { key, d, at }: a first hour digit "1", waiting for 0-2
 
 const _BTM_SVG = {
-  clock: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
   arrow: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>',
   up: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 15 6-6 6 6"/></svg>',
   down: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>',
@@ -147,18 +145,6 @@ function brainTimeTotals(nodes, links) {
   return out;
 }
 
-/** How many notes this time object times. */
-function brainTimeLinkedCount(clockId) {
-  const ids = new Set();
-  brain.links.forEach(l => {
-    const other = l.from === clockId ? l.to : (l.to === clockId ? l.from : null);
-    if (!other) return;
-    const n = brain.nodes.find(x => x.id === other);
-    if (n && !n.time && !(n.shape && BRAIN_PORTLESS.has(n.shape))) ids.add(other);
-  });
-  return ids.size;
-}
-
 /**
  * Give every note linked to a time object a task of that length. Called by
  * brainSaveCurrentVersion before it writes, so the saved copy carries the
@@ -221,8 +207,8 @@ function brainTimeInsert(x, y) {
   const r = c ? c.getBoundingClientRect() : { width: 800, height: 600 };
   const node = {
     id: 'bn_' + generateId(), commentContent: '', color: null,
-    x: Math.round(placed ? x : (r.width / 2 - brain.pan.x) / brain.zoom - 152),
-    y: Math.round(placed ? y : (r.height / 2 - brain.pan.y) / brain.zoom - 75),
+    x: Math.round(placed ? x : (r.width / 2 - brain.pan.x) / brain.zoom - 180),
+    y: Math.round(placed ? y : (r.height / 2 - brain.pan.y) / brain.zoom - 55),
     time: brainTimeDefault()
   };
   // The colours you last gave a note; not its border, which is drawn for text.
@@ -246,30 +232,20 @@ function brainCtxAddTime() {
 
 /* ── Drawing it ───────────────────────────────────────────────── */
 
-function _btmLabel(node) {
-  const text = typeof brainShownText === 'function' ? brainShownText(node) : node.commentContent;
-  return String(text || '').split('\n').map(s => s.trim()).find(Boolean) || '';
-}
-
 function _btmHourHTML(h) {
   return h < 10 ? '<i class="btm-lead">0</i>' + h : String(h);
 }
 
-function _btmTrackHTML(t) {
-  const pct = m => (m / BRAIN_TIME_DAY * 100).toFixed(3) + '%';
+/** The length chip between the faces: "4h 30m", with a moon past midnight. */
+function _btmDurHTML(t) {
   const dur = brainTimeDur(t);
-  if (!dur) return '';
-  const seg = (a, b) => `<i class="btm-seg" style="left:${pct(a)};width:${pct(b - a)}"></i>`;
-  return t.from + dur <= BRAIN_TIME_DAY ? seg(t.from, t.from + dur) : seg(t.from, BRAIN_TIME_DAY) + seg(0, t.to);
+  return (t.to < t.from ? `<span class="btm-night">${_BTM_SVG.moon}</span>` : '') + brainTimeFmtDur(dur);
 }
 
-function _btmFootHTML(node) {
-  const n = brainTimeLinkedCount(node.id);
-  const left = n
-    ? `<span class="btm-links is-on">Timing ${n} note${n === 1 ? '' : 's'}</span>`
-    : '<span class="btm-links">Link it to a note to set its timer</span>';
-  const night = node.time.to < node.time.from ? `<span class="btm-night">${_BTM_SVG.moon}Overnight</span>` : '';
-  return left + night;
+function _btmDurTitle(t) {
+  const dur = brainTimeDur(t);
+  if (!dur) return 'Start and end are the same';
+  return brainTimeLabel(t.from) + ' to ' + brainTimeLabel(t.to) + (t.to < t.from ? ', past midnight' : '');
 }
 
 function _btmFaceHTML(end, mins) {
@@ -293,27 +269,16 @@ function _btmFaceHTML(end, mins) {
     + '</div></div>';
 }
 
-/** The clock, inside the note's body (brainRenderCanvas). */
+/** The clock, inside the note's body (brainRenderCanvas): start, its length, end. */
 function brainTimeBodyHTML(node) {
   const t = node.time;
-  const label = _btmLabel(node);
   const dur = brainTimeDur(t);
   return `<div class="btm-clock" data-btm="${node.id}">`
-    + `<div class="btm-head"><span class="btm-ic">${_BTM_SVG.clock}</span>`
-    + `<span class="btm-name">${label ? escapeHTML(label) : 'Time range'}</span>`
-    + `<span class="btm-dur${dur ? '' : ' is-zero'}" title="${dur ? 'How long, from start to end' : 'Start and end are the same'}">${brainTimeFmtDur(dur)}</span></div>`
-    + `<div class="btm-faces">${_btmFaceHTML('from', t.from)}<span class="btm-arrow">${_BTM_SVG.arrow}</span>${_btmFaceHTML('to', t.to)}</div>`
-    + `<div class="btm-track" title="Where it falls in the day: 12 AM, 6 AM, 12 PM, 6 PM, 12 AM">${_btmTrackHTML(t)}</div>`
-    + `<div class="btm-foot">${_btmFootHTML(node)}</div>`
+    + _btmFaceHTML('from', t.from)
+    + `<span class="btm-mid"><span class="btm-dur${dur ? '' : ' is-zero'}" role="status" title="${_btmDurTitle(t)}">${_btmDurHTML(t)}</span>`
+    + `<span class="btm-arrow">${_BTM_SVG.arrow}</span></span>`
+    + _btmFaceHTML('to', t.to)
     + '</div>';
-}
-
-/** The note window's live preview: only the label changes (the clock stays). */
-function brainTimeLivePreview(el, node) {
-  const name = el && el.querySelector('.btm-name');
-  if (!name) return;
-  const label = _btmLabel(node);
-  name.textContent = label || 'Time range';
 }
 
 /** Mark the rendered note as a clock and wire its wheels (brainRenderCanvas). */
@@ -323,7 +288,7 @@ function brainTimeDecorate(el, node) {
   if (root) _btmBind(root, node.id);
 }
 
-/** Bring every digit, the length, the track and the footer up to date, in place. */
+/** Bring every digit and the length up to date, in place. */
 function _btmPaint(root, node, moved) {
   const t = node.time;
   ['from', 'to'].forEach(end => {
@@ -348,17 +313,12 @@ function _btmPaint(root, node, moved) {
       if (pm) pm.classList.toggle('on', x.ap === 'PM');
     }
   });
-  const dur = brainTimeDur(t);
   const chip = root.querySelector('.btm-dur');
   if (chip) {
-    chip.textContent = brainTimeFmtDur(dur);
-    chip.classList.toggle('is-zero', !dur);
-    chip.title = dur ? 'How long, from start to end' : 'Start and end are the same';
+    chip.innerHTML = _btmDurHTML(t);
+    chip.classList.toggle('is-zero', !brainTimeDur(t));
+    chip.title = _btmDurTitle(t);
   }
-  const track = root.querySelector('.btm-track');
-  if (track) track.innerHTML = _btmTrackHTML(t);
-  const foot = root.querySelector('.btm-foot');
-  if (foot) foot.innerHTML = _btmFootHTML(node);
 }
 
 /** The new value rolls in: from below when it went up, from above when it went down. */

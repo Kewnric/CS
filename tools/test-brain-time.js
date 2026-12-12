@@ -159,10 +159,9 @@ test('a zero-length range sets nothing', () => {
   eq(run(`'task' in brain.nodes[1]`), false, 'no task');
 });
 
-test('the clock draws 5:30 AM -> 10:00 AM, 4h 30m, and how many notes it times', () => {
+test('the clock draws only the two faces and the length between them', () => {
   run(`
-    escapeHTML = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;');
-    brain.nodes = [{ id: 'c1', commentContent: 'Morning <study>\\nmore', time: { from: 330, to: 600 } }, { id: 'n1' }];
+    brain.nodes = [{ id: 'c1', commentContent: 'old label', time: { from: 330, to: 600 } }, { id: 'n1' }];
     brain.links = [{ id: 'a', from: 'c1', to: 'n1' }];
   `);
   const html = run('brainTimeBodyHTML(brain.nodes[0])');
@@ -174,14 +173,19 @@ test('the clock draws 5:30 AM -> 10:00 AM, 4h 30m, and how many notes it times',
   eq([val('to', 'h'), val('to', 'mt'), val('to', 'mo')], [10, 0, 0], 'end digits');
   if (!/<i class="btm-lead">0<\/i>5/.test(html)) throw new Error('hour 5 is drawn 05 with a dim 0');
   if (!/data-end="from" data-part="ap"[^>]*aria-checked="false"/.test(html)) throw new Error('start is AM');
-  if (!html.includes('>4h 30m<')) throw new Error('length 4h 30m');
-  if (!html.includes('Morning &lt;study>')) throw new Error('label: first line, escaped');
-  if (!html.includes('Timing 1 note<')) throw new Error('footer count');
-  if (html.includes('Overnight')) throw new Error('not overnight');
+  const order = ['data-end="from"', 'class="btm-mid"', 'data-end="to"'].map(x => html.indexOf(x));
+  if (order.some(i => i < 0) || !(order[0] < order[1] && order[1] < order[2])) throw new Error('start, length, end in that order');
+  if (!/class="btm-dur"[^>]*>4h 30m</.test(html)) throw new Error('length 4h 30m');
+  if (!html.includes('title="5:30 AM to 10:00 AM"')) throw new Error('the length says what it spans');
+  for (const gone of ['old label', 'btm-head', 'btm-track', 'btm-foot', 'Timing']) {
+    if (html.includes(gone)) throw new Error('no longer drawn: ' + gone);
+  }
+  if (html.includes('btm-night')) throw new Error('not past midnight');
   if (/>\s+</.test(html)) throw new Error('whitespace between tags would show in the note (pre-wrap)');
-  const night = run(`brainTimeBodyHTML({ id: 'c2', commentContent: '', time: { from: 1320, to: 120 } })`);
-  if (!night.includes('Overnight') || !night.includes('>Time range<')) throw new Error('overnight clock with no label');
-  if ((night.match(/class="btm-seg"/g) || []).length !== 2) throw new Error('an overnight range is two pieces of the day track');
+  const night = run(`brainTimeBodyHTML({ id: 'c2', time: { from: 1320, to: 120 } })`);
+  if (!/class="btm-dur"[^>]*><span class="btm-night">/.test(night) || !night.includes('</span>4h</span>')) throw new Error('past midnight: a moon, then 4h');
+  const zero = run(`brainTimeBodyHTML({ id: 'c3', time: { from: 600, to: 600 } })`);
+  if (!zero.includes('btm-dur is-zero') || !zero.includes('>0m<')) throw new Error('same time: 0m, dimmed');
 });
 
 console.log(`\n${passed} passed, ${failed} failed`);

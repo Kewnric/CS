@@ -7104,77 +7104,63 @@ button.brain-dir-crumb:hover { color: var(--text-primary); background: color-mix
 }
 
 /* ── Time objects: a 12-hour range that times linked notes (brain-time.js) ──
-   A fixed-size card, so turning a digit never moves the ends of its links.
+   Two clock faces with the length between them. Resizable like any note: the
+   card is a container and everything in the clock is sized in em off a
+   cqw font-size, so dragging the corner scales the whole clock, and a digit
+   changing never changes the card's size (the links' ends stay put). No text
+   shadow: under the hover lift it drew as a second copy of every digit.
    Each digit is a wheel: hover lights it and shows its chevrons; scroll,
    click-and-arrow or type to change it. A new value rolls in (one short
    transform/opacity animation from script), from below when it went up. */
 .viz-node[data-type="comment"].is-time > .viz-node-inner {
-  width: 304px !important;
-  height: auto !important;
-  min-height: 0 !important;
-  resize: none !important;
-  padding: 0.7rem 0.75rem 0.6rem !important;
+  container-type: inline-size;
+  min-width: 250px !important;
 }
-.viz-node.is-time .viz-comment-content { white-space: normal; color: var(--text-primary); line-height: 1.2; }
+.viz-node[data-type="comment"].is-time .viz-comment-content {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;   /* a card dragged taller keeps the clock in its middle */
+  white-space: normal;
+  text-shadow: none;
+  text-align: left;
+  text-transform: none;
+  line-height: 1.2;
+}
 .btm-clock {
   --btm-c: var(--viz-node-accent, #22d3ee);
   display: flex;
-  flex-direction: column;
-  gap: 9px;
+  align-items: stretch;
+  gap: 0.4em;
+  font-size: 3.4cqw;   /* ~11px on the 360px card it starts as */
   font-variant-numeric: tabular-nums;
+  text-shadow: none;
   user-select: none;
 }
-.btm-head { display: flex; align-items: center; gap: 7px; min-width: 0; }
-.btm-ic {
-  display: grid; place-items: center; flex: none;
-  width: 22px; height: 22px; border-radius: 7px;
-  color: var(--btm-c);
-  background: color-mix(in srgb, var(--btm-c) 14%, transparent);
-}
-.btm-ic svg { width: 13px; height: 13px; }
-.btm-name {
-  flex: 1; min-width: 0;
-  font-size: 0.68rem; font-weight: 800; letter-spacing: 0.09em; text-transform: uppercase;
-  color: var(--text-secondary);
-  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-}
-.btm-dur {
-  flex: none;
-  padding: 4px 9px;
-  border-radius: 999px;
-  border: 1px solid color-mix(in srgb, var(--btm-c) 40%, transparent);
-  background: color-mix(in srgb, var(--btm-c) 11%, transparent);
-  color: var(--btm-c);
-  font: 700 0.78rem/1 'Consolas', 'Courier New', monospace;
-  white-space: nowrap;
-}
-.btm-dur.is-zero { color: var(--text-tertiary); border-color: color-mix(in srgb, var(--text-tertiary) 35%, transparent); background: none; }
-.btm-faces { display: flex; align-items: stretch; gap: 5px; }
 .btm-face {
   flex: 1; min-width: 0;
-  display: flex; flex-direction: column; gap: 2px;
-  padding: 5px 4px 6px;
-  border-radius: 10px;
+  display: flex; flex-direction: column; gap: 0.1em;
+  padding: 0.45em 0.35em 0.5em;
+  border-radius: 0.9em;
   background: rgba(0, 0, 0, 0.26);
   border: 1px solid rgba(255, 255, 255, 0.07);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04), inset 0 -10px 18px -14px rgba(0, 0, 0, 0.7);
 }
 .btm-word {
-  padding-left: 4px;
-  font-size: 0.55rem; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase;
+  padding-left: 0.4em;
+  font-size: 0.72em; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase;
   color: var(--text-tertiary);
 }
 .btm-digits {
   display: flex; align-items: center; justify-content: center;
-  font: 700 1.25rem/1 'Consolas', 'Courier New', monospace;
+  font: 700 1.75em/1 'Consolas', 'Courier New', monospace;
   color: var(--text-primary);
 }
 .btm-dig {
   position: relative;
   display: inline-flex; align-items: center; justify-content: center;
-  height: 40px;   /* a picker slot: room for its chevrons inside it */
-  padding: 0 2px;
-  border-radius: 6px;
+  height: 2em;   /* a picker slot: room for its chevrons inside it */
+  padding: 0 0.1em;
+  border-radius: 0.3em;
   cursor: ns-resize;
   outline: none;
   touch-action: none;
@@ -7188,62 +7174,55 @@ button.brain-dir-crumb:hover { color: var(--text-primary); background: color-mix
 .btm-dig:focus { box-shadow: 0 0 0 1.5px var(--btm-c); }
 .btm-dig.is-bad { animation: btmShake 0.32s ease; box-shadow: 0 0 0 1.5px #f87171; }
 @keyframes btmShake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-3px); } 75% { transform: translateX(3px); } }
-.btm-colon { margin: 0 1px; opacity: 0.5; }
+.btm-colon { margin: 0 0.05em; opacity: 0.5; }
 .btm-step {
   position: absolute; left: 50%; z-index: 2;
   display: grid; place-items: center;
-  width: 18px; height: 9px;
-  margin-left: -9px;
-  padding: 0; border: 0; border-radius: 4px;
+  width: 0.9em; height: 0.45em;
+  margin-left: -0.45em;
+  padding: 0; border: 0; border-radius: 0.2em;
   background: none;
   color: var(--btm-c);
   opacity: 0;
   cursor: pointer;
   transition: opacity var(--transition-fast), background-color var(--transition-fast);
 }
-.btm-up { top: 1px; }
-.btm-dn { bottom: 1px; }
-.btm-step svg { width: 10px; height: 10px; }
+.btm-up { top: 0.05em; }
+.btm-dn { bottom: 0.05em; }
+.btm-step svg { width: 0.5em; height: 0.5em; }
 .btm-dig:hover .btm-step,
 .btm-dig:focus .btm-step { opacity: 0.9; }
 .btm-step:hover { background: color-mix(in srgb, var(--btm-c) 20%, transparent); }
 .btm-ap {
-  display: inline-flex; flex-direction: column; gap: 2px;
-  margin-left: 4px; padding: 2px;
-  border-radius: 6px;
-  font: 800 0.54rem/1 system-ui, sans-serif; letter-spacing: 0.05em;
+  display: inline-flex; flex-direction: column; gap: 0.1em;
+  margin-left: 0.2em; padding: 0.1em;
+  border-radius: 0.3em;
+  font: 800 0.43em/1 system-ui, sans-serif; letter-spacing: 0.05em;
   cursor: pointer;
   outline: none;
   transition: background-color var(--transition-fast), box-shadow var(--transition-fast);
 }
-.btm-ap i { font-style: normal; padding: 2px 4px; border-radius: 4px; color: var(--text-tertiary); transition: background-color var(--transition-fast), color var(--transition-fast); }
+.btm-ap i { font-style: normal; padding: 0.25em 0.5em; border-radius: 0.45em; color: var(--text-tertiary); transition: background-color var(--transition-fast), color var(--transition-fast); }
 .btm-ap i.on { background: var(--btm-c); color: #0d1117; }
 .btm-ap:hover { background: color-mix(in srgb, var(--btm-c) 12%, transparent); }
 .btm-ap:focus { box-shadow: 0 0 0 1.5px var(--btm-c); }
-.btm-arrow { display: grid; place-items: center; flex: none; color: var(--text-tertiary); }
-.btm-arrow svg { width: 14px; height: 14px; }
-.btm-track {
-  position: relative;
-  height: 5px;
+/* Between the faces: the length, and the arrow from start to end under it. */
+.btm-mid { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.3em; flex: none; }
+.btm-dur {
+  display: inline-flex; align-items: center; gap: 0.25em;
+  padding: 0.35em 0.7em;
   border-radius: 999px;
-  overflow: hidden;
-  background:
-    linear-gradient(90deg, transparent calc(25% - 0.5px), rgba(255, 255, 255, 0.16) calc(25% - 0.5px) calc(25% + 0.5px), transparent calc(25% + 0.5px),
-      transparent calc(50% - 0.5px), rgba(255, 255, 255, 0.22) calc(50% - 0.5px) calc(50% + 0.5px), transparent calc(50% + 0.5px),
-      transparent calc(75% - 0.5px), rgba(255, 255, 255, 0.16) calc(75% - 0.5px) calc(75% + 0.5px), transparent calc(75% + 0.5px)),
-    rgba(255, 255, 255, 0.07);
+  border: 1px solid color-mix(in srgb, var(--btm-c) 40%, transparent);
+  background: color-mix(in srgb, var(--btm-c) 11%, transparent);
+  color: var(--btm-c);
+  font: 700 1.05em/1 'Consolas', 'Courier New', monospace;
+  white-space: nowrap;
 }
-.btm-seg {
-  position: absolute; top: 0; bottom: 0;
-  border-radius: 999px;
-  background: linear-gradient(90deg, color-mix(in srgb, var(--btm-c) 65%, transparent), var(--btm-c));
-  box-shadow: 0 0 8px -1px var(--btm-c);
-}
-.btm-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 13px; font-size: 0.62rem; color: var(--text-tertiary); }
-.btm-links { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.btm-links.is-on { color: var(--btm-c); font-weight: 700; }
-.btm-night { display: inline-flex; align-items: center; gap: 3px; flex: none; color: #a5b4fc; font-weight: 700; }
-.btm-night svg { width: 10px; height: 10px; }
+.btm-dur.is-zero { color: var(--text-tertiary); border-color: color-mix(in srgb, var(--text-tertiary) 35%, transparent); background: none; }
+.btm-night { display: inline-grid; place-items: center; color: #a5b4fc; }
+.btm-night svg { width: 0.9em; height: 0.9em; }
+.btm-arrow { display: grid; place-items: center; color: var(--text-tertiary); }
+.btm-arrow svg { width: 1.2em; height: 1.2em; }
 @media (prefers-reduced-motion: reduce) {
   .btm-dig.is-bad { animation: none; }
 }

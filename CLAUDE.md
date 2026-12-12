@@ -631,8 +631,10 @@ left the banner up after every Update. `node tools/test-pack-update.js` covers t
   (`task.pos`, not an edit), right-click for `#brain-task-ctx`. Every state change goes through `_btTask`,
   which keeps `dur`, `pos` and `startedAt`. It bobs, so tests click it with `force`.
 - **Time objects** (`js/visualization/brain-time.js`, Insert > Time range, canvas right-click > Add Time Range):
-  a note with `time = { from, to }` (minutes after midnight) drawn as a 12-hour clock (`brainTimeBodyHTML`), each
-  digit a wheel (scroll, arrows, typing; `brainTimeStep` / `brainTimeType`, each wheel wraps on its own). Linked
+  a note with `time = { from, to }` (minutes after midnight) drawn as two 12-hour faces with the length between
+  them (`brainTimeBodyHTML`), each digit a wheel (scroll, arrows, typing; `brainTimeStep` / `brainTimeType`, each
+  wheel wraps on its own). No text, so `brainOpenEditor` refuses it. Resizable: the card is a size container and
+  the clock is sized in em off a `cqw` font-size, so it scales; no `text-shadow` (doubled under the hover lift). Linked
   to a note either way it sets that note's `task.dur` to the range's length (several clocks add up):
   `brainTimeSync` runs inside `brainSaveCurrentVersion`, so every way of linking is covered and the change owns
   the edit's undo step. A clock is never a task itself. After any change: `node tools/test-brain-time.js`.

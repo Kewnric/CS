@@ -2073,6 +2073,7 @@ function _brainEditorToolsHTML() {
 const BRAIN_FONT_NAMES = { '': 'Default', arial: 'Arial', sans: 'Sans', comic: 'Comic' };
 
 function brainOpenEditor(node) {
+  if (node && node.time) return;   // a time range has no text to edit: its digits are its wheels (brain-time.js)
   if (typeof vizHoverClear === 'function') vizHoverClear();
   let overlay = document.getElementById('viz-comment-editor-overlay');
   // Unblurred, the canvas behind takes clicks, so another note can be opened
@@ -2224,8 +2225,6 @@ function brainOpenEditor(node) {
     // ResizeObserver): mark them so the note's height is not frozen.
     el._liveEditAt = performance.now();
     const live = brain.nodes.find(x => x.id === nodeId);
-    // A time range keeps its clock; the text is only its label (brain-time.js).
-    if (live && live.time && typeof brainTimeLivePreview === 'function') { brainTimeLivePreview(el, live); return; }
     if (codeLang && !el.dataset.shape) el.dataset.code = codeLang; else delete el.dataset.code;
     if (live && !el.dataset.shape) brainNoteVars(el, live);
     // A code note starts wider, as it renders; a size you dragged stays.
@@ -3488,6 +3487,7 @@ function _brainImgSize(src) {
 
 /** How wide a note starts before you size it: code and pictures get more room. */
 function brainNoteDefaultW(node, lang) {
+  if (node && node.time) return 360;   // a time range: two clock faces and their length (brain-time.js)
   return lang || brainShownImages(node).length ? 360 : 250;
 }
 
