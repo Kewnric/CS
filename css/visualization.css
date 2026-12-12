@@ -7168,7 +7168,11 @@ button.brain-dir-crumb:hover { color: var(--text-primary); background: color-mix
 }
 .btm-win { display: inline-block; overflow: hidden; height: 1.15em; line-height: 1.15em; }
 .btm-roll { display: inline-block; }
-.btm-lead { font-style: normal; opacity: 0.28; }
+.btm-roll > i { font-style: normal; }
+/* The hour is one wheel of two glyphs: as far apart as the minutes' two wheels
+   (each has 0.1em of padding a side), not flush ("08" read as one blob). */
+.btm-roll > i + i { margin-left: 0.2em; }
+.btm-lead { opacity: 0.28; }
 .btm-dig:hover,
 .btm-dig:focus { background: color-mix(in srgb, var(--btm-c) 17%, transparent); color: var(--btm-c); }
 .btm-dig:focus { box-shadow: 0 0 0 1.5px var(--btm-c); }

@@ -171,7 +171,9 @@ test('the clock draws only the two faces and the length between them', () => {
   };
   eq([val('from', 'h'), val('from', 'mt'), val('from', 'mo')], [5, 3, 0], 'start digits');
   eq([val('to', 'h'), val('to', 'mt'), val('to', 'mo')], [10, 0, 0], 'end digits');
-  if (!/<i class="btm-lead">0<\/i>5/.test(html)) throw new Error('hour 5 is drawn 05 with a dim 0');
+  if (!html.includes('<i class="btm-lead">0</i><i>5</i>')) throw new Error('hour 5 is drawn 05, two glyphs, a dim 0');
+  const ten = run(`brainTimeBodyHTML({ id: 'c4', time: { from: 600, to: 660 } })`);
+  if (!ten.includes('<span class="btm-roll"><i>1</i><i>0</i></span>')) throw new Error('hour 10 is two glyphs, neither dim');
   if (!/data-end="from" data-part="ap"[^>]*aria-checked="false"/.test(html)) throw new Error('start is AM');
   const order = ['data-end="from"', 'class="btm-mid"', 'data-end="to"'].map(x => html.indexOf(x));
   if (order.some(i => i < 0) || !(order[0] < order[1] && order[1] < order[2])) throw new Error('start, length, end in that order');

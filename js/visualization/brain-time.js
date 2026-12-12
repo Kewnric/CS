@@ -232,8 +232,11 @@ function brainCtxAddTime() {
 
 /* ── Drawing it ───────────────────────────────────────────────── */
 
+/** The hour's two digits, each its own glyph so they sit as far apart as the
+ *  minutes' two wheels do; a leading 0 is dim. */
 function _btmHourHTML(h) {
-  return h < 10 ? '<i class="btm-lead">0</i>' + h : String(h);
+  const two = String(h).padStart(2, '0');
+  return `<i${h < 10 ? ' class="btm-lead"' : ''}>${two[0]}</i><i>${two[1]}</i>`;
 }
 
 /** The length chip between the faces: "4h 30m", with a moon past midnight. */
