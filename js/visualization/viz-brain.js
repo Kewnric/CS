@@ -1323,6 +1323,7 @@ function brainRenderCanvas() {
         <div class="viz-comment-body">
           <div class="viz-comment-content">${node.time && typeof brainTimeBodyHTML === 'function' ? brainTimeBodyHTML(node)
             : node.wallet && typeof brainMoneyWalletHTML === 'function' ? brainMoneyWalletHTML(node)
+            : node.cash && typeof brainMoneyCashHTML === 'function' ? brainMoneyCashHTML(node)
             : brainNoteBodyHTML(node, brainShownText(node))}</div>
         </div>
       </div>${isElectric ? BRAIN_ELECTRIC_FRONT : ''}${isMedieval ? BRAIN_MEDIEVAL_FRONT : ''}${bfx ? BRAIN_BORDER_FX[bfx] : ''}${node.border === 'manhua' ? '<div class="bb-resize" title="Resize" aria-hidden="true"></div>' : ''}${brainCollapseBadge}`;
@@ -1332,7 +1333,7 @@ function brainRenderCanvas() {
       if (node.ref && typeof brainRefDecorate === 'function') brainRefDecorate(el, node);
       // A time range: its wheels (brain-time.js).
       if (node.time && typeof brainTimeDecorate === 'function') brainTimeDecorate(el, node);
-      // A wallet's card, and the cost chip under a note with a cost (brain-money.js).
+      // Total money's and a Spend / Add step's cards, and the cost chip under a plain note (brain-money.js).
       if (typeof brainMoneyDecorate === 'function') brainMoneyDecorate(el, node);
       // The check mark put on it from its menu (brainCtxToggleCheck).
       if (node.checked) el.insertAdjacentHTML('beforeend', _brainCheckPop && _brainCheckPop.has(node.id) ? BRAIN_CHECK_BADGE.replace('brain-check-badge', 'brain-check-badge is-new') : BRAIN_CHECK_BADGE);
@@ -2079,8 +2080,8 @@ const BRAIN_FONT_NAMES = { '': 'Default', arial: 'Arial', sans: 'Sans', comic: '
 
 function brainOpenEditor(node) {
   if (node && node.time) return;   // a time range has no text to edit: its digits are its wheels (brain-time.js)
-  // A wallet's only words are its amount: type that instead (brain-money.js).
-  if (node && node.wallet) { if (typeof brainMoneyEditAmount === 'function') brainMoneyEditAmount(node.id); return; }
+  // Total money's and a Spend / Add step's only words are their amount: type that instead (brain-money.js).
+  if (node && (node.wallet || node.cash)) { if (typeof brainMoneyEditAmount === 'function') brainMoneyEditAmount(node.id); return; }
   if (typeof vizHoverClear === 'function') vizHoverClear();
   let overlay = document.getElementById('viz-comment-editor-overlay');
   // Unblurred, the canvas behind takes clicks, so another note can be opened
@@ -3497,7 +3498,8 @@ function _brainImgSize(src) {
 /** How wide a note starts before you size it: code and pictures get more room. */
 function brainNoteDefaultW(node, lang) {
   if (node && node.time) return 360;   // a time range: two clock faces and their length (brain-time.js)
-  if (node && node.wallet) return 300;  // a wallet (brain-money.js)
+  if (node && node.wallet) return 300;  // Total money (brain-money.js)
+  if (node && node.cash) return 230;    // a Spend / Add step (brain-money.js)
   return lang || brainShownImages(node).length ? 360 : 250;
 }
 

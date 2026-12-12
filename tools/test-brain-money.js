@@ -1,6 +1,8 @@
 /* Tests for the Brain money objects (js/visualization/brain-money.js):
    - amounts as people write them: 1,000 / ₱1000 / P1000 / 1000 pesos / 1.5k,
      estimates (100-120, 100 to 120), signs (- 1000 spends, +500 comes in), $;
+   - math in an amount (1020+618, 3x150, (100+20)*2, 1020-618) and its preview;
+   - Spend / Add steps: their own objects, counted like costs, drawn as cards;
    - which notes count from their text alone, and what the Cost box starts with;
    - how amounts and ranges are written (₱120 – 500, −₱50 – ₱200);
    - budgets through links: every note joined to the wallet, however the
@@ -43,7 +45,7 @@ test('amounts as people write them', () => {
     ['1.5k', [1500, 1500, 0, null]], ['99.50', [99.5, 99.5, 0, null]], ['100-120', [100, 120, 0, null]],
     ['₱100 – ₱120', [100, 120, 0, '₱']], ['100 to 120', [100, 120, 0, null]], ['p100-p120', [100, 120, 0, '₱']],
     ['- 1000', [1000, 1000, -1, null]], ['−₱50', [50, 50, -1, '₱']], ['+500', [500, 500, 1, null]],
-    ['- 100-120 pesos', [100, 120, -1, '₱']], ['$300', [300, 300, 0, '$']], ['120-100', [100, 120, 0, null]],
+    ['- 100-120 pesos', [100, 120, -1, '₱']], ['$300', [300, 300, 0, '$']], ['120-100', [20, 20, 0, null]],
     ['1k-1.2k', [1000, 1200, 0, null]]
   ];
   cases.forEach(([t, want]) => {
@@ -52,6 +54,29 @@ test('amounts as people write them', () => {
     eq([p.lo, p.hi, p.sign, p.cur], want, JSON.stringify(t));
   });
   ['', 'abc', '100-', 'Total Money', '12:30', 'ticket 100', '1-2-3'].forEach(t => eq(parse(t), null, JSON.stringify(t)));
+});
+
+test('math in an amount', () => {
+  const cases = [
+    ['1020+618', [1638, 1638, 0, null, true]], ['1,000 + 500', [1500, 1500, 0, null, true]],
+    ['3x150', [450, 450, 0, null, true]], ['3 × 150', [450, 450, 0, null, true]], ['(100+20)*2', [240, 240, 0, null, true]],
+    ['1500/4', [375, 375, 0, null, true]], ['1020-618', [402, 402, 0, null, true]], ['₱1020+618', [1638, 1638, 0, '₱', true]],
+    ['p100+p20', [120, 120, 0, '₱', true]], ['1.5k+200', [1700, 1700, 0, null, true]], ['- 1020+618', [1638, 1638, -1, null, true]],
+    ['100+20 to 150', [120, 150, 0, null, true]], ['5-10', [5, 10, 0, null, false]], ['100 – 120', [100, 120, 0, null, false]],
+    ['10/3', [3.33, 3.33, 0, null, true]]
+  ];
+  cases.forEach(([t, want]) => {
+    const p = parse(t);
+    if (!p) throw new Error(JSON.stringify(t) + ' did not parse');
+    eq([p.lo, p.hi, p.sign, p.cur, p.math], want, JSON.stringify(t));
+  });
+  ['100/0', '10-20+5', '12+', '(5+5', '5+5)', '2**3', 'a+1', '1 to 2 to 3'].forEach(t => eq(parse(t), null, JSON.stringify(t)));
+  const pv = t => run(`brainMoneyPreview(${JSON.stringify(t)}, '₱')`);
+  eq(pv('1020+618'), '= ₱1,638', 'preview of a sum');
+  eq(pv('100-120'), '= ₱100 – 120', 'preview of a range');
+  eq(pv('+ 250*2'), '= +₱500', 'preview of money coming in');
+  eq([pv('1000'), pv(''), pv('abc')], ['', '', ''], 'nothing to show');
+  eq(pv('12+'), '= ?', 'not finished yet');
 });
 
 test('a note counts from its text only when the text is an amount with a sign or a currency', () => {
@@ -188,6 +213,49 @@ test('the chip as drawn', () => {
   const e = chip('E');
   if (!e.includes('class="bmc is-loose"') || e.includes('bmc-left')) throw new Error('loose: ' + e);
   eq(run(`brainMoneyChipHTML({ walletId: 'W', cost: { lo: 50, hi: 50, auto: true }, left: null, cur: '₱' })`), '', 'nothing to add');
+});
+
+test('Spend / Add steps count like costs and are never given one', () => {
+  run(`
+    var steps = [
+      { id: 'W', wallet: { lo: 5000, hi: 5000, cur: '₱' } },
+      { id: 'S1', commentContent: '', cash: { lo: 1000, hi: 1000 } },
+      { id: 'S2', commentContent: '', cash: { lo: 100, hi: 120 } },
+      { id: 'S3', commentContent: '', cash: { lo: 300, hi: 300, in: true } },
+      { id: 'S0', commentContent: '', cash: { lo: 0, hi: 0 } },
+      { id: 'N', commentContent: 'Boat Cebu to Ormoc' }
+    ];
+    var stepLinks = [{ id: 'a', from: 'W', to: 'S1' }, { id: 'b', from: 'S1', to: 'S2' }, { id: 'c', from: 'S2', to: 'N' },
+      { id: 'd', from: 'N', to: 'S3' }, { id: 'e', from: 'S3', to: 'S0' }];
+    var sc = brainMoneyCompute(steps, stepLinks);
+  `);
+  eq(run(`sc.notes.get('S1').left`), { lo: 4000, hi: 4000 }, 'after the first step');
+  eq(run(`sc.notes.get('S2').left`), { lo: 3880, hi: 3900 }, 'after an estimate');
+  eq(run(`sc.notes.get('S3').left`), { lo: 4180, hi: 4200 }, 'after money comes in, through a plain note');
+  eq(run(`sc.notes.get('S2').cost.step`), true, 'marked as a step');
+  eq(run(`sc.notes.has('S0')`), false, 'a step with no amount yet costs nothing');
+  eq(run(`sc.wallets.get('W').left`), { lo: 4180, hi: 4200 }, 'the wallet');
+  eq(run(`_bmCostable(steps[1])`), false, 'a step has no Cost box: its amount is its own');
+  eq(run(`_bmCostable(steps[5])`), true, 'a plain note does');
+  // A step that also has a stray cost: its own amount wins.
+  eq(run(`brainMoneyCostOf({ id: 'z', cash: { lo: 50, hi: 50 }, money: { lo: 999, hi: 999 } }).lo`), 50, 'the step\'s amount wins');
+});
+
+test('a Spend / Add step as drawn', () => {
+  run(`brain.nodes = steps; brain.links = stepLinks; brainMoneyBeginRender();`);
+  const s2 = run(`brainMoneyCashHTML(steps[2])`);
+  if (!s2.startsWith('<div class="bmx" data-bmx="S2">')) throw new Error('spend card: ' + s2.slice(0, 60));
+  if (!s2.includes('data-mode="out" aria-checked="true"') || !s2.includes('data-mode="in" aria-checked="false"')) throw new Error('switch on Spend');
+  if (!s2.includes('>−₱100 – 120</button>')) throw new Error('amount: ' + s2);
+  if (!s2.includes('class="bmx-est"')) throw new Error('marked as an estimate');
+  if (!s2.includes('<div class="bmx-left is-ok">₱3,880 – 3,900 left</div>')) throw new Error('left after it: ' + s2);
+  if (/>\s+</.test(s2)) throw new Error('whitespace between tags');
+  const s3 = run(`brainMoneyCashHTML(steps[3])`);
+  if (!s3.startsWith('<div class="bmx is-in"') || !s3.includes('>+₱300</button>') || !s3.includes('data-mode="in" aria-checked="true"')) throw new Error('add card: ' + s3);
+  if (s3.includes('bmx-est')) throw new Error('one amount is no estimate');
+  run(`brain.nodes = [{ id: 'L', cash: { lo: 0, hi: 0 } }, { id: 'M', cash: { lo: 80, hi: 80 } }]; brain.links = []; brainMoneyBeginRender();`);
+  if (!run(`brainMoneyCashHTML(brain.nodes[0])`).includes('>Type an amount<')) throw new Error('a new step asks for its amount');
+  if (!run(`brainMoneyCashHTML(brain.nodes[1])`).includes('>Not linked to Total money<')) throw new Error('a loose step says so');
 });
 
 console.log(`\n${passed} passed, ${failed} failed`);

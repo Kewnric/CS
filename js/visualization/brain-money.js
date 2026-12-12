@@ -1,41 +1,49 @@
 /* ============================================================
    BRAIN MONEY — a budget that counts down through your notes
    ------------------------------------------------------------
-   Insert > Total money (or right-click the canvas > Add Total Money) puts
-   a wallet on the canvas: what you start with, what is spent, and what you
-   can expect to have left ("Expected left ₱120 – 500"). Click its amount to
-   type one (5000, 5k, ₱5,000, $300 -- the sign you type becomes its
-   currency); scroll on it to change it by 100 (Shift: 1,000).
+   Two objects of their own (Insert > Money, or right-click the canvas):
 
-   A note costs something when you give it a cost (right-click > Cost) or
-   when its whole text is an amount with a sign or a currency ("- 1000",
-   "₱150", "100-120 pesos"). A cost can be an estimate, a range: 100-120.
-   "+" makes it money coming in (+500). A chip under the note shows its cost
-   and, once it is on the wallet's path, what is left after it.
+     Total money  a wallet: what you start with, what is spent, and what you
+                  can expect to have left ("Expected left ₱120 – 500").
+     Spend / Add  one step of money out or in: a − Spend | + Add switch, the
+                  amount, and what is left after it.
+
+   Click an amount to type it. Math works (1020+618, 3x150, (100+20)*2), so
+   does a range for an estimate (100-120, or 100+20 to 150), and k (1.5k);
+   while you type, "= ₱1,638" shows what it comes to. "100-120" is a range
+   when the second number is the bigger one; "1020-618" takes 618 off. A
+   leading + or - sets a Spend / Add step's way; a currency typed into Total
+   money ($300) becomes its currency. Scroll on an amount to step it (Total
+   money by 100, a step by 10; Shift: ten times that).
+
+   A plain note can also carry a cost (right-click > Cost), or count from its
+   text when that whole text is a signed or currency amount ("- 1000",
+   "₱150"); a chip under it shows the cost and the money left after it.
 
    WHAT COUNTS. Every note joined to the wallet by links -- however they
    point, through notes with no cost -- is in its budget; another wallet is
    a border (its own budget starts there). "Left after this" follows the
-   arrows the way they are drawn from the wallet: a note's balance takes
-   off its own cost and every cost on the way to it, so a chain
+   arrows the way they are drawn from the wallet: a step's balance takes off
+   its own amount and every amount on the way to it, so a chain
    (Total -> Ticket -> Boat -> Van) reads as a running balance, and each
    branch as "if I go this way". The wallet's Expected left takes off every
    cost in its budget. Ranges add up as ranges: the low end of what is left
    spends the high end of every estimate, the high end the low end.
 
-   DATA: wallet = { lo, hi, cur } on a wallet note; money = { lo, hi, in? }
-   on a note with a cost. Neither has text to edit (brainOpenEditor opens
-   the wallet's amount instead). Nothing is stored that can be worked out:
-   totals are computed once per canvas render (brainMoneyBeginRender) and
-   again in place after a change to an amount (brainMoneyRepaint).
+   DATA: wallet = { lo, hi, cur } (Total money); cash = { lo, hi, in? }
+   (Spend / Add); money = { lo, hi, in? } (a plain note's cost). Wallets and
+   steps have no text to edit (brainOpenEditor opens the amount instead).
+   Nothing is stored that can be worked out: totals are computed once per
+   canvas render (brainMoneyBeginRender) and again in place after a change
+   to an amount (brainMoneyRepaint).
    ============================================================ */
 
 const BRAIN_MONEY_CUR = '₱';
-const BRAIN_MONEY_STEP = 100;            // a scroll notch on the wallet's amount; Shift: 10x
+const BRAIN_MONEY_STEP = 100;            // a scroll notch on Total money; Shift: 10x
+const BRAIN_MONEY_CASH_STEP = 10;        // a scroll notch on a Spend / Add step; Shift: 10x
 const BRAIN_MONEY_BURST_MS = 1500;       // amount changes closer than this are one undo step
 const BRAIN_MONEY_SAVE_MS = 400;
 const _BM_NUM = '(\\d[\\d,]*(?:\\.\\d+)?|\\.\\d+)\\s*(k)?';
-const _BM_AMOUNT_RE = new RegExp('^' + _BM_NUM + '(?:\\s*(?:-|–|~|to)\\s*' + _BM_NUM + ')?$');
 
 let _bmCache = null;
 let _bmBurst = null;
@@ -57,29 +65,107 @@ function _bmNum(s, k) {
 }
 
 /**
- * "1000", "1,000", "₱1000", "P1000", "1000 pesos", "1.5k", "100-120",
- * "₱100 – ₱120", "100 to 120", "- 1000", "+500", "$300" ->
- * { lo, hi, sign: -1 | 0 | 1, cur: '₱' | '$' | ... | null }, or null.
+ * Arithmetic on amounts: + - * / (x for times), brackets, unary minus,
+ * 1,000 and 1.5k. -> { v, ops } (ops: an operator was used), or null for
+ * anything else (a letter, a stray sign, division by 0). Never eval.
+ */
+function _bmExpr(src) {
+  const toks = [];
+  const re = /\s*(?:(\d[\d,]*(?:\.\d+)?|\.\d+)(k?)|([-+*/()x]))/y;
+  const s = String(src).trim();
+  let i = 0;
+  while (i < s.length) {
+    re.lastIndex = i;
+    const m = re.exec(s);
+    if (!m || !m[0].length) return null;
+    if (m[1] != null) toks.push({ n: _bmNum(m[1], m[2]) });
+    else toks.push({ op: m[3] === 'x' ? '*' : m[3] });
+    i = re.lastIndex;
+  }
+  if (!toks.length) return null;
+  let p = 0;
+  const factor = () => {
+    const t = toks[p++];
+    if (!t) return NaN;
+    if (t.op === '-') return -factor();
+    if (t.op === '+') return factor();
+    if (t.op === '(') {
+      const v = sum();
+      if (!toks[p] || toks[p].op !== ')') return NaN;
+      p++;
+      return v;
+    }
+    return t.n != null ? t.n : NaN;
+  };
+  const term = () => {
+    let v = factor();
+    while (toks[p] && (toks[p].op === '*' || toks[p].op === '/')) {
+      const op = toks[p++].op, r = factor();
+      v = op === '*' ? v * r : (r === 0 ? NaN : v / r);
+    }
+    return v;
+  };
+  const sum = () => {
+    let v = term();
+    while (toks[p] && (toks[p].op === '+' || toks[p].op === '-')) {
+      const op = toks[p++].op, r = term();
+      v = op === '+' ? v + r : v - r;
+    }
+    return v;
+  };
+  const v = sum();
+  if (p !== toks.length || !isFinite(v)) return null;
+  return { v: _bmRound(v), ops: toks.some(t => t.op) };
+}
+
+/**
+ * "1000", "1,000", "₱1000", "P1000", "1000 pesos", "1.5k", "1020+618",
+ * "100-120", "₱100 – ₱120", "100+20 to 150", "- 1000", "+500", "$300" ->
+ * { lo, hi, sign: -1 | 0 | 1, cur: '₱' | '$' | ... | null, math }, or null.
+ * An amount is never below 0: the sign in front says which way it goes.
  */
 function brainMoneyParse(text) {
   let t = String(text == null ? '' : text).trim().toLowerCase();
   if (!t) return null;
-  t = t.replace(/−/g, '-').replace(/[–—]/g, '–');
+  t = t.replace(/−/g, '-').replace(/[–—]/g, '–').replace(/[×✕]/g, '*').replace(/÷/g, '/');
   let sign = 0;
   const sm = t.match(/^([+-])\s*/);
   if (sm) { sign = sm[1] === '+' ? 1 : -1; t = t.slice(sm[0].length); }
   let cur = null;
   t = t.replace(/[₱$€£¥]/g, m => { cur = cur || m; return ' '; });
   t = t.replace(/\b(?:php|pesos?)\b/g, () => { cur = cur || '₱'; return ' '; });
-  t = t.replace(/(^|[\s–~-])p(?=\s*[\d.])/g, (m, a) => { cur = cur || '₱'; return a + ' '; });
+  t = t.replace(/(^|[\s–~+*/(-])p(?=\s*[\d.(])/g, (m, a) => { cur = cur || '₱'; return a + ' '; });
   t = t.replace(/\s+/g, ' ').trim();
-  const m = t.match(_BM_AMOUNT_RE);
-  if (!m) return null;
-  let lo = _bmNum(m[1], m[2]);
-  let hi = m[3] != null ? _bmNum(m[3], m[4]) : lo;
-  if (!isFinite(lo) || !isFinite(hi)) return null;
-  if (lo > hi) { const x = lo; lo = hi; hi = x; }
-  return { lo: _bmRound(lo), hi: _bmRound(hi), sign, cur };
+  if (!t) return null;
+  const out = (lo, hi, math) => {
+    if (lo > hi) { const x = lo; lo = hi; hi = x; }
+    return lo < 0 ? null : { lo, hi, sign, cur, math: !!math };
+  };
+  // A range said outright -- "100 to 120", "100 ~ 120", "100 – 120" -- each side may be a sum.
+  const sides = t.split(/\s*(?:\bto\b|~|–)\s*/);
+  if (sides.length > 2) return null;
+  if (sides.length === 2) {
+    const a = _bmExpr(sides[0]), b = _bmExpr(sides[1]);
+    return a && b ? out(a.v, b.v, a.ops || b.ops) : null;
+  }
+  // "100-120": two plain numbers, the second bigger, is an estimate; "1020-618" takes 618 off.
+  const m = t.match(new RegExp('^' + _BM_NUM + '\\s*-\\s*' + _BM_NUM + '$'));
+  if (m) {
+    const a = _bmNum(m[1], m[2]), b = _bmNum(m[3], m[4]);
+    if (a < b) return out(_bmRound(a), _bmRound(b), false);
+  }
+  const e = _bmExpr(t);
+  return e ? out(e.v, e.v, e.ops) : null;
+}
+
+/** What a typed amount comes to, for the live "= ₱1,638" under the box: '' when it is just a number. */
+function brainMoneyPreview(text, cur) {
+  const raw = String(text || '').trim();
+  if (!raw) return '';
+  const p = brainMoneyParse(raw);
+  if (!p) return /[\d]/.test(raw) ? '= ?' : '';
+  if (!p.math && p.lo === p.hi) return '';
+  return '= ' + (p.sign > 0 ? '+' : p.sign < 0 ? '−' : '') + brainMoneyRange(p.lo, p.hi, p.cur || cur);
 }
 
 /** A note whose whole text is an amount with a sign or a currency costs it ("- 1000", "₱150"); "+500" brings it in. */
@@ -118,10 +204,10 @@ function brainMoneyRange(lo, hi, cur) {
   return brainMoneyFmt(lo, cur) + ' – ' + brainMoneyFmt(hi, cur);
 }
 
-/** What the Cost box shows for a stored cost: "1000", "100-120", "+500". */
-function _bmInputText(m) {
+/** What an amount box starts with: "1000", "100-120", "+500" (with signed). */
+function _bmInputText(m, signed) {
   const v = x => String(_bmRound(x));
-  return (m.in ? '+' : '') + (m.lo === m.hi ? v(m.lo) : v(m.lo) + '-' + v(m.hi));
+  return (signed && m.in ? '+' : '') + (m.lo === m.hi ? v(m.lo) : v(m.lo) + '-' + v(m.hi));
 }
 
 /** ok: never short; risk: short at the bad end of the estimates; short: short even at the good end. */
@@ -139,9 +225,10 @@ function brainMoneyNoCost(n) {
     || !!(n.shape && typeof BRAIN_PORTLESS !== 'undefined' && BRAIN_PORTLESS.has(n.shape));
 }
 
-/** { lo, hi, in, auto } for a note with a cost (auto: read from its text), else null. */
+/** { lo, hi, in, auto, step } for anything with an amount (a step, a cost, or a note's text), else null. */
 function brainMoneyCostOf(n) {
   if (brainMoneyNoCost(n)) return null;
+  if (n.cash) return n.cash.hi > 0 ? { lo: n.cash.lo, hi: n.cash.hi, in: !!n.cash.in, auto: false, step: true } : null;
   if (n.money && n.money.hi > 0) return { lo: n.money.lo, hi: n.money.hi, in: !!n.money.in, auto: false };
   const t = brainMoneyFromText(n.commentContent);
   return t ? { lo: t.lo, hi: t.hi, in: !!t.in, auto: true } : null;
@@ -235,9 +322,11 @@ function _bmCalc() {
 /** Called at the top of every canvas render: the notes or links may have changed. */
 function brainMoneyBeginRender() { _bmCache = null; }
 
-/* ── Making a wallet ──────────────────────────────────────────── */
+/* ── Making one ───────────────────────────────────────────────── */
 
-function brainMoneyInsert(x, y) {
+/** A new Total money (kind 'wallet') or Spend / Add step (kind 'cash'), at (x, y) or mid-view. */
+function brainMoneyInsert(x, y, kind) {
+  const cash = kind === 'cash';
   if (typeof vizClosePopups === 'function') vizClosePopups();
   brainPushUndo();
   _brainEnsureVersion();
@@ -246,21 +335,29 @@ function brainMoneyInsert(x, y) {
   const r = c ? c.getBoundingClientRect() : { width: 800, height: 600 };
   const node = {
     id: 'bn_' + generateId(), commentContent: '', color: null,
-    x: Math.round(placed ? x : (r.width / 2 - brain.pan.x) / brain.zoom - 150),
-    y: Math.round(placed ? y : (r.height / 2 - brain.pan.y) / brain.zoom - 80),
-    wallet: { lo: 0, hi: 0, cur: BRAIN_MONEY_CUR }
+    x: Math.round(placed ? x : (r.width / 2 - brain.pan.x) / brain.zoom - (cash ? 115 : 150)),
+    y: Math.round(placed ? y : (r.height / 2 - brain.pan.y) / brain.zoom - (cash ? 50 : 80))
   };
+  if (cash) node.cash = { lo: 0, hi: 0 };
+  else node.wallet = { lo: 0, hi: 0, cur: BRAIN_MONEY_CUR };
   const look = typeof _brainLastStyle === 'function' ? _brainLastStyle() : {};
   ['color', 'bg', 'textColor'].forEach(k => { if (look[k] != null) node[k] = look[k]; });
   brain.nodes.push(node);
   brain.selectedNodeId = node.id;
   brainRenderCanvas(); brainSaveCurrentVersion();
-  setTimeout(() => brainMoneyEditAmount(node.id), 0);   // ready for "5000"
+  setTimeout(() => brainMoneyEditAmount(node.id), 0);   // ready to type
 }
+
+function brainMoneyInsertCash(x, y) { brainMoneyInsert(x, y, 'cash'); }
 
 function brainCtxAddMoney() {
   brainHideAllMenus();
   brainMoneyInsert(brain.contextPos && brain.contextPos.x, brain.contextPos && brain.contextPos.y);
+}
+
+function brainCtxAddCash() {
+  brainHideAllMenus();
+  brainMoneyInsert(brain.contextPos && brain.contextPos.x, brain.contextPos && brain.contextPos.y, 'cash');
 }
 
 /* ── Drawing ──────────────────────────────────────────────────── */
@@ -294,17 +391,44 @@ function _bmStatsHTML(s) {
     + `<span class="bmw-left-val">${val}</span>${bar}</div>`;
 }
 
-/** The wallet, inside its note's body (brainRenderCanvas). */
+const _BM_AMT_TIP = 'Click to type an amount. Math works (1020+618), and a range is an estimate (100-120).';
+
+/** Total money, inside its note's body (brainRenderCanvas). */
 function brainMoneyWalletHTML(node) {
   const s = _bmCalc().wallets.get(node.id) || _bmEmpty(node);
   return `<div class="bmw" data-bmw="${node.id}">`
     + `<div class="bmw-head"><span class="bmw-ic">${_BM_SVG.wallet}</span><span class="bmw-name">Total money</span>`
-    + `<button type="button" class="bmw-amt" title="Click to type an amount; scroll to change it by ${BRAIN_MONEY_STEP} (Shift: ${BRAIN_MONEY_STEP * 10})">`
+    + `<button type="button" class="bmw-amt" title="${_BM_AMT_TIP} Scroll to change it by ${BRAIN_MONEY_STEP} (Shift: ${BRAIN_MONEY_STEP * 10}).">`
     + `${brainMoneyRange(s.start.lo, s.start.hi, s.cur)}</button></div>`
     + `<div class="bmw-stats">${_bmStatsHTML(s)}</div></div>`;
 }
 
-/** The chip under a costed note: its cost, and what is left after it. */
+/** A Spend / Add step's inside: the switch, the amount, what is left after it. */
+function _bmCashInner(node) {
+  const c = node.cash;
+  const info = _bmCalc().notes.get(node.id);
+  const cur = (info && info.cur) || BRAIN_MONEY_CUR;
+  const tone = info && info.left ? brainMoneyTone(info.left) : '';
+  const left = info && info.left ? brainMoneyRange(info.left.lo, info.left.hi, cur) + ' left'
+    : info && info.walletId ? 'Counted in Total money'
+    : c.hi > 0 ? 'Not linked to Total money' : 'Type an amount';
+  const leftTip = info && info.walletId && !info.left
+    ? ' title="Arrows from Total money do not lead here, so it has no running balance"' : '';
+  return `<div class="bmx-head"><span class="bmx-modes" role="radiogroup" aria-label="Spend or add">`
+    + `<button type="button" role="radio" data-mode="out" aria-checked="${!c.in}" title="Spend: takes it off">− Spend</button>`
+    + `<button type="button" role="radio" data-mode="in" aria-checked="${!!c.in}" title="Add: puts it in">+ Add</button></span>`
+    + (c.lo !== c.hi ? '<span class="bmx-est" title="A range: an estimate">est.</span>' : '') + '</div>'
+    + `<button type="button" class="bmx-amt" title="${_BM_AMT_TIP} Scroll to change it by ${BRAIN_MONEY_CASH_STEP} (Shift: ${BRAIN_MONEY_CASH_STEP * 10}).">`
+    + `${c.in ? '+' : '−'}${brainMoneyRange(c.lo, c.hi, cur)}</button>`
+    + `<div class="bmx-left${tone ? ' is-' + tone : ''}"${leftTip}>${left}</div>`;
+}
+
+/** A Spend / Add step, inside its note's body (brainRenderCanvas). */
+function brainMoneyCashHTML(node) {
+  return `<div class="bmx${node.cash.in ? ' is-in' : ''}" data-bmx="${node.id}">${_bmCashInner(node)}</div>`;
+}
+
+/** The chip under a plain note with a cost: its cost, and what is left after it. */
 function brainMoneyChipHTML(info) {
   if (!info) return '';
   const c = info.cost, cur = info.cur;
@@ -320,18 +444,19 @@ function brainMoneyChipHTML(info) {
   return `<button type="button" class="bmc${info.walletId ? '' : ' is-loose'}" title="${what}${where}. Click to change.">${parts.join('')}</button>`;
 }
 
-/** Wallet card and cost chip on a rendered note (brainRenderCanvas). */
+/** Total money's card, a step's card, or the cost chip under a plain note (brainRenderCanvas). */
 function brainMoneyDecorate(el, node) {
-  if (node.wallet) {
-    el.classList.add('is-wallet');
-    const root = el.querySelector('.bmw');
-    if (root) _bmBindWallet(root, node.id);
+  if (node.wallet || node.cash) {
+    el.classList.add(node.wallet ? 'is-wallet' : 'is-cash');
+    const root = el.querySelector(node.wallet ? '.bmw' : '.bmx');
+    if (root) _bmBindCard(root, node.id);
   }
   _bmPlaceChip(el, node);
 }
 
 function _bmPlaceChip(el, node) {
   el.querySelectorAll(':scope > .bmc').forEach(x => x.remove());
+  if (node.wallet || node.cash) return;   // their own cards say it all
   const html = brainMoneyChipHTML(_bmCalc().notes.get(node.id));
   if (!html) return;
   el.insertAdjacentHTML('beforeend', html);
@@ -342,7 +467,7 @@ function _bmPlaceChip(el, node) {
   chip.addEventListener('click', e => { e.stopPropagation(); brainMoneyChipMenu(e, node.id); });
 }
 
-/** Work the totals out again and redraw every wallet and chip in place (no canvas render). */
+/** Work the totals out again and redraw every card and chip in place (no canvas render). */
 function brainMoneyRepaint() {
   _bmCache = null;
   const layer = document.getElementById('viz-nodes-layer');
@@ -351,10 +476,8 @@ function brainMoneyRepaint() {
   layer.querySelectorAll(':scope > .viz-node').forEach(el => {
     const n = byId.get(el.dataset.nodeId);
     if (!n) return;
-    if (n.wallet) {
-      const root = el.querySelector('.bmw');
-      if (root) _bmPaintWallet(root, n);
-    }
+    if (n.wallet) { const root = el.querySelector('.bmw'); if (root) _bmPaintWallet(root, n); }
+    else if (n.cash) { const root = el.querySelector('.bmx'); if (root) _bmPaintCash(root, n); }
     _bmPlaceChip(el, n);
   });
 }
@@ -362,59 +485,89 @@ function brainMoneyRepaint() {
 function _bmPaintWallet(root, node) {
   const s = _bmCalc().wallets.get(node.id) || _bmEmpty(node);
   const amt = root.querySelector('.bmw-amt');
-  if (amt && !root.querySelector('.bmw-input')) amt.textContent = brainMoneyRange(s.start.lo, s.start.hi, s.cur);
+  if (amt && !root.querySelector('.bm-edit')) amt.textContent = brainMoneyRange(s.start.lo, s.start.hi, s.cur);
   const stats = root.querySelector('.bmw-stats');
   if (stats) stats.innerHTML = _bmStatsHTML(s);
 }
 
-/* ── The wallet's amount ──────────────────────────────────────── */
+function _bmPaintCash(root, node) {
+  root.classList.toggle('is-in', !!node.cash.in);
+  if (!root.querySelector('.bm-edit')) { root.innerHTML = _bmCashInner(node); return; }
+  // Typing in it: leave the box alone, bring the balance up to date.
+  const tmp = document.createElement('div');
+  tmp.innerHTML = _bmCashInner(node);
+  const now = root.querySelector('.bmx-left'), next = tmp.querySelector('.bmx-left');
+  if (now && next) now.replaceWith(next);
+}
+
+/* ── Amounts on the cards ─────────────────────────────────────── */
 
 /** One undo step per run of changes; saved once it settles; redrawn in place now. */
-function _bmSetWallet(nodeId, wallet) {
+function _bmSet(nodeId, field, value) {
   const node = brain.nodes.find(n => n.id === nodeId);
-  if (!node || !node.wallet) return;
+  if (!node || !node[field]) return;
   const now = performance.now();
   if (!_bmBurst || _bmBurst.id !== nodeId || now - _bmBurst.at > BRAIN_MONEY_BURST_MS) brainPushUndo();
   _bmBurst = { id: nodeId, at: now };
-  node.wallet = wallet;
+  node[field] = value;
   brainMoneyRepaint();
   clearTimeout(_bmSaveTimer);
   _bmSaveTimer = setTimeout(() => { _bmSaveTimer = 0; brainSaveCurrentVersion(); }, BRAIN_MONEY_SAVE_MS);
 }
 
-/** Type the wallet's amount (a click on it, a double-click on the card, or its menu's Edit). */
+/** A step's amount as stored: `in` only when it is money coming in. */
+function _bmCash(lo, hi, isIn) {
+  return isIn ? { lo, hi, in: true } : { lo, hi };
+}
+
+/** Type a card's amount (a click on it, a double-click on the card, or its menu's Edit). */
 function brainMoneyEditAmount(nodeId) {
-  const root = document.querySelector(`.bmw[data-bmw="${nodeId}"]`);
   const node = brain.nodes.find(n => n.id === nodeId);
-  const amt = root && root.querySelector('.bmw-amt');
-  if (!root || !node || !node.wallet || !amt || root.querySelector('.bmw-input')) return;
-  const w = node.wallet;
+  if (!node || !(node.wallet || node.cash)) return;
+  const el = document.querySelector(`#viz-nodes-layer > .viz-node[data-node-id="${nodeId}"]`);
+  const root = el && el.querySelector(node.wallet ? '.bmw' : '.bmx');
+  const amt = root && root.querySelector(node.wallet ? '.bmw-amt' : '.bmx-amt');
+  if (!amt || root.querySelector('.bm-edit')) return;
+  const isWallet = !!node.wallet;
+  const was = node.wallet || node.cash;
+  const cur = isWallet ? (was.cur || BRAIN_MONEY_CUR) : (((_bmCalc().notes.get(nodeId) || {}).cur) || BRAIN_MONEY_CUR);
+  const wrap = document.createElement('span');
+  wrap.className = 'bm-edit';
   const input = document.createElement('input');
-  input.className = 'bmw-input';
+  input.className = 'bmw-input' + (isWallet ? '' : ' bmx-input');
   input.type = 'text';
   input.inputMode = 'decimal';
-  input.placeholder = '5000';
-  input.setAttribute('aria-label', 'Total money: an amount, or a range like 4500-5000');
-  input.value = w.hi > 0 ? (w.lo === w.hi ? String(w.lo) : w.lo + '-' + w.hi) : '';
+  input.placeholder = isWallet ? '5000' : '150';
+  input.setAttribute('aria-label', (isWallet ? 'Total money' : 'Amount') + ': a number, math like 1020+618, or a range like 100-120');
+  input.value = was.hi > 0 ? _bmInputText(was, false) : '';
+  const eq = document.createElement('span');
+  eq.className = 'bm-eq';
+  eq.setAttribute('aria-live', 'polite');
+  wrap.append(input, eq);
   amt.style.display = 'none';
-  amt.after(input);
+  amt.after(wrap);
+  input.addEventListener('input', () => { eq.textContent = brainMoneyPreview(input.value, cur); });
   let done = false;
   const finish = keep => {
     if (done) return;
     done = true;
-    const p = keep ? brainMoneyParse(input.value) : null;
-    input.remove();
+    const typed = input.value.trim();
+    const p = keep ? brainMoneyParse(typed) : null;
+    wrap.remove();
     amt.style.display = '';
-    if (keep && input.value.trim() && !p) { if (typeof toast === 'function') toast('Type an amount like 5000, 5k or 4500-5000.', { type: 'info' }); return; }
-    if (p) {
-      const next = { lo: p.lo, hi: p.hi, cur: p.cur || w.cur || BRAIN_MONEY_CUR };
-      if (next.lo !== w.lo || next.hi !== w.hi || next.cur !== w.cur) {
-        _bmBurst = null;   // a typed amount is its own undo step
-        _bmSetWallet(nodeId, next);
-        clearTimeout(_bmSaveTimer); _bmSaveTimer = 0;
-        brainSaveCurrentVersion();
-      }
+    if (keep && typed && !p) {
+      if (typeof toast === 'function') toast('Type an amount like 5000, 1020+618, 5k or 100-120.', { type: 'info' });
+      return;
     }
+    if (!p) return;
+    let next;
+    if (isWallet) next = { lo: p.lo, hi: p.hi, cur: p.cur || was.cur || BRAIN_MONEY_CUR };
+    else next = _bmCash(p.lo, p.hi, p.sign > 0 ? true : p.sign < 0 ? false : !!was.in);
+    if (JSON.stringify(next) === JSON.stringify(was)) return;
+    _bmBurst = null;   // a typed amount is its own undo step
+    _bmSet(nodeId, isWallet ? 'wallet' : 'cash', next);
+    clearTimeout(_bmSaveTimer); _bmSaveTimer = 0;
+    brainSaveCurrentVersion();
   };
   input.addEventListener('keydown', e => {
     e.stopPropagation();   // the canvas's keys never act while you type
@@ -448,38 +601,54 @@ function _bmWheelSteps(e) {
   return s;
 }
 
-function _bmBindWallet(root, nodeId) {
-  const onAmt = e => e.target.closest && e.target.closest('.bmw-amt, .bmw-input');
-  root.addEventListener('pointerdown', e => { if (onAmt(e)) e.stopPropagation(); });
-  root.addEventListener('dblclick', e => { if (onAmt(e)) e.stopPropagation(); });
+/** Total money's or a step's card: its amount (click to type, scroll to step) and a step's switch. */
+function _bmBindCard(root, nodeId) {
+  const own = e => e.target.closest && e.target.closest('.bmw-amt, .bmx-amt, .bm-edit, .bmx-modes');
+  root.addEventListener('pointerdown', e => { if (own(e)) e.stopPropagation(); });
+  root.addEventListener('dblclick', e => { if (own(e)) e.stopPropagation(); });
   root.addEventListener('click', e => {
-    if (!onAmt(e)) return;
+    if (!own(e)) return;
     e.stopPropagation();
     if (typeof brainHideAllMenus === 'function') brainHideAllMenus();
-    if (e.target.closest('.bmw-amt')) brainMoneyEditAmount(nodeId);
+    const mode = e.target.closest('.bmx-modes button');
+    if (mode) {
+      const node = brain.nodes.find(n => n.id === nodeId);
+      const isIn = mode.dataset.mode === 'in';
+      if (node && node.cash && !!node.cash.in !== isIn) {
+        _bmBurst = null;
+        _bmSet(nodeId, 'cash', _bmCash(node.cash.lo, node.cash.hi, isIn));
+      }
+      return;
+    }
+    if (e.target.closest('.bmw-amt, .bmx-amt')) brainMoneyEditAmount(nodeId);
   });
-  // Scroll on the amount: up adds 100 (Shift: 1,000), down takes it off, never below 0.
+  // Scroll on the amount: up adds a step, down takes one off, never below 0.
   root.addEventListener('wheel', e => {
-    if (!e.target.closest || !e.target.closest('.bmw-amt') || e.ctrlKey || e.metaKey) return;
+    const amt = e.target.closest && e.target.closest('.bmw-amt, .bmx-amt');
+    if (!amt || e.ctrlKey || e.metaKey) return;
     e.preventDefault();
     e.stopPropagation();
     const dir = _bmWheelSteps(e);
     const node = brain.nodes.find(n => n.id === nodeId);
-    if (!dir || !node || !node.wallet) return;
-    const step = BRAIN_MONEY_STEP * (e.shiftKey ? 10 : 1) * dir;
-    const w = node.wallet;
-    const lo = Math.max(0, _bmRound(w.lo + step));
-    const hi = Math.max(lo, _bmRound(w.hi + step));
-    if (lo === w.lo && hi === w.hi) return;
-    _bmSetWallet(nodeId, { lo, hi, cur: w.cur || BRAIN_MONEY_CUR });
+    const field = node && (node.wallet ? 'wallet' : node.cash ? 'cash' : null);
+    if (!dir || !field) return;
+    const v = node[field];
+    const step = (field === 'wallet' ? BRAIN_MONEY_STEP : BRAIN_MONEY_CASH_STEP) * (e.shiftKey ? 10 : 1) * dir;
+    const lo = Math.max(0, _bmRound(v.lo + step));
+    const hi = Math.max(lo, _bmRound(v.hi + step));
+    if (lo === v.lo && hi === v.hi) return;
+    _bmSet(nodeId, field, field === 'wallet' ? { lo, hi, cur: v.cur || BRAIN_MONEY_CUR } : _bmCash(lo, hi, !!v.in));
   }, { passive: false });
 }
 
-/* ── A note's cost (the note menu's Cost box) ─────────────────── */
+/* ── A plain note's cost (the note menu's Cost box) ───────────── */
+
+/** Can this note carry a cost of its own? Not a wallet, a step (it has its amount), a time range or a drawing. */
+function _bmCostable(n) { return !!n && !n.cash && !brainMoneyNoCost(n); }
 
 /** Give notes a cost ({ lo, hi, in? }), or with null take it off. One undo step. */
 function brainMoneySet(ids, money) {
-  const nodes = ids.map(id => brain.nodes.find(n => n.id === id)).filter(n => n && !brainMoneyNoCost(n));
+  const nodes = ids.map(id => brain.nodes.find(n => n.id === id)).filter(_bmCostable);
   if (!nodes.length) return;
   brainPushUndo();
   nodes.forEach(n => {
@@ -493,8 +662,9 @@ function brainMoneyMenuHTML() {
   return `<div class="bnm-money hidden" id="brain-ctx-money">
     <div class="bnm-label">Cost</div>
     <div class="bnm-task-custom">
-      <input id="brain-money-input" type="text" inputmode="decimal" placeholder="1000, or 100-120 if unsure"
-        aria-label="Cost: an amount, a range for an estimate, + for money coming in"
+      <input id="brain-money-input" type="text" inputmode="decimal" placeholder="1000, 100-120, or 1020+618"
+        aria-label="Cost: an amount, math, a range for an estimate, + for money coming in"
+        oninput="brainCtxMoneyPreview()"
         onkeydown="if (event.key === 'Enter') { event.preventDefault(); brainCtxMoneySet(); }">
       <button type="button" onclick="brainCtxMoneySet()">Set</button>
       <button type="button" id="brain-money-clear" onclick="brainCtxMoneyClear()">Remove</button>
@@ -503,11 +673,11 @@ function brainMoneyMenuHTML() {
   </div>`;
 }
 
-/** The note menu shows the Cost switch (not on a wallet, time range or drawing) and, with a cost, its box. */
+/** The note menu shows the Cost switch (only on a plain note) and, with a cost, its box. */
 function brainMoneySyncCtx(node) {
   const btn = document.getElementById('brain-ctx-money-btn');
   const box = document.getElementById('brain-ctx-money');
-  const able = !brainMoneyNoCost(node);
+  const able = _bmCostable(node);
   const on = !!(able && node.money);
   if (btn) {
     btn.classList.toggle('hidden', !able);
@@ -525,7 +695,7 @@ function _bmFillBox(node) {
   const clear = document.getElementById('brain-money-clear');
   const hint = document.getElementById('brain-money-hint');
   if (input && document.activeElement !== input) {
-    input.value = node.money ? _bmInputText(node.money) : brainMoneyGuess(node.commentContent);
+    input.value = node.money ? _bmInputText(node.money, true) : brainMoneyGuess(node.commentContent);
   }
   if (clear) clear.classList.toggle('hidden', !node.money);
   if (!hint) return;
@@ -535,7 +705,18 @@ function _bmFillBox(node) {
   else if (info && info.left) text = brainMoneyRange(info.left.lo, info.left.hi, info.cur) + ' left after this.';
   else if (info && info.walletId) text = 'In Total money\'s budget; arrows from it lead elsewhere, so no balance here.';
   else text = 'Link it to a Total money to count it. + is money coming in.';
+  hint.dataset.base = text;
   hint.textContent = text;
+}
+
+/** While typing in the Cost box: what it comes to ("= ₱1,638"), else the box's usual line. */
+function brainCtxMoneyPreview() {
+  const input = document.getElementById('brain-money-input');
+  const hint = document.getElementById('brain-money-hint');
+  if (!input || !hint) return;
+  const eq = brainMoneyPreview(input.value);
+  hint.textContent = eq || hint.dataset.base || '';
+  hint.classList.toggle('is-eq', !!eq);
 }
 
 /** The Cost switch opens or closes the box (a cost is only set with Set). */
@@ -561,7 +742,7 @@ function brainCtxMoneySet() {
     if (input) { input.classList.add('is-bad'); setTimeout(() => input.classList.remove('is-bad'), 600); }
     return;
   }
-  const ids = brainCtxTargets().filter(n => !brainMoneyNoCost(n)).map(n => n.id);
+  const ids = brainCtxTargets().filter(_bmCostable).map(n => n.id);
   brainMoneySet(ids, p.hi > 0 ? { lo: p.lo, hi: p.hi, in: p.sign > 0 } : null);
   brainHideAllMenus();
 }

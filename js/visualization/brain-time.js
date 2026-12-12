@@ -136,7 +136,7 @@ function brainTimeTotals(nodes, links) {
     const clock = a.time ? a : (b.time ? b : null);
     if (!clock) return;
     const note = clock === a ? b : a;
-    if (note.time || note.wallet || (note.shape && typeof BRAIN_PORTLESS !== 'undefined' && BRAIN_PORTLESS.has(note.shape))) return;
+    if (note.time || note.wallet || note.cash || (note.shape && typeof BRAIN_PORTLESS !== 'undefined' && BRAIN_PORTLESS.has(note.shape))) return;
     const key = clock.id + '>' + note.id;
     if (seen.has(key)) return;   // two links between the same pair count once
     seen.add(key);

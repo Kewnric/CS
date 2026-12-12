@@ -638,14 +638,18 @@ left the banner up after every Update. `node tools/test-pack-update.js` covers t
   to a note either way it sets that note's `task.dur` to the range's length (several clocks add up):
   `brainTimeSync` runs inside `brainSaveCurrentVersion`, so every way of linking is covered and the change owns
   the edit's undo step. A clock is never a task itself. After any change: `node tools/test-brain-time.js`.
-- **Money** (`js/visualization/brain-money.js`, Insert > Total money, canvas right-click > Add Total Money): a
-  wallet note `wallet = { lo, hi, cur }` and costs on notes, `money = { lo, hi, in? }` (right-click > Cost; a range
-  is an estimate, `+` is money coming in), or read from a note whose whole text is a signed or currency amount
-  ("- 1000", "₱150"; `brainMoneyFromText`). A wallet's budget is every note joined to it by links in either
-  direction, another wallet being a border; "left after this" on a note's chip follows arrows from the wallet
-  (its cost plus every cost before it). Ranges add as ranges (left.lo spends every hi). Nothing derived is
-  stored: `brainMoneyCompute` runs once per render (`brainMoneyBeginRender`) and in place after an amount
-  change (`brainMoneyRepaint`). After any change: `node tools/test-brain-money.js`.
+- **Money** (`js/visualization/brain-money.js`, Insert > Money, canvas right-click): two objects of their own.
+  **Total money** is a wallet note `wallet = { lo, hi, cur }`; a **Spend / Add** step is `cash = { lo, hi, in? }`
+  (its − Spend | + Add switch sets `in`). A plain note can still carry `money = { lo, hi, in? }` (right-click >
+  Cost) or count from a whole-text signed/currency amount ("- 1000", "₱150"; `brainMoneyFromText`). Every amount
+  box takes math (`_bmExpr`, a small parser, never eval: + - * / x, brackets, k) and ranges for estimates;
+  "100-120" (second bigger) is a range, "1020-618" subtracts, "100+20 to 150" is a range of sums; the box shows
+  "= ₱1,638" while typing (`brainMoneyPreview`). A wallet's budget is every note joined to it by links in either
+  direction, another wallet being a border; "left after this" follows arrows from the wallet (its amount plus
+  every amount before it). Ranges add as ranges (left.lo spends every hi). Nothing derived is stored:
+  `brainMoneyCompute` runs once per render (`brainMoneyBeginRender`) and in place after an amount change
+  (`brainMoneyRepaint`). Wallets and steps have no text: `brainOpenEditor` opens the amount. After any change:
+  `node tools/test-brain-money.js`.
 - **Dates** (`js/visualization/brain-dates.js`): `createdAt` / `updatedAt` on notes, canvases and folders,
   `checkedAt`, `task.startedAt` / `doneAt`. Notes are stamped only in `brainSaveCurrentVersion`
   (`brainDatesStamp` compares `brainNoteSig` with the saved copy; position, size and the task's run are

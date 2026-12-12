@@ -7241,7 +7241,12 @@ button.brain-dir-crumb:hover { color: var(--text-primary); background: color-mix
   container-type: inline-size;
   min-width: 220px !important;
 }
-.viz-node[data-type="comment"].is-wallet .viz-comment-content {
+.viz-node[data-type="comment"].is-cash > .viz-node-inner {
+  container-type: inline-size;
+  min-width: 170px !important;
+}
+.viz-node[data-type="comment"].is-wallet .viz-comment-content,
+.viz-node[data-type="comment"].is-cash .viz-comment-content {
   display: flex;
   flex-direction: column;
   justify-content: center;
@@ -7363,3 +7368,94 @@ button.brain-dir-crumb:hover { color: var(--text-primary); background: color-mix
 .bnm-money-hint { margin-top: 5px; font-size: 0.66rem; line-height: 1.35; color: var(--text-tertiary); }
 .bnm-act#brain-ctx-money-btn.is-on { color: #34d399; }
 .bnm-act#brain-ctx-money-btn.hidden { display: none; }
+
+/* The amount being typed, and what it comes to ("= ₱1,638") just under it. */
+.bm-edit { position: relative; display: inline-flex; flex: none; }
+.bm-eq {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 0.35em);
+  z-index: 2;
+  padding: 0.25em 0.55em;
+  border-radius: 0.45em;
+  background: rgba(13, 17, 23, 0.96);
+  border: 1px solid rgba(52, 211, 153, 0.35);
+  color: #34d399;
+  font: 700 0.9em/1 'Consolas', 'Courier New', monospace;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.bm-eq:empty { display: none; }
+.bnm-money-hint.is-eq { color: #34d399; font-weight: 700; font-family: 'Consolas', 'Courier New', monospace; font-size: 0.75rem; }
+
+/* A Spend / Add step: the switch, the amount (red out, green in), what is left after it. */
+.bmx {
+  --bmw-c: #f87171;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5em;
+  font-size: 5cqw;   /* ~11.5px on the 230px card it starts as */
+  font-variant-numeric: tabular-nums;
+  text-shadow: none;
+  user-select: none;
+}
+.bmx.is-in { --bmw-c: #34d399; }
+.bmx-head { display: flex; align-items: center; justify-content: space-between; gap: 0.5em; }
+.bmx-modes {
+  display: inline-flex;
+  padding: 0.18em;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.3);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+.bmx-modes > button {
+  padding: 0.4em 0.75em;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--text-tertiary);
+  font-family: inherit;
+  font-size: 0.74em;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+  line-height: 1;
+  cursor: pointer;
+  transition: background-color var(--transition-fast), color var(--transition-fast);
+}
+.bmx-modes > button:hover { color: var(--text-primary); }
+.bmx-modes > button[data-mode="out"][aria-checked="true"] { background: rgba(248, 113, 113, 0.2); color: #fca5a5; }
+.bmx-modes > button[data-mode="in"][aria-checked="true"] { background: rgba(16, 185, 129, 0.2); color: #6ee7b7; }
+.bmx-est {
+  padding: 0.3em 0.5em;
+  border-radius: 0.4em;
+  background: rgba(251, 191, 36, 0.12);
+  color: #fbbf24;
+  font-size: 0.64em;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+.bmx-amt {
+  align-self: flex-start;
+  max-width: 100%;
+  margin-left: -0.25em;
+  padding: 0.1em 0.25em;
+  border: 1px solid transparent;
+  border-radius: 0.4em;
+  background: transparent;
+  color: var(--bmw-c);
+  font: 800 2em/1.1 'Consolas', 'Courier New', monospace;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  cursor: pointer;
+  transition: border-color var(--transition-fast), background-color var(--transition-fast);
+}
+.bmx-amt:hover { border-color: color-mix(in srgb, var(--bmw-c) 45%, transparent); background: color-mix(in srgb, var(--bmw-c) 8%, transparent); }
+.bmx > .bm-edit { align-self: flex-start; }
+.bmw-input.bmx-input { width: 8em; font-size: 1.5em; }
+.bmx-left { font: 700 0.82em/1.2 'Consolas', 'Courier New', monospace; color: var(--text-tertiary); }
+.bmx-left.is-ok { color: #6ee7b7; }
+.bmx-left.is-risk { color: #fbbf24; }
+.bmx-left.is-short { color: #f87171; }

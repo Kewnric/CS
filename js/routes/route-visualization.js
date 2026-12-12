@@ -201,9 +201,12 @@ function vizTemplate() {
                            sets that note's task timer (brain-time.js). -->
                       <div class="viz-popup-title">Time</div>
                       <div class="viz-link-type-option" role="menuitem" onclick="brainTimeInsert()"><i data-lucide="clock" style="width:14px;height:14px;"></i> Time range</div>
-                      <!-- Money: a wallet whose budget counts down through the
-                           costs of the notes linked to it (brain-money.js). -->
+                      <div class="viz-ctx-divider"></div>
+                      <!-- Money: Total money, a budget that counts down through
+                           the Spend / Add steps linked to it (brain-money.js). -->
+                      <div class="viz-popup-title">Money</div>
                       <div class="viz-link-type-option" role="menuitem" onclick="brainMoneyInsert()"><i data-lucide="wallet" style="width:14px;height:14px;"></i> Total money</div>
+                      <div class="viz-link-type-option" role="menuitem" onclick="brainMoneyInsertCash()"><i data-lucide="banknote" style="width:14px;height:14px;"></i> Spend / Add</div>
                       <div class="viz-ctx-divider"></div>
                       <div class="viz-popup-title">Objects</div>
                       ${(typeof BRAIN_SHAPES !== 'undefined' ? BRAIN_SHAPES : []).map(([id, label, icon]) =>
@@ -509,6 +512,7 @@ function vizTemplate() {
       <button class="viz-ctx-item" onclick="brainCtxAddComment()"><i data-lucide="message-circle"></i> Add Comment</button>
       <button class="viz-ctx-item" onclick="brainCtxAddTime()"><i data-lucide="clock"></i> Add Time Range</button>
       <button class="viz-ctx-item" onclick="brainCtxAddMoney()"><i data-lucide="wallet"></i> Add Total Money</button>
+      <button class="viz-ctx-item" onclick="brainCtxAddCash()"><i data-lucide="banknote"></i> Add Spend / Add</button>
       <div class="viz-ctx-divider"></div>
       <button class="viz-ctx-item" onclick="brainAutoLayout()"><i data-lucide="layout"></i> Auto Layout</button>
       <button class="viz-ctx-item" onclick="brainCenterCanvas()"><i data-lucide="maximize-2"></i> Center View</button>
