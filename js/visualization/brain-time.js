@@ -5,7 +5,9 @@
    small clock on the canvas: a start face and an end face in 12-hour time
    (05:30 AM, 10:00 AM) and, between them, how long that is (4h 30m; a moon
    when it runs past midnight). Resize it from its corner and the whole
-   clock scales with it (container query units on the card).
+   clock scales with it (container query units on the card). A new clock
+   follows on from the one you last pressed, changed or made: it starts at
+   that one's end and is as long (brainTimeNewRange).
 
    Every digit is its own wheel. Rest the pointer on it and scroll: up goes
    up. Or click it and use the arrow keys, or type ("530a" sets 5:30 AM).
@@ -39,6 +41,7 @@ let _btmSaveTimer = 0;
 let _btmWheel = { acc: 0, at: 0 };
 let _btmTyped = null;       // { key, d, at }: a first hour digit "1", waiting for 0-2
 let _btmNowTimer = 0;       // the once-a-minute repaint of every clock's "Now / Starts in" line
+let _btmLastId = null;      // the clock last pressed, changed or made: a new one follows on from it (memory only)
 
 const _BTM_SVG = {
   arrow: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>',
@@ -125,6 +128,24 @@ function brainTimeDefault(now) {
   const d = now ? new Date(now) : new Date();
   const from = (Math.ceil((d.getHours() * 60 + d.getMinutes() + 1) / 30) * 30) % BRAIN_TIME_DAY;
   return { from, to: (from + 60) % BRAIN_TIME_DAY };
+}
+
+/** The range that comes next after `t`: from its end, as long as it (an hour if it has no length). */
+function brainTimeAfter(t) {
+  const dur = brainTimeDur(t) || 60;
+  return { from: t.to, to: (t.to + dur) % BRAIN_TIME_DAY };
+}
+
+/**
+ * A new clock's range. It follows on from the clock you last pressed or
+ * changed (or made) on this canvas, else the newest clock on it, so a day
+ * of blocks goes 3:00-3:20, 3:20-3:40, 3:40-4:00 with nothing to turn.
+ * With no clock on the canvas: the next half hour, one hour long.
+ */
+function brainTimeNewRange(nodes, lastId, now) {
+  const clocks = (nodes || []).filter(n => n.time);
+  const src = clocks.find(n => n.id === lastId) || clocks[clocks.length - 1];
+  return src ? brainTimeAfter(src.time) : brainTimeDefault(now);
 }
 
 /* ── Linking: what a time object times ────────────────────────── */
@@ -309,8 +330,9 @@ function brainTimeInsert(x, y) {
     id: 'bn_' + generateId(), commentContent: '', color: null,
     x: Math.round(placed ? x : (r.width / 2 - brain.pan.x) / brain.zoom - 180),
     y: Math.round(placed ? y : (r.height / 2 - brain.pan.y) / brain.zoom - 55),
-    time: brainTimeDefault()
+    time: brainTimeNewRange(brain.nodes, _btmLastId)
   };
+  _btmLastId = node.id;   // the next one follows on from this one
   if (typeof brainRememberKind === 'function') brainRememberKind(node);   // the next double-click makes another
   // The colours you last gave a note; not its border, which is drawn for text.
   const look = typeof _brainLastStyle === 'function' ? _brainLastStyle() : {};
@@ -513,6 +535,7 @@ function _btmBad(el) {
 function _btmApply(nodeId, end, mins, moved) {
   const node = brain.nodes.find(n => n.id === nodeId);
   if (!node || !node.time || node.time[end] === mins) return;
+  _btmLastId = nodeId;
   const now = performance.now();
   if (!_btmBurst || _btmBurst.id !== nodeId || now - _btmBurst.at > BRAIN_TIME_BURST_MS) brainPushUndo();
   _btmBurst = { id: nodeId, at: now };
@@ -560,6 +583,9 @@ function _btmFocusPart(root, end, part) {
 // the canvas's keys (Delete, F, L) work again. The canvas's own press may
 // prevent the default, which would leave the focus where it was.
 document.addEventListener('pointerdown', e => {
+  // Pressing a clock (anywhere on it) makes it the one a new clock follows on from.
+  const pressed = e.target && e.target.closest && e.target.closest('#viz-nodes-layer > .viz-node.is-time');
+  if (pressed && pressed.dataset.nodeId) _btmLastId = pressed.dataset.nodeId;
   const a = document.activeElement;
   const clock = a && a.closest && a.closest('.btm-clock');
   if (clock && !(e.target && e.target.closest && e.target.closest('.btm-clock') === clock)) a.blur();

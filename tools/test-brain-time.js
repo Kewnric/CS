@@ -207,5 +207,24 @@ test('under the clock: Now, Starts in, Ended, through midnight', () => {
   if (/>\s+</.test(html)) throw new Error('whitespace between tags');
 });
 
+test('a new clock follows on from the last one pressed or changed', () => {
+  const lbl = r => run(`brainTimeLabel(${r.from})`) + '-' + run(`brainTimeLabel(${r.to})`);
+  eq(lbl(run(`brainTimeAfter({ from: ${T(3, 40, 'PM')}, to: ${T(4, 0, 'PM')} })`)), '4:00 PM-4:20 PM', 'from its end, as long');
+  eq(lbl(run(`brainTimeAfter({ from: ${T(11, 0, 'PM')}, to: ${T(11, 30, 'PM')} })`)), '11:30 PM-12:00 AM', 'up to midnight');
+  eq(lbl(run(`brainTimeAfter({ from: ${T(10, 0, 'PM')}, to: ${T(2, 0, 'AM')} })`)), '2:00 AM-6:00 AM', 'after a night range');
+  eq(lbl(run(`brainTimeAfter({ from: 600, to: 600 })`)), '10:00 AM-11:00 AM', 'no length: an hour');
+  ctx._clocks = [
+    { id: 'a', time: { from: T(3, 0, 'PM'), to: T(3, 20, 'PM') } },
+    { id: 'n', commentContent: 'note' },
+    { id: 'b', time: { from: T(3, 20, 'PM'), to: T(3, 40, 'PM') } }
+  ];
+  eq(lbl(run(`brainTimeNewRange(_clocks, 'a')`)), '3:20 PM-3:40 PM', 'the one last pressed');
+  eq(lbl(run(`brainTimeNewRange(_clocks, null)`)), '3:40 PM-4:00 PM', 'none pressed: the newest');
+  eq(lbl(run(`brainTimeNewRange(_clocks, 'gone')`)), '3:40 PM-4:00 PM', 'the pressed one is gone: the newest');
+  eq(lbl(run(`brainTimeNewRange(_clocks, 'n')`)), '3:40 PM-4:00 PM', 'a note is not a clock');
+  const d = new Date(2026, 11, 13, 3, 13).getTime();
+  eq(lbl(run(`brainTimeNewRange([], null, ${d})`)), '3:30 AM-4:30 AM', 'no clock yet: the next half hour');
+});
+
 console.log(`\n${passed} passed, ${failed} failed`);
 process.exit(failed ? 1 : 0);

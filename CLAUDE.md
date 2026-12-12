@@ -651,7 +651,9 @@ left the banner up after every Update. `node tools/test-pack-update.js` covers t
   wheel wraps on its own). Under the faces, `brainTimeNow` says "Now · 1h left" / "Starts in 40m" (amber within the
   hour) / "Ended 2h ago" for today's time, repainted on the minute while a clock is on screen (`_btmNowTick`, stops by
   itself). No text, so `brainOpenEditor` refuses it. Resizable: the card is a size container and
-  the clock is sized in em off a `cqw` font-size, so it scales; no `text-shadow` (doubled under the hover lift). Linked
+  the clock is sized in em off a `cqw` font-size, so it scales; no `text-shadow` (doubled under the hover lift). A new clock
+  follows on from the one last pressed, changed or made (`brainTimeNewRange`, `_btmLastId`, memory only): from its end, as
+  long; else the newest clock on the canvas; else the next half hour. Linked
   to a note either way it sets that note's `task.dur` to the range's length (several clocks add up):
   `brainTimeSync` runs inside `brainSaveCurrentVersion`, so every way of linking is covered and the change owns
   the edit's undo step. A clock is never a task itself. **Starting on time**: when the day reaches a range's start
