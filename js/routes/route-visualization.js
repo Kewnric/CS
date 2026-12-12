@@ -197,6 +197,11 @@ function vizTemplate() {
                       <div class="viz-popup-title">Library</div>
                       <div class="blr-tiles">${typeof brainRefInsertTilesHTML === 'function' ? brainRefInsertTilesHTML() : ''}</div>
                       <div class="viz-ctx-divider"></div>
+                      <!-- Time: a 12-hour start and end; linked to a note it
+                           sets that note's task timer (brain-time.js). -->
+                      <div class="viz-popup-title">Time</div>
+                      <div class="viz-link-type-option" role="menuitem" onclick="brainTimeInsert()"><i data-lucide="clock" style="width:14px;height:14px;"></i> Time range</div>
+                      <div class="viz-ctx-divider"></div>
                       <div class="viz-popup-title">Objects</div>
                       ${(typeof BRAIN_SHAPES !== 'undefined' ? BRAIN_SHAPES : []).map(([id, label, icon]) =>
                         `<div class="viz-link-type-option" role="menuitem" onclick="brainInsertShape('${id}')"><i data-lucide="${icon}" style="width:14px;height:14px;"></i> ${label}</div>`).join('')}
@@ -499,6 +504,7 @@ function vizTemplate() {
     <!-- Brain Canvas Context Menu -->
     <div id="brain-canvas-ctx" class="viz-context-menu hidden" role="menu">
       <button class="viz-ctx-item" onclick="brainCtxAddComment()"><i data-lucide="message-circle"></i> Add Comment</button>
+      <button class="viz-ctx-item" onclick="brainCtxAddTime()"><i data-lucide="clock"></i> Add Time Range</button>
       <div class="viz-ctx-divider"></div>
       <button class="viz-ctx-item" onclick="brainAutoLayout()"><i data-lucide="layout"></i> Auto Layout</button>
       <button class="viz-ctx-item" onclick="brainCenterCanvas()"><i data-lucide="maximize-2"></i> Center View</button>

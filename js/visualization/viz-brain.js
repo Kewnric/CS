@@ -102,6 +102,9 @@ function brainSaveCurrentVersion() {
   // Inside a directory note the canvas on screen is that note's own (brain-dir.js).
   const into = brain.dirPath.length && typeof brainDirContainer === 'function' ? brainDirContainer(v) : v;
   if (!into) return;
+  // Notes linked to a time object get a task of its length (brain-time.js),
+  // before the copy is taken, so the timer is saved with the edit that set it.
+  if (typeof brainTimeSync === 'function') brainTimeSync();
   // Made and last-edited dates, by comparing with the copy about to be replaced (brain-dates.js).
   if (typeof brainDatesStamp === 'function') brainDatesStamp(into, v, brain.nodes, brain.links);
   into.nodes = JSON.parse(JSON.stringify(brain.nodes.map(n => {
@@ -1317,13 +1320,15 @@ function brainRenderCanvas() {
         ? '<div class="shape-tl-labels" aria-hidden="true"></div><button class="shape-tl-add" type="button" title="Extend the timeline" aria-label="Extend the timeline">+</button>' : '';
       el.innerHTML = `${isElectric ? BRAIN_ELECTRIC_BACK : ''}${objectLayer}<div class="viz-node-inner" style="${styleW}${styleH}">
         <div class="viz-comment-body">
-          <div class="viz-comment-content">${brainNoteBodyHTML(node, brainShownText(node))}</div>
+          <div class="viz-comment-content">${node.time && typeof brainTimeBodyHTML === 'function' ? brainTimeBodyHTML(node) : brainNoteBodyHTML(node, brainShownText(node))}</div>
         </div>
       </div>${isElectric ? BRAIN_ELECTRIC_FRONT : ''}${isMedieval ? BRAIN_MEDIEVAL_FRONT : ''}${bfx ? BRAIN_BORDER_FX[bfx] : ''}${node.border === 'manhua' ? '<div class="bb-resize" title="Resize" aria-hidden="true"></div>' : ''}${brainCollapseBadge}`;
       const grip = el.querySelector('.bb-resize');
       if (grip) grip.addEventListener('pointerdown', e => brainBubbleResizeStart(e, node.id, el));
       // A note that links to a library item: its tag and its button (brain-libref.js).
       if (node.ref && typeof brainRefDecorate === 'function') brainRefDecorate(el, node);
+      // A time range: its wheels (brain-time.js).
+      if (node.time && typeof brainTimeDecorate === 'function') brainTimeDecorate(el, node);
       // The check mark put on it from its menu (brainCtxToggleCheck).
       if (node.checked) el.insertAdjacentHTML('beforeend', _brainCheckPop && _brainCheckPop.has(node.id) ? BRAIN_CHECK_BADGE.replace('brain-check-badge', 'brain-check-badge is-new') : BRAIN_CHECK_BADGE);
       // A task: its countdown pill on the bottom edge (brain-tasks.js).
@@ -2219,6 +2224,8 @@ function brainOpenEditor(node) {
     // ResizeObserver): mark them so the note's height is not frozen.
     el._liveEditAt = performance.now();
     const live = brain.nodes.find(x => x.id === nodeId);
+    // A time range keeps its clock; the text is only its label (brain-time.js).
+    if (live && live.time && typeof brainTimeLivePreview === 'function') { brainTimeLivePreview(el, live); return; }
     if (codeLang && !el.dataset.shape) el.dataset.code = codeLang; else delete el.dataset.code;
     if (live && !el.dataset.shape) brainNoteVars(el, live);
     // A code note starts wider, as it renders; a size you dragged stays.

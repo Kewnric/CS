@@ -1,0 +1,515 @@
+/* ============================================================
+   BRAIN TIME — a time range that times the notes it is linked to
+   ------------------------------------------------------------
+   Insert > Time range (or right-click the canvas > Add Time Range) puts a
+   small clock on the canvas: a start and an end in 12-hour time
+   (5:30 AM -> 10:00 AM), how long that is (4h 30m), and where it falls in
+   the day on a 24-hour track.
+
+   Every digit is its own wheel. Rest the pointer on it and scroll: up goes
+   up. Or click it and use the arrow keys, or type ("530a" sets 5:30 AM).
+   The hour runs 1-12, the minutes' tens 0-5 and ones 0-9, each on its own
+   (59 up is 50, not the next hour); AM/PM flips with a click, a scroll, or
+   A / P. The small chevrons above and below a digit step it too. An end
+   before its start runs past midnight (10:00 PM -> 2:00 AM is 4h).
+
+   Linked to a note -- an arrow either way -- it makes that note a task
+   (brain-tasks.js) of that length; a note linked to several takes their
+   total. Change the time and the note's timer follows (back to the start,
+   with the new length). While linked, the time object sets the timer;
+   unlinking leaves the task as it was.
+
+   DATA, on the note: time = { from, to }, minutes after midnight (0-1439).
+   The note's text is an optional label, edited like any note's
+   (double-click the card away from the digits). A run of changes to one
+   clock is one undo step, saved once it settles (brainTimeSync then runs
+   inside brainSaveCurrentVersion, so every way of linking is covered).
+   ============================================================ */
+
+const BRAIN_TIME_DAY = 1440;
+const BRAIN_TIME_STEP_PX = 50;          // this much trackpad scroll is one step; a mouse notch always is
+const BRAIN_TIME_BURST_MS = 1500;       // changes closer together than this are one undo step
+const BRAIN_TIME_SAVE_MS = 400;         // saved (and linked timers set) this long after the last change
+const BRAIN_TIME_ORDER = ['h', 'mt', 'mo', 'ap'];
+
+let _btmBurst = null;       // { id, at }
+let _btmSaveTimer = 0;
+let _btmWheel = { acc: 0, at: 0 };
+let _btmTyped = null;       // { key, d, at }: a first hour digit "1", waiting for 0-2
+
+const _BTM_SVG = {
+  clock: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
+  arrow: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>',
+  up: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 15 6-6 6 6"/></svg>',
+  down: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>',
+  moon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg>'
+};
+
+/* ── Time ─────────────────────────────────────────────────────── */
+
+/** Minutes from start to end; an end before its start runs past midnight. */
+function brainTimeDur(t) {
+  if (!t) return 0;
+  return (((t.to - t.from) % BRAIN_TIME_DAY) + BRAIN_TIME_DAY) % BRAIN_TIME_DAY;
+}
+
+/** Minutes after midnight -> { h: 1-12, m: 0-59, ap: 'AM' | 'PM' }. */
+function brainTime12(mins) {
+  const m24 = ((Math.round(mins) % BRAIN_TIME_DAY) + BRAIN_TIME_DAY) % BRAIN_TIME_DAY;
+  const h24 = Math.floor(m24 / 60);
+  return { h: h24 % 12 || 12, m: m24 % 60, ap: h24 < 12 ? 'AM' : 'PM' };
+}
+
+/** 12-hour parts -> minutes after midnight (12 AM is 0, 12 PM is 720). */
+function brainTimeFrom12(h, m, ap) {
+  return ((h % 12) + (ap === 'PM' ? 12 : 0)) * 60 + m;
+}
+
+/** "5:30 AM". */
+function brainTimeLabel(mins) {
+  const t = brainTime12(mins);
+  return t.h + ':' + String(t.m).padStart(2, '0') + ' ' + t.ap;
+}
+
+/** "45m", "4h", "4h 30m". */
+function brainTimeFmtDur(mins) {
+  const h = Math.floor(mins / 60), m = mins % 60;
+  if (!h) return m + 'm';
+  return m ? h + 'h ' + m + 'm' : h + 'h';
+}
+
+/** One wheel turned one step (dir +1 up, -1 down). Each wheel wraps on its own. */
+function brainTimeStep(mins, part, dir) {
+  const t = brainTime12(mins);
+  const tens = Math.floor(t.m / 10), ones = t.m % 10;
+  const wrap = (v, n) => ((v % n) + n) % n;
+  if (part === 'h') t.h = wrap(t.h - 1 + dir, 12) + 1;
+  else if (part === 'mt') t.m = wrap(tens + dir, 6) * 10 + ones;
+  else if (part === 'mo') t.m = tens * 10 + wrap(ones + dir, 10);
+  else if (part === 'ap') t.ap = t.ap === 'AM' ? 'PM' : 'AM';
+  return brainTimeFrom12(t.h, t.m, t.ap);
+}
+
+/**
+ * A key typed on a wheel: { mins, next } (next: the wheel to move to, or
+ * null to stay), or null when the key means nothing there. `prev` is a
+ * first hour digit still waiting (1, for 10-12).
+ */
+function brainTimeType(mins, part, key, prev) {
+  const t = brainTime12(mins);
+  const k = String(key || '').toLowerCase();
+  if (k === 'a' || k === 'p') {
+    t.ap = k === 'a' ? 'AM' : 'PM';
+    return { mins: brainTimeFrom12(t.h, t.m, t.ap), next: null };
+  }
+  if (!/^[0-9]$/.test(k) || part === 'ap') return null;
+  const d = +k;
+  let next = null;
+  if (part === 'h') {
+    if (prev === 1 && d <= 2) { t.h = 10 + d; next = 'mt'; }
+    else if (d === 0) return null;
+    else { t.h = d; next = d === 1 ? null : 'mt'; }
+  } else if (part === 'mt') {
+    if (d > 5) return null;
+    t.m = d * 10 + (t.m % 10); next = 'mo';
+  } else if (part === 'mo') {
+    t.m = Math.floor(t.m / 10) * 10 + d; next = 'ap';
+  }
+  return { mins: brainTimeFrom12(t.h, t.m, t.ap), next };
+}
+
+/** A first range for a new clock: from the next half hour, one hour long. */
+function brainTimeDefault(now) {
+  const d = now ? new Date(now) : new Date();
+  const from = (Math.ceil((d.getHours() * 60 + d.getMinutes() + 1) / 30) * 30) % BRAIN_TIME_DAY;
+  return { from, to: (from + 60) % BRAIN_TIME_DAY };
+}
+
+/* ── Linking: what a time object times ────────────────────────── */
+
+/** Note id -> total minutes of every time object linked to it, either way. */
+function brainTimeTotals(nodes, links) {
+  const byId = new Map(nodes.map(n => [n.id, n]));
+  const out = new Map();
+  const seen = new Set();
+  (links || []).forEach(l => {
+    const a = byId.get(l.from), b = byId.get(l.to);
+    if (!a || !b || a === b) return;
+    const clock = a.time ? a : (b.time ? b : null);
+    if (!clock) return;
+    const note = clock === a ? b : a;
+    if (note.time || (note.shape && typeof BRAIN_PORTLESS !== 'undefined' && BRAIN_PORTLESS.has(note.shape))) return;
+    const key = clock.id + '>' + note.id;
+    if (seen.has(key)) return;   // two links between the same pair count once
+    seen.add(key);
+    out.set(note.id, (out.get(note.id) || 0) + brainTimeDur(clock.time));
+  });
+  return out;
+}
+
+/** How many notes this time object times. */
+function brainTimeLinkedCount(clockId) {
+  const ids = new Set();
+  brain.links.forEach(l => {
+    const other = l.from === clockId ? l.to : (l.to === clockId ? l.from : null);
+    if (!other) return;
+    const n = brain.nodes.find(x => x.id === other);
+    if (n && !n.time && !(n.shape && BRAIN_PORTLESS.has(n.shape))) ids.add(other);
+  });
+  return ids.size;
+}
+
+/**
+ * Give every note linked to a time object a task of that length. Called by
+ * brainSaveCurrentVersion before it writes, so the saved copy carries the
+ * timer and the edit that caused it (a new link, a new time) owns the undo
+ * step. A note whose task already has that length is left alone, running or
+ * not. Returns the notes it changed.
+ */
+function brainTimeSync() {
+  if (!brain.nodes.some(n => n.time)) return [];
+  const changed = [];
+  brainTimeTotals(brain.nodes, brain.links).forEach((mins, id) => {
+    const n = brain.nodes.find(x => x.id === id);
+    const secs = mins * 60;
+    if (!n || !(secs > 0) || (n.task && n.task.dur === secs)) return;
+    const pos = n.task && n.task.pos;
+    n.task = { dur: secs, state: 'idle' };
+    if (pos) n.task.pos = pos;   // the timer stays where you put it
+    const unchecked = !!n.checked;
+    delete n.checked;
+    changed.push({ id, unchecked });
+  });
+  if (changed.length) setTimeout(() => _btmShowSynced(changed), 0);
+  return changed;
+}
+
+/** On screen: the timers appear or change, and a pulse runs from each clock to its note. */
+function _btmShowSynced(changed) {
+  if (document.body.dataset.route !== 'visualization') return;
+  if (changed.some(c => c.unchecked)) brainRenderCanvas();
+  else changed.forEach(c => { if (typeof brainTaskRepaint === 'function') brainTaskRepaint(c.id); });
+  if (typeof _btSchedule === 'function') _btSchedule();   // a running timer may have been reset
+  if (typeof brainTaskPulse !== 'function') return;
+  changed.forEach(c => {
+    const link = brain.links.find(l => {
+      const other = l.from === c.id ? l.to : (l.to === c.id ? l.from : null);
+      const n = other && brain.nodes.find(x => x.id === other);
+      return !!(n && n.time);
+    });
+    if (!link) return;
+    brainTaskPulse(link, () => {
+      const el = document.querySelector(`#viz-nodes-layer > .viz-node[data-node-id="${c.id}"]`);
+      if (!el) return;
+      el.classList.remove('bt-arrive');
+      void el.offsetWidth;   // restart the ring if it is still playing
+      el.classList.add('bt-arrive');
+      setTimeout(() => el.classList.remove('bt-arrive'), 900);
+    });
+  });
+}
+
+/* ── Making one ───────────────────────────────────────────────── */
+
+/** A new time object: at (x, y) on the canvas, or in the middle of the view. */
+function brainTimeInsert(x, y) {
+  if (typeof vizClosePopups === 'function') vizClosePopups();
+  brainPushUndo();
+  _brainEnsureVersion();
+  const placed = x != null && y != null;
+  const c = document.getElementById('viz-canvas-container');
+  const r = c ? c.getBoundingClientRect() : { width: 800, height: 600 };
+  const node = {
+    id: 'bn_' + generateId(), commentContent: '', color: null,
+    x: Math.round(placed ? x : (r.width / 2 - brain.pan.x) / brain.zoom - 152),
+    y: Math.round(placed ? y : (r.height / 2 - brain.pan.y) / brain.zoom - 75),
+    time: brainTimeDefault()
+  };
+  // The colours you last gave a note; not its border, which is drawn for text.
+  const look = typeof _brainLastStyle === 'function' ? _brainLastStyle() : {};
+  ['color', 'bg', 'textColor'].forEach(k => { if (look[k] != null) node[k] = look[k]; });
+  brain.nodes.push(node);
+  brain.selectedNodeId = node.id;
+  brainRenderCanvas(); brainSaveCurrentVersion();
+  // The first wheel has the keyboard, ready for "530a".
+  setTimeout(() => {
+    const first = document.querySelector(`.btm-clock[data-btm="${node.id}"] .btm-dig`);
+    if (first) first.focus({ preventScroll: true });
+  }, 0);
+}
+
+/** The canvas menu's Add Time Range: where it was opened. */
+function brainCtxAddTime() {
+  brainHideAllMenus();
+  brainTimeInsert(brain.contextPos && brain.contextPos.x, brain.contextPos && brain.contextPos.y);
+}
+
+/* ── Drawing it ───────────────────────────────────────────────── */
+
+function _btmLabel(node) {
+  const text = typeof brainShownText === 'function' ? brainShownText(node) : node.commentContent;
+  return String(text || '').split('\n').map(s => s.trim()).find(Boolean) || '';
+}
+
+function _btmHourHTML(h) {
+  return h < 10 ? '<i class="btm-lead">0</i>' + h : String(h);
+}
+
+function _btmTrackHTML(t) {
+  const pct = m => (m / BRAIN_TIME_DAY * 100).toFixed(3) + '%';
+  const dur = brainTimeDur(t);
+  if (!dur) return '';
+  const seg = (a, b) => `<i class="btm-seg" style="left:${pct(a)};width:${pct(b - a)}"></i>`;
+  return t.from + dur <= BRAIN_TIME_DAY ? seg(t.from, t.from + dur) : seg(t.from, BRAIN_TIME_DAY) + seg(0, t.to);
+}
+
+function _btmFootHTML(node) {
+  const n = brainTimeLinkedCount(node.id);
+  const left = n
+    ? `<span class="btm-links is-on">Timing ${n} note${n === 1 ? '' : 's'}</span>`
+    : '<span class="btm-links">Link it to a note to set its timer</span>';
+  const night = node.time.to < node.time.from ? `<span class="btm-night">${_BTM_SVG.moon}Overnight</span>` : '';
+  return left + night;
+}
+
+function _btmFaceHTML(end, mins) {
+  const t = brainTime12(mins);
+  const word = end === 'from' ? 'Start' : 'End';
+  const dig = (part, html, now, min, max, what) =>
+    `<span class="btm-dig" data-end="${end}" data-part="${part}" tabindex="0" role="spinbutton"`
+    + ` aria-label="${word} ${what}" aria-valuenow="${now}" aria-valuemin="${min}" aria-valuemax="${max}"`
+    + ` title="Scroll on it, or click and use the arrow keys">`
+    + `<button type="button" class="btm-step btm-up" tabindex="-1" aria-hidden="true">${_BTM_SVG.up}</button>`
+    + `<span class="btm-win"><span class="btm-roll">${html}</span></span>`
+    + `<button type="button" class="btm-step btm-dn" tabindex="-1" aria-hidden="true">${_BTM_SVG.down}</button></span>`;
+  return `<div class="btm-face" data-end="${end}"><span class="btm-word">${word}</span><div class="btm-digits">`
+    + dig('h', _btmHourHTML(t.h), t.h, 1, 12, 'hour')
+    + '<span class="btm-colon" aria-hidden="true">:</span>'
+    + dig('mt', String(Math.floor(t.m / 10)), Math.floor(t.m / 10), 0, 5, 'minutes, tens')
+    + dig('mo', String(t.m % 10), t.m % 10, 0, 9, 'minutes, ones')
+    + `<span class="btm-ap" data-end="${end}" data-part="ap" tabindex="0" role="switch" aria-checked="${t.ap === 'PM'}"`
+    + ` aria-label="${word} AM or PM (checked is PM)" title="Click, scroll, or press A / P">`
+    + `<i class="${t.ap === 'AM' ? 'on' : ''}">AM</i><i class="${t.ap === 'PM' ? 'on' : ''}">PM</i></span>`
+    + '</div></div>';
+}
+
+/** The clock, inside the note's body (brainRenderCanvas). */
+function brainTimeBodyHTML(node) {
+  const t = node.time;
+  const label = _btmLabel(node);
+  const dur = brainTimeDur(t);
+  return `<div class="btm-clock" data-btm="${node.id}">`
+    + `<div class="btm-head"><span class="btm-ic">${_BTM_SVG.clock}</span>`
+    + `<span class="btm-name">${label ? escapeHTML(label) : 'Time range'}</span>`
+    + `<span class="btm-dur${dur ? '' : ' is-zero'}" title="${dur ? 'How long, from start to end' : 'Start and end are the same'}">${brainTimeFmtDur(dur)}</span></div>`
+    + `<div class="btm-faces">${_btmFaceHTML('from', t.from)}<span class="btm-arrow">${_BTM_SVG.arrow}</span>${_btmFaceHTML('to', t.to)}</div>`
+    + `<div class="btm-track" title="Where it falls in the day: 12 AM, 6 AM, 12 PM, 6 PM, 12 AM">${_btmTrackHTML(t)}</div>`
+    + `<div class="btm-foot">${_btmFootHTML(node)}</div>`
+    + '</div>';
+}
+
+/** The note window's live preview: only the label changes (the clock stays). */
+function brainTimeLivePreview(el, node) {
+  const name = el && el.querySelector('.btm-name');
+  if (!name) return;
+  const label = _btmLabel(node);
+  name.textContent = label || 'Time range';
+}
+
+/** Mark the rendered note as a clock and wire its wheels (brainRenderCanvas). */
+function brainTimeDecorate(el, node) {
+  el.classList.add('is-time');
+  const root = el.querySelector('.btm-clock');
+  if (root) _btmBind(root, node.id);
+}
+
+/** Bring every digit, the length, the track and the footer up to date, in place. */
+function _btmPaint(root, node, moved) {
+  const t = node.time;
+  ['from', 'to'].forEach(end => {
+    const x = brainTime12(t[end]);
+    const vals = { h: [x.h, _btmHourHTML(x.h)], mt: [Math.floor(x.m / 10)], mo: [x.m % 10] };
+    Object.keys(vals).forEach(part => {
+      const d = root.querySelector(`.btm-dig[data-end="${end}"][data-part="${part}"]`);
+      if (!d) return;
+      const [now, html] = vals[part];
+      if (d.getAttribute('aria-valuenow') === String(now)) return;
+      d.setAttribute('aria-valuenow', String(now));
+      const roll = d.querySelector('.btm-roll');
+      if (!roll) return;
+      roll.innerHTML = html || String(now);
+      if (moved && moved.end === end && moved.part === part) _btmRoll(roll, moved.dir);
+    });
+    const ap = root.querySelector(`.btm-ap[data-end="${end}"]`);
+    if (ap && ap.getAttribute('aria-checked') !== String(x.ap === 'PM')) {
+      ap.setAttribute('aria-checked', String(x.ap === 'PM'));
+      const [am, pm] = ap.querySelectorAll('i');
+      if (am) am.classList.toggle('on', x.ap === 'AM');
+      if (pm) pm.classList.toggle('on', x.ap === 'PM');
+    }
+  });
+  const dur = brainTimeDur(t);
+  const chip = root.querySelector('.btm-dur');
+  if (chip) {
+    chip.textContent = brainTimeFmtDur(dur);
+    chip.classList.toggle('is-zero', !dur);
+    chip.title = dur ? 'How long, from start to end' : 'Start and end are the same';
+  }
+  const track = root.querySelector('.btm-track');
+  if (track) track.innerHTML = _btmTrackHTML(t);
+  const foot = root.querySelector('.btm-foot');
+  if (foot) foot.innerHTML = _btmFootHTML(node);
+}
+
+/** The new value rolls in: from below when it went up, from above when it went down. */
+function _btmRoll(roll, dir) {
+  if (typeof roll.animate !== 'function') return;
+  if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  roll.getAnimations().forEach(a => a.cancel());
+  roll.animate([
+    { transform: `translateY(${dir < 0 ? -55 : 55}%)`, opacity: 0.1 },
+    { transform: 'translateY(0)', opacity: 1 }
+  ], { duration: 170, easing: 'cubic-bezier(.2,.8,.2,1)' });
+}
+
+function _btmBad(el) {
+  if (!el) return;
+  el.classList.remove('is-bad');
+  void el.offsetWidth;
+  el.classList.add('is-bad');
+  setTimeout(() => el.classList.remove('is-bad'), 400);
+}
+
+/* ── Changing it ──────────────────────────────────────────────── */
+
+/** Put a new time on one end; one undo step per run of changes; saved once it settles. */
+function _btmApply(nodeId, end, mins, moved) {
+  const node = brain.nodes.find(n => n.id === nodeId);
+  if (!node || !node.time || node.time[end] === mins) return;
+  const now = performance.now();
+  if (!_btmBurst || _btmBurst.id !== nodeId || now - _btmBurst.at > BRAIN_TIME_BURST_MS) brainPushUndo();
+  _btmBurst = { id: nodeId, at: now };
+  node.time = Object.assign({}, node.time, { [end]: mins });
+  const root = document.querySelector(`.btm-clock[data-btm="${nodeId}"]`);
+  if (root) _btmPaint(root, node, moved);
+  clearTimeout(_btmSaveTimer);
+  _btmSaveTimer = setTimeout(() => { _btmSaveTimer = 0; brainSaveCurrentVersion(); }, BRAIN_TIME_SAVE_MS);
+}
+
+/** Turn one wheel one step. */
+function _btmStep(nodeId, end, part, dir) {
+  const node = brain.nodes.find(n => n.id === nodeId);
+  if (!node || !node.time) return;
+  _btmApply(nodeId, end, brainTimeStep(node.time[end], part, dir), { end, part, dir });
+}
+
+/** One wheel event -> +1 (scrolled up), -1 (down) or 0 (not far enough yet, on a trackpad). */
+function _btmWheelSteps(e) {
+  let dy = e.deltaY;
+  if (e.deltaMode === 1) dy *= 33; else if (e.deltaMode === 2) dy *= 400;
+  if (!dy) return 0;
+  const now = performance.now();
+  if (now - _btmWheel.at > 220 || Math.sign(dy) !== Math.sign(_btmWheel.acc)) _btmWheel.acc = 0;
+  _btmWheel.at = now;
+  if (Math.abs(dy) >= BRAIN_TIME_STEP_PX) { _btmWheel.acc = 0; return dy < 0 ? 1 : -1; }
+  _btmWheel.acc += dy;
+  if (Math.abs(_btmWheel.acc) < BRAIN_TIME_STEP_PX) return 0;
+  const s = _btmWheel.acc < 0 ? 1 : -1;
+  _btmWheel.acc = 0;
+  return s;
+}
+
+/** The wheels in keyboard order: start h, tens, ones, AM/PM, then the end's. */
+function _btmFocusables(root) {
+  return [...root.querySelectorAll('.btm-dig, .btm-ap')];
+}
+
+function _btmFocusPart(root, end, part) {
+  const el = root.querySelector(`[data-end="${end}"][data-part="${part}"]`);
+  if (el) el.focus({ preventScroll: true });
+}
+
+// A press anywhere off the clock takes the keyboard back from its wheel, so
+// the canvas's keys (Delete, F, L) work again. The canvas's own press may
+// prevent the default, which would leave the focus where it was.
+document.addEventListener('pointerdown', e => {
+  const a = document.activeElement;
+  const clock = a && a.closest && a.closest('.btm-clock');
+  if (clock && !(e.target && e.target.closest && e.target.closest('.btm-clock') === clock)) a.blur();
+}, true);
+
+function _btmBind(root, nodeId) {
+  const wheelOf = e => e.target.closest && e.target.closest('.btm-dig, .btm-ap');
+
+  // Scroll on a wheel turns it; anywhere else on the card the canvas zooms as usual.
+  root.addEventListener('wheel', e => {
+    const w = wheelOf(e);
+    if (!w || e.ctrlKey || e.metaKey) return;
+    e.preventDefault();
+    e.stopPropagation();
+    const dir = _btmWheelSteps(e);
+    if (dir) _btmStep(nodeId, w.dataset.end, w.dataset.part, dir);
+  }, { passive: false });
+
+  // A wheel is not the note: pressing it never drags, selects or opens the editor.
+  root.addEventListener('pointerdown', e => { if (wheelOf(e)) e.stopPropagation(); });
+  root.addEventListener('mousedown', e => {
+    const step = e.target.closest('.btm-step');
+    if (!step) return;
+    e.preventDefault();   // the chevron keeps the keyboard on its digit
+    const d = step.closest('.btm-dig');
+    if (d) d.focus({ preventScroll: true });
+  });
+  root.addEventListener('dblclick', e => { if (wheelOf(e)) e.stopPropagation(); });
+  root.addEventListener('click', e => {
+    const w = wheelOf(e);
+    if (!w) return;
+    e.stopPropagation();   // not a click on the note: no select, no redraw that would take the focus
+    if (typeof brainHideAllMenus === 'function') brainHideAllMenus();
+    if (typeof vizClosePopups === 'function') vizClosePopups();
+    const step = e.target.closest('.btm-step');
+    if (step) _btmStep(nodeId, w.dataset.end, w.dataset.part, step.classList.contains('btm-up') ? 1 : -1);
+    else if (w.dataset.part === 'ap') _btmStep(nodeId, w.dataset.end, 'ap', 1);
+  });
+
+  // The keyboard, on a focused wheel. Every key stops here, so the canvas's
+  // own keys (Delete, F, L, +, -) never act while you type a time.
+  root.addEventListener('keydown', e => {
+    const w = wheelOf(e);
+    if (!w || e.ctrlKey || e.metaKey || e.altKey || e.key === 'Tab') return;
+    e.stopPropagation();
+    const end = w.dataset.end, part = w.dataset.part;
+    const node = brain.nodes.find(n => n.id === nodeId);
+    if (!node || !node.time) return;
+    if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
+      e.preventDefault();
+      _btmStep(nodeId, end, part, e.key === 'ArrowUp' ? 1 : -1);
+      return;
+    }
+    if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+      e.preventDefault();
+      const all = _btmFocusables(root);
+      const i = all.indexOf(w) + (e.key === 'ArrowRight' ? 1 : -1);
+      if (all[i]) all[i].focus({ preventScroll: true });
+      return;
+    }
+    if (e.key === 'Escape' || e.key === 'Enter') { e.preventDefault(); w.blur(); return; }
+    if (part === 'ap' && (e.key === ' ' || e.key === 'Spacebar')) {
+      e.preventDefault();
+      _btmStep(nodeId, end, 'ap', 1);
+      return;
+    }
+    if (e.key.length !== 1) return;
+    e.preventDefault();
+    const key = nodeId + ':' + end;
+    const prev = _btmTyped && _btmTyped.key === key && performance.now() - _btmTyped.at < 1200 ? _btmTyped.d : null;
+    const out = brainTimeType(node.time[end], part, e.key, part === 'h' ? prev : null);
+    _btmTyped = null;
+    if (!out) { _btmBad(w); return; }
+    if (part === 'h' && e.key === '1' && out.next === null) _btmTyped = { key, d: 1, at: performance.now() };
+    const was = node.time[end];
+    _btmApply(nodeId, end, out.mins, { end, part: /^[ap]$/i.test(e.key) ? 'ap' : part, dir: out.mins >= was ? 1 : -1 });
+    if (out.next) _btmFocusPart(root, end, out.next);
+    else if (/^[ap]$/i.test(e.key) && end === 'from') _btmFocusPart(root, 'to', 'h');   // on to the end time
+  });
+}

@@ -263,7 +263,7 @@ function _btFind(nodeId) {
 /** Make notes tasks of `durSecs` (or, with null, plain notes again). One undo step. */
 function brainTaskSet(nodeIds, durSecs) {
   const nodes = nodeIds.map(id => brain.nodes.find(n => n.id === id))
-    .filter(n => n && !(n.shape && BRAIN_PORTLESS.has(n.shape)));
+    .filter(n => n && !n.time && !(n.shape && BRAIN_PORTLESS.has(n.shape)));   // a time object times others (brain-time.js)
   if (!nodes.length) return;
   brainPushUndo();
   nodes.forEach(n => {
@@ -649,7 +649,7 @@ function brainCtxTaskCustom() {
 function brainTaskSyncCtx(node) {
   const btn = document.getElementById('brain-ctx-task-btn');
   const box = document.getElementById('brain-ctx-task');
-  const portless = !!(node && node.shape && BRAIN_PORTLESS.has(node.shape));
+  const portless = !!(node && ((node.shape && BRAIN_PORTLESS.has(node.shape)) || node.time));
   const on = !!(node && node.task);
   if (btn) {
     btn.classList.toggle('is-on', on);
