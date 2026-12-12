@@ -160,6 +160,7 @@ function brainTasksBoot() {
   if (!_btBooted && !(brain.versions || []).length && typeof brainLoad === 'function') brainLoad();
   _btBooted = true;
   _btFire();
+  if (typeof phoneFeedQueue === 'function') phoneFeedQueue();   // publish once the brain is read (phone-feed.js)
   return true;
 }
 

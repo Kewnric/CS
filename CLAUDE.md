@@ -634,6 +634,17 @@ left the banner up after every Update. `node tools/test-pack-update.js` covers t
   (`brainTaskFinishNow`), the seconds a running or paused timer had left (`brainTaskLeftover`) go to every task its
   arrows lead to (`_btStartNext(g, n, endAt, bonus)`: an idle one starts with its time plus that, a running one runs
   longer, a paused one gets it on top) as `task.bonus`, for that run only; bars measure `brainTaskTotal`.
+- **Phone feed** (`js/phone-feed.js`; the phone app is the separate repo Kewnric/next): `brainSave` and
+  `brainTasksBoot` call `phoneFeedQueue()`, which (1.5 s later, only once `_btBooted`, only signed in online with
+  the cloud read, only if the JSON changed) writes `users/{uid}/phone/feed`: `phoneFeedBuild` → todo cards and
+  timed notes from every canvas (`_btCanvases`), their `task`, steps, due, priority, the links between them; done
+  ones older than 36 h drop off. Key per task: `version id|dir id|note id` (`_pfKey`). The phone works the chain
+  out itself with a copy of this engine's rules (next/src/sim.js; its test runs this file and brain-tasks.js in a
+  vm and compares), so **a change to how timers start, carry or finish must be made there too**. What the phone
+  ticks comes back in `users/{uid}/phone/inbox` `{items: [{id, k, at, sub?, ok?, done?}]}`; `_pfInboxWatch`
+  applies it (`phoneInboxRun`: steps are set, not toggled; done finishes at `min(at, now)` with leftover carried
+  through `_btStartNext`; one undo per batch on the live canvas), toasts "From your phone: …" and removes the
+  applied ids. `ssp.phoneFeed = '0'` turns it off. Tests: `node tools/test-phone-feed.js`.
 - **Time objects** (`js/visualization/brain-time.js`, Insert > Time range, canvas right-click > Add Time Range):
   a note with `time = { from, to }` (minutes after midnight) drawn as two 12-hour faces with the length between
   them (`brainTimeBodyHTML`), each digit a wheel (scroll, arrows, typing; `brainTimeStep` / `brainTimeType`, each

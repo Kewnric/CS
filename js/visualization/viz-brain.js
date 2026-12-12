@@ -72,6 +72,7 @@ function brainSave() {
     return;
   }
   if (typeof scheduleCloudSave === 'function') scheduleCloudSave();
+  if (typeof phoneFeedQueue === 'function') phoneFeedQueue();   // the phone app's task feed (phone-feed.js)
 }
 
 /* Reads compressed saves (store-codec.js); see storeCompactExisting. */
