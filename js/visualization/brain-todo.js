@@ -21,7 +21,7 @@
    - Due: a date and a time ("Due in 40m", "Due tomorrow 9:00 AM",
      "Overdue · 2h" in red). When one comes due while the app is open, a
      chime and a toast say so, once. Picked in a popover: quick picks, a
-     month calendar, and the date and time typed one digit to a box
+     month calendar, and the date and time typed one box to a field
      (MM / DD / YYYY, hh : mm, AM | PM; the wheel and arrows turn a field).
    - Steps: a checklist with a count and a bar; double-click to rename.
    - Timer: the same engine as a note's (task = { dur, state, … }), drawn
@@ -145,7 +145,7 @@ function brainTodoQuick(now) {
   out.push({ k: 'tomorrow', label: 'Tomorrow 9:00 AM', t: at(1, 9) });
   const d = new Date(now);
   const toMonday = ((8 - d.getDay()) % 7) || 7;
-  out.push({ k: 'week', label: 'Next Monday 9:00 AM', t: at(toMonday, 9) });
+  out.push({ k: 'week', label: 'Next Mon 9:00 AM', t: at(toMonday, 9) });
   return out;
 }
 
@@ -530,19 +530,20 @@ function brainTodoRename(id) { _btkEdit(id, 'title'); }
 
 /* ── The popovers: the due date (a calendar), the timer ───────────
    Due: quick picks that set at once; a month calendar; the date and the
-   time typed one digit to a box (MM / DD / YYYY and hh : mm, AM | PM), each
-   box also turned by the wheel or the arrow keys; a line saying the moment
-   picked; Set. While it is open the parts live in _btkDue as typed: a field
-   is put in range when its last digit goes in or when it is left.
+   time typed one box to a field (MM / DD / YYYY and hh : mm, AM | PM), each
+   box also turned by the wheel or the arrow keys; the moment picked; Set.
+   While it is open the parts live in _btkDue: a field is put in range when
+   its box is full or left.
    Timer: its length, and whether leftover time goes on to the next task. */
 
 const BRAIN_TODO_FIELDS = { mo: 2, d: 2, y: 4, h: 2, mi: 2 };
 const _BTK_ORDER = ['mo', 'd', 'y', 'h', 'mi'];
 const _BTK_FIRST_MAX = { mo: 1, d: 3, h: 1, mi: 5 };   // a bigger first digit is the whole field: 4 → 04
+const _BTK_FIELD_NAMES = { mo: ['Month', 'MM'], d: ['Day', 'DD'], y: ['Year', 'YYYY'], h: ['Hour', 'hh'], mi: ['Minute', 'mm'] };
 const _BTK_MONTHS_FULL = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
-const _BTK_TIME_CHIPS = [[9, 0, 0], [12, 0, 1], [5, 0, 1], [9, 0, 1]];   // hour, minute, PM
-let _btkDue = null;      // { p: parts as typed, vy, vm: the month on show }
+let _btkDue = null;      // { p: parts, vy, vm: the month on show, f: the box typed in, buf: what was typed there, was: its value before }
 let _btkWheelAcc = 0;
+let _btkPressCal = false;   // a press is down in the calendar: a box losing focus to it must not redraw it under the click
 
 /** Days in a month (mo 1-12). */
 function brainTodoDaysIn(y, mo) { return new Date(y, mo, 0).getDate(); }
@@ -571,7 +572,7 @@ function brainTodoFixParts(p) {
   return q;
 }
 
-/** The digits in the boxes: { mo: '12', d: '05', y: '2026', h: '09', mi: '30' }. */
+/** The text in the boxes: { mo: '12', d: '05', y: '2026', h: '09', mi: '30' }. */
 function brainTodoDigits(p) {
   const out = {};
   _BTK_ORDER.forEach(f => { out[f] = String(Math.max(0, Math.round(+p[f]) || 0)).padStart(BRAIN_TODO_FIELDS[f], '0').slice(-BRAIN_TODO_FIELDS[f]); });
@@ -579,35 +580,41 @@ function brainTodoDigits(p) {
 }
 
 /**
- * A digit typed in box i of field f: { parts, next: [field, box] | null }.
- * The field is put in range once its last box is typed; a first digit too big
- * to start the field (a 4 for the month) is the field on its own ("04").
+ * A digit typed in field f's box, `buf` being what was typed there since the
+ * box was entered: { parts, buf, next }. The box is full at 2 digits (the
+ * year at 4); a first digit too big to start the field (a 4 for the month)
+ * fills it alone ("04"). A full box is put in range and `next` is the field
+ * after it (null after the minutes); otherwise `next` is f, to keep typing.
  */
-function brainTodoTypeDigit(p, f, i, dg) {
+function brainTodoTypeDigit(p, f, buf, dg) {
   const len = BRAIN_TODO_FIELDS[f];
-  let s = brainTodoDigits(p)[f].split('');
-  let done = i === len - 1;
-  if (i === 0 && len === 2 && dg > _BTK_FIRST_MAX[f]) { s = ['0', String(dg)]; done = true; }
-  else s[i] = String(dg);
-  let q = Object.assign({}, p, { [f]: +s.join('') });
-  if (done) q = brainTodoFixParts(q);
+  const b = String(buf || '') + dg;
+  const full = b.length >= len || (len === 2 && b.length === 1 && dg > _BTK_FIRST_MAX[f]);
+  let q = Object.assign({}, p, { [f]: +b });
+  if (full) q = brainTodoFixParts(q);
   const k = _BTK_ORDER.indexOf(f);
-  const next = !done ? [f, i + 1] : (k + 1 < _BTK_ORDER.length ? [_BTK_ORDER[k + 1], 0] : null);
-  return { parts: q, next };
+  return { parts: q, buf: full ? '' : b, next: full ? (_BTK_ORDER[k + 1] || null) : f };
+}
+
+/** A box left half typed: a year of one or two digits is this century's ("27" is 2027); all put in range. */
+function brainTodoLeaveField(p, f, buf) {
+  const q = Object.assign({}, p);
+  if (f === 'y' && buf && buf.length <= 2) q.y = 2000 + +buf;
+  return brainTodoFixParts(q);
 }
 
 /**
- * The wheel or an arrow key on box i of field f: the field one up or down
- * (the minutes' first box by ten), wrapping within its range; the day stays
- * within its month; 11 ↔ 12 o'clock turns AM and PM over, as a clock does.
+ * The wheel or an arrow key on field f: one up or down, wrapping within its
+ * range (the day within its month); `big` moves the minutes to the next 5
+ * (the wheel does). 11 ↔ 12 o'clock turns AM and PM over, as a clock does.
  */
-function brainTodoStepField(p, f, i, dir) {
+function brainTodoStepField(p, f, dir, big) {
   const q = brainTodoFixParts(p);
   const wrap = (v, lo, hi) => { const n = hi - lo + 1; return ((v - lo) % n + n) % n + lo; };
   if (f === 'y') q.y = Math.min(2999, Math.max(1970, q.y + dir));
   else if (f === 'mo') q.mo = wrap(q.mo + dir, 1, 12);
   else if (f === 'd') q.d = wrap(q.d + dir, 1, brainTodoDaysIn(q.y, q.mo));
-  else if (f === 'mi') q.mi = wrap(q.mi + dir * (i === 0 ? 10 : 1), 0, 59);
+  else if (f === 'mi') q.mi = big ? wrap((dir > 0 ? Math.floor(q.mi / 5) + 1 : Math.ceil(q.mi / 5) - 1) * 5, 0, 59) : wrap(q.mi + dir, 0, 59);
   else if (f === 'h') {
     const was = q.h;
     q.h = wrap(q.h + dir, 1, 12);
@@ -625,6 +632,11 @@ function brainTodoMonthGrid(y, mo) {
     out.push({ y: d.getFullYear(), mo: d.getMonth() + 1, d: d.getDate(), out: d.getMonth() !== mo - 1 || d.getFullYear() !== y });
   }
   return out;
+}
+
+/** How many weeks the month touches (4 to 6): the calendar draws only those. */
+function brainTodoMonthRows(y, mo) {
+  return Math.ceil((new Date(y, mo - 1, 1).getDay() + brainTodoDaysIn(y, mo)) / 7);
 }
 
 /**
@@ -649,7 +661,7 @@ function brainTodoParseWhen(text, base) {
   return hit ? brainTodoFixParts(q) : null;
 }
 
-/** The line under the picker: { when: "Sun, Dec 13 · 12:10 AM", rel: "in 1h" | "2h ago" | "now", past }. */
+/** The line by Set: { when: "Sun, Dec 13 · 12:10 AM", rel: "in 1h" | "2h ago" | "now", past }. */
 function brainTodoPickWords(ms, now) {
   const d = new Date(ms);
   const yr = d.getFullYear() !== new Date(now).getFullYear() ? ', ' + d.getFullYear() : '';
@@ -668,7 +680,14 @@ function _btkPop() {
   m.className = 'viz-context-menu btk-pop hidden';
   m.setAttribute('role', 'dialog');
   m.tabIndex = -1;
-  m.addEventListener('pointerdown', e => e.stopPropagation());
+  m.addEventListener('pointerdown', e => {
+    e.stopPropagation();
+    _btkPressCal = !!(e.target.closest && e.target.closest('.btk-cal'));
+  });
+  m.addEventListener('pointerup', () => setTimeout(() => {   // after the click: draw what a box left behind
+    _btkPressCal = false;
+    if (_btkDue && _btkDue.calLate) { _btkDue.calLate = false; _btkPaintCal(m, brainTodoFixParts(_btkDue.p)); }
+  }, 0));
   m.addEventListener('click', _btkPopClick);
   m.addEventListener('keydown', _btkPopKey);
   m.addEventListener('input', _btkPopInput);
@@ -680,15 +699,22 @@ function _btkPop() {
   });
   m.addEventListener('focusin', e => {
     const box = e.target.closest && e.target.closest('.btk-dg');
-    if (box) setTimeout(() => { if (document.activeElement === box) box.select(); }, 0);   // typing replaces the digit
+    if (!box || !_btkDue) return;
+    _btkDue.f = box.dataset.f;   // a fresh start in this box: the next digit begins it
+    _btkDue.buf = '';
+    _btkDue.was = _btkDue.p[box.dataset.f];
+    setTimeout(() => { if (document.activeElement === box) box.select(); }, 0);
   });
   m.addEventListener('focusout', e => {
     const box = e.target.closest && e.target.closest('.btk-dg');
     if (!box || !_btkDue) return;
-    const to = e.relatedTarget;
-    if (to && to.classList && to.classList.contains('btk-dg') && to.dataset.f === box.dataset.f) return;   // still in this field
-    const q = brainTodoFixParts(_btkDue.p);
-    if (JSON.stringify(q) !== JSON.stringify(_btkDue.p)) { _btkDue.p = q; _btkFollow(); _btkPaintDue(); }
+    const st = _btkDue, f = box.dataset.f;
+    const q = brainTodoLeaveField(st.p, f, st.f === f ? st.buf : '');
+    if (st.f === f) st.buf = '';
+    const changed = JSON.stringify(q) !== JSON.stringify(st.p);
+    if (changed) { st.p = q; _btkFollow(); }
+    if (_btkPressCal) { if (changed) st.calLate = true; _btkPaintDue(true); }   // its click redraws the calendar
+    else _btkPaintDue(!changed);
   });
   document.body.appendChild(m);
   return m;
@@ -706,33 +732,28 @@ function _btkClosePop() {
   _btkDue = null;
 }
 
-function _btkBoxes(f, name) {
-  let h = '';
-  for (let i = 0; i < BRAIN_TODO_FIELDS[f]; i++) {
-    h += `<input class="btk-dg" data-f="${f}" data-i="${i}" type="text" inputmode="numeric" maxlength="1" autocomplete="off" spellcheck="false" aria-label="${name}, digit ${i + 1}">`;
-  }
-  return `<span class="btk-dgf is-${f}" data-f="${f}">${h}</span>`;
+function _btkBox(f) {
+  const [name, ph] = _BTK_FIELD_NAMES[f];
+  return `<input class="btk-dg is-${f}" data-f="${f}" type="text" inputmode="numeric" maxlength="${BRAIN_TODO_FIELDS[f]}" autocomplete="off" spellcheck="false" placeholder="${ph}" aria-label="${name}">`;
 }
 
 function _btkDueHTML(hasDue) {
   const now = Date.now();
-  const x = `<button type="button" class="btk-pop-x" data-act="close" aria-label="Close">${_BTK_SVG.x}</button>`;
-  return `<div class="btk-pop-head"><span class="btk-pop-title">${_BTK_SVG.cal}Due date</span>${x}</div>`
+  const sep = c => `<i class="btk-sep" aria-hidden="true">${c}</i>`;
+  return `<div class="btk-pop-head"><span class="btk-pop-title">${_BTK_SVG.cal}Due date</span>`
+    + (hasDue ? '<button type="button" class="btk-pop-clear" data-act="clear" title="Take the due date off">Clear</button>' : '')
+    + `<button type="button" class="btk-pop-x" data-act="close" aria-label="Close">${_BTK_SVG.x}</button></div>`
     + '<div class="btk-pop-quick">' + brainTodoQuick(now).map(q => `<button type="button" class="btk-qchip" data-due="${q.t}">${q.label}</button>`).join('') + '</div>'
     + '<div class="btk-cal" data-part="cal"></div>'
     + '<div class="btk-dt">'
-    + '<div class="btk-dt-row"><span class="btk-dt-label">Date</span><div class="btk-digits" role="group" aria-label="Date: month, day, year">'
-    + _btkBoxes('mo', 'Month') + '<i class="btk-sep" aria-hidden="true">/</i>' + _btkBoxes('d', 'Day') + '<i class="btk-sep" aria-hidden="true">/</i>' + _btkBoxes('y', 'Year')
-    + '</div></div>'
-    + '<div class="btk-dt-row"><span class="btk-dt-label">Time</span><div class="btk-digits" role="group" aria-label="Time: hour, minute">'
-    + _btkBoxes('h', 'Hour') + '<i class="btk-sep" aria-hidden="true">:</i>' + _btkBoxes('mi', 'Minute')
-    + '<span class="btk-ampm" role="radiogroup" aria-label="AM or PM"><button type="button" data-pm="0" role="radio">AM</button><button type="button" data-pm="1" role="radio">PM</button></span>'
-    + '</div></div>'
-    + '<div class="btk-tchips">' + _BTK_TIME_CHIPS.map(([h, mi, pm]) => `<button type="button" class="btk-tchip" data-tm="${h},${mi},${pm}">${h}:${String(mi).padStart(2, '0')} ${pm ? 'PM' : 'AM'}</button>`).join('') + '</div>'
+    + `<div class="btk-dt-row" role="group" aria-label="Date: month, day, year"><span class="btk-dt-ic" aria-hidden="true">${_BTK_SVG.cal}</span>`
+    + _btkBox('mo') + sep('/') + _btkBox('d') + sep('/') + _btkBox('y') + '</div>'
+    + `<div class="btk-dt-row" role="group" aria-label="Time: hour, minute"><span class="btk-dt-ic" aria-hidden="true">${_BTK_SVG.timer}</span>`
+    + _btkBox('h') + sep(':') + _btkBox('mi')
+    + '<span class="btk-ampm" role="radiogroup" aria-label="AM or PM"><button type="button" data-pm="0" role="radio">AM</button><button type="button" data-pm="1" role="radio">PM</button></span></div>'
     + '</div>'
-    + '<div class="btk-pop-sum" data-part="sum" aria-live="polite"></div>'
-    + '<div class="btk-pop-acts">' + (hasDue ? '<button type="button" data-act="clear" class="is-quiet">No due date</button>' : '<span></span>')
-    + '<button type="button" data-act="set" class="is-primary">Set due date</button></div>';
+    + '<div class="btk-pop-foot"><div class="btk-pop-sum" data-part="sum" aria-live="polite"></div>'
+    + '<button type="button" data-act="set" class="is-primary">Set</button></div>';
 }
 
 function _btkDurHTML(n) {
@@ -756,7 +777,7 @@ function _btkOpenPop(id, kind, anchor) {
   const m = _btkPop();
   if (kind === 'due') {
     const p = brainTodoParts(n.todo.due > 0 ? n.todo.due : brainTodoQuick(Date.now())[0].t);
-    _btkDue = { p, vy: p.y, vm: p.mo };
+    _btkDue = { p, vy: p.y, vm: p.mo, f: null, buf: '', was: 0 };
     m.className = 'viz-context-menu btk-pop is-due hidden';
     m.setAttribute('aria-label', 'Due date');
     m.innerHTML = _btkDueHTML(!!n.todo.due);
@@ -782,27 +803,29 @@ function _btkFollow() {
   _btkDue.vm = q.mo;
 }
 
-function _btkPaintDue() {
+/** Redraw the picker from _btkDue; `noCal` leaves the calendar as it is. */
+function _btkPaintDue(noCal) {
   const m = document.getElementById('btk-pop');
-  if (!m || !_btkDue) return;
-  const dg = brainTodoDigits(_btkDue.p);
-  m.querySelectorAll('.btk-dg').forEach(b => { const v = dg[b.dataset.f][+b.dataset.i]; if (b.value !== v) b.value = v; });
+  const st = _btkDue;
+  if (!m || !st) return;
+  const dg = brainTodoDigits(st.p);
+  m.querySelectorAll('.btk-dg').forEach(b => {
+    const f = b.dataset.f;
+    const v = st.f === f && st.buf ? st.buf : dg[f];   // half typed: as typed ("1", "20")
+    if (b.value !== v) b.value = v;
+  });
   m.querySelectorAll('.btk-ampm button').forEach(b => {
-    const on = (b.dataset.pm === '1') === !!_btkDue.p.pm;
+    const on = (b.dataset.pm === '1') === !!st.p.pm;
     b.classList.toggle('is-on', on);
     b.setAttribute('aria-checked', String(on));
   });
-  const q = brainTodoFixParts(_btkDue.p);
-  m.querySelectorAll('.btk-tchip').forEach(b => {
-    const [h, mi, pm] = b.dataset.tm.split(',').map(Number);
-    b.classList.toggle('is-on', q.h === h && q.mi === mi && q.pm === !!pm);
-  });
-  _btkPaintCal(m, q);
+  const q = brainTodoFixParts(st.p);
+  if (!noCal) _btkPaintCal(m, q);
   const sum = m.querySelector('[data-part="sum"]');
   if (sum) {
     const w = brainTodoPickWords(brainTodoPartsMs(q), Date.now());
     sum.classList.toggle('is-past', w.past);
-    sum.innerHTML = `<span class="btk-sum-when">${w.when}</span><span class="btk-sum-rel">${w.past ? 'Already past · ' : ''}${w.rel}</span>`;
+    sum.innerHTML = `<span class="btk-sum-when">${w.when}</span><span class="btk-sum-rel">${w.rel}</span>`;
   }
 }
 
@@ -814,7 +837,7 @@ function _btkPaintCal(m, q) {
   const sel = q.y * 10000 + q.mo * 100 + q.d;
   const a = document.activeElement;
   const had = a && box.contains(a) ? (a.dataset.cal || 'day') : null;
-  const cells = brainTodoMonthGrid(_btkDue.vy, _btkDue.vm).map(c => {
+  const cells = brainTodoMonthGrid(_btkDue.vy, _btkDue.vm).slice(0, brainTodoMonthRows(_btkDue.vy, _btkDue.vm) * 7).map(c => {
     const key = c.y * 10000 + c.mo * 100 + c.d;
     const cls = 'btk-cal-day' + (c.out ? ' is-out' : '') + (key === today ? ' is-today' : '') + (key === sel ? ' is-on' : '') + (key < today ? ' is-past' : '');
     return `<button type="button" class="${cls}" data-ymd="${c.y}-${c.mo}-${c.d}" tabindex="${key === sel ? 0 : -1}" aria-label="${_BTK_MONTHS_FULL[c.mo - 1]} ${c.d}, ${c.y}${key === today ? ', today' : ''}" aria-pressed="${key === sel}">${c.d}</button>`;
@@ -843,31 +866,39 @@ function _btkShiftView(dir) {
   if (m) _btkPaintCal(m, brainTodoFixParts(_btkDue.p));
 }
 
-/** The box `dir` steps from box i of field f, across fields: [field, box] or null. */
-function _btkDgStep(f, i, dir) {
-  const all = [];
-  _BTK_ORDER.forEach(g => { for (let k = 0; k < BRAIN_TODO_FIELDS[g]; k++) all.push([g, k]); });
-  const at = all.findIndex(([g, k]) => g === f && k === i);
-  return all[at + dir] || null;
-}
-
-function _btkDgFocus(f, i) {
+function _btkFieldFocus(f) {
   const m = document.getElementById('btk-pop');
-  const box = m && m.querySelector(`.btk-dg[data-f="${f}"][data-i="${i}"]`);
+  const box = m && m.querySelector(`.btk-dg[data-f="${f}"]`);
   if (box) { box.focus({ preventScroll: true }); box.select(); }
 }
 
-function _btkTypeInto(f, i, dg) {
-  const r = brainTodoTypeDigit(_btkDue.p, f, i, dg);
-  _btkDue.p = r.parts;
+/** A digit into field f's box; a full box moves on (after the minutes, to AM / PM). */
+function _btkTypeInto(f, dg) {
+  const st = _btkDue;
+  if (st.f !== f) { st.f = f; st.buf = ''; st.was = st.p[f]; }
+  const r = brainTodoTypeDigit(st.p, f, st.buf, dg);
+  st.p = r.parts;
+  st.buf = r.buf;
   if (f === 'mo' || f === 'd' || f === 'y') _btkFollow();
   _btkPaintDue();
-  if (r.next) _btkDgFocus(r.next[0], r.next[1]);
-  else {   // the last minute digit: on to AM / PM
-    const m = document.getElementById('btk-pop');
-    const b = m && m.querySelector('.btk-ampm button.is-on');
-    if (b) b.focus({ preventScroll: true });
-  }
+  if (r.next === f) return;
+  if (r.next) { _btkFieldFocus(r.next); return; }
+  const m = document.getElementById('btk-pop');
+  const b = m && m.querySelector('.btk-ampm button.is-on');
+  if (b) b.focus({ preventScroll: true });
+}
+
+/** The wheel or an arrow on field f (a half-typed box is finished first). */
+function _btkStep(f, dir, big) {
+  const st = _btkDue;
+  const p = brainTodoLeaveField(st.p, f, st.f === f ? st.buf : '');
+  st.p = brainTodoStepField(p, f, dir, big);
+  if (st.f === f) { st.buf = ''; st.was = st.p[f]; }
+  _btkFollow();
+  _btkPaintDue();
+  const m = document.getElementById('btk-pop');
+  const box = m && m.querySelector(`.btk-dg[data-f="${f}"]`);
+  if (box && document.activeElement === box) box.select();
 }
 
 function _btkPopKey(e) {
@@ -876,30 +907,34 @@ function _btkPopKey(e) {
   const box = e.target.closest && e.target.closest('.btk-dg');
   if (box && _btkDue) {
     if (e.ctrlKey || e.metaKey || e.altKey) return;   // copy, paste, select all
-    const f = box.dataset.f, i = +box.dataset.i, k = e.key;
-    if (/^\d$/.test(k)) { e.preventDefault(); _btkTypeInto(f, i, +k); return; }
-    if (k === 'Backspace') { e.preventDefault(); const to = _btkDgStep(f, i, -1); if (to) _btkDgFocus(to[0], to[1]); else box.select(); return; }
+    const st = _btkDue, f = box.dataset.f, k = e.key;
+    const k0 = _BTK_ORDER.indexOf(f);
+    if (/^\d$/.test(k)) { e.preventDefault(); _btkTypeInto(f, +k); return; }
+    if (k === 'Backspace' || k === 'Delete') {
+      e.preventDefault();
+      if (st.f === f && st.buf) {   // take back the last digit typed here
+        st.buf = st.buf.slice(0, -1);
+        st.p = Object.assign({}, st.p, { [f]: st.buf ? +st.buf : st.was });
+        _btkPaintDue();
+        box.select();
+      } else if (k === 'Backspace' && k0 > 0) _btkFieldFocus(_BTK_ORDER[k0 - 1]);
+      return;
+    }
     if (k === 'ArrowLeft' || k === 'ArrowRight') {
       e.preventDefault();
-      const to = _btkDgStep(f, i, k === 'ArrowLeft' ? -1 : 1);
-      if (to) _btkDgFocus(to[0], to[1]);
+      const nf = _BTK_ORDER[k0 + (k === 'ArrowLeft' ? -1 : 1)];
+      if (nf) _btkFieldFocus(nf);
       return;
     }
-    if (k === 'ArrowUp' || k === 'ArrowDown') {
-      e.preventDefault();
-      _btkDue.p = brainTodoStepField(_btkDue.p, f, i, k === 'ArrowUp' ? 1 : -1);
-      _btkFollow(); _btkPaintDue(); box.select();
-      return;
-    }
+    if (k === 'ArrowUp' || k === 'ArrowDown') { e.preventDefault(); _btkStep(f, k === 'ArrowUp' ? 1 : -1, e.shiftKey); return; }
     if (k === '/' || k === ':' || k === '.' || k === '-' || k === ' ') {   // on to the next field
       e.preventDefault();
-      const nf = _BTK_ORDER[_BTK_ORDER.indexOf(f) + 1];
-      if (nf) _btkDgFocus(nf, 0);
+      if (_BTK_ORDER[k0 + 1]) _btkFieldFocus(_BTK_ORDER[k0 + 1]);
       return;
     }
-    if (/^[ap]$/i.test(k)) { e.preventDefault(); _btkDue.p = Object.assign({}, _btkDue.p, { pm: /p/i.test(k) }); _btkPaintDue(); return; }
+    if (/^[ap]$/i.test(k)) { e.preventDefault(); st.p = Object.assign({}, st.p, { pm: /p/i.test(k) }); _btkPaintDue(); return; }
     if (k === 'Enter') { e.preventDefault(); _btkPopSet(); return; }
-    if (k.length === 1) e.preventDefault();   // nothing else goes in a digit box
+    if (k.length === 1) e.preventDefault();   // nothing else goes in a box
     return;
   }
   const day = e.target.closest && e.target.closest('.btk-cal-day');
@@ -920,31 +955,34 @@ function _btkPopKey(e) {
 function _btkPopInput(e) {
   const box = e.target.closest && e.target.closest('.btk-dg');
   if (!box || !_btkDue) return;
-  const dg = (box.value.match(/\d/g) || []).pop();
-  if (dg == null) { _btkPaintDue(); box.select(); return; }
-  _btkTypeInto(box.dataset.f, +box.dataset.i, +dg);
+  const dg = box.value.replace(/\D/g, '').slice(-1);
+  if (!dg) { _btkPaintDue(); box.select(); return; }
+  _btkTypeInto(box.dataset.f, +dg);
 }
 
-/* "12/25/2026 9:30 PM" pasted anywhere in the boxes; a plain run of digits fills them from this one on. */
+/* "12/25/2026 9:30 PM" pasted in any box; a plain run of digits fills the boxes from this one on. */
 function _btkPopPaste(e) {
   const box = e.target.closest && e.target.closest('.btk-dg');
   if (!box || !_btkDue) return;
   e.preventDefault();
+  const st = _btkDue;
   const text = e.clipboardData ? e.clipboardData.getData('text') : '';
-  const q = brainTodoParseWhen(text, brainTodoFixParts(_btkDue.p));
-  if (q) { _btkDue.p = q; _btkFollow(); _btkPaintDue(); return; }
-  let at = [box.dataset.f, +box.dataset.i];
+  const q = brainTodoParseWhen(text, brainTodoFixParts(st.p));
+  if (q) { st.p = q; st.buf = ''; _btkFollow(); _btkPaintDue(); return; }
+  let f = box.dataset.f;
+  st.f = f; st.buf = '';
   for (const ch of String(text).replace(/\D/g, '')) {
-    if (!at) break;
-    const r = brainTodoTypeDigit(_btkDue.p, at[0], at[1], +ch);
-    _btkDue.p = r.parts;
-    at = r.next;
+    if (!f) break;
+    const r = brainTodoTypeDigit(st.p, f, st.buf, +ch);
+    st.p = r.parts;
+    st.buf = r.buf;
+    if (r.next !== f) { f = r.next; st.f = f; st.buf = ''; }
   }
   _btkFollow(); _btkPaintDue();
-  if (at) _btkDgFocus(at[0], at[1]);
+  if (f) _btkFieldFocus(f);
 }
 
-/* The wheel turns a digit box's field, or the calendar's month. */
+/* The wheel turns a box's field (the minutes by 5), or the calendar's month. */
 function _btkPopWheel(e) {
   if (!_btkDue) return;
   const box = e.target.closest && e.target.closest('.btk-dg');
@@ -956,8 +994,7 @@ function _btkPopWheel(e) {
   const dir = _btkWheelAcc < 0 ? 1 : -1;
   _btkWheelAcc = 0;
   if (cal) { _btkShiftView(-dir); return; }
-  _btkDue.p = brainTodoStepField(_btkDue.p, box.dataset.f, +box.dataset.i, dir);
-  _btkFollow(); _btkPaintDue();
+  _btkStep(box.dataset.f, dir, box.dataset.f === 'mi');
 }
 
 function _btkPopSet() {
@@ -965,7 +1002,8 @@ function _btkPopSet() {
   if (!f || !m) return;
   if (f.kind === 'due') {
     if (!_btkDue) return;
-    const ms = brainTodoPartsMs(brainTodoFixParts(_btkDue.p));
+    const st = _btkDue;
+    const ms = brainTodoPartsMs(brainTodoLeaveField(st.p, st.f, st.buf));
     _btkClosePop();
     brainTodoSetDue(f.id, ms);
     return;
@@ -1002,11 +1040,6 @@ function _btkPopClick(e) {
     _btkFollow(); _btkPaintDue();
   } else if (d.cal) _btkShiftView(+d.cal);
   else if (d.pm != null) { _btkDue.p = Object.assign({}, _btkDue.p, { pm: d.pm === '1' }); _btkPaintDue(); }
-  else if (d.tm) {
-    const [h, mi, pm] = d.tm.split(',').map(Number);
-    _btkDue.p = Object.assign(keep(), { h, mi, pm: !!pm });
-    _btkPaintDue();
-  }
 }
 
 // A press anywhere off the popover closes it; one off a typing box finishes it.

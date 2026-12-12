@@ -15,8 +15,9 @@
    - its words for search, names and the panel (brain-labels.js);
    - leftover time handed on (carry): idle, running and paused next tasks,
      off, never started, nothing to take it; the setting kept, its undo;
-   - the due picker: parts, ranges, a digit at a time, the wheel, the month
-     calendar, pasting, the line under it.
+   - the due picker: parts, ranges, one box to a field (typing, leaving one
+     half typed), the wheel and arrows, the month calendar, pasting, the
+     line by Set.
    Run: node tools/test-brain-todo.js */
 const fs = require('fs');
 const path = require('path');
@@ -388,43 +389,51 @@ test('picker: parts, ranges, digits', () => {
   eq(run(`brainTodoDigits({ y: 2026, mo: 3, d: 7, h: 9, mi: 5 })`), { mo: '03', d: '07', y: '2026', h: '09', mi: '05' }, 'zero-padded');
 });
 
-test('picker: a digit at a time', () => {
+test('picker: one box to a field', () => {
   ctx.P = { y: 2026, mo: 5, d: 20, h: 9, mi: 30, pm: false };
-  let r = run(`brainTodoTypeDigit(P, 'mo', 0, 4)`);
-  eq([r.parts.mo, r.next], [4, ['d', 0]], 'a 4 for the month is April, on to the day');
-  r = run(`brainTodoTypeDigit(P, 'mo', 0, 1)`);
-  eq([r.parts.mo, r.next], [15, ['mo', 1]], 'a 1 waits for the second digit');
+  let r = run(`brainTodoTypeDigit(P, 'mo', '', 4)`);
+  eq([r.parts.mo, r.buf, r.next], [4, '', 'd'], 'a 4 for the month is April, on to the day');
+  r = run(`brainTodoTypeDigit(P, 'mo', '', 1)`);
+  eq([r.parts.mo, r.buf, r.next], [1, '1', 'mo'], 'a 1 waits for a second digit');
   ctx.Q = r.parts;
-  r = run(`brainTodoTypeDigit(Q, 'mo', 1, 3)`);
-  eq([r.parts.mo, r.next], [12, ['d', 0]], '13 is put back to 12');
-  r = run(`brainTodoTypeDigit(P, 'd', 0, 7)`);
-  eq([r.parts.d, r.next], [7, ['y', 0]], 'a 7 for the day is the 7th');
-  r = run(`brainTodoTypeDigit(P, 'y', 0, 0)`);
-  eq([r.parts.y, r.next], [26, ['y', 1]], 'a year being typed is not put in range yet');
-  ctx.Q = r.parts;
-  eq(run(`brainTodoDigits(Q).y`), '0026', 'it shows as typed');
-  r = run(`brainTodoTypeDigit(P, 'y', 3, 8)`);
-  eq([r.parts.y, r.next], [2028, ['h', 0]], 'the last year digit, on to the hour');
-  r = run(`brainTodoTypeDigit(P, 'h', 0, 3)`);
-  eq([r.parts.h, r.next], [3, ['mi', 0]], 'a 3 for the hour is 3 o\'clock');
-  r = run(`brainTodoTypeDigit(P, 'mi', 0, 7)`);
-  eq([r.parts.mi, r.next], [7, null], 'a 7 for the minutes is :07, the last field (on to AM / PM)');
-  r = run(`brainTodoTypeDigit(P, 'mi', 0, 4)`);
-  eq([r.parts.mi, r.next], [40, ['mi', 1]], 'a 4 waits for the second minute digit');
-  r = run(`brainTodoTypeDigit(P, 'mi', 1, 5)`);
-  eq([r.parts.mi, r.next], [35, null], 'the last box');
+  r = run(`brainTodoTypeDigit(Q, 'mo', '1', 3)`);
+  eq([r.parts.mo, r.buf, r.next], [12, '', 'd'], '13 is put back to 12, on to the day');
+  r = run(`brainTodoTypeDigit(Q, 'mo', '1', 1)`);
+  eq([r.parts.mo, r.next], [11, 'd'], 'November');
+  r = run(`brainTodoTypeDigit(P, 'd', '', 7)`);
+  eq([r.parts.d, r.next], [7, 'y'], 'a 7 for the day is the 7th, on to the year');
+  r = run(`brainTodoTypeDigit(P, 'd', '3', 5)`);
+  eq([r.parts.d, r.next], [31, 'y'], 'the 35th of May is the 31st');
+  r = run(`brainTodoTypeDigit(P, 'y', '20', 2)`);
+  eq([r.parts.y, r.buf, r.next], [202, '202', 'y'], 'a year waits for four digits, not put in range yet');
+  r = run(`brainTodoTypeDigit(P, 'y', '202', 8)`);
+  eq([r.parts.y, r.buf, r.next], [2028, '', 'h'], 'four digits, on to the hour');
+  r = run(`brainTodoTypeDigit(P, 'h', '', 3)`);
+  eq([r.parts.h, r.next], [3, 'mi'], 'a 3 for the hour is 3 o\'clock');
+  r = run(`brainTodoTypeDigit(P, 'h', '0', 0)`);
+  eq(r.parts.h, 12, '00 o\'clock is 12');
+  r = run(`brainTodoTypeDigit(P, 'mi', '', 7)`);
+  eq([r.parts.mi, r.next], [7, null], 'a 7 for the minutes is :07, the last box');
+  r = run(`brainTodoTypeDigit(P, 'mi', '4', 5)`);
+  eq([r.parts.mi, r.next], [45, null], ':45');
+  eq(run(`brainTodoLeaveField(Object.assign({}, P, { y: 27 }), 'y', '27').y`), 2027, 'a year left at two digits is this century');
+  eq(run(`brainTodoLeaveField(Object.assign({}, P, { mo: 0 }), 'mo', '0').mo`), 1, 'a month left at 0 is January');
+  eq(run(`brainTodoLeaveField(P, null, '')`), { y: 2026, mo: 5, d: 20, h: 9, mi: 30, pm: false }, 'nothing half typed: as it was');
 });
 
 test('picker: the wheel and arrow keys', () => {
-  ctx.P = { y: 2026, mo: 12, d: 31, h: 11, mi: 55, pm: false };
-  eq(run(`brainTodoStepField(P, 'mo', 1, 1)`).mo, 1, 'December turns over to January');
-  eq(run(`brainTodoStepField(P, 'd', 1, 1)`).d, 1, 'the 31st turns over to the 1st');
-  eq(run(`brainTodoStepField({ y: 2026, mo: 1, d: 31, h: 9, mi: 0, pm: false }, 'mo', 1, 1).d`), 28, 'into February the day fits it');
-  eq(run(`brainTodoStepField(P, 'mi', 1, 1)`).mi, 56, 'a minute');
-  eq(run(`brainTodoStepField(P, 'mi', 0, 1)`).mi, 5, 'the first minute box moves ten, around the hour');
-  eq(run(`[brainTodoStepField(P, 'h', 1, 1).h, brainTodoStepField(P, 'h', 1, 1).pm]`), [12, true], '11 AM up is 12 PM');
-  eq(run(`[brainTodoStepField({ y: 2026, mo: 1, d: 1, h: 12, mi: 0, pm: true }, 'h', 0, 1).h, brainTodoStepField({ y: 2026, mo: 1, d: 1, h: 12, mi: 0, pm: true }, 'h', 0, 1).pm]`), [1, true], '12 PM up is 1 PM');
-  eq(run(`brainTodoStepField(P, 'y', 0, -1).y`), 2025, 'a year back');
+  ctx.P = { y: 2026, mo: 12, d: 31, h: 11, mi: 32, pm: false };
+  eq(run(`brainTodoStepField(P, 'mo', 1)`).mo, 1, 'December turns over to January');
+  eq(run(`brainTodoStepField(P, 'd', 1)`).d, 1, 'the 31st turns over to the 1st');
+  eq(run(`brainTodoStepField({ y: 2026, mo: 1, d: 31, h: 9, mi: 0, pm: false }, 'mo', 1).d`), 28, 'into February the day fits it');
+  eq(run(`brainTodoStepField(P, 'mi', 1)`).mi, 33, 'an arrow: a minute');
+  eq(run(`brainTodoStepField(P, 'mi', 1, true)`).mi, 35, 'the wheel: on to the next 5');
+  eq(run(`brainTodoStepField(P, 'mi', -1, true)`).mi, 30, 'and back to the one before');
+  eq(run(`brainTodoStepField({ y: 2026, mo: 1, d: 1, h: 9, mi: 55, pm: false }, 'mi', 1, true).mi`), 0, ':55 on is :00');
+  eq(run(`brainTodoStepField({ y: 2026, mo: 1, d: 1, h: 9, mi: 0, pm: false }, 'mi', -1, true).mi`), 55, ':00 back is :55');
+  eq(run(`[brainTodoStepField(P, 'h', 1).h, brainTodoStepField(P, 'h', 1).pm]`), [12, true], '11 AM up is 12 PM');
+  eq(run(`[brainTodoStepField({ y: 2026, mo: 1, d: 1, h: 12, mi: 0, pm: true }, 'h', 1).h, brainTodoStepField({ y: 2026, mo: 1, d: 1, h: 12, mi: 0, pm: true }, 'h', 1).pm]`), [1, true], '12 PM up is 1 PM');
+  eq(run(`brainTodoStepField(P, 'y', -1).y`), 2025, 'a year back');
 });
 
 test('picker: the month calendar', () => {
@@ -434,6 +443,7 @@ test('picker: the month calendar', () => {
   eq(g[2], { y: 2026, mo: 12, d: 1, out: false }, 'December 1, 2026 is a Tuesday');
   eq(g[41], { y: 2027, mo: 1, d: 9, out: true }, 'into January');
   eq(run(`brainTodoMonthGrid(2026, 2)[0]`), { y: 2026, mo: 2, d: 1, out: false }, 'February 2026 starts on a Sunday');
+  eq(run(`[brainTodoMonthRows(2026, 2), brainTodoMonthRows(2026, 12), brainTodoMonthRows(2026, 8)]`), [4, 5, 6], 'only the weeks a month touches are drawn');
 });
 
 test('picker: pasting a date or time', () => {
