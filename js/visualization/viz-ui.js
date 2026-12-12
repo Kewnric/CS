@@ -406,11 +406,24 @@ function vizScopeClick(e, scope) {
   else vizSetScopes([scope]);
 }
 
+/** The toolbar's Undo: Brain's own history on Brain (it used to run the library map's undo there, and stayed greyed out). */
+function vizUndoButton() {
+  if (viz.activeModule === 'brain') brainUndo(); else vizUndo();
+}
+
+/** The toolbar's Redo: Brain only (the library map keeps no redo). */
+function vizRedoButton() {
+  if (viz.activeModule === 'brain') brainRedo();
+}
+
 function _vizLeaveSurface() {
   viz._undoStack = [];
   brain._undoStack = [];
-  const undoBtn = document.getElementById('viz-undo-btn');
-  if (undoBtn) { undoBtn.disabled = true; undoBtn.style.opacity = '0.5'; }
+  brain._redoStack = [];
+  ['viz-undo-btn', 'viz-redo-btn'].forEach(id => {
+    const b = document.getElementById(id);
+    if (b) { b.disabled = true; b.style.opacity = '0.5'; }
+  });
 
   if (viz.activeModule === 'brain') {
     brainSaveCurrentVersion();
@@ -452,10 +465,13 @@ function _vizLeaveSurface() {
   viz.paneQuery = '';
   viz.searchQuery = '';
   viz.highlightedNodeIds = new Set();
+  if (typeof brain !== 'undefined') { brain.searchQuery = ''; brain._highlightedIds = new Set(); brain._searchAt = -1; }
   const searchInput = document.getElementById('viz-search-input');
   if (searchInput) searchInput.value = '';
   const clearBtn = document.getElementById('viz-search-clear');
   if (clearBtn) clearBtn.classList.add('hidden');
+  const count = document.getElementById('viz-search-count');
+  if (count) { count.textContent = ''; count.classList.add('hidden'); }
 }
 
 /** The canvas toolbar's title for whichever libraries are on screen. */
@@ -2176,7 +2192,12 @@ function vizClearSearch() {
   // In Brain the box filters the VERSION LIST (vizPaneSearch → brainSearchSidebar).
   // Clearing it only reset the canvas highlight, so the box went empty while the
   // list stayed filtered by a word that was no longer written anywhere.
-  if (viz.activeModule === 'brain') { brainSearchSidebar(''); brainSearchNodes(''); return; }
+  if (viz.activeModule === 'brain') {
+    brainSearchSidebar(''); brainSearchNodes('');
+    const cb = document.getElementById('viz-search-clear');
+    if (cb) cb.classList.add('hidden');
+    return;
+  }
   viz.paneQuery = '';
   vizRenderContentPane();
   vizSearchNodes('');
@@ -2196,13 +2217,36 @@ function vizPaneSearch(q) {
   const value = q || '';
   _vizSearchTimer = setTimeout(() => {
     if (viz.activeModule === 'brain') {
+      // Brain: the canvas list keeps canvases whose name or notes match, and the
+      // notes that match light up on the canvas (Enter steps through them).
       if (typeof brainSearchSidebar === 'function') brainSearchSidebar(value);
+      if (typeof brainSearchNodes === 'function') brainSearchNodes(value);
+      const cb = document.getElementById('viz-search-clear');
+      if (cb) cb.classList.toggle('hidden', !value);
       return;
     }
     viz.paneQuery = value;
     vizRenderContentPane();
     vizSearchNodes(value);
   }, 150);
+}
+
+/** Keys in the search box: Enter / Shift+Enter step through Brain's matches, Esc clears. */
+function vizSearchKey(e) {
+  if (e.key === 'Escape') {
+    if (e.target.value) { e.preventDefault(); e.stopPropagation(); vizClearSearch(); }
+    else e.target.blur();
+    return;
+  }
+  if (e.key !== 'Enter' || viz.activeModule !== 'brain' || e.isComposing) return;
+  e.preventDefault();
+  // A query typed in the last 150 ms has not reached the canvas yet.
+  if ((brain.searchQuery || '') !== (e.target.value || '').toLowerCase().trim()) {
+    clearTimeout(_vizSearchTimer);
+    brainSearchSidebar(e.target.value);
+    brainSearchNodes(e.target.value);
+  }
+  brainSearchJump(e.shiftKey ? -1 : 1);
 }
 
 /** Double-click a program/snippet/notebook node to open its detail card. */

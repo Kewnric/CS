@@ -666,6 +666,18 @@ left the banner up after every Update. `node tools/test-pack-update.js` covers t
   user can make a run of Spend / Add steps fast. A document capture pointerdown records presses (cards stop theirs
   before the note sees them); each object's insert calls `brainRememberKind`; `brainAddCommentNode` resets to note;
   pressing a drawing changes nothing. Memory only, not saved. After any change: `node tools/test-brain-dblclick.js`.
+- **Words of any node** (`js/visualization/brain-labels.js`): `brainNodeLines` / `brainNodeName` /
+  `brainNodeSearchText` give every kind's words (a bag's things, a step's label and amount, a clock's range,
+  Total money), since objects have no `commentContent`. Search, the Activity panel (`brainNoteName`), Globe mode,
+  a directory's name, Compare and the export read them; never read `commentContent` alone for a node's name.
+  **Search** (Brain): the box keeps canvases whose name OR notes match (`brainVersionMatches`, directories too)
+  and lights matching notes by toggling classes (`brainSearchNodes`, no render); Enter / Shift+Enter jump
+  (`brainSearchJump`), `/` focuses, Esc clears. **Save as PNG/SVG** on Brain is `brainExportSVG`
+  (brain-export.js): sizes and colours read from the drawn notes, words wrapped, pictures embedded,
+  drawings copied from their SVG, links with arrowheads. **Undo/Redo**: `brainRedo` (Ctrl+Y, Ctrl+Shift+Z,
+  the toolbar's Redo); a new edit clears redo; directory frames keep both stacks. **Keys**: `vizKeyNotForCanvas`
+  (viz-init.js) gives keys inside the note window or a dialog to them, not the canvas. Save & Close on a note
+  deleted while open puts it back (`brainEditorRestore`). Test: `node tools/test-brain-labels.js`.
 - **Dates** (`js/visualization/brain-dates.js`): `createdAt` / `updatedAt` on notes, canvases and folders,
   `checkedAt`, `task.startedAt` / `doneAt`. Notes are stamped only in `brainSaveCurrentVersion`
   (`brainDatesStamp` compares `brainNoteSig` with the saved copy; position, size and the task's run are

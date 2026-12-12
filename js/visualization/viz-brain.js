@@ -29,6 +29,7 @@ const brain = {
   _dragStartPos: null,
   _hasDragged: false,
   _undoStack: [],
+  _redoStack: [],
   searchQuery: '',
   _highlightedIds: new Set(),
   _focusedParentId: null,
@@ -121,8 +122,8 @@ function brainSaveCurrentVersion() {
 function brainSwitchVersion(id) {
   brainSaveCurrentVersion();
   brain._undoStack = [];
-  const btn = document.getElementById('viz-undo-btn');
-  if (btn) { btn.disabled = true; btn.style.opacity = '0.5'; }
+  brain._redoStack = [];
+  brainPaintUndoButtons();
   const v = brain.versions.find(v => v.id === id);
   if (!v) return;
   // A canvas opens at its top level. With the undo history gone, nothing can
@@ -138,6 +139,7 @@ function brainSwitchVersion(id) {
   brain.selectedNodeId = null;
   brain.linkingFrom = null;
   brain.linkModeEnabled = false;
+  brain._searchAt = -1;
   v.openedAt = Date.now();          // for the tooltip; it no longer moves the row
   brainSave();
   brainClearObservers();
@@ -418,7 +420,8 @@ function brainRenderSidebar(opts) {
   // The search box filters the version list, not just canvas nodes — it sat
   // above a list it had no effect on.
   const q = (brain.sidebarQuery || '').trim().toLowerCase();
-  const matches = (v) => !q || (v.name || '').toLowerCase().includes(q);
+  // A canvas matches by its name or by the words of any note on it (brain-labels.js).
+  const matches = (v) => !q || brainVersionMatches(v, q);
   const folderHasMatch = (fid) => brain.versions.some(v => v.folderId === fid && matches(v)) ||
     brain.folders.filter(f => f.parentId === fid).some(c => folderHasMatch(c.id));
 
@@ -952,7 +955,8 @@ function brainCompareVersions(id) {
     if (typeof showMessage === 'function') showMessage('Compare', 'Open a different version first, then compare against it.', true);
     return;
   }
-  const text = n => (n.commentContent || n.title || n.id || '').trim();
+  // Objects have no text: compare them by their own words (brain-labels.js), not their ids.
+  const text = n => (brainNodeLines(n).join(' · ') || n.title || n.id || '').trim();
   const a = new Map((cur.nodes || []).map(n => [text(n), n]));
   const b = new Map((other.nodes || []).map(n => [text(n), n]));
   const added = [...b.keys()].filter(k => k && !a.has(k));
@@ -1076,25 +1080,60 @@ function brainUpdateCanvasToolbar() {
   vizSetCanvasTitle('Brain', v ? v.name : 'No version open', 'brain-circuit');
 }
 
+/* Undo and redo keep up to 40 whole-canvas snapshots each, as JSON text.
+   A snapshot is one JSON.stringify of the canvas: it used to deep-copy the
+   notes first and then stringify the copy, twice the work on every edit. */
+const BRAIN_UNDO_MAX = 40;
+
+function _brainSnap() {
+  return JSON.stringify({ nodes: brain.nodes, links: brain.links });
+}
+
 function brainPushUndo() {
   // A menu action applied to several notes is one edit: one undo step.
   if (brain._batch) { if (brain._batchPushed) return; brain._batchPushed = true; }
-  brain._undoStack.push(JSON.stringify({ 
-    nodes: JSON.parse(JSON.stringify(brain.nodes)), 
-    links: JSON.parse(JSON.stringify(brain.links)) 
-  }));
-  if (brain._undoStack.length > 40) brain._undoStack.shift();
+  brain._undoStack.push(_brainSnap());
+  if (brain._undoStack.length > BRAIN_UNDO_MAX) brain._undoStack.shift();
+  brain._redoStack = [];   // a new edit ends what could be redone
+  brainPaintUndoButtons();
 }
 
-function brainUndo() {
-  if (!brain._undoStack.length) return;
-  const snap = JSON.parse(brain._undoStack.pop());
+/** The toolbar's Undo and Redo buttons follow Brain's stacks. */
+function brainPaintUndoButtons() {
+  const paint = (id, on) => {
+    const btn = document.getElementById(id);
+    if (btn) { btn.disabled = !on; btn.style.opacity = on ? '1' : '0.5'; }
+  };
+  paint('viz-undo-btn', brain._undoStack.length > 0);
+  paint('viz-redo-btn', !!(brain._redoStack && brain._redoStack.length));
+}
+
+function _brainApplySnap(snap) {
   // Never cut a directory note loose from its canvases (brain-dir.js).
   if (typeof brainDirKeepIds === 'function') brainDirKeepIds(snap.nodes, brain.nodes);
   brain.nodes = snap.nodes;
   brain.links = snap.links;
   brainRenderCanvas(); brainSaveCurrentVersion();
   if (typeof _btSchedule === 'function') _btSchedule();
+  brainPaintUndoButtons();
+}
+
+function brainUndo() {
+  if (!brain._undoStack.length) return;
+  const snap = JSON.parse(brain._undoStack.pop());
+  if (!brain._redoStack) brain._redoStack = [];
+  brain._redoStack.push(_brainSnap());
+  if (brain._redoStack.length > BRAIN_UNDO_MAX) brain._redoStack.shift();
+  _brainApplySnap(snap);
+}
+
+/** Ctrl+Y / Ctrl+Shift+Z: put back what the last undo took away. */
+function brainRedo() {
+  if (!brain._redoStack || !brain._redoStack.length) return;
+  const snap = JSON.parse(brain._redoStack.pop());
+  brain._undoStack.push(_brainSnap());
+  if (brain._undoStack.length > BRAIN_UNDO_MAX) brain._undoStack.shift();
+  _brainApplySnap(snap);
 }
 
 /* ── Brain's camera, through the shared one ───────────────────
@@ -1247,10 +1286,13 @@ function brainRenderCanvas() {
   const brainVisibleIds = new Set(brainVisibleNodes.map(n => n.id));
   const fits = [];   // every note's after-render fit, done together (_brainFitRendered)
   if (typeof brainMoneyBeginRender === 'function') brainMoneyBeginRender();   // budgets worked out again (brain-money.js)
+  // A search stays lit through edits: the notes that match are worked out again.
+  if (brain.searchQuery && typeof brainSearchMatchIds === 'function') brain._highlightedIds = brainSearchMatchIds(brain.nodes, brain.searchQuery);
 
   brainVisibleNodes.forEach(node => {
     const el = document.createElement('div');
-    const isGlobe = viz.globeModeEnabled;
+    // Drawings stay drawn in Globe mode: a globe of an arrow says nothing.
+    const isGlobe = viz.globeModeEnabled && !node.shape;
     const isGhost = brainBridgeGhostIds.has(node.id) || (brain._focusedParentId && !brainFocusIds.has(node.id));
     el.className = `viz-node ${node.id === brain.selectedNodeId || brain.selectedNodeIds.has(node.id) ? 'selected' : ''}${brain.selectedNodeIds.has(node.id) ? ' in-group' : ''}${isGlobe ? ' viz-globe-node' : ''}${isGhost ? ' viz-bridge-ghost' : ''}`;
     el.dataset.type = 'comment';
@@ -1298,18 +1340,22 @@ function brainRenderCanvas() {
       brainCollapseBadge = `<span class="viz-collapse-badge" title="${cnt} hidden children">+${cnt}</span>`;
     }
     if (isGlobe) {
-      const text = node.commentContent || '';
-      const displayLabel = text.trim() ? (text.length > 30 ? text.substring(0, 30) + '...' : text) : 'Idea Node';
+      // A bag, a step, Total money or a clock keeps its own icon and words
+      // (brain-labels.js): they used to come out as "Idea Node".
+      const lines = brainNodeLines(node);
+      const icon = brainNodeIcon(node);
+      const displayLabel = lines.length ? brainNodeName(node, 31) : 'Idea Node';
+      const shown = lines.slice(0, 12).map(escapeHTML).join('<br>') + (lines.length > 12 ? '<br>…' : '');
       el.innerHTML = `
         <div class="viz-globe-circle" title="${escapeHTML(displayLabel)}">
-          <i data-lucide="brain"></i>
+          <i data-lucide="${icon}"></i>
         </div>
         <div class="viz-globe-expand" style="${styleW}">
           <div class="viz-node-header" style="align-items: flex-start;">
-            <i data-lucide="brain" style="margin-top: 2px;"></i>
-            <span class="viz-node-title" style="white-space: normal; overflow: visible; word-break: break-word; max-height: none;">${escapeHTML(text || 'Double-click or right-click to edit...')}</span>
+            <i data-lucide="${icon}" style="margin-top: 2px;"></i>
+            <span class="viz-node-title" style="white-space: normal; overflow: visible; word-break: break-word; max-height: none;">${shown || 'Double-click or right-click to edit...'}</span>
           </div>
-          <div class="viz-node-subtitle" style="margin-top: 4px;">Comment</div>
+          <div class="viz-node-subtitle" style="margin-top: 4px;">${brainNodeKindName(node)}</div>
         </div>
         ${brainCollapseBadge}
       `;
@@ -2174,6 +2220,12 @@ function brainOpenEditor(node) {
   }, 0);
   const nodeId = node.id;
   const savedText = node.commentContent || '';
+  // The note as it opened, and which canvas it is on: if it is deleted while
+  // this window is open (Delete, the menu, a cut), Save puts it back with the
+  // words typed here instead of dropping them (brainEditorRestore).
+  const openedCopy = JSON.parse(JSON.stringify(node));
+  const openedLinks = brain.links.filter(l => l.from === nodeId || l.to === nodeId).map(l => ({ ...l }));
+  const openedCanvas = brainCanvasKey();
 
   /* Code: the Code switch turns the box into a code editor for the language
      picked beside it, and the note into a code block. Like the text, it is
@@ -2529,11 +2581,15 @@ function brainOpenEditor(node) {
       brain._livePreview = null;
       // Looked up by id: an undo replaces the node objects, and the one this
       // editor opened with may be stale by then.
-      const target = brain.nodes.find(n => n.id === nodeId);
+      let target = brain.nodes.find(n => n.id === nodeId);
+      const restored = !target;
+      if (!target) target = brainEditorRestore(openedCopy, openedLinks, openedCanvas, {
+        text: textarea.value, codeLang, images, changed: textarea.value !== savedText || JSON.stringify(images) !== JSON.stringify(savedImages)
+      });
       const optsChanged = target && BRAIN_OPT_KEYS.some(k => (target[k] != null ? target[k] : null) !== opts[k]);
       const imagesChanged = target && JSON.stringify(target.shape ? [] : _brainImgList(target.images)) !== JSON.stringify(images);
       if (target && ((target.commentContent || '') !== textarea.value || (target.codeLang || null) !== (codeLang || null) || optsChanged || imagesChanged)) {
-        brainPushUndo();
+        if (!restored) brainPushUndo();   // a note put back already took its undo step
         target.commentContent = textarea.value;
         if (codeLang) target.codeLang = codeLang; else delete target.codeLang;
         if (imagesChanged) { if (images.length) target.images = images.map(im => ({ ...im })); else delete target.images; }
@@ -2576,6 +2632,37 @@ function brainOpenEditor(node) {
     if (win && was.at) { if (carry) win.style.translate = carry.at; else winMemPlace(win, was.at); }
     if (was.floating) _brainSetEditorFloating(overlay, true, textarea);   // after the move, which it records
   }
+}
+
+/** Which canvas is on screen: the version, and the directory note opened inside it. */
+function brainCanvasKey() {
+  const path = brain.dirPath || [];
+  return (brain.activeVersionId || '') + '|' + (path.length ? path[path.length - 1].dirId : '');
+}
+
+/**
+ * Save & Close found its note gone: deleted while the window was open. With
+ * nothing typed it stays gone. With words typed, on the same canvas, the note
+ * comes back as it opened (with its links to notes still there), as its own
+ * undo step, and the caller writes the words in; on another canvas the words
+ * go to the clipboard. Returns the note put back, or null.
+ */
+function brainEditorRestore(copy, links, canvas, edit) {
+  if (!edit || !edit.changed) return null;
+  if (canvas !== brainCanvasKey()) {
+    try { if (navigator.clipboard) navigator.clipboard.writeText(edit.text || ''); } catch (_) { /* no clipboard */ }
+    if (typeof toast === 'function') toast('That note is on another canvas now. Your text was copied to the clipboard.', { type: 'info' });
+    return null;
+  }
+  brainPushUndo();
+  const node = JSON.parse(JSON.stringify(copy));
+  brain.nodes.push(node);
+  const ids = new Set(brain.nodes.map(n => n.id));
+  links.forEach(l => { if (ids.has(l.from) && ids.has(l.to) && !brain.links.some(x => x.id === l.id)) brain.links.push({ ...l }); });
+  // The caller's change check compares against this copy, so the typed words count as a change.
+  node.commentContent = copy.commentContent || '';
+  if (typeof toast === 'function') toast('That note was deleted while open. Save put it back with your text.', { type: 'info' });
+  return node;
 }
 
 /* Ctrl+S anywhere on the canvas page saves. The note editor caught it only
@@ -4230,13 +4317,52 @@ function brainCtxStartLink() {
    — same name, later declaration — so it had not run since the arrange menu
    was added. Removed rather than left to look live.) */
 
+/**
+ * Light up the notes whose words match (brain-labels.js: a bag's things, a
+ * step's label, a clock's range count too) and dim the rest. It only toggles
+ * two classes: it used to redraw the whole canvas on every keystroke.
+ */
 function brainSearchNodes(query) {
   brain.searchQuery = (query || '').toLowerCase().trim();
-  brain._highlightedIds = new Set();
-  if (brain.searchQuery) {
-    brain.nodes.forEach(n => { if ((n.commentContent || '').toLowerCase().includes(brain.searchQuery)) brain._highlightedIds.add(n.id); });
+  brain._highlightedIds = brainSearchMatchIds(brain.nodes, brain.searchQuery);
+  brain._searchAt = -1;
+  brainPaintSearch();
+}
+
+function brainPaintSearch() {
+  const q = brain.searchQuery, ids = brain._highlightedIds || new Set();
+  document.querySelectorAll('#viz-nodes-layer > .viz-node[data-node-id]').forEach(el => {
+    const hit = !!q && ids.has(el.dataset.nodeId);
+    el.classList.toggle('viz-search-match', hit);
+    el.classList.toggle('viz-search-dim', !!q && !hit);
+  });
+  const count = document.getElementById('viz-search-count');
+  if (count) {
+    count.textContent = q ? (ids.size ? (brain._searchAt >= 0 ? (brain._searchAt + 1) + ' / ' : '') + ids.size : '0') : '';
+    count.classList.toggle('hidden', !q);
+    count.title = q ? (ids.size ? 'Enter: next match · Shift+Enter: previous' : 'Nothing on this canvas matches') : '';
   }
-  brainRenderCanvas();
+}
+
+/** Enter in the search box: centre the next match (dir -1 the previous) and select it. */
+function brainSearchJump(dir) {
+  if (!brain.searchQuery) return;
+  const list = brainSearchOrder(brain.nodes, brain._highlightedIds || new Set());
+  if (!list.length) { if (typeof toast === 'function') toast('Nothing on this canvas matches.', { type: 'info' }); return; }
+  const n = list.length;
+  brain._searchAt = ((brain._searchAt == null || brain._searchAt < 0) ? (dir < 0 ? n - 1 : 0) : ((brain._searchAt + dir) % n + n) % n);
+  const node = list[brain._searchAt];
+  const container = document.getElementById('viz-canvas-container');
+  const el = document.querySelector(`#viz-nodes-layer > .viz-node[data-node-id="${node.id}"]`);
+  if (container) {
+    const w = el ? el.offsetWidth : (node.w || 250), h = el ? el.offsetHeight : (node.h || 80);
+    const zoom = Math.max(brain.zoom, 0.8);
+    vizTweenView({ x: container.offsetWidth / 2 - (node.x + w / 2) * zoom, y: container.offsetHeight / 2 - (node.y + h / 2) * zoom }, zoom);
+  }
+  brain.selectedNodeId = node.id;
+  if (brain.selectedNodeIds) brain.selectedNodeIds.clear();
+  if (typeof brainPaintSelection === 'function') brainPaintSelection();
+  brainPaintSearch();
 }
 
 function brainClearSearch() {
@@ -4252,6 +4378,9 @@ function initBrain() {
   // empty; the version filter did not, so the list stayed filtered by a word
   // that was no longer written anywhere.
   brain.sidebarQuery = '';
+  brain.searchQuery = '';
+  brain._highlightedIds = new Set();
+  brain._searchAt = -1;
   const inp = document.getElementById('viz-search-input');
   if (inp) inp.value = '';
   // Without this the option buttons showed their defaults rather than what is

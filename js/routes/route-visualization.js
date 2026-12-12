@@ -67,7 +67,8 @@ function vizTemplate() {
         <div class="viz-topbar-actions">
           <button class="btn btn-ghost btn-sm viz-tip" onclick="vizAutoPopulateForce()" data-tip="Sync from data" title="Sync from data" aria-label="Sync from data"><i data-lucide="refresh-cw" style="width:14px;height:14px;"></i></button>
           <button class="btn btn-ghost btn-sm viz-tip" onclick="vizAutoLayout()" data-tip="Auto-layout" title="Auto-layout" aria-label="Arrange the nodes automatically"><i data-lucide="layout" style="width:14px;height:14px;"></i></button>
-          <button class="btn btn-ghost btn-sm viz-tip" id="viz-undo-btn" onclick="vizUndo()" data-tip="Undo (Ctrl+Z)" title="Undo (Ctrl+Z)" aria-label="Undo" style="opacity:0.4;" disabled><i data-lucide="rotate-ccw" style="width:14px;height:14px;"></i></button>
+          <button class="btn btn-ghost btn-sm viz-tip" id="viz-undo-btn" onclick="vizUndoButton()" data-tip="Undo (Ctrl+Z)" title="Undo (Ctrl+Z)" aria-label="Undo" style="opacity:0.4;" disabled><i data-lucide="rotate-ccw" style="width:14px;height:14px;"></i></button>
+          <button class="btn btn-ghost btn-sm viz-tip" id="viz-redo-btn" onclick="vizRedoButton()" data-tip="Redo (Ctrl+Y)" title="Redo (Ctrl+Y or Ctrl+Shift+Z)" aria-label="Redo" style="opacity:0.4;" disabled><i data-lucide="rotate-cw" style="width:14px;height:14px;"></i></button>
           <button class="btn btn-ghost btn-sm viz-tip" id="viz-snap-btn" onclick="vizToggleSnap()" data-tip="Snap to grid: off" title="Snap to grid" aria-label="Snap to grid" aria-pressed="false"><i data-lucide="grid" style="width:14px;height:14px;"></i></button>
           <button class="viz-swap-btn viz-tip" onclick="vizSwapPanes()" data-tip="Swap panes" title="Swap panes" aria-label="Swap the two panes"><i data-lucide="arrow-left-right"></i></button>
         </div>
@@ -116,7 +117,8 @@ function vizTemplate() {
             <div id="viz-content-breadcrumb" class="viz-content-breadcrumb"><span class="viz-breadcrumb-item" style="cursor:default;color:var(--text-primary)">Root</span></div>
             <div class="search-container search-animated" style="width: 100%;">
               <i data-lucide="search"></i>
-              <input type="text" id="viz-search-input" class="search-input" placeholder="Search nodes…  ( / )" aria-label="Search nodes" oninput="vizPaneSearch(this.value)" />
+              <input type="text" id="viz-search-input" class="search-input" placeholder="Search nodes…  ( / )" aria-label="Search nodes" oninput="vizPaneSearch(this.value)" onkeydown="vizSearchKey(event)" />
+              <span class="viz-search-count hidden" id="viz-search-count" aria-live="polite"></span>
               <button class="viz-search-clear hidden" id="viz-search-clear" onclick="vizClearSearch()" aria-label="Clear search"><i data-lucide="x"></i></button>
             </div>
             <div class="browse-mini-stats" id="viz-mini-stats"></div>

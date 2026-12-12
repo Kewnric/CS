@@ -1596,8 +1596,20 @@ function _vizDownload(href, filename) {
   a.remove();
 }
 
-function vizExportSVG() {
-  const out = _vizExportSVG();
+/** The export for the canvas on screen: Brain draws its own (brain-export.js), as it is shown. */
+async function _vizExportFor() {
+  if (viz.activeModule === 'brain' && typeof brainExportSVG === 'function') {
+    try { return await brainExportSVG(); } catch (err) {
+      console.error('[brain export]', err);
+      if (typeof toast === 'function') toast('Could not export this canvas.', { type: 'error' });
+      return null;
+    }
+  }
+  return _vizExportSVG();
+}
+
+async function vizExportSVG() {
+  const out = await _vizExportFor();
   if (!out) return;
   const url = URL.createObjectURL(new Blob([out.svg], { type: 'image/svg+xml' }));
   _vizDownload(url, vizExportName() + '.svg');
@@ -1605,8 +1617,8 @@ function vizExportSVG() {
   if (typeof toast === 'function') toast('Canvas exported as SVG.', { type: 'success' });
 }
 
-function vizExportPNG() {
-  const out = _vizExportSVG();
+async function vizExportPNG() {
+  const out = await _vizExportFor();
   if (!out) return;
   const scale = Math.min(2, Math.max(1, 2200 / Math.max(out.W, out.H)));
   const img = new Image();

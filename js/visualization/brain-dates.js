@@ -136,11 +136,9 @@ function _brainFolderVersions(fid) {
   return brain.versions.filter(v => ids.has(v.folderId));
 }
 
-/** A note's name: its first line, short. */
+/** A note's name: its first line, short. A bag, a step, Total money or a clock is named by its own words (brain-labels.js). */
 function brainNoteName(n) {
-  const line = String((n && n.commentContent) || '').split('\n').map(s => s.trim()).find(Boolean);
-  const name = line || (n && n.shape ? (BRAIN_SHAPES.find(s => s[0] === n.shape) || [0, 'Object'])[1] : 'Empty note');
-  return name.length > 48 ? name.slice(0, 47) + '…' : name;
+  return brainNodeName(n, 48);
 }
 
 /* ── Freshness dot on canvas rows ─────────────────────────────── */

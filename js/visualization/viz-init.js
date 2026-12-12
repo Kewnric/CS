@@ -25,6 +25,19 @@ function _vizArriveFrame(back) {
   vizUpdateZoomDisplay();
 }
 
+/**
+ * A key pressed here belongs to something else, not the canvas: a text field,
+ * or anything inside the note window or a dialog. Delete with the note
+ * window's align button focused used to delete the note behind the window,
+ * and F, L, P, V and Ctrl+Z acted on the canvas from inside it.
+ */
+function vizKeyNotForCanvas(t) {
+  if (!t || !t.tagName) return false;
+  const tag = t.tagName.toLowerCase();
+  if (tag === 'input' || tag === 'textarea' || tag === 'select' || t.isContentEditable) return true;
+  return !!(t.closest && t.closest('#viz-comment-editor-overlay, #dialog-modal, [role="dialog"], [aria-modal="true"]'));
+}
+
 function initVisualization() {
   // Ensure any previous bindings are cleaned up before re-binding. Not a
   // leaving, so nothing is saved: the route saved when it was left, and
@@ -209,18 +222,21 @@ function initVisualization() {
      and one press undid two things. Taking it in capture lets vizUndo decide
      whether the app-wide undo is the right one to run (it is, for a delete). */
   _vizListeners.keydownCapture = (e) => {
-    if (!((e.ctrlKey || e.metaKey) && (e.key === 'z' || e.key === 'Z') && !e.shiftKey)) return;
-    const tag = e.target?.tagName?.toLowerCase();
-    if (tag === 'input' || tag === 'textarea' || e.target?.isContentEditable) return;
+    if (!(e.ctrlKey || e.metaKey) || e.altKey) return;
+    const key = (e.key || '').toLowerCase();
+    // Brain has redo too: Ctrl+Y, or Ctrl+Shift+Z.
+    const isRedo = (key === 'y' && !e.shiftKey) || (key === 'z' && e.shiftKey);
+    if (!(key === 'z' && !e.shiftKey) && !isRedo) return;
+    if (vizKeyNotForCanvas(e.target)) return;
+    if (isRedo && viz.activeModule !== 'brain') return;
     e.preventDefault();
     e.stopPropagation();
-    if (viz.activeModule === 'brain') brainUndo(); else vizUndo();
+    if (viz.activeModule === 'brain') { if (isRedo) brainRedo(); else brainUndo(); } else vizUndo();
   };
   document.addEventListener('keydown', _vizListeners.keydownCapture, true);
 
   _vizListeners.keydown = (e) => {
-    const tag = e.target?.tagName?.toLowerCase();
-    if (tag === 'input' || tag === 'textarea' || e.target?.isContentEditable) return;
+    if (vizKeyNotForCanvas(e.target)) return;
     const isBrain = viz.activeModule === 'brain';
 
     // Select all on the canvas.
@@ -276,6 +292,7 @@ function initVisualization() {
       if (e.key === '+' || e.key === '=') { brainZoomIn(); }
       if (e.key === '-') { brainZoomOut(); }
       if (e.key === 'p' || e.key === 'P') { vizToggleForceLayout(); }
+      if (e.key === '/') { e.preventDefault(); document.getElementById('viz-search-input')?.focus(); }
       return;
     }
     if (e.key === 'Escape') {
@@ -376,8 +393,10 @@ function destroyVisualization(opts) {
     // Any pending debounced write must land before the route goes away.
     if (typeof vizSaveNow === 'function' && (!arriving || (typeof _vizSaveTimer !== 'undefined' && _vizSaveTimer))) vizSaveNow();
   }
-  if (typeof brain !== 'undefined') brain._undoStack = [];
+  if (typeof brain !== 'undefined') { brain._undoStack = []; brain._redoStack = []; }
   if (typeof _vizResetRenderCache === 'function') _vizResetRenderCache();
-  const btn = document.getElementById('viz-undo-btn');
-  if (btn) { btn.disabled = true; btn.style.opacity = '0.5'; }
+  ['viz-undo-btn', 'viz-redo-btn'].forEach(id => {
+    const btn = document.getElementById(id);
+    if (btn) { btn.disabled = true; btn.style.opacity = '0.5'; }
+  });
 }

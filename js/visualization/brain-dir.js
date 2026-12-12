@@ -56,6 +56,7 @@ function brainDirContainer(v) {
 
 /** A directory's name: the first line of its note's text. */
 function _brainDirName(node) {
+  if (brainDirObject(node)) return brainNodeName(node, 40);   // "Blue Big bag", not "Untitled"
   const line = String((node && node.commentContent) || '').split('\n')
     .map(s => s.replace(/^[\s#>*+-]+/, '').trim()).find(Boolean) || '';
   return line.length > 40 ? line.slice(0, 39) + '…' : (line || 'Untitled');
@@ -111,8 +112,10 @@ function brainDirEnter(nodeId) {
   if (!node.dirId) node.dirId = 'bd_' + generateId();
   _brainDirCanvas(v, node.dirId, true);
   brainSaveCurrentVersion();   // the level being left, as it is now
-  brain.dirPath.push({ id: node.id, dirId: node.dirId, undo: brain._undoStack });
+  brain.dirPath.push({ id: node.id, dirId: node.dirId, undo: brain._undoStack, redo: brain._redoStack || [] });
   brain._undoStack = [];
+  brain._redoStack = [];
+  if (typeof brainPaintUndoButtons === 'function') brainPaintUndoButtons();
   _brainDirShow('in');
 }
 
@@ -126,6 +129,8 @@ function brainDirGoTo(depth) {
   const frame = brain.dirPath[depth];
   brain.dirPath = brain.dirPath.slice(0, depth);
   brain._undoStack = frame.undo || [];
+  brain._redoStack = frame.redo || [];
+  if (typeof brainPaintUndoButtons === 'function') brainPaintUndoButtons();
   // The directory just left is selected, so you can see where you came out.
   _brainDirShow('out', frame.id);
 }
@@ -153,12 +158,8 @@ function _brainDirShow(way, selectId) {
   brain.contextNodeId = null;
   brain._focusedParentId = null;
   // A search typed on one level goes on lighting up matches on the next.
-  brain._highlightedIds = new Set();
-  if (brain.searchQuery) {
-    brain.nodes.forEach(n => {
-      if ((n.commentContent || '').toLowerCase().includes(brain.searchQuery)) brain._highlightedIds.add(n.id);
-    });
-  }
+  brain._highlightedIds = brainSearchMatchIds(brain.nodes, brain.searchQuery);
+  brain._searchAt = -1;
   brainClearObservers();
   brainRenderCanvas();
   _brainDirAnimate(way);
@@ -196,10 +197,16 @@ function brainDirLeave() {
 
 /* ── The switch, in the note's menu ─────────────────────────── */
 
+/** An object with a card of its own (brain-time / brain-money / brain-pack): not made a directory. */
+function brainDirObject(node) {
+  return !!(node && (node.time || node.wallet || node.cash || node.pack));
+}
+
 function brainCtxToggleDir() {
   const node = brain.contextNodeId && brain.nodes.find(n => n.id === brain.contextNodeId);
   const v = _brainDirVersion();
   if (!node || !v) return;
+  if (!node.dir && brainDirObject(node)) { brainHideAllMenus(); return; }
   brainPushUndo();
   brainHideAllMenus();
   if (node.dir) {
@@ -224,6 +231,10 @@ function brainDirSyncCtx(node) {
   const btn = document.getElementById('brain-ctx-dir-btn');
   if (!btn) return;
   const on = !!(node && node.dir);
+  // A bag, a step, Total money or a clock has its own card to click on, and a
+  // double-click in it opened a canvas named "Untitled". Not offered for them,
+  // unless one is a directory already, so it can be switched off.
+  btn.hidden = !!(node && brainDirObject(node) && !on);
   btn.classList.toggle('is-on', on);
   btn.setAttribute('aria-pressed', String(on));
   btn.title = on ? 'Directory is on: double-click opens its canvas. Press to switch it off'

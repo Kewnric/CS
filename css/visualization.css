@@ -1610,6 +1610,20 @@
   display: none;
 }
 
+/* Brain's match count beside the clear button ("2 / 5"); Enter steps through. */
+.viz-search-count {
+  position: absolute;
+  right: 1.9rem;
+  font-size: 0.68rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-tertiary);
+  pointer-events: none;
+}
+.viz-search-count.hidden {
+  display: none;
+}
+
 /* === NODE BADGE (completion check) === */
 .viz-node-badge {
   display: inline-flex;
@@ -6384,6 +6398,7 @@ body.viz-no-anim .app-sidebar {
   cursor: pointer;
   transition: background 0.15s ease, color 0.15s ease;
 }
+.bnm-act[hidden] { display: none; }
 .bnm-act svg { width: 15px; height: 15px; transition: transform 0.25s cubic-bezier(0.3, 1.5, 0.5, 1); }
 .bnm-act:hover { color: var(--text-primary); background: color-mix(in srgb, var(--text-primary) 7%, transparent); }
 .bnm-act:hover svg { transform: translateY(-1px) scale(1.1); }
