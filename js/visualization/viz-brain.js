@@ -1946,6 +1946,36 @@ function brainCanvasWheel(e) {
   _brainWheelSaveTimer = setTimeout(() => brainSaveCurrentVersion(), 400);
 }
 
+/* ── What a double-click makes ──────────────────────────────────
+   Another of what you last pressed, right-clicked or added, so a run of
+   them is one double-click each: after a Spend / Add step a new step (its
+   amount ready to type), after a bag a bag, after Total money, a tray or a
+   time range another of those. After a plain note, or before anything, a
+   plain note; pressing a drawing changes nothing. Kept for this visit only. */
+let _brainLastKind = 'note';
+
+/** 'cash' | 'wallet' | 'time' | 'bag' | 'tray' | 'note'. */
+function brainNodeKind(node) {
+  if (!node) return 'note';
+  if (node.cash) return 'cash';
+  if (node.wallet) return 'wallet';
+  if (node.time) return 'time';
+  if (node.pack) return node.pack.tray ? 'tray' : 'bag';
+  return 'note';
+}
+
+function brainRememberKind(node) {
+  if (node && !node.shape) _brainLastKind = brainNodeKind(node);
+}
+
+// Any press on a note, even on a card's own controls (which stop the press
+// before the note sees it): the capture phase sees it first.
+document.addEventListener('pointerdown', e => {
+  const el = e.target.closest && e.target.closest('.viz-node');
+  if (!el || !el.dataset.nodeId || !el.parentElement || el.parentElement.id !== 'viz-nodes-layer') return;
+  brainRememberKind(brain.nodes.find(n => n.id === el.dataset.nodeId));
+}, true);
+
 function brainCanvasDblClick(e) {
   if (!brain.activeVersionId) return;
   if (e.target.closest('.viz-node') || e.target.closest('.viz-minimap')) return;
@@ -1954,7 +1984,11 @@ function brainCanvasDblClick(e) {
   const rect = container.getBoundingClientRect();
   const x = (e.clientX - rect.left - brain.pan.x) / brain.zoom;
   const y = (e.clientY - rect.top - brain.pan.y) / brain.zoom;
-  brainAddCommentNode(x, y);
+  const kind = _brainLastKind;
+  if ((kind === 'cash' || kind === 'wallet') && typeof brainMoneyInsert === 'function') brainMoneyInsert(x, y, kind === 'cash' ? 'cash' : undefined);
+  else if (kind === 'time' && typeof brainTimeInsert === 'function') brainTimeInsert(x, y);
+  else if ((kind === 'bag' || kind === 'tray') && typeof brainPackInsert === 'function') brainPackInsert(x, y, kind === 'tray');
+  else brainAddCommentNode(x, y);
 }
 
 function brainCanvasCtx(e) {
@@ -1997,6 +2031,7 @@ function brainAddCommentNode(x, y) {
   const placed = x !== undefined && y !== undefined;
   const scatter = () => placed ? 0 : (Math.random() - 0.5) * 40;
   const node = { id, commentContent: '', color: null, x: cx + scatter(), y: cy + scatter() };
+  _brainLastKind = 'note';   // the next double-click makes a note too
   Object.assign(node, _brainLastStyle());   // the look you last gave a note
   // ...and Code mode, if the last note you saved was code.
   let lastCode = '';

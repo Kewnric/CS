@@ -661,6 +661,11 @@ left the banner up after every Update. `node tools/test-pack-update.js` covers t
   another list a thing arrives unticked (`brainPackMoveItem`). Every change goes through `_bpkChange`: made on
   copies, then one undo step and one save, the card redrawn in place (`el._liveEditAt` so the note's resize
   watcher does not freeze the grown height). After any change: `node tools/test-brain-pack.js`.
+- **Double-click on empty canvas** (`brainCanvasDblClick`, viz-brain.js) makes another of the kind last pressed,
+  right-clicked or added (`_brainLastKind` via `brainNodeKind`: cash / wallet / time / bag / tray / note), so the
+  user can make a run of Spend / Add steps fast. A document capture pointerdown records presses (cards stop theirs
+  before the note sees them); each object's insert calls `brainRememberKind`; `brainAddCommentNode` resets to note;
+  pressing a drawing changes nothing. Memory only, not saved. After any change: `node tools/test-brain-dblclick.js`.
 - **Dates** (`js/visualization/brain-dates.js`): `createdAt` / `updatedAt` on notes, canvases and folders,
   `checkedAt`, `task.startedAt` / `doneAt`. Notes are stamped only in `brainSaveCurrentVersion`
   (`brainDatesStamp` compares `brainNoteSig` with the saved copy; position, size and the task's run are

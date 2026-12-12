@@ -211,6 +211,7 @@ function brainTimeInsert(x, y) {
     y: Math.round(placed ? y : (r.height / 2 - brain.pan.y) / brain.zoom - 55),
     time: brainTimeDefault()
   };
+  if (typeof brainRememberKind === 'function') brainRememberKind(node);   // the next double-click makes another
   // The colours you last gave a note; not its border, which is drawn for text.
   const look = typeof _brainLastStyle === 'function' ? _brainLastStyle() : {};
   ['color', 'bg', 'textColor'].forEach(k => { if (look[k] != null) node[k] = look[k]; });

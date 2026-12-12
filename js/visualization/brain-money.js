@@ -310,6 +310,7 @@ function brainMoneyInsert(x, y, kind) {
   };
   if (cash) node.cash = { lo: 0, hi: 0 };
   else node.wallet = { lo: 0, hi: 0, cur: BRAIN_MONEY_CUR };
+  if (typeof brainRememberKind === 'function') brainRememberKind(node);   // the next double-click makes another
   const look = typeof _brainLastStyle === 'function' ? _brainLastStyle() : {};
   ['color', 'bg', 'textColor'].forEach(k => { if (look[k] != null) node[k] = look[k]; });
   brain.nodes.push(node);

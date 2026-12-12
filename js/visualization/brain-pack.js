@@ -102,6 +102,7 @@ function brainPackInsert(x, y, tray) {
     y: Math.round(placed ? y : (r.height / 2 - brain.pan.y) / brain.zoom - 90),
     pack: tray ? { name: 'Tray', tray: true, items: [] } : { name: 'Bag', items: [] }
   };
+  if (typeof brainRememberKind === 'function') brainRememberKind(node);   // the next double-click makes another
   const look = typeof _brainLastStyle === 'function' ? _brainLastStyle() : {};
   ['color', 'bg', 'textColor'].forEach(k => { if (look[k] != null) node[k] = look[k]; });
   brain.nodes.push(node);
