@@ -92,6 +92,34 @@ const NB_STARTER_PACKS = [
     text: () => (typeof NB_STARTER_MCN_LIFESPAN === 'string' ? NB_STARTER_MCN_LIFESPAN : '')
   },
   {
+    id: 'mcn-theories',
+    ver: 1,
+    folder: 'Nursing Finals',
+    group: 'nursing',
+    title: 'Developmental Theories: Freud, Erikson, Piaget, Kohlberg',
+    section: 'Developmental Theories',
+    description: 'The MCN finals theories handout: Freud\'s psychosexual stages and fixations, Erikson\'s eight psychosocial stages and virtues, Piaget\'s cognitive stages and the six sensorimotor substages, Kohlberg\'s levels and stages of moral reasoning, and all four side by side by age.',
+    tags: ['Nursing', 'MCN', 'Theories'],
+    icon: 'brain',
+    short: 'Developmental Theories',
+    topics: 8, hints: true,
+    text: () => (typeof NB_STARTER_MCN_THEORIES === 'string' ? NB_STARTER_MCN_THEORIES : '')
+  },
+  {
+    id: 'mcn-school',
+    ver: 1,
+    folder: 'Nursing Finals',
+    group: 'nursing',
+    title: 'School-Age Child and Adolescent',
+    section: 'School-Age and Adolescent',
+    description: 'The MCN Finals handout: school-age growth, sexual maturation, milestones by age, concrete operations, safety, health, school phobia, home alone, bullying and substances; adolescent phases, growth, puberty and Tanner stages, nutrients, hypertension, acne, stalking and hazing, abused substances, and suicide warning signs.',
+    tags: ['Nursing', 'MCN', 'School-Age', 'Adolescent'],
+    icon: 'backpack',
+    short: 'School-Age and Adolescent',
+    topics: 10, hints: true,
+    text: () => (typeof NB_STARTER_MCN_SCHOOL === 'string' ? NB_STARTER_MCN_SCHOOL : '')
+  },
+  {
     id: 'prog2-finals',
     ver: 2,
     folder: 'Starter pack',

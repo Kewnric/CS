@@ -363,6 +363,12 @@ A drop between two top-level rows reorders the top level (`treeMoveAllowed(…, 
   beside the choices. It edits a draft; the section changes only on Save.
 - `notebook-import.js` — the paste parser and the copyable AI format. No DOM; test it
   with `node tools/test-notebook-import.js` after any change.
+**Topics and pictures in the import format**: a `Topic: Name` (or `Section: Name`) line tags every question
+after it (`q.topic`; `nbGroupByTopic`), and the Import window makes each topic its own section
+(`applyBulkTopics` / `_nbTopicPlan`: a section of that name if one exists, case ignored, else a new one after the
+section Import was opened on; an empty opened section takes the first topic's name), previewing where each goes.
+Numbers may restart under each topic. `Image: <url or path>` after a question line sets its picture. The Edit
+Questions picture box also takes a pasted screenshot or a dropped file (`nbqPasteImage` / `nbqDropImage`).
 A section's `answerKeysData` holds one record per question (text, choices *and* answer);
 `questions` is just `[1..n]` beside it. Files that may be cached next to an older copy of
 a neighbour must not reuse its top-level `const`/`let` names (a stale + fresh pair then
@@ -425,6 +431,15 @@ question, choices and explanations; such a question is shown at once (`.np-q-ric
 `npPlainText` is the same text without markup, for speech, the wrong sheet and "You answered" lines.
 After any change: `node tools/test-notebook-starter.js` (count, every question gradable, choose-N matches, code
 blocks closed).
+**Whose packs**: the button first asks Nursing (Kim) or Coding (Kenric) (`NB_STARTER_GROUPS`, each pack's `group`),
+then lists that person's. **Nursing Finals** (`group: 'nursing'`, folder "Nursing Finals"): one notebook per MCN
+module, `js/notebook-starter-mcn-<name>.js` (newborn nutrition, newborn, infant, toddler, lifespan, theories,
+school), written with `Topic:` lines, so `nbStarterSections` makes one section per topic (ids `sec_<nb id>_t<n>`);
+every question has a hint and an explanation (the test's `hints: true`) and `topics` is the expected section count.
+Their pictures, cropped from the modules, are in `images/mcn/` and named by `Image:` lines. Numbers run 1..n per
+notebook.
+**Card style default**: attempts open on Sunflowers (`sunny`); a saved `ssp.np.ui` without `skinV` equal to
+`NP_UI_SKIN_V` reads the default once, and every save writes the current `skinV`.
 
 **Execution stack** (the layers button in the attempt's editor toolbar): memory as it
 stands when the program reaches the cursor's line — frames, globals, heap — redrawn a
