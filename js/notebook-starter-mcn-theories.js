@@ -202,74 +202,106 @@ Answer: B
 Hint: Balance between urges and reality.
 Explanation: Ego and superego are fully formed; teens balance urges with reality and norms.
 
+26. In the oral stage, the infant gets pleasure through gratifying activities such as: [MCQ]
+A. Tasting and sucking
+B. Toilet training
+C. Peer play
+D. Reading
+Answer: A
+Hint: The mouth.
+Explanation: Oral stimulation: tasting and sucking.
+
+27. When does the latent period begin? [MCQ]
+A. At weaning
+B. At puberty
+C. Around the time children enter school
+D. At age 3
+Answer: C
+Hint: Peers, hobbies, school.
+Explanation: Ego and superego development contribute to this calm; it builds social and communication skills and self-confidence.
+
+28. In the genital stage, what grows compared with earlier stages? [MCQ]
+A. Dependency
+B. Focus on the mouth
+C. Toilet training conflict
+D. Interest in the welfare of others
+Answer: D
+Hint: Beyond one's own needs.
+Explanation: The goal is balance among life areas; success leaves a person well-balanced, warm and caring.
+
+29. Younger children are ruled by which part of the personality? [Ident]
+Answer: id | the id
+Hint: It demands immediate satisfaction.
+Explanation: The id; the ego and superego are fully formed by the genital stage.
+
 Topic: Erikson: Stages and Virtues
 
-26. Erikson's theory is called: [MCQ]
-A. Psychosocial
-B. Psychosexual
+30. Erikson's theory is called: [MCQ]
+A. Psychosexual
+B. Psychosocial
 C. Cognitive
 D. Moral
-Answer: A
+Answer: B
 Hint: Social crises.
 Explanation: Psychosocial development: eight stages.
 
-27. How many stages are in Erikson's theory? [Ident]
+31. How many stages are in Erikson's theory? [Ident]
 Answer: 8 | eight
 Hint: Infancy to old age.
 Explanation: Eight.
 
-28. Characteristic strengths the ego can use to resolve later crises are called: [Ident]
+32. Characteristic strengths the ego can use to resolve later crises are called: [Ident]
 Answer: basic virtues | virtues | virtue
 Hint: Hope, will, purpose...
 Explanation: Successful completion of each stage gives a basic virtue.
 
-29. According to Erikson, a failed stage: [MCQ]
+33. According to Erikson, a failed stage: [MCQ]
 A. Can never be fixed
 B. Has no effect
-C. Reduces the ability to complete later stages but can be resolved later
-D. Causes fixation forever
-Answer: C
+C. Causes fixation forever
+D. Reduces the ability to complete later stages but can be resolved later
+Answer: D
 Hint: Unlike Freud's fixation.
 Explanation: Failed stages can be resolved successfully at a later time.
 
-30. Stage 1, infancy: [MCQ]
-A. Industry vs Inferiority
+34. Stage 1, infancy: [MCQ]
+A. Trust vs Mistrust
 B. Autonomy vs Shame and Doubt
 C. Initiative vs Guilt
-D. Trust vs Mistrust
-Answer: D
+D. Industry vs Inferiority
+Answer: A
 Hint: Can the world be trusted?
 Explanation: Trust vs Mistrust; virtue hope.
 
-31. What is the basic virtue of Trust vs Mistrust? [Ident]
+35. What is the basic virtue of Trust vs Mistrust? [Ident]
 Answer: hope
 Hint: The slide left it blank; Erikson's word for it.
 Explanation: Hope.
 
-32. Which activity is critical in the Trust vs Mistrust stage? [MCQ]
+36. Which activity is critical in the Trust vs Mistrust stage? [MCQ]
 A. Toilet training
-B. Feeding
-C. Play
+B. Play
+C. Feeding
 D. School
-Answer: B
+Answer: C
 Hint: Responding to hunger cues.
 Explanation: Feeding: consistent response to hunger cues builds trust.
 
-33. Stage 2, toddler: [Ident]
+37. Stage 2, toddler: [Ident]
 Answer: autonomy vs shame and doubt | autonomy vs shame | autonomy versus shame and doubt | autonomy vs shame/doubt
 Hint: Independence and self-control.
 Explanation: Autonomy vs Shame and Doubt; virtue will.
 
-34. The basic virtue of the toddler stage is: [MCQ]
+38. The basic virtue of the toddler stage is: [MCQ]
 A. Hope
-B. Competence
+B. Will
 C. Purpose
-D. Will
-Answer: D
+D. Competence
+Answer: B
 Hint: Free will.
 Explanation: Will.
 
-35. In Autonomy vs Shame and Doubt, parents should: [MCQ]
+39. In Autonomy vs Shame and Doubt, parents should: [MCQ]
 A. Not do everything for the child, and not criticize failures and accidents
 B. Do everything for the child
 C. Punish toileting accidents
@@ -278,7 +310,7 @@ Answer: A
 Hint: Balance.
 Explanation: Let them try and do not criticize failures.
 
-36. Stage 3, preschooler: [MCQ]
+40. Stage 3, preschooler: [MCQ]
 A. Industry vs Inferiority
 B. Identity vs Role Confusion
 C. Initiative vs Guilt
@@ -287,81 +319,81 @@ Answer: C
 Hint: Directing play and planning activities.
 Explanation: Initiative vs Guilt; virtue purpose.
 
-37. The basic virtue of Initiative vs Guilt is: [Ident]
+41. The basic virtue of Initiative vs Guilt is: [Ident]
 Answer: purpose
 Hint: A sense of direction.
 Explanation: Purpose.
 
-38. Stage 4, school age: [MCQ]
+42. Stage 4, school age: [MCQ]
 A. Initiative vs Guilt
-B. Industry vs Inferiority
+B. Intimacy vs Isolation
 C. Identity vs Role Confusion
-D. Intimacy vs Isolation
-Answer: B
+D. Industry vs Inferiority
+Answer: D
 Hint: Competencies valued by society.
 Explanation: Industry vs Inferiority; virtue competence.
 
-39. The basic virtue of Industry vs Inferiority is: [Ident]
+43. The basic virtue of Industry vs Inferiority is: [Ident]
 Answer: competence
 Hint: Being able.
 Explanation: Competence.
 
-40. In Industry vs Inferiority, the major source of the child's self-esteem becomes: [MCQ]
-A. The peer group
-B. Parents only
+44. In Industry vs Inferiority, the major source of the child's self-esteem becomes: [MCQ]
+A. Parents only
+B. The peer group
 C. Siblings
 D. Television
-Answer: A
+Answer: B
 Hint: Classmates.
 Explanation: The peer group gains greater significance.
 
-41. In the school-age stage, teachers and parents should: [MCQ]
+45. In the school-age stage, teachers and parents should: [MCQ]
 A. Praise only achievement
 B. Avoid feedback
-C. Give consistent, constructive feedback and encourage effort, not just achievement
-D. Compare the child with others
-Answer: C
+C. Compare the child with others
+D. Give consistent, constructive feedback and encourage effort, not just achievement
+Answer: D
 Hint: Effort counts.
 Explanation: Encourage effort, not only achievement. Some failure helps develop modesty.
 
-42. Stage 5, adolescence: [Ident]
+46. Stage 5, adolescence: [Ident]
 Answer: identity vs role confusion | identity vs role confusion | identity versus role confusion | identity vs confusion
 Hint: Who am I?
 Explanation: Identity vs Role Confusion; virtue fidelity.
 
-43. The basic virtue of adolescence is: [MCQ]
-A. Love
+47. The basic virtue of adolescence is: [MCQ]
+A. Fidelity
 B. Wisdom
 C. Care
-D. Fidelity
-Answer: D
+D. Love
+Answer: A
 Hint: Named on the slide.
 Explanation: Fidelity: consistent loyalties and values.
 
-44. Pressuring an adolescent into an identity can result in: [MCQ]
+48. Pressuring an adolescent into an identity can result in: [MCQ]
 A. Strong identity
-B. Rebellion in the form of a negative identity
-C. Early marriage
+B. Early marriage
+C. Rebellion in the form of a negative identity
 D. Industry
-Answer: B
+Answer: C
 Hint: Pushing back.
 Explanation: Rebellion and a negative identity, with unhappiness.
 
-45. Stage 6, young adulthood: [MCQ]
+49. Stage 6, young adulthood: [MCQ]
 A. Ego Integrity vs Despair
-B. Generativity vs Stagnation
+B. Intimacy vs Isolation
 C. Identity vs Role Confusion
-D. Intimacy vs Isolation
-Answer: D
+D. Generativity vs Stagnation
+Answer: B
 Hint: Close relationships.
 Explanation: Intimacy vs Isolation; virtue love.
 
-46. The basic virtue of young adulthood is: [Ident]
+50. The basic virtue of young adulthood is: [Ident]
 Answer: love
 Hint: Close relationships.
 Explanation: Love.
 
-47. Stage 7, middle adulthood: [MCQ]
+51. Stage 7, middle adulthood: [MCQ]
 A. Generativity vs Stagnation
 B. Intimacy vs Isolation
 C. Industry vs Inferiority
@@ -370,12 +402,12 @@ Answer: A
 Hint: Contributing to the next generation.
 Explanation: Generativity vs Stagnation; virtue care.
 
-48. The basic virtue of middle adulthood is: [Ident]
+52. The basic virtue of middle adulthood is: [Ident]
 Answer: care
 Hint: Concern for others.
 Explanation: Care.
 
-49. People who cannot or choose not to have children achieve generativity through: [MCQ]
+53. People who cannot or choose not to have children achieve generativity through: [MCQ]
 A. Nothing; they stagnate
 B. Isolation
 C. Mentoring and other nurturing behaviors
@@ -384,60 +416,146 @@ Answer: C
 Hint: Helping the younger generation.
 Explanation: Mentoring and activities that help the young.
 
-50. Stage 8, old age: [Ident]
+54. Stage 8, old age: [Ident]
 Answer: ego integrity vs despair | integrity vs despair | ego integrity versus despair
 Hint: Looking back on life.
 Explanation: Ego Integrity vs Despair; virtue wisdom.
 
-51. The basic virtue of old age is: [MCQ]
+55. The basic virtue of old age is: [MCQ]
 A. Hope
-B. Wisdom
+B. Fidelity
 C. Care
-D. Fidelity
-Answer: B
+D. Wisdom
+Answer: D
 Hint: Named on the slide.
 Explanation: Wisdom: accepting life and death without fear.
 
-52. Which is the correct order of Erikson's virtues? [MCQ]
-A. Hope, will, purpose, competence, fidelity, love, care, wisdom
-B. Will, hope, competence, purpose, love, fidelity, wisdom, care
+56. Which is the correct order of Erikson's virtues? [MCQ]
+A. Will, hope, competence, purpose, love, fidelity, wisdom, care
+B. Hope, will, purpose, competence, fidelity, love, care, wisdom
 C. Hope, purpose, will, fidelity, competence, care, love, wisdom
 D. Wisdom, care, love, fidelity, competence, purpose, will, hope
-Answer: A
+Answer: B
 Hint: "Hope Wins; Purposeful Competent Faithful Lovers Care Wisely."
 Explanation: Hope, will, purpose, competence, fidelity, love, care, wisdom.
 
-53. Which stage is easily confused with Initiative vs Guilt (preschool)? [MCQ]
+57. Which stage is easily confused with Initiative vs Guilt (preschool)? [MCQ]
 A. Intimacy vs Isolation
 B. Trust vs Mistrust
-C. Industry vs Inferiority (school age)
-D. Ego Integrity vs Despair
-Answer: C
+C. Ego Integrity vs Despair
+D. Industry vs Inferiority (school age)
+Answer: D
 Hint: Both start with "In-".
 Explanation: Initiative = preschool, purpose; Industry = school age, competence.
 
+58. Failure in Trust vs Mistrust leads the child to believe the world is: [MCQ]
+A. Inconsistent and unpredictable, with suspicion and anxiety
+B. Safe and dependable
+C. Fun
+D. Full of competition
+Answer: A
+Hint: Needs not met.
+Explanation: Neglectful or inconsistent feeding breeds mistrust and anxiety.
+
+59. A toddler who is overly controlled or criticized may become: [MCQ]
+A. Industrious
+B. Very independent
+C. Overly dependent, with low self-esteem and shame
+D. Generative
+Answer: C
+Hint: Shame and doubt.
+Explanation: They feel inadequate, depend on others, and doubt their abilities.
+
+60. In Initiative vs Guilt, which helps prevent feelings of guilt? [MCQ]
+A. Punishing every mistake
+B. Caregivers respecting the need to explore and not overly criticizing mistakes
+C. Forbidding play
+D. Doing everything for the child
+Answer: B
+Hint: Mistakes are learning.
+Explanation: Mitigating guilt: respect exploration, do not over-criticize.
+
+61. In Industry vs Inferiority, school gives children chances to compare themselves with peers. This is called: [Ident]
+Answer: social comparison | comparison
+Hint: Gauging abilities against classmates.
+Explanation: Social comparison can build industry or lead to inferiority.
+
+62. A balance between competence and what quality is needed in school age? [MCQ]
+A. Modesty
+B. Pride
+C. Shame
+D. Guilt
+Answer: A
+Hint: Some failure teaches it.
+Explanation: Some failure helps the child develop modesty.
+
+63. Which helps adolescents form identity, per the slides? [MCQ]
+A. Strict parental control only
+B. Isolation from peers
+C. Social acceptance and belonging, experiencing diversity, conflict and resolution
+D. Avoiding all conflict
+Answer: C
+Hint: Social relationships.
+Explanation: Peers give a context to try on roles.
+
+64. An adolescent in role confusion may: [MCQ]
+A. Enter latency
+B. Settle immediately
+C. Stop growing
+D. Experiment with different lifestyles (work, education, political activities)
+Answer: D
+Hint: Trying different paths.
+Explanation: Experimenting with lifestyles; pressure can produce a negative identity.
+
+65. Failure in Intimacy vs Isolation leads to: [MCQ]
+A. Wisdom
+B. Loneliness, alienation, exclusion, sometimes depression
+C. Industry
+D. Autonomy
+Answer: B
+Hint: Isolation.
+Explanation: Avoiding intimacy and fearing commitment lead to isolation.
+
+66. Success in Generativity vs Stagnation brings feelings of: [MCQ]
+A. Shame
+B. Shallow involvement in the world
+C. Despair
+D. Usefulness and accomplishment
+Answer: D
+Hint: Making a difference.
+Explanation: Failure brings shallow involvement and stagnation.
+
+67. Despair in old age involves: [MCQ]
+A. Regret, bitterness, disappointment and fear of death
+B. Acceptance and wisdom
+C. Initiative
+D. Trust
+Answer: A
+Hint: Looking back unhappily.
+Explanation: Integrity brings acceptance; despair brings regret and fear of death.
+
 Topic: Piaget: Key Terms
 
-54. Piaget's theory is about: [MCQ]
+68. Piaget's theory is about: [MCQ]
 A. Personality
 B. Moral reasoning
-C. Social crises
-D. Cognitive development (thinking)
-Answer: D
+C. Cognitive development (thinking)
+D. Social crises
+Answer: C
 Hint: Intelligence.
 Explanation: Cognitive development in four stages.
 
-55. Children as "little scientists" actively building understanding describes the: [Ident]
+69. Children as "little scientists" actively building understanding describes the: [Ident]
 Answer: constructivist approach | constructivism | constructivist
 Hint: They construct knowledge.
 Explanation: Constructivist approach to learning.
 
-56. Mental frameworks for organizing information are: [Ident]
+70. Mental frameworks for organizing information are: [Ident]
 Answer: schemas | schema | schemata
 Hint: They grow in number and complexity.
 Explanation: Schemas.
 
-57. Fitting new information into existing schemas is: [MCQ]
+71. Fitting new information into existing schemas is: [MCQ]
 A. Accommodation
 B. Assimilation
 C. Equilibration
@@ -446,41 +564,41 @@ Answer: B
 Hint: Absorbing without changing.
 Explanation: Assimilation.
 
-58. Modifying existing schemas or creating new ones to fit new information is: [Ident]
+72. Modifying existing schemas or creating new ones to fit new information is: [Ident]
 Answer: accommodation
 Hint: Making room.
 Explanation: Accommodation.
 
-59. Balancing assimilation and accommodation to move through stages is: [MCQ]
-A. Egocentrism
+73. Balancing assimilation and accommodation to move through stages is: [MCQ]
+A. Equilibration
 B. Conservation
 C. Decentering
-D. Equilibration
-Answer: D
+D. Egocentrism
+Answer: A
 Hint: Balance = equilibrium.
 Explanation: Equilibration.
 
-60. Which is TRUE of Piaget's stages? [MCQ]
-A. Every child goes through them in the same order, but not at the same rate
+74. Which is TRUE of Piaget's stages? [MCQ]
+A. Every child moves at the same rate
 B. Children can skip stages
-C. Every child moves at the same rate
+C. Every child goes through them in the same order, but not at the same rate
 D. Order differs by culture
-Answer: A
+Answer: C
 Hint: Same order, different speeds.
 Explanation: Development is driven by biological maturation and interaction with the environment.
 
-61. The correct order of Piaget's stages is: [MCQ]
+75. The correct order of Piaget's stages is: [MCQ]
 A. Concrete, formal, sensorimotor, preoperational
 B. Preoperational, sensorimotor, formal, concrete
-C. Sensorimotor, preoperational, concrete operational, formal operational
-D. Sensorimotor, concrete, preoperational, formal
-Answer: C
+C. Sensorimotor, concrete, preoperational, formal
+D. Sensorimotor, preoperational, concrete operational, formal operational
+Answer: D
 Hint: "Silly Penguins Can Fly."
 Explanation: Sensorimotor, preoperational, concrete, formal.
 
 Topic: Piaget: The Four Stages
 
-62. The sensorimotor stage covers: [MCQ]
+76. The sensorimotor stage covers: [MCQ]
 A. 2-7 years
 B. Birth-2 years
 C. 7-11 years
@@ -489,49 +607,49 @@ Answer: B
 Hint: Senses and movement.
 Explanation: Birth to 2 years.
 
-63. The preoperational stage covers: [Ident]
+77. The preoperational stage covers: [Ident]
 Answer: 2-7 years | 2 to 7 years | 2-7
 Hint: Toddler to early school age.
 Explanation: 2-7 years.
 
-64. In the preoperational stage, children are egocentric, meaning: [MCQ]
-A. They have little awareness of others and think everything is connected to themselves
+78. In the preoperational stage, children are egocentric, meaning: [MCQ]
+A. They master conservation
 B. They can see others' viewpoints
 C. They think abstractly
-D. They master conservation
-Answer: A
+D. They have little awareness of others and think everything is connected to themselves
+Answer: D
 Hint: Self-centered thinking.
 Explanation: They cannot grasp that others think differently.
 
-65. A child pretends a stick is a magic wand. This shows which preoperational goal? [Ident]
+79. A child pretends a stick is a magic wand. This shows which preoperational goal? [Ident]
 Answer: symbolic thought | symbolic thinking | symbolic
 Hint: One thing stands for another.
 Explanation: Symbolic thought is the main goal of the preoperational stage.
 
-66. The concrete operational stage covers: [MCQ]
-A. 2-7 years
+80. The concrete operational stage covers: [MCQ]
+A. 7-11 years
 B. 12+ years
-C. 7-11 years
+C. 2-7 years
 D. Birth-2 years
-Answer: C
+Answer: A
 Hint: School age.
 Explanation: 7-11 years (some slides say 7-12).
 
-67. Understanding that an object's value or mass does not change when its shape changes is: [Ident]
+81. Understanding that an object's value or mass does not change when its shape changes is: [Ident]
 Answer: conservation
 Hint: Mastered in concrete operations.
 Explanation: Conservation.
 
-68. Reasoning from specific to general, used in concrete operations, is: [MCQ]
+82. Reasoning from specific to general, used in concrete operations, is: [MCQ]
 A. Deductive reasoning
 B. Magical thinking
-C. Abstract reasoning
-D. Inductive reasoning
-Answer: D
+C. Inductive reasoning
+D. Abstract reasoning
+Answer: C
 Hint: Specific first.
 Explanation: Inductive reasoning.
 
-69. The formal operational stage begins at: [MCQ]
+83. The formal operational stage begins at: [MCQ]
 A. 7 years
 B. 10 years
 C. 12 years
@@ -540,99 +658,158 @@ Answer: C
 Hint: Adolescence.
 Explanation: 12 years onward, continuing into adulthood.
 
-70. An adolescent forms hypotheses and grasps abstract concepts like morality and beauty. This is: [Ident]
+84. An adolescent forms hypotheses and grasps abstract concepts like morality and beauty. This is: [Ident]
 Answer: formal operational | formal operations | formal operational stage | formal
 Hint: The last stage.
 Explanation: Formal operational thought.
 
+85. Why must a newborn understand the world through the five senses? [MCQ]
+A. It cannot see
+B. Its brain, particularly the frontal cortex, is not well developed
+C. It has no memory
+D. It is egocentric
+Answer: B
+Hint: Brain development.
+Explanation: The sensorimotor infant coordinates senses with actions.
+
+86. Which develops in the preoperational stage? [MCQ]
+A. Memory, imagination, imitation and make-believe play
+B. Abstract reasoning
+C. Conservation
+D. Hypothesis testing
+Answer: A
+Hint: Pretend play.
+Explanation: Language and symbolic thinking; words and images represent the world.
+
+87. In the concrete operational stage, the child begins to understand: [MCQ]
+A. Abstract morality
+B. Only themselves
+C. The outside world and others' perceptions, and classifies objects into sets
+D. Nothing logical
+Answer: C
+Hint: Less egocentric.
+Explanation: Logical operations on concrete events.
+
 Topic: Piaget: Sensorimotor Substages
 
-71. How many substages does the sensorimotor stage have? [Ident]
+88. How many substages does the sensorimotor stage have? [Ident]
 Answer: 6 | six
 Hint: Birth to 24 months.
 Explanation: Six substages.
 
-72. Sucking, grasping and rooting at 0-1 month belong to: [MCQ]
-A. Primary circular reactions
-B. Basic reflexes
-C. Secondary circular reactions
-D. Tertiary circular reactions
-Answer: B
-Hint: Inborn responses.
-Explanation: Basic reflexes (0-1 month).
-
-73. An infant accidentally sucks the thumb, likes it, and repeats it. This is (1-4 months): [MCQ]
-A. Basic reflexes
-B. Coordination of secondary reactions
-C. Secondary circular reactions
-D. Primary circular reactions
-Answer: D
-Hint: Centered on the baby's own body.
-Explanation: Primary circular reactions.
-
-74. "Circular" in Piaget's terms means: [MCQ]
-A. Repeating an action the baby finds pleasurable or interesting
-B. Moving in circles
-C. Crawling
-D. Looking around
-Answer: A
-Hint: Over and over.
-Explanation: A repeated pleasurable or interesting action.
-
-75. A baby shakes a rattle, likes the sound, and shakes it again on purpose (4-8 months). This is: [MCQ]
+89. Sucking, grasping and rooting at 0-1 month belong to: [MCQ]
 A. Primary circular reactions
 B. Tertiary circular reactions
 C. Secondary circular reactions
+D. Basic reflexes
+Answer: D
+Hint: Inborn responses.
+Explanation: Basic reflexes (0-1 month).
+
+90. An infant accidentally sucks the thumb, likes it, and repeats it. This is (1-4 months): [MCQ]
+A. Basic reflexes
+B. Primary circular reactions
+C. Secondary circular reactions
+D. Coordination of secondary reactions
+Answer: B
+Hint: Centered on the baby's own body.
+Explanation: Primary circular reactions.
+
+91. "Circular" in Piaget's terms means: [MCQ]
+A. Looking around
+B. Moving in circles
+C. Crawling
+D. Repeating an action the baby finds pleasurable or interesting
+Answer: D
+Hint: Over and over.
+Explanation: A repeated pleasurable or interesting action.
+
+92. A baby shakes a rattle, likes the sound, and shakes it again on purpose (4-8 months). This is: [MCQ]
+A. Secondary circular reactions
+B. Tertiary circular reactions
+C. Primary circular reactions
 D. Representational thought
-Answer: C
+Answer: A
 Hint: Focused on objects in the external world.
 Explanation: Secondary circular reactions.
 
-76. An 8-12-month-old pulls a string to bring an out-of-reach toy closer. This is: [Ident]
+93. An 8-12-month-old pulls a string to bring an out-of-reach toy closer. This is: [Ident]
 Answer: coordination of secondary circular reactions | coordination of secondary reactions | coordination
 Hint: The first intentional, goal-directed behavior.
 Explanation: Coordination of secondary circular reactions.
 
-77. A 12-18-month-old drops objects from different heights to see what happens. This is: [MCQ]
+94. A 12-18-month-old drops objects from different heights to see what happens. This is: [MCQ]
 A. Secondary circular reactions
-B. Tertiary circular reactions
-C. Coordination of secondary circular reactions
+B. Coordination of secondary circular reactions
+C. Tertiary circular reactions
 D. Basic reflexes
-Answer: B
+Answer: C
 Hint: Experimentation, trial and error.
 Explanation: Tertiary circular reactions: interest in novelty.
 
-78. Forming mental pictures of absent objects, pretend play and object permanence (18-24 months) is: [Ident]
+95. Forming mental pictures of absent objects, pretend play and object permanence (18-24 months) is: [Ident]
 Answer: representational thought | representational | symbolic thought | mental representation
 Hint: The last substage.
 Explanation: Representational (symbolic) thought.
 
-79. Which substage is the FIRST intentional, goal-directed behavior? [MCQ]
-A. Coordination of secondary circular reactions
-B. Secondary circular reactions
+96. Which substage is the FIRST intentional, goal-directed behavior? [MCQ]
+A. Secondary circular reactions
+B. Coordination of secondary circular reactions
 C. Primary circular reactions
 D. Tertiary circular reactions
-Answer: A
+Answer: B
 Hint: Pulling the string.
 Explanation: Coordination of secondary circular reactions (8-12 months).
 
+97. Coordination of secondary circular reactions marks a step toward which three things? [MCQ]
+A. Intentional behavior, problem-solving, understanding of spatial, causal and temporal relationships
+B. Abstract thought, morality, identity
+C. Reflexes, crying, sleeping
+D. Language, reading, writing
+Answer: A
+Hint: Goal-directed action.
+Explanation: Using intermediaries (like the string) shows problem-solving.
+
+98. Tilting a box to see how it behaves (tertiary circular reactions) shows understanding of: [MCQ]
+A. Conservation of liquids
+B. Buoyancy
+C. Position and stability
+D. Gravity only
+Answer: C
+Hint: Does it fall over?
+Explanation: Dropping objects = height and force; tilting = position and stability; floating = buoyancy; pouring = liquids and conservation.
+
+99. Floating objects in water during tertiary circular reactions shows the concept of: [Ident]
+Answer: buoyancy
+Hint: Things that float.
+Explanation: Buoyancy.
+
+100. Primary circular reactions are driven by: [MCQ]
+A. Mental images
+B. Goals for the future
+C. Experimentation
+D. Needs connected to reflexes, without future goals
+Answer: D
+Hint: Sucking, rooting, grasping.
+Explanation: Centered on the baby's own body.
+
 Topic: Kohlberg: Moral Development
 
-80. Kohlberg's theory is about: [MCQ]
+101. Kohlberg's theory is about: [MCQ]
 A. Psychosocial crises
-B. Personality
-C. Moral reasoning
+B. Moral reasoning
+C. Personality
 D. Cognition only
-Answer: C
+Answer: B
 Hint: Right and wrong.
 Explanation: Moral development: six stages in three levels.
 
-81. Kohlberg's theory was influenced by whose stage theory? [Ident]
+102. Kohlberg's theory was influenced by whose stage theory? [Ident]
 Answer: Piaget | Jean Piaget
 Hint: The Swiss psychologist.
 Explanation: Kohlberg expanded Piaget's two stages into six.
 
-82. Kohlberg was a professor at: [MCQ]
+103. Kohlberg was a professor at: [MCQ]
 A. Oxford
 B. Stanford
 C. Yale
@@ -641,16 +818,16 @@ Answer: D
 Hint: In Massachusetts.
 Explanation: Harvard University.
 
-83. What are Kohlberg's three levels, in order? [MCQ]
-A. Conventional, pre-conventional, post-conventional
-B. Pre-conventional, conventional, post-conventional
+104. What are Kohlberg's three levels, in order? [MCQ]
+A. Pre-conventional, conventional, post-conventional
+B. Conventional, pre-conventional, post-conventional
 C. Obedience, conformity, principle
 D. Childhood, adolescence, adulthood
-Answer: B
+Answer: A
 Hint: Before, at, beyond convention.
 Explanation: Pre-conventional, conventional, post-conventional.
 
-84. About what percent of people ever reach stage six? [MCQ]
+105. About what percent of people ever reach stage six? [MCQ]
 A. 5%
 B. 25%
 C. 50%
@@ -659,81 +836,81 @@ Answer: B
 Hint: A quarter.
 Explanation: About 25%; the majority stay at stage four.
 
-85. Most people remain at which stage? [Ident]
+106. Most people remain at which stage? [Ident]
 Answer: 4 | four | stage 4 | level four | stage four
 Hint: Law and order.
 Explanation: Stage four.
 
-86. Movement through stages happens when a person's outlook is not adequate for a moral dilemma. This is: [Ident]
+107. Movement through stages happens when a person's outlook is not adequate for a moral dilemma. This is: [Ident]
 Answer: cognitive disequilibrium | disequilibrium
 Hint: Out of balance.
 Explanation: Cognitive disequilibrium drives growth.
 
-87. People cannot understand moral reasoning more than how many stages beyond their own? [MCQ]
+108. People cannot understand moral reasoning more than how many stages beyond their own? [MCQ]
 A. Any number
 B. Two
-C. Three
-D. One
-Answer: D
+C. One
+D. Three
+Answer: C
 Hint: They are attracted to the next one.
 Explanation: One stage beyond; they are attracted to reasoning one level above.
 
-88. A spoiled child who never accommodates others' needs illustrates that: [MCQ]
-A. A person can mature physically but not morally
-B. Moral growth is automatic
+109. A spoiled child who never accommodates others' needs illustrates that: [MCQ]
+A. Moral growth is automatic
+B. A person can mature physically but not morally
 C. Stages can be skipped
 D. Everyone reaches stage 6
-Answer: A
+Answer: B
 Hint: Physical vs moral maturity.
 Explanation: Without dilemmas the child never generates questions to move up.
 
-89. A toddler obeys rules to avoid punishment. Which stage? [MCQ]
-A. Good boy/girl
+110. A toddler obeys rules to avoid punishment. Which stage? [MCQ]
+A. Obedience/punishment orientation
 B. Individualism and exchange
-C. Obedience/punishment orientation
+C. Good boy/girl
 D. Law and order
-Answer: C
+Answer: A
 Hint: Stage 1, pre-conventional.
 Explanation: Obedience/punishment (1-3 years per the slides).
 
-90. A preschooler says "an eye for an eye" and will do a favor only to get a favor. Which stage? [Ident]
+111. A preschooler says "an eye for an eye" and will do a favor only to get a favor. Which stage? [Ident]
 Answer: individualism and exchange | individualism & exchange | stage 2 | individualism
 Hint: Stage 2, pre-conventional.
 Explanation: Individualism and exchange (4-7 years): reciprocity only if it serves oneself.
 
-91. A 7-10-year-old focuses on being "nice" and on peer approval. Which stage? [MCQ]
+112. A 7-10-year-old focuses on being "nice" and on peer approval. Which stage? [MCQ]
 A. Law and order
-B. Establishing interpersonal relationships ("good boy/girl")
-C. Social contract
+B. Social contract
+C. Establishing interpersonal relationships ("good boy/girl")
 D. Universal ethical principle
-Answer: B
+Answer: C
 Hint: Conventional level, stage 3.
 Explanation: Good boy/girl orientation: intentions count as much as deeds.
 
-92. A 10-12-year-old obeys authority without question and believes rules should never change. Which stage? [MCQ]
-A. Law and social order
+113. A 10-12-year-old obeys authority without question and believes rules should never change. Which stage? [MCQ]
+A. Universal principle
 B. Social contract
 C. Individualism
-D. Universal principle
-Answer: A
+D. Law and social order
+Answer: D
 Hint: Duty doer.
 Explanation: Law and social order (stage 4).
 
-93. An adolescent believes in the greatest good for the greatest number and in consensus rather than majority rule. Which stage? [Ident]
+114. An adolescent believes in the greatest good for the greatest number and in consensus rather than majority rule. Which stage? [Ident]
 Answer: social contract and individual rights | social contract | stage 5
 Hint: Post-conventional, stage 5.
 Explanation: Social contract: laws can change, but only through the system.
 
-94. A person follows internalized principles of justice even when they conflict with laws and accepts the consequences. Which stage? [MCQ]
+115. A person follows internalized principles of justice even when they conflict with laws and accepts the consequences. Which stage? [MCQ]
 A. Law and order
-B. Social contract
-C. Universal ethical principle
+B. Universal ethical principle
+C. Social contract
 D. Good boy/girl
-Answer: C
+Answer: B
 Hint: Stage 6.
 Explanation: Universal ethical principle (adulthood): human dignity is sacred.
 
-95. "It's the rule; that's our duty" reasoning is which stage? [MCQ]
+116. "It's the rule; that's our duty" reasoning is which stage? [MCQ]
 A. Stage 2
 B. Stage 3
 C. Stage 5
@@ -742,9 +919,72 @@ Answer: D
 Hint: Law and order.
 Explanation: Stage 4.
 
+117. Per your slide, Kohlberg's dates are given as: [MCQ]
+A. 1927-1987
+B. 1972-1987
+C. 1896-1980
+D. 1902-1994
+Answer: B
+Hint: The slide's heading.
+Explanation: The slide reads "Laurence Kohlberg (1972-1987)" (he lived 1927-1987).
+
+118. "Can't walk before you crawl" illustrates which key point? [MCQ]
+A. One must progress through stages in order
+B. Few reach stage six
+C. Physical and moral maturity differ
+D. People are attracted to higher reasoning
+Answer: A
+Hint: Sequence.
+Explanation: Moral development is growth in a predetermined sequence.
+
+119. In Stage 2 (Individualism and Exchange), a child believes in: [MCQ]
+A. Majority rule
+B. Universal justice
+C. Equal sharing, everyone gets the same regardless of need, and that the end justifies the means
+D. Being a good boy or girl
+Answer: C
+Hint: Fairness as exchange.
+Explanation: Also expects a reward for every non-selfish deed.
+
+120. In Stage 3 (good boy/girl), the child feels that: [MCQ]
+A. Rules never change
+B. Intentions are as important as deeds and begins to see from another's perspective
+C. Laws can be changed by consensus
+D. Only punishment matters
+Answer: B
+Hint: Being nice.
+Explanation: Peer approval is very important.
+
+121. In Stage 4 (Law and Order), the person supports: [MCQ]
+A. The rights of the majority without concern for the minority
+B. Minority rights first
+C. Consensus
+D. Human dignity above law
+Answer: A
+Hint: Rigid rules.
+Explanation: Duty doer who obeys authority without question.
+
+122. In Stage 5 (Social Contract), change in the law is possible: [MCQ]
+A. Never
+B. By breaking laws
+C. Only through the system
+D. By a leader alone
+Answer: C
+Hint: Proper channels.
+Explanation: Rules should be agreed on; minority and individual rights are respected.
+
+123. In Stage 1, a child obeys superior authority especially if it: [MCQ]
+A. Is the majority
+B. Is a friend
+C. Agrees with the child
+D. Has the power to inflict pain
+Answer: D
+Hint: Punishment.
+Explanation: Responsive to rules affecting physical well-being.
+
 Topic: Theories Side by Side
 
-96. A 2-year-old is in which stage for Freud, Erikson and Piaget? [MCQ]
+124. A 2-year-old is in which stage for Freud, Erikson and Piaget? [MCQ]
 A. Oral; trust vs mistrust; sensorimotor
 B. Anal; autonomy vs shame and doubt; sensorimotor moving to preoperational
 C. Phallic; initiative vs guilt; preoperational
@@ -753,7 +993,7 @@ Answer: B
 Hint: Toddler.
 Explanation: Anal, autonomy vs shame and doubt, end of sensorimotor.
 
-97. A 5-year-old is in which stage for Freud, Erikson and Piaget? [MCQ]
+125. A 5-year-old is in which stage for Freud, Erikson and Piaget? [MCQ]
 A. Anal; autonomy; sensorimotor
 B. Genital; identity; formal
 C. Latent; industry; concrete
@@ -762,7 +1002,7 @@ Answer: D
 Hint: Preschool.
 Explanation: Phallic, initiative vs guilt, preoperational.
 
-98. A 9-year-old is in which stage for Freud, Erikson and Piaget? [MCQ]
+126. A 9-year-old is in which stage for Freud, Erikson and Piaget? [MCQ]
 A. Latent; industry vs inferiority; concrete operational
 B. Phallic; initiative; preoperational
 C. Genital; identity; formal
@@ -771,7 +1011,7 @@ Answer: A
 Hint: School age.
 Explanation: Latent, industry vs inferiority, concrete operational.
 
-99. A 15-year-old is in which stage for Freud, Erikson and Piaget? [MCQ]
+127. A 15-year-old is in which stage for Freud, Erikson and Piaget? [MCQ]
 A. Latent; industry; concrete
 B. Phallic; initiative; preoperational
 C. Genital; identity vs role confusion; formal operational
@@ -780,7 +1020,7 @@ Answer: C
 Hint: Adolescence.
 Explanation: Genital, identity vs role confusion, formal operational.
 
-100. Toilet training is central to which Freud stage AND which Erikson stage? [MCQ]
+128. Toilet training is central to which Freud stage AND which Erikson stage? [MCQ]
 A. Oral; trust vs mistrust
 B. Anal; autonomy vs shame and doubt
 C. Phallic; initiative vs guilt

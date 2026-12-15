@@ -17,8 +17,8 @@ for (const f of files) {
 }
 
 const EXPECT = { 'prog2-finals': 70, 'srwe-final': 56, 'srwe-final-exam': 174,
-  'mcn-newborn-nutrition': 138, 'mcn-newborn': 188, 'mcn-infant': 107,
-  'mcn-toddler': 95, 'mcn-lifespan': 106, 'mcn-theories': 100, 'mcn-school': 78 };
+  'mcn-newborn-nutrition': 148, 'mcn-newborn': 206, 'mcn-infant': 122,
+  'mcn-toddler': 97, 'mcn-lifespan': 125, 'mcn-theories': 128, 'mcn-school': 123 };
 let fails = 0;
 const fail = (m) => { fails++; console.log('FAIL ' + m); };
 

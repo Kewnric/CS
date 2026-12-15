@@ -539,9 +539,36 @@ Answer: D
 Hint: Brain and behavior.
 Explanation: Intellectual, behavioral or motor problems.
 
+63. What determines a toddler's recommended calorie intake? [MCQ]
+A. Height only
+B. It varies with each child's level of activity
+C. Age only
+D. Parents' weight
+Answer: B
+Hint: Active children need more.
+Explanation: About 40 calories per inch of height, but varies with activity.
+
+64. To prevent obesity, why eat at the kitchen table instead of in front of the TV? [MCQ]
+A. TV makes food taste bad
+B. To eat faster
+C. To avoid dishes
+D. To monitor what and how much the child eats
+Answer: D
+Hint: Supervision.
+Explanation: Eating at the table lets parents monitor intake.
+
+65. Which are factors in toddler obesity listed in your deck? [MCQ]
+A. Lack of time, lack of access to fresh fruits and vegetables, physical activity, lack of breastfeeding support
+B. Too much breastfeeding
+C. Too many vegetables
+D. Too much outdoor play
+Answer: A
+Hint: Four factors.
+Explanation: Obesity in early childhood tends to linger into later life.
+
 Topic: Childhood Nutrition (4-8 Years)
 
-63. Girls aged 4-8 need how many calories a day? [MCQ]
+66. Girls aged 4-8 need how many calories a day? [MCQ]
 A. 800-1,000
 B. 1,200-1,800
 C. 2,000-2,600
@@ -550,7 +577,7 @@ Answer: B
 Hint: Boys need up to 2,000.
 Explanation: Girls 1,200-1,800; boys 1,200-2,000.
 
-64. Children aged 4-8 need how much fiber per day? [MCQ]
+67. Children aged 4-8 need how much fiber per day? [MCQ]
 A. 5-10 g
 B. 17-25 g
 C. 30-40 g
@@ -559,7 +586,7 @@ Answer: B
 Hint: Under 30.
 Explanation: 17-25 g.
 
-65. For children, protein is what percent of daily calories? [MCQ]
+68. For children, protein is what percent of daily calories? [MCQ]
 A. 5-10%
 B. 10-30%
 C. 40-50%
@@ -568,12 +595,12 @@ Answer: B
 Hint: Wider than the toddler range.
 Explanation: Carbs 45-65%, protein 10-30%, fat 25-35%.
 
-66. For children 4-8, fat is what percent of daily calories? [Ident]
+69. For children 4-8, fat is what percent of daily calories? [Ident]
 Answer: 25-35% | 25-35 | 25 to 35 | 25 to 35%
 Hint: Lower than toddlers' 30-40%.
 Explanation: 25-35%.
 
-67. Children aged 4-8 need how much calcium daily? [MCQ]
+70. Children aged 4-8 need how much calcium daily? [MCQ]
 A. 500 mg
 B. 800 mg
 C. 1,300 mg
@@ -582,32 +609,70 @@ Answer: B
 Hint: Adolescents need 1,300.
 Explanation: 800 mg; iron 10 mg; zinc 5 mg.
 
-68. Children aged 4-8 need how much iron daily? [Ident]
+71. Children aged 4-8 need how much iron daily? [Ident]
 Answer: 10 mg | 10 | 10mg
 Hint: Ten.
 Explanation: 10 mg.
 
-69. Which factors influence children's food intake? [MCQ]
+72. Which factors influence children's food intake? [MCQ]
 A. Blood type
-B. Family environment, societal trends, taste preferences, media messages
-C. Height only
+B. Height only
+C. Family environment, societal trends, taste preferences, media messages
 D. Season of birth
-Answer: B
+Answer: C
 Hint: Four outside influences.
 Explanation: Family, society, taste and media.
 
-70. Which nutrition problems are named for childhood? [MCQ]
+73. Which nutrition problems are named for childhood? [MCQ]
 A. Homocysteine
-B. Presbyopia
+B. Malnutrition, food allergies and intolerances
 C. Menopause
-D. Malnutrition, food allergies and intolerances
-Answer: D
+D. Presbyopia
+Answer: B
 Hint: Two problems.
 Explanation: Malnutrition; food allergies and intolerances.
 
+74. Match each nutrient to its daily need for children 4-8 (set 1). [Match]
+Vitamin A -> 400 mcg
+Vitamin C -> 25 mg
+Vitamin K -> 55 mcg
+Folate -> 200 mcg
+Magnesium -> 130 mg
+Phosphorus -> 500 mg
+Hint: Vitamin A and folate are in micrograms; C, magnesium and phosphorus in milligrams.
+Explanation: From the 4-8 years micronutrient table (Institute of Medicine, 2006).
+
+75. Match each nutrient to its daily need for children 4-8 (set 2). [Match]
+Vitamin E -> 7 mg
+Niacin (B3) -> 8 mg
+Selenium -> 30 mcg
+Vitamin B12 -> 1.2 mcg
+Vitamin D -> 5 mcg
+Zinc -> 5 mg
+Hint: Zinc and vitamin D share the number 5, in different units.
+Explanation: From the 4-8 years micronutrient table (Institute of Medicine, 2006).
+
+76. For children 4-8, which three nutrients are each 600 mcg a day? [Multi]
+A. Vitamin B6
+B. Riboflavin (B2)
+C. Thiamine (B1)
+D. Vitamin A
+Answer: A, B, C
+Hint: Three B vitamins.
+Explanation: B6, riboflavin and thiamine are 600 mcg each; vitamin A is 400 mcg.
+
+77. Children aged 4-8 need how much vitamin C daily? [MCQ]
+A. 25 mg
+B. 45 mg
+C. 65 mg
+D. 75 mg
+Answer: A
+Hint: Adolescents need 65-75.
+Explanation: 25 mg.
+
 Topic: Adolescent Nutrition
 
-71. According to the DRI, adolescence is divided into which age groups? [MCQ]
+78. According to the DRI, adolescence is divided into which age groups? [MCQ]
 A. 10-12 and 13-19
 B. 9-13 and 14-18
 C. 12-15 and 16-21
@@ -616,7 +681,7 @@ Answer: B
 Hint: Starts at 9.
 Explanation: 9-13 and 14-18 years.
 
-72. During the first phase of puberty, height increases by: [MCQ]
+79. During the first phase of puberty, height increases by: [MCQ]
 A. 5-10%
 B. 20-25%
 C. 50%
@@ -625,7 +690,7 @@ Answer: B
 Hint: About a fifth.
 Explanation: 20-25%; girls grow 2-8 inches, boys 4-12 inches.
 
-73. The second phase of puberty involves: [MCQ]
+80. The second phase of puberty involves: [MCQ]
 A. Weight gain from bone, muscle and fat
 B. Height increase only
 C. Loss of weight
@@ -634,7 +699,7 @@ Answer: A
 Hint: After the height spurt.
 Explanation: Weight gain related to bone, muscle and fat.
 
-74. Preteen girls need about how many calories per day? [MCQ]
+81. Preteen girls need about how many calories per day? [MCQ]
 A. 1,000-1,200
 B. 1,400-2,200
 C. 1,600-2,600
@@ -643,12 +708,12 @@ Answer: B
 Hint: Boys need 1,600-2,600.
 Explanation: Girls 1,400-2,200; boys 1,600-2,600.
 
-75. How much calcium do adolescents aged 14-18 need daily? [Ident]
+82. How much calcium do adolescents aged 14-18 need daily? [Ident]
 Answer: 1300 mg | 1,300 mg | 1300 | 1,300
 Hint: The highest of any age.
 Explanation: 1,300 mg for both sexes.
 
-76. How much iron do females aged 14-18 need daily? [MCQ]
+83. How much iron do females aged 14-18 need daily? [MCQ]
 A. 8 mg
 B. 11 mg
 C. 15 mg
@@ -657,7 +722,7 @@ Answer: C
 Hint: More than males.
 Explanation: Females 15 mg; males 11 mg (menstruation).
 
-77. How much zinc do males aged 14-18 need daily? [MCQ]
+84. How much zinc do males aged 14-18 need daily? [MCQ]
 A. 5 mg
 B. 9 mg
 C. 11 mg
@@ -666,12 +731,12 @@ Answer: C
 Hint: Females need 9.
 Explanation: Males 11 mg, females 9 mg.
 
-78. A potentially fatal condition of undereating, excessive weight loss and a poor body image is: [Ident]
+85. A potentially fatal condition of undereating, excessive weight loss and a poor body image is: [Ident]
 Answer: anorexia nervosa | anorexia
 Hint: The person sees herself as overweight.
 Explanation: Anorexia nervosa: preoccupation with dieting, denial of hunger, rigid exercise.
 
-79. Cycles of binge eating followed by self-induced vomiting, laxatives or compulsive exercise describe: [MCQ]
+86. Cycles of binge eating followed by self-induced vomiting, laxatives or compulsive exercise describe: [MCQ]
 A. Anorexia nervosa
 B. Binge-eating disorder
 C. Bulimia nervosa
@@ -680,59 +745,97 @@ Answer: C
 Hint: Binge, then compensate.
 Explanation: Bulimia nervosa; most sufferers are female.
 
-80. Regular episodes of eating very large amounts with no compensating behavior, leading to obesity, describe: [MCQ]
+87. Regular episodes of eating very large amounts with no compensating behavior, leading to obesity, describe: [MCQ]
 A. Bulimia nervosa
-B. Binge-eating disorder
+B. Pica
 C. Anorexia nervosa
-D. Pica
-Answer: B
+D. Binge-eating disorder
+Answer: D
 Hint: Only the binge.
 Explanation: Binge-eating disorder: compulsive, with shame, obesity, hypertension and diabetes risk.
 
-81. Which are warning signs of eating disorders? [MCQ]
-A. Sudden weight loss, lethargy, vomiting after meals, appetite suppressants
-B. Steady growth
+88. Which are warning signs of eating disorders? [MCQ]
+A. Steady growth
+B. Sudden weight loss, lethargy, vomiting after meals, appetite suppressants
 C. Regular meals
 D. Good energy
-Answer: A
+Answer: B
 Hint: Four signs.
 Explanation: Treatment includes cognitive, behavioral and nutritional therapy.
 
-82. Eating disorders stem from: [MCQ]
+89. Eating disorders stem from: [MCQ]
 A. Genetics only
 B. Vitamin excess
-C. Stress, low self-esteem and other psychological and emotional issues
-D. Too much exercise only
-Answer: C
+C. Too much exercise only
+D. Stress, low self-esteem and other psychological and emotional issues
+Answer: D
 Hint: Psychological roots.
 Explanation: Stress, low self-esteem and emotional issues.
 
-83. Adolescent obesity is a major risk factor for: [MCQ]
-A. Scurvy
+90. Adolescent obesity is a major risk factor for: [MCQ]
+A. Cardiovascular disease, type 2 diabetes, stroke, hypertension, certain cancers
 B. Presbyopia
 C. Rickets only
-D. Cardiovascular disease, type 2 diabetes, stroke, hypertension, certain cancers
-Answer: D
+D. Scurvy
+Answer: A
 Hint: Adult chronic diseases.
 Explanation: It also affects self-esteem and energy.
 
-84. Which is a contributor to adolescent obesity named in your deck? [MCQ]
+91. Which is a contributor to adolescent obesity named in your deck? [MCQ]
 A. More physical education
-B. Larger portion sizes and fast food access
-C. Breastfeeding support
+B. Breastfeeding support
+C. Larger portion sizes and fast food access
 D. Smaller portions
-Answer: B
+Answer: C
 Hint: Bigger servings, easy junk food.
 Explanation: Also limited nutrient-rich food, declining PE, sedentary lifestyle, media messages.
 
-85. Natural sugars, like lactose in milk or fructose in fruit, count as "added sugar". [T/F]
+92. Natural sugars, like lactose in milk or fructose in fruit, count as "added sugar". [T/F]
 Answer: False
 Hint: Added means added.
 Explanation: Added sugars are those put in foods; natural sugars in milk and fruit are not.
 
+93. Match each nutrient to its daily need for adolescents 14-18 (males / females). [Match]
+Vitamin A -> 900 / 700 mcg
+Vitamin C -> 75 / 65 mg
+Magnesium -> 410 / 360 mg
+Niacin (B3) -> 16 / 14 mg
+Thiamine (B1) -> 1.2 / 1 mg
+Riboflavin (B2) -> 1.3 / 1 mg
+Hint: Males need more of each, except where the numbers match.
+Explanation: From the 14-18 years micronutrient table (Institute of Medicine, 2006).
+
+94. Match each nutrient to its daily need for adolescents 14-18 (same for both sexes). [Match]
+Phosphorus -> 1,250 mg
+Folate -> 400 mcg
+Selenium -> 55 mcg
+Vitamin K -> 75 mcg
+Vitamin E -> 15 mg
+Vitamin D -> 5 mcg
+Hint: Phosphorus is the largest number; vitamin D the smallest.
+Explanation: From the 14-18 years micronutrient table (Institute of Medicine, 2006).
+
+95. How much vitamin A does a MALE aged 14-18 need daily? [MCQ]
+A. 400 mcg
+B. 700 mcg
+C. 900 mcg
+D. 1,300 mcg
+Answer: C
+Hint: Females need 700.
+Explanation: 900 mcg males, 700 mcg females.
+
+96. How much vitamin B6 do adolescents aged 14-18 need? [MCQ]
+A. Both 600 mcg
+B. Males 1.3 mg, females 1.2 mg
+C. Both 2.4 mg
+D. Males 1.7 mg, females 1.5 mg
+Answer: B
+Hint: Just over 1 mg.
+Explanation: 1.3 / 1.2 mg; B12 is 2.4 mcg for both.
+
 Topic: Adult and Older Adult Nutrition
 
-86. Young adults (19-30): women need how many calories? [MCQ]
+97. Young adults (19-30): women need how many calories? [MCQ]
 A. 1,400-1,800
 B. 1,800-2,400
 C. 2,400-3,000
@@ -741,7 +844,7 @@ Answer: B
 Hint: Men need 2,400-3,000.
 Explanation: Women 1,800-2,400; men 2,400-3,000.
 
-87. Adults should keep saturated fat below what percent of total calories? [MCQ]
+98. Adults should keep saturated fat below what percent of total calories? [MCQ]
 A. 5%
 B. 10%
 C. 20%
@@ -750,7 +853,7 @@ Answer: B
 Hint: Ten.
 Explanation: Total fat 20-35%; saturated under 10%.
 
-88. Daily fiber for young adult women is: [MCQ]
+99. Daily fiber for young adult women is: [MCQ]
 A. 10-15 g
 B. 22-28 g
 C. 28-34 g
@@ -759,7 +862,7 @@ Answer: B
 Hint: Men need 28-34.
 Explanation: Women 22-28 g; men 28-34 g.
 
-89. The adequate fluid intake for men is: [MCQ]
+100. The adequate fluid intake for men is: [MCQ]
 A. 2.7 L
 B. 3.7 L
 C. 1.5 L
@@ -768,21 +871,21 @@ Answer: B
 Hint: One liter more than women.
 Explanation: Men 3.7 L; women 2.7 L (food and liquids).
 
-90. For adults, a BMI of what or higher is obese? [Ident]
+101. For adults, a BMI of what or higher is obese? [Ident]
 Answer: 30
 Hint: Above 25 is overweight.
 Explanation: BMI over 25 overweight; 30 or higher obese.
 
-91. What does SoFAAS stand for? [MCQ]
-A. Saturated fat and starch
+102. What does SoFAAS stand for? [MCQ]
+A. Solid fats, alcohol, added sugars
 B. Sodium, fats, artificial sweeteners
 C. Soft foods and salt
-D. Solid fats, alcohol, added sugars
-Answer: D
+D. Saturated fat and starch
+Answer: A
 Hint: They make up about 35% of calories for most people.
 Explanation: Solid fats, alcohol and added sugars.
 
-92. Middle age is defined as: [MCQ]
+103. Middle age is defined as: [MCQ]
 A. 20-30
 B. 31-50
 C. 51-65
@@ -791,26 +894,26 @@ Answer: B
 Hint: Thirties and forties.
 Explanation: Ages 31-50 (slide also writes 30-50).
 
-93. A decreased ability to see objects at close distance by age 40 is: [Ident]
+104. A decreased ability to see objects at close distance by age 40 is: [Ident]
 Answer: presbyopia
 Hint: "Presby" = old.
 Explanation: Presbyopia.
 
-94. Women in middle age lose bone mass because of: [MCQ]
-A. Dropping estrogen levels during menopause
+105. Women in middle age lose bone mass because of: [MCQ]
+A. Too much calcium
 B. Rising estrogen
-C. Too much calcium
+C. Dropping estrogen levels during menopause
 D. Exercise
-Answer: A
+Answer: C
 Hint: A hormone falls.
 Explanation: Dropping estrogen during menopause.
 
-95. The transition period leading up to menopause is: [Ident]
+106. The transition period leading up to menopause is: [Ident]
 Answer: perimenopause
 Hint: "Peri" = around.
 Explanation: Perimenopause.
 
-96. Middle-aged adults should do moderate physical activity of at least: [MCQ]
+107. Middle-aged adults should do moderate physical activity of at least: [MCQ]
 A. 60 minutes a week
 B. 150 minutes a week
 C. 300 minutes a day
@@ -819,7 +922,7 @@ Answer: B
 Hint: 2.5 hours.
 Explanation: At least 150 minutes per week.
 
-97. Middle-aged MEN need how much magnesium daily? [MCQ]
+108. Middle-aged MEN need how much magnesium daily? [MCQ]
 A. 320 mg
 B. 420 mg
 C. 200 mg
@@ -828,21 +931,21 @@ Answer: B
 Hint: Women need 320.
 Explanation: Men 420 mg; women 320 mg.
 
-98. Folate, B6 and B12 in middle age prevent elevation of which substance that damages arterial walls? [Ident]
+109. Folate, B6 and B12 in middle age prevent elevation of which substance that damages arterial walls? [Ident]
 Answer: homocysteine
 Hint: It leads to atherosclerosis.
 Explanation: Homocysteine.
 
-99. To help prevent hot flashes, women in menopause should avoid: [MCQ]
+110. To help prevent hot flashes, women in menopause should avoid: [MCQ]
 A. Whole grains
 B. Calcium
-C. Caffeine, spicy foods and alcohol
-D. Fiber
-Answer: C
+C. Fiber
+D. Caffeine, spicy foods and alcohol
+Answer: D
 Hint: Three triggers.
 Explanation: Also eat calcium-rich foods with vitamin D and do stretching exercises.
 
-100. Older adulthood (the golden years) begins at: [MCQ]
+111. Older adulthood (the golden years) begins at: [MCQ]
 A. 41
 B. 51
 C. 65
@@ -851,7 +954,7 @@ Answer: B
 Hint: 51 to end of life.
 Explanation: 51 and over.
 
-101. Older adults need how much calcium daily? [MCQ]
+112. Older adults need how much calcium daily? [MCQ]
 A. 800 mg
 B. 1,000 mg
 C. 1,200 mg
@@ -860,7 +963,7 @@ Answer: C
 Hint: To slow bone loss.
 Explanation: 1,200 mg for men and women.
 
-102. Older adults need how much vitamin D daily? [MCQ]
+113. Older adults need how much vitamin D daily? [MCQ]
 A. 5 mcg
 B. 10-15 mcg
 C. 50 mcg
@@ -869,12 +972,12 @@ Answer: B
 Hint: Up from 5 mcg.
 Explanation: 10-15 mcg.
 
-103. Older adults need how much vitamin B12 daily? [Ident]
+114. Older adults need how much vitamin B12 daily? [Ident]
 Answer: 2.4 mcg | 2.4 | 2.4 micrograms
 Hint: Same number as adolescents.
 Explanation: 2.4 mcg.
 
-104. At about what age do taste buds begin to decrease in size and number? [MCQ]
+115. At about what age do taste buds begin to decrease in size and number? [MCQ]
 A. 40
 B. 50
 C. 60
@@ -883,12 +986,12 @@ Answer: C
 Hint: Sixty.
 Explanation: About 60.
 
-105. Impaired ability to swallow is: [Ident]
+116. Impaired ability to swallow is: [Ident]
 Answer: dysphagia
 Hint: "Phag" = eat.
 Explanation: Dysphagia.
 
-106. In older adults, why is fiber especially important? [MCQ]
+117. In older adults, why is fiber especially important? [MCQ]
 A. It adds calories
 B. It prevents constipation and diverticulitis and may reduce colon cancer risk
 C. It raises cholesterol
@@ -896,4 +999,76 @@ D. It replaces protein
 Answer: B
 Hint: The gut.
 Explanation: Fiber prevents constipation and diverticulitis.
+
+118. For young adults, protein should be what percent of total daily calories? [MCQ]
+A. 5-20%
+B. 10-35%
+C. 40-50%
+D. 60%
+Answer: B
+Hint: The widest range.
+Explanation: Protein 10-35%; total fat 20-35%; saturated fat under 10%.
+
+119. All adults should limit total fat to: [MCQ]
+A. 5-10% of calories
+B. No limit
+C. 40-50% of calories
+D. 20-35% of calories
+Answer: D
+Hint: Replace saturated with mono- and polyunsaturated fats.
+Explanation: 20-35%.
+
+120. Older adults lose the ability to distinguish which tastes? [MCQ]
+A. Salty, sour, sweet and bitter
+B. Only sweet
+C. None
+D. Only spicy
+Answer: A
+Hint: All four basic tastes.
+Explanation: From about age 60, taste buds decrease in size and number.
+
+121. Which is a menopause diet recommendation? [MCQ]
+A. More caffeine
+B. High salt
+C. High fiber, low fat, low sodium, with calcium and vitamin D
+D. Avoid whole grains
+Answer: C
+Hint: Bones and heart.
+Explanation: Also nutrient-dense foods and stretching exercises for balance and flexibility.
+
+122. Older adults need how much vitamin B6? [MCQ]
+A. Both 600 mcg
+B. Men 1.7 mg, women 1.5 mg
+C. Men 1.3 mg, women 1.2 mg
+D. Both 2.4 mcg
+Answer: B
+Hint: Higher than adolescents, to lower homocysteine.
+Explanation: 1.7 mg men, 1.5 mg women.
+
+123. Middle-aged adults should drink alcohol: [MCQ]
+A. Moderately or not at all
+B. Daily for the heart
+C. Only on weekends in large amounts
+D. Freely
+Answer: A
+Hint: Health and wellness list.
+Explanation: Also a healthy weight, nutrient-dense foods, no smoking, 150 minutes of activity a week.
+
+124. Middle-aged adults need how many calories? [MCQ]
+A. Women 2,400-3,000; men 3,000-3,500
+B. Women 1,200-1,400; men 1,600-2,000
+C. Women 1,800-2,200; men 2,200-3,000
+D. Both 1,000
+Answer: C
+Hint: A little less than young adults.
+Explanation: Ages 31-50: women 1,800-2,200; men 2,200-3,000.
+
+125. Older adults (51+) need how many calories? [MCQ]
+A. Women 1,000; men 1,200
+B. Women 2,400; men 3,000
+C. Both 1,000
+D. Women 1,600-2,200; men 2,000-2,800
+Answer: D
+Hint: Lower again.
+Explanation: Women 1,600-2,200; men 2,000-2,800.
 `;

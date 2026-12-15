@@ -496,9 +496,14 @@ Answer: B
 Hint: The living, protective parts.
 Explanation: The picture shows antibodies, hormones, anti-viruses, anti-allergens, anti-parasites, growth factors and enzymes only in breast milk.
 
+62. Breastfeeding enhances which kind of bond between mother and child? [Ident]
+Answer: symbiotic | symbiotic bond | a true symbiotic bond
+Hint: A mutually helpful bond.
+Explanation: It provides an excellent opportunity for a true symbiotic bond.
+
 Topic: Contraindications to Breastfeeding
 
-62. Which is a contraindication to breastfeeding? [MCQ]
+63. Which is a contraindication to breastfeeding? [MCQ]
 A. Mastitis
 B. Engorgement
 C. Cracked nipples
@@ -507,7 +512,7 @@ Answer: D
 Hint: A lesion the baby's mouth would touch.
 Explanation: Herpes lesions on the nipples. With mastitis, cracked nipples or engorgement, breastfeeding continues.
 
-63. A mother is having thyroid testing with radioactive compounds. Should she breastfeed? [MCQ]
+64. A mother is having thyroid testing with radioactive compounds. Should she breastfeed? [MCQ]
 A. No; maternal exposure to radioactive compounds is a contraindication
 B. Yes
 C. Only at night
@@ -516,7 +521,7 @@ Answer: A
 Hint: Radioactivity passes into milk.
 Explanation: Radioactive compound exposure is a contraindication.
 
-64. Which maternal medications are named as contraindications? [MCQ]
+65. Which maternal medications are named as contraindications? [MCQ]
 A. Iron supplements
 B. Paracetamol
 C. Lithium or methotrexate
@@ -525,7 +530,7 @@ Answer: C
 Hint: A mood stabilizer and an antimetabolite.
 Explanation: Lithium, methotrexate, antimetabolites and chemotherapeutic agents.
 
-65. A mother has active, untreated tuberculosis. The deck says she should be: [MCQ]
+66. A mother has active, untreated tuberculosis. The deck says she should be: [MCQ]
 A. Allowed to breastfeed freely
 B. Evaluated individually depending on the stage of disease
 C. Given formula forever
@@ -534,7 +539,7 @@ Answer: B
 Hint: Not an automatic yes or no.
 Explanation: Active untreated TB is evaluated individually.
 
-66. Why may HIV-positive mothers in developing countries be advised to breastfeed? [MCQ]
+67. Why may HIV-positive mothers in developing countries be advised to breastfeed? [MCQ]
 A. Commercial formula may not be available
 B. HIV cannot pass in milk
 C. Breast milk cures HIV
@@ -543,7 +548,7 @@ Answer: A
 Hint: Weighing risks.
 Explanation: Where formula is not available, the risk of not breastfeeding may be greater.
 
-67. A woman's toxicology screen is positive for substance abuse. Breastfeeding is: [MCQ]
+68. A woman's toxicology screen is positive for substance abuse. Breastfeeding is: [MCQ]
 A. Encouraged
 B. Allowed after pumping and dumping once
 C. Contraindicated
@@ -554,7 +559,7 @@ Explanation: A positive tox screen is a contraindication.
 
 Topic: Breastfeeding Positions, Latch and Suckling
 
-68. Look at the picture. Which is the most common breastfeeding position? [MCQ]
+69. Look at the picture. Which is the most common breastfeeding position? [MCQ]
 Image: images/mcn/breastfeeding-positions.jpg
 A. Laid-back (reclining)
 B. Football hold
@@ -564,7 +569,7 @@ Answer: D
 Hint: Baby's head in the crook of the arm.
 Explanation: The cradle position is the most common and helps bonding.
 
-69. In the cradle position, the baby's head rests: [MCQ]
+70. In the cradle position, the baby's head rests: [MCQ]
 A. In the mother's hand
 B. In the crook of the mother's arm
 C. On a pillow beside her
@@ -573,13 +578,13 @@ Answer: B
 Hint: The cross-cradle uses the hand instead.
 Explanation: Cradle: head in the crook of the arm, baby's chest against the mother's.
 
-70. Which position is useful when first learning to breastfeed and for small babies, giving good head control? [Ident]
+71. Which position is useful when first learning to breastfeed and for small babies, giving good head control? [Ident]
 Image: images/mcn/breastfeeding-positions.jpg
 Answer: cross-cradle | cross cradle | cross-cradle position | cross-cradle hold | crosscradle
 Hint: The baby's head is in the mother's hand.
 Explanation: Cross-cradle: opposite direction from the cradle, head in the hand.
 
-71. A mother had a cesarean section. Which position keeps the baby off her abdomen? [MCQ]
+72. A mother had a cesarean section. Which position keeps the baby off her abdomen? [MCQ]
 Image: images/mcn/breastfeeding-positions.jpg
 A. Cradle
 B. Cross-cradle
@@ -589,7 +594,7 @@ Answer: D
 Hint: The baby is tucked under the arm.
 Explanation: The football hold is good after C-section and for engorged breasts or sore nipples.
 
-72. The football hold helps prevent plugged ducts by: [MCQ]
+73. The football hold helps prevent plugged ducts by: [MCQ]
 A. Positioning the baby to empty the bottom ducts
 B. Emptying the top ducts
 C. Keeping the baby upright
@@ -598,7 +603,7 @@ Answer: A
 Hint: The baby comes from below.
 Explanation: It empties the bottom ducts.
 
-73. In the football hold, the baby's legs go: [MCQ]
+74. In the football hold, the baby's legs go: [MCQ]
 A. Across the mother's lap
 B. Over her shoulder
 C. Under the mother's arm
@@ -607,13 +612,13 @@ Answer: C
 Hint: Like carrying a football.
 Explanation: The baby lies along the forearm, legs under the arm, face toward the breast.
 
-74. Which position is called "biological nurturing" and calms a baby who has trouble latching? [Ident]
+75. Which position is called "biological nurturing" and calms a baby who has trouble latching? [Ident]
 Image: images/mcn/breastfeeding-positions.jpg
 Answer: reclining | reclining position | laid-back | laidback | laid back
 Hint: The mother leans back with the baby prone on her chest.
 Explanation: Reclining (laid-back) position.
 
-75. In the side-lying position, what must the mother make sure of? [MCQ]
+76. In the side-lying position, what must the mother make sure of? [MCQ]
 A. The baby is prone
 B. The baby's nose is not obstructed
 C. The baby is on a pillow above her
@@ -622,7 +627,7 @@ Answer: B
 Hint: Breathing.
 Explanation: Support her back with pillows and keep the baby's nose clear.
 
-76. Which is a sign of a good latch? [MCQ]
+77. Which is a sign of a good latch? [MCQ]
 A. More areola visible above the baby's mouth than below
 B. More areola visible below the baby's mouth than above
 C. Lower lip turned in
@@ -631,12 +636,12 @@ Answer: A
 Hint: The baby takes more of the bottom of the areola.
 Explanation: Good latch: no pain, more areola above than below, mouth wide open, lower lip turned out, chin touching the breast.
 
-77. In a good latch, the baby's lower lip is: [Ident]
+78. In a good latch, the baby's lower lip is: [Ident]
 Answer: turned out | everted | turned outward | out
 Hint: Like a fish.
 Explanation: The lower lip is turned out.
 
-78. Which is a sign of good positioning? [MCQ]
+79. Which is a sign of good positioning? [MCQ]
 A. Baby's head twisted toward the breast
 B. Baby held far from the mother
 C. Baby's head and body in line
@@ -645,7 +650,7 @@ Answer: C
 Hint: A baby cannot swallow with a twisted neck.
 Explanation: Head and body in line, held close, whole body supported, approaching nose to nipple from underneath.
 
-79. The baby should approach the breast: [MCQ]
+80. The baby should approach the breast: [MCQ]
 A. Mouth closed
 B. Chin first from above
 C. Sideways
@@ -654,7 +659,7 @@ Answer: D
 Hint: Nose to nipple.
 Explanation: Nose to nipple, from underneath.
 
-80. Which is a sign of effective suckling? [MCQ]
+81. Which is a sign of effective suckling? [MCQ]
 A. Fast, shallow sucks without pausing
 B. Slow, deep suckles, sometimes pausing, with swallowing heard
 C. Breast feels fuller after feeding
@@ -663,23 +668,50 @@ Answer: B
 Hint: Deep and rhythmic.
 Explanation: Slow deep suckles, audible swallowing, pain-free, contented baby, softer breast afterward.
 
-81. After an effective feed, the mother's breast feels: [Ident]
+82. After an effective feed, the mother's breast feels: [Ident]
 Answer: softer | soft
 Hint: It has been emptied.
 Explanation: The breast is softer after the feed.
 
+83. In the reclining position, the baby is placed: [MCQ]
+A. Supine beside the mother
+B. In the crook of the arm
+C. Under the mother's arm
+D. Prone on the mother's chest, skin-to-skin
+Answer: D
+Hint: Biological nurturing.
+Explanation: Lean back (not completely flat) with the baby prone on the chest.
+
+84. In the cradle position, what keeps the mother's arm at the right height? [MCQ]
+A. Sitting with support, like an armchair or pillows
+B. Standing
+C. Lying flat
+D. Kneeling
+Answer: A
+Hint: Support.
+Explanation: Sit with support; use pillows if needed; baby's chest against the mother's.
+
+85. Whole-body support with the mother's arm along the baby's back is especially important for: [MCQ]
+A. Older babies
+B. Toddlers
+C. Newborns and young babies
+D. Preterm only
+Answer: C
+Hint: Older babies need only upper-body support.
+Explanation: Newborns and young babies.
+
 Topic: Breastfeeding Problems
 
-82. For engorged breasts, the nurse advises the mother to: [MCQ]
+86. For engorged breasts, the nurse advises the mother to: [MCQ]
 A. Stop breastfeeding for a day
-B. Feed only at night
+B. Breastfeed frequently in different positions, apply warm cloths, hand-express some milk
 C. Apply ice and bind the breasts
-D. Breastfeed frequently in different positions, apply warm cloths, hand-express some milk
-Answer: D
+D. Feed only at night
+Answer: B
 Hint: Move the milk out.
 Explanation: Frequent feeding, even at night, warm cloths and hand expression.
 
-83. A mother has red, tender, infected breasts (mastitis). The nurse should: [MCQ]
+87. A mother has red, tender, infected breasts (mastitis). The nurse should: [MCQ]
 A. Refer her to a doctor and advise her to continue breastfeeding, rest and use warm cloths
 B. Tell her to stop breastfeeding
 C. Express and discard all milk
@@ -688,7 +720,7 @@ Answer: A
 Hint: Keep the milk flowing.
 Explanation: Refer for care; continue breastfeeding frequently, rest, warm cloths.
 
-84. With cracked or sore nipples, the mother should clean her nipples with: [MCQ]
+88. With cracked or sore nipples, the mother should clean her nipples with: [MCQ]
 A. Soap and water
 B. Alcohol
 C. Clean water only, no soap
@@ -697,78 +729,78 @@ Answer: C
 Hint: Soap dries the skin.
 Explanation: Clean water only, air dry with a little breast milk left on, oil for comfort, and position so the areola is fully in the baby's mouth.
 
-85. To heal cracked nipples, after nursing the mother should: [MCQ]
+89. To heal cracked nipples, after nursing the mother should: [MCQ]
 A. Wash off all milk
-B. Air dry the nipples, leaving a little breast milk on them
+B. Stop nursing on that side
 C. Cover them with plastic
-D. Stop nursing on that side
-Answer: B
+D. Air dry the nipples, leaving a little breast milk on them
+Answer: D
 Hint: Breast milk helps healing.
 Explanation: Air dry, leaving a little breast milk on the nipple.
 
-86. Positioning the baby so that ____ is completely in its mouth prevents sore nipples. [Ident]
+90. Positioning the baby so that ____ is completely in its mouth prevents sore nipples. [Ident]
 Answer: the areola | areola
 Hint: Not just the nipple.
 Explanation: The areola should be completely in the baby's mouth.
 
 Topic: Formula Feeding
 
-87. Most newborns on formula receive: [MCQ]
-A. Modified milk-based formula
-B. Soy formula
+91. Most newborns on formula receive: [MCQ]
+A. Soy formula
+B. Modified milk-based formula
 C. Elemental formula
 D. Goat's milk
-Answer: A
+Answer: B
 Hint: The ordinary kind.
 Explanation: Modified milk-based formulas are used for the majority.
 
-88. A newborn with galactosemia or lactose intolerance should receive: [Ident]
+92. A newborn with galactosemia or lactose intolerance should receive: [Ident]
 Answer: lactose-free formula | lactose free formula | lactose-free | lactose free
 Hint: Remove the problem sugar.
 Explanation: Lactose-free formula.
 
-89. Soy formulas were devised for infants who are: [MCQ]
+93. Soy formulas were devised for infants who are: [MCQ]
 A. Premature
 B. Overweight
-C. Allergic to cow's milk protein
-D. Lactose intolerant only
-Answer: C
+C. Lactose intolerant only
+D. Allergic to cow's milk protein
+Answer: D
 Hint: Avoid cow's milk protein.
 Explanation: For cow's milk protein allergy.
 
-90. Which formula has protein particles too small to be recognized by the immune system? [MCQ]
-A. Soy formula
+94. Which formula has protein particles too small to be recognized by the immune system? [MCQ]
+A. Casein hydrolysate formula
 B. Lactose-free
 C. Modified milk-based
-D. Casein hydrolysate formula
-Answer: D
+D. Soy formula
+Answer: A
 Hint: "Hydrolysate" = broken down.
 Explanation: Casein hydrolysate formula.
 
-91. Elemental formulas are used for infants with: [MCQ]
+95. Elemental formulas are used for infants with: [MCQ]
 A. Jaundice
-B. Protein allergies or fat malnutrition
-C. Colic only
+B. Colic only
+C. Protein allergies or fat malnutrition
 D. Galactosemia only
-Answer: B
+Answer: C
 Hint: The most broken-down formula.
 Explanation: Protein allergies or fat malnutrition.
 
-92. Which form of commercial formula is the LEAST expensive? [MCQ]
+96. Which form of commercial formula is the LEAST expensive? [MCQ]
 A. Ready-to-feed
-B. Condensed liquid
+B. Powder prepared by adding water
 C. Prepackaged prepared bottles
-D. Powder prepared by adding water
-Answer: D
+D. Condensed liquid
+Answer: B
 Hint: You do the mixing.
 Explanation: Powder is least expensive.
 
-93. Which form is the MOST expensive? [Ident]
+97. Which form is the MOST expensive? [Ident]
 Answer: prepackaged bottles | individually prepackaged bottles | prepackaged prepared bottles | prepackaged
 Hint: Remove the cap and it is ready.
 Explanation: Individually prepackaged, prepared bottles need no refrigeration or preparation.
 
-94. Condensed liquid formula is diluted with: [MCQ]
+98. Condensed liquid formula is diluted with: [MCQ]
 A. An equal amount of water
 B. No water
 C. Twice as much water
@@ -777,7 +809,7 @@ Answer: A
 Hint: One to one.
 Explanation: An equal amount of water.
 
-95. Opened cans of liquid formula should be used within: [MCQ]
+99. Opened cans of liquid formula should be used within: [MCQ]
 A. 6 hours
 B. 12 hours
 C. 24 hours
@@ -786,7 +818,7 @@ Answer: C
 Hint: One day.
 Explanation: 24 hours.
 
-96. Which bottles are the only safe types for infant feeding? [MCQ]
+100. Which bottles are the only safe types for infant feeding? [MCQ]
 A. Any plastic bottle
 B. Metal bottles
 C. Glass or plastic bottles without polycarbonate (bisphenol A)
@@ -795,76 +827,76 @@ Answer: C
 Hint: Avoid BPA.
 Explanation: Bottles noted to be free of polycarbonate (bisphenol A).
 
-97. Milk should drip from the nipple at about: [Ident]
+101. Milk should drip from the nipple at about: [Ident]
 Answer: one drop per second | 1 drop per second | 1 drop/second | one drop a second
 Hint: Firm enough to make the baby suck vigorously.
 Explanation: About one drop per second.
 
-98. When preparing formula from a can, the parent first: [MCQ]
+102. When preparing formula from a can, the parent first: [MCQ]
 A. Opens it with a knife
-B. Washes the top of the can with warm, soapy water and rinses it
+B. Heats it
 C. Shakes it hard
-D. Heats it
-Answer: B
+D. Washes the top of the can with warm, soapy water and rinses it
+Answer: D
 Hint: Clean the outside first.
 Explanation: Wash and rinse the top, then pour formula and water into a clean bottle.
 
-99. What is the best way to warm formula? [MCQ]
-A. Stand the bottle in a bowl of warm water or under running hot water
-B. A pan on the stove
+103. What is the best way to warm formula? [MCQ]
+A. A pan on the stove
+B. Stand the bottle in a bowl of warm water or under running hot water
 C. Microwave oven
 D. Leave it in the sun
-Answer: A
+Answer: B
 Hint: Gentle, even heat.
 Explanation: Warm water bath or running hot water for a few minutes.
 
-100. Why is warming formula in a microwave not recommended? [MCQ]
+104. Why is warming formula in a microwave not recommended? [MCQ]
 A. It destroys protein
 B. It is too slow
-C. Milk in the center can become hotter than near the sides
-D. Bottles explode always
-Answer: C
+C. Bottles explode always
+D. Milk in the center can become hotter than near the sides
+Answer: D
 Hint: Uneven heating.
 Explanation: Hot spots in the center can burn the baby.
 
-101. Why should a pan on the stove not be used to warm formula? [MCQ]
-A. It removes vitamins
+105. Why should a pan on the stove not be used to warm formula? [MCQ]
+A. If the pan boils dry, the bottle will burst
 B. It is too slow
 C. It changes the taste
-D. If the pan boils dry, the bottle will burst
-Answer: D
+D. It removes vitamins
+Answer: A
 Hint: Forgetting it on the stove.
 Explanation: A pan that boils dry can make the bottle burst.
 
-102. Where should a parent test the temperature of formula? [Ident]
+106. Where should a parent test the temperature of formula? [Ident]
 Answer: inside of the wrist | inside of wrist | wrist | inner wrist
 Hint: A drop or two.
 Explanation: On the inside of the wrist.
 
-103. Formula left in the bottle after a feeding should be: [MCQ]
+107. Formula left in the bottle after a feeding should be: [MCQ]
 A. Refrigerated and reused
-B. Discarded
-C. Reheated next feeding
+B. Reheated next feeding
+C. Discarded
 D. Mixed with new formula
-Answer: B
+Answer: C
 Hint: Bacteria from the mouth grow in it.
 Explanation: Discard leftovers, never store and reuse.
 
-104. Holding the baby with the head slightly elevated during bottle feeding: [MCQ]
+108. Holding the baby with the head slightly elevated during bottle feeding: [MCQ]
 A. Causes reflux
-B. Slows feeding
+B. Reduces aspiration and swallowed air
 C. Is unnecessary
-D. Reduces aspiration and swallowed air
-Answer: D
+D. Slows feeding
+Answer: B
 Hint: Safety while feeding.
 Explanation: It reduces aspiration and air bubbles.
 
-105. Why should parents NOT prop up bottles? [Ident]
+109. Why should parents NOT prop up bottles? [Ident]
 Answer: aspiration | risk of aspiration | danger of aspiration
 Hint: The baby cannot push the bottle away.
 Explanation: Propped bottles put babies in danger of aspiration.
 
-106. Why should the nipple be kept filled with milk during feeding? [MCQ]
+110. Why should the nipple be kept filled with milk during feeding? [MCQ]
 A. So the baby sucks milk, not air
 B. To slow the feeding
 C. To keep the milk warm
@@ -873,7 +905,7 @@ Answer: A
 Hint: Air causes colic and spitting.
 Explanation: So the baby sucks milk, not air.
 
-107. Per this deck, putting a baby to bed with a bottle of formula causes: [MCQ]
+111. Per this deck, putting a baby to bed with a bottle of formula causes: [MCQ]
 A. Weight loss
 B. Better sleep
 C. Baby-bottle caries (tooth decay)
@@ -882,9 +914,45 @@ Answer: C
 Hint: Teeth.
 Explanation: Baby-bottle caries.
 
+112. Bottle caps over the nipples are helpful for: [MCQ]
+A. Sterilizing
+B. Warming formula
+C. Measuring formula
+D. Keeping nipples clean outdoors or during transport
+Answer: D
+Hint: On the go.
+Explanation: They keep nipples clean.
+
+113. How is powdered formula prepared? [MCQ]
+A. Boil the powder in a pan
+B. Combine tap water and the measured powder in a cleaned bottle, cap it, and shake
+C. Mix with juice
+D. Add powder to breast milk only
+Answer: B
+Hint: Simple mixing.
+Explanation: Combine, cap and shake to mix.
+
+114. When putting the nipple on the bottle, the parent should: [MCQ]
+A. Touch the nipple projection to test it
+B. Bite it to soften
+C. Rinse it in juice
+D. Take care not to handle the nipple projection
+Answer: D
+Hint: Keep the part that enters the mouth clean.
+Explanation: Do not handle the nipple projection.
+
+115. What does a parent need for bottle feeding besides the bottle? [MCQ]
+A. A comfortable chair and adequate time, not rushing the baby
+B. A timer to finish in 5 minutes
+C. A pillow to prop the bottle
+D. Nothing
+Answer: A
+Hint: Enjoy the feeding.
+Explanation: A comfortable chair and time to enjoy it.
+
 Topic: Weaning
 
-108. Mothers are advised to exclusively breastfeed for: [MCQ]
+116. Mothers are advised to exclusively breastfeed for: [MCQ]
 A. 3 months
 B. 4 months
 C. 6 months
@@ -893,7 +961,7 @@ Answer: C
 Hint: Half a year.
 Explanation: Exclusively for 6 months, then continue with complementary solids through the first year.
 
-109. The sucking reflex diminishes between which ages, making it time to consider weaning from a bottle? [MCQ]
+117. The sucking reflex diminishes between which ages, making it time to consider weaning from a bottle? [MCQ]
 A. 2 and 4 months
 B. 6 and 9 months
 C. 12 and 18 months
@@ -902,97 +970,97 @@ Answer: B
 Hint: Second half of the first year.
 Explanation: Between 6 and 9 months.
 
-110. To wean, the parent should first choose one feeding, ideally: [MCQ]
+118. To wean, the parent should first choose one feeding, ideally: [MCQ]
 A. The infant's fussiest time
-B. A time of day that is not the infant's fussy period
-C. The night feeding
+B. The night feeding
+C. A time of day that is not the infant's fussy period
 D. Any time, all at once
-Answer: B
+Answer: C
 Hint: Avoid the hardest time.
 Explanation: Choose one feeding at a time that is not a fussy period.
 
 Topic: Introducing Solid Foods
 
-111. Which is a sign a child is ready for foods other than milk? [MCQ]
-A. Sits up alone or with support and controls head and neck
-B. Pushes food back out onto the chin
+119. Which is a sign a child is ready for foods other than milk? [MCQ]
+A. Pushes food back out onto the chin
+B. Sits up alone or with support and controls head and neck
 C. Cannot hold the head up
 D. Keeps the mouth closed when food is offered
-Answer: A
+Answer: B
 Hint: Posture and head control.
 Explanation: Also opens mouth for food, swallows food, brings objects to the mouth, grasps small objects, moves food from front to back of the tongue.
 
-112. A child who swallows food rather than pushing it out shows that which reflex has faded? [Ident]
+120. A child who swallows food rather than pushing it out shows that which reflex has faded? [Ident]
 Answer: extrusion | extrusion reflex
 Hint: It pushes things off the front of the tongue.
 Explanation: The extrusion reflex fades at about 4 months.
 
-113. What is usually the first solid food? [MCQ]
-A. Egg white
+121. What is usually the first solid food? [MCQ]
+A. Rice cereal
 B. Meat
-C. Rice cereal
+C. Egg white
 D. Fruit juice
-Answer: C
+Answer: A
 Hint: With B vitamins and iron.
 Explanation: Rice cereal; fewer children are allergic to rice than wheat or corn.
 
-114. Why is RICE cereal chosen over wheat or corn? [MCQ]
+122. Why is RICE cereal chosen over wheat or corn? [MCQ]
 A. It is cheaper
 B. It is sweeter
-C. It has more protein
-D. Fewer children are allergic to rice products
-Answer: D
+C. Fewer children are allergic to rice products
+D. It has more protein
+Answer: C
 Hint: Allergy.
 Explanation: Fewer allergies to rice.
 
-115. How often is the first cereal offered? [MCQ]
+123. How often is the first cereal offered? [MCQ]
 A. Once a week
-B. Twice daily, morning and evening
+B. Only at lunch
 C. Five times daily
-D. Only at lunch
-Answer: B
+D. Twice daily, morning and evening
+Answer: D
 Hint: Two meals.
 Explanation: Twice daily, morning and evening.
 
-116. What is usually the SECOND food added, after 6 months? [Ident]
+124. What is usually the SECOND food added, after 6 months? [Ident]
 Image: images/mcn/vegetable-purees.jpg
 Answer: vegetables | vegetable
 Hint: Green and yellow, usually at lunch.
 Explanation: Vegetables come second; fruit follows a week later.
 
-117. When preparing vegetables for an infant, parents should NOT add: [MCQ]
+125. When preparing vegetables for an infant, parents should NOT add: [MCQ]
 A. Water
-B. Formula
+B. Butter, sugar or salt
 C. Breast milk
-D. Butter, sugar or salt
-Answer: D
+D. Formula
+Answer: B
 Hint: Butter is hard to digest.
 Explanation: No butter, sugar or salt; offer both green and yellow vegetables.
 
-118. Fruit is usually offered how long after starting vegetables? [MCQ]
-A. 1 week after
+126. Fruit is usually offered how long after starting vegetables? [MCQ]
+A. 3 months after
 B. The same day
 C. 1 month after
-D. 3 months after
-Answer: A
+D. 1 week after
+Answer: D
 Hint: A short wait.
 Explanation: About 1 week after vegetables.
 
-119. Which part of the egg should be given first? [Ident]
+127. Which part of the egg should be given first? [Ident]
 Answer: yolk | egg yolk | the yolk
 Hint: The white can cause allergy.
 Explanation: Egg yolk (iron) first; the white (protein) can cause allergy and is harder to digest.
 
-120. Why are soft-boiled or poached eggs not usually recommended for infants? [MCQ]
-A. They are too hard
+128. Why are soft-boiled or poached eggs not usually recommended for infants? [MCQ]
+A. Salmonella may not be killed by these methods
 B. They have too much iron
-C. Salmonella may not be killed by these methods
+C. They are too hard
 D. They cause constipation
-Answer: C
+Answer: A
 Hint: Undercooked eggs.
 Explanation: Salmonella may survive soft boiling or poaching.
 
-121. Meat is usually introduced at: [MCQ]
+129. Meat is usually introduced at: [MCQ]
 A. 4 months
 B. 6 months
 C. 9 months
@@ -1001,35 +1069,35 @@ Answer: C
 Hint: When iron stores begin to run out.
 Explanation: At 9 months, as iron stores deplete; usually at the evening meal in place of cereal.
 
-122. Which meats have more iron? [MCQ]
+130. Which meats have more iron? [MCQ]
 A. Chicken
-B. Beef and pork
-C. Fish
+B. Fish
+C. Beef and pork
 D. They are all the same
-Answer: B
+Answer: C
 Hint: Red meats.
 Explanation: Beef and pork have more iron than chicken (chicken is low in cholesterol).
 
-123. Look at the picture. Why is meat offered as shreds, ground or in sauce rather than in round chunks? [MCQ]
+131. Look at the picture. Why is meat offered as shreds, ground or in sauce rather than in round chunks? [MCQ]
 Image: images/mcn/ways-to-serve-meat.jpg
-A. To prevent choking
-B. It tastes better
+A. It tastes better
+B. To prevent choking
 C. It is cheaper
 D. To add salt
-Answer: A
+Answer: B
 Hint: Texture for the child's development.
 Explanation: Food must be the right texture to prevent choking.
 
-124. What is the correct order of introducing solid foods? [MCQ]
-A. Fruit, cereal, meat, vegetables, eggs
+132. What is the correct order of introducing solid foods? [MCQ]
+A. Cereal, vegetables, fruit, eggs, meat
 B. Meat, eggs, cereal, fruit, vegetables
-C. Cereal, vegetables, fruit, eggs, meat
+C. Fruit, cereal, meat, vegetables, eggs
 D. Vegetables, cereal, eggs, fruit, meat
-Answer: C
+Answer: A
 Hint: Cereal first, meat last.
 Explanation: Cereal, vegetables, fruit (1 week later), eggs (after 6 months), meat (9 months).
 
-125. How long should parents wait between introducing new foods? [MCQ]
+133. How long should parents wait between introducing new foods? [MCQ]
 A. 1 day
 B. 3-5 days
 C. 2 weeks
@@ -1038,110 +1106,128 @@ Answer: B
 Hint: Long enough to spot an allergy.
 Explanation: One food at a time, waiting 3-5 days.
 
-126. New food is best introduced: [MCQ]
+134. New food is best introduced: [MCQ]
 A. After the milk feeding when the baby is full
 B. With the bottle
-C. At bedtime
-D. Before the formula or breastfeeding, when the infant is hungry
-Answer: D
+C. Before the formula or breastfeeding, when the infant is hungry
+D. At bedtime
+Answer: C
 Hint: A hungry baby tries new things.
 Explanation: Before milk, when hungry.
 
-127. How much of a new food is introduced at a time? [MCQ]
+135. How much of a new food is introduced at a time? [MCQ]
 A. Half a cup
-B. 1 or 2 teaspoons
+B. As much as the baby wants
 C. One cup
-D. As much as the baby wants
-Answer: B
+D. 1 or 2 teaspoons
+Answer: D
 Hint: Small amounts.
 Explanation: 1 or 2 teaspoons.
 
-128. Cow's milk or fortified soy beverages as a drink are not recommended until the child is older than: [Ident]
+136. Cow's milk or fortified soy beverages as a drink are not recommended until the child is older than: [Ident]
 Answer: 12 months | 1 year | 12 | one year
 Hint: The first birthday.
 Explanation: Over 12 months; other cow's milk products like yogurt can come before.
 
-129. Which are potentially allergenic foods to introduce when other foods are introduced? [MCQ]
+137. Which are potentially allergenic foods to introduce when other foods are introduced? [MCQ]
 A. Water and juice
-B. Rice and carrots
+B. Cow's milk, eggs, seafood, nuts, wheat, soy, sesame
 C. Bananas only
-D. Cow's milk, eggs, seafood, nuts, wheat, soy, sesame
-Answer: D
+D. Rice and carrots
+Answer: B
 Hint: The common allergy list.
 Explanation: Introduced along with other foods.
 
-130. When introducing food, parents should: [MCQ]
-A. Use minimal to no salt and sugar and keep a positive attitude
+138. When introducing food, parents should: [MCQ]
+A. Give every new food at once
 B. Add salt and sugar for taste
 C. Force the baby to finish
-D. Give every new food at once
-Answer: A
+D. Use minimal to no salt and sugar and keep a positive attitude
+Answer: D
 Hint: "You'll like this."
 Explanation: Minimal salt and sugar, respect preferences, positive attitude.
 
 Topic: Preparing Food and Table Food
 
-131. To prevent choking, prepare foods that: [MCQ]
-A. Need a lot of chewing
+139. To prevent choking, prepare foods that: [MCQ]
+A. Dissolve easily with saliva and do not need chewing
 B. Are round and firm
-C. Dissolve easily with saliva and do not need chewing
+C. Need a lot of chewing
 D. Are dry and crunchy
-Answer: C
+Answer: A
 Hint: Soft and smooth.
 Explanation: Foods easily dissolved with saliva; small portions; eat slowly; always watch the child.
 
-132. Hard fruits and vegetables like apples and carrots should usually be: [MCQ]
+140. Hard fruits and vegetables like apples and carrots should usually be: [MCQ]
 A. Served raw
-B. Cooked so they can be mashed or pureed
-C. Frozen
+B. Frozen
+C. Cooked so they can be mashed or pureed
 D. Avoided completely
-Answer: B
+Answer: C
 Hint: Make them soft.
 Explanation: Cook until soft enough to mash with a fork.
 
-133. How should hot dogs, sausage and string cheese be cut? [MCQ]
-A. Into short, thin strips
-B. Into round pieces
+141. How should hot dogs, sausage and string cheese be cut? [MCQ]
+A. Into round pieces
+B. Into short, thin strips
 C. Left whole
 D. Into large chunks
-Answer: A
+Answer: B
 Hint: Round pieces fit the airway.
 Explanation: Short thin strips, not rounds.
 
-134. Small round foods like grapes, cherries and tomatoes should be: [Ident]
+142. Small round foods like grapes, cherries and tomatoes should be: [Ident]
 Answer: cut into small pieces | cut into pieces | cut small | cut
 Hint: Same reason as hot dogs.
 Explanation: Cut into small pieces.
 
-135. Before cooking poultry, meat and fish for an infant, remove: [MCQ]
-A. Nothing
+143. Before cooking poultry, meat and fish for an infant, remove: [MCQ]
+A. All fat, skin and bones
 B. Only the bones
-C. All fat, skin and bones
+C. Nothing
 D. Only the skin
-Answer: C
+Answer: A
 Hint: All three.
 Explanation: Remove all fat, skin and bones.
 
-136. Parents should be encouraged to establish a meal pattern of: [MCQ]
+144. Parents should be encouraged to establish a meal pattern of: [MCQ]
 A. One meal a day
 B. Snacks only
-C. Six meals a day
-D. Three meals a day
-Answer: D
+C. Three meals a day
+D. Six meals a day
+Answer: C
 Hint: Like the family.
 Explanation: A three-meal-a-day pattern with homemade food rather than commercial junior foods.
 
-137. Which baby equipment is one of the most dangerous a family owns? [Ident]
+145. Which baby equipment is one of the most dangerous a family owns? [Ident]
 Answer: high chair | high chairs | highchair
 Hint: Always fasten the restraint.
 Explanation: Always fasten the restraint and never leave the infant unattended.
 
-138. An infant does not seem hungry at mealtime. The parent should: [MCQ]
+146. An infant does not seem hungry at mealtime. The parent should: [MCQ]
 A. Force the infant to eat
-B. Not force; healthy infants will be hungry at mealtime
+B. Give sweets instead
 C. Skip feeding for a day
-D. Give sweets instead
-Answer: B
+D. Not force; healthy infants will be hungry at mealtime
+Answer: D
 Hint: Forcing backfires.
 Explanation: Forcing leads to regurgitation, or vomiting when ill.
+
+147. How should whole-grain kernels (wheat, barley, rice) be prepared for an infant? [MCQ]
+A. Served whole and raw
+B. Cooked and finely ground or mashed
+C. Fried
+D. Avoided completely
+Answer: B
+Hint: Smooth texture.
+Explanation: Cook and finely grind or mash whole-grain kernels.
+
+148. Cereals and mashed grains are mixed with what to make them smooth? [MCQ]
+A. Salt water
+B. Juice
+C. Butter
+D. Breast milk, formula or water
+Answer: D
+Hint: Familiar liquids.
+Explanation: Mix with breast milk, formula or water.
 `;

@@ -37,7 +37,7 @@
    navigates, so the browser alone would not look), and reloads once a new
    worker has taken over: at once if the tab is in the background, else after
    a "New version" banner's button or the next time the tab is hidden. */
-const CACHE = 'ssp-v714';
+const CACHE = 'ssp-v715';
 // The bundled comic font too, so comic notes letter correctly offline even
 // before one has been shown online.
 // The in-browser C compiler too (js/xcc-runner.js): it is only ever fetched

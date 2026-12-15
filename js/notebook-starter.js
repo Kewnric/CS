@@ -23,7 +23,7 @@
 const NB_STARTER_PACKS = [
   {
     id: 'mcn-newborn-nutrition',
-    ver: 1,
+    ver: 2,
     folder: 'Nursing Finals',
     group: 'nursing',
     title: 'Nutritional Needs of a Newborn [Nutritional-needs-of-a-newborn.pptx]',
@@ -38,7 +38,7 @@ const NB_STARTER_PACKS = [
   },
   {
     id: 'mcn-newborn',
-    ver: 1,
+    ver: 2,
     folder: 'Nursing Finals',
     group: 'nursing',
     title: 'The Newborn (Pedia Intro) [PEDIA_INTRO.pdf]',
@@ -53,7 +53,7 @@ const NB_STARTER_PACKS = [
   },
   {
     id: 'mcn-infant',
-    ver: 1,
+    ver: 2,
     folder: 'Nursing Finals',
     group: 'nursing',
     title: 'Growth and Development: Infant [GD-INFANT.pptx]',
@@ -68,7 +68,7 @@ const NB_STARTER_PACKS = [
   },
   {
     id: 'mcn-toddler',
-    ver: 1,
+    ver: 2,
     folder: 'Nursing Finals',
     group: 'nursing',
     title: 'Growth and Development: Toddler and Preschooler [growth-and-development-toddler-to-preschooler.pptx]',
@@ -83,7 +83,7 @@ const NB_STARTER_PACKS = [
   },
   {
     id: 'mcn-lifespan',
-    ver: 1,
+    ver: 2,
     folder: 'Nursing Finals',
     group: 'nursing',
     title: 'Nutrition Across the Lifespan [NUTRITION-ACROSS-LIFESPAN.pptx]',
@@ -98,7 +98,7 @@ const NB_STARTER_PACKS = [
   },
   {
     id: 'mcn-theories',
-    ver: 1,
+    ver: 2,
     folder: 'Nursing Finals',
     group: 'nursing',
     title: 'Developmental Theories: Freud, Erikson, Piaget, Kohlberg [Copy_of_mcn-finals-theories.pdf]',
@@ -113,7 +113,7 @@ const NB_STARTER_PACKS = [
   },
   {
     id: 'mcn-school',
-    ver: 1,
+    ver: 2,
     folder: 'Nursing Finals',
     group: 'nursing',
     title: 'School-Age Child and Adolescent [MCN-FINALS.pdf]',

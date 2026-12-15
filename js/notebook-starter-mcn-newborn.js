@@ -551,9 +551,23 @@ Answer: C
 Hint: Hoarseness comes from the voice box area or the thyroid.
 Explanation: Hoarse cry: vocal cord paralysis, hypothyroidism, or hypopharynx trauma.
 
+65. Short periods of apnea under 15 seconds, with irregular rate and rhythm, are called: [Ident]
+Answer: periodic respirations | periodic breathing | periodic respiration
+Hint: They come and go.
+Explanation: Periodic respirations are normal.
+
+66. Head circumference is measured routinely in children up to what age? [MCQ]
+A. 6 months
+B. 1 year
+C. 2 or 3 years
+D. 10 years
+Answer: C
+Hint: Or in any child with a neurologic concern.
+Explanation: To age 2 or 3, or any child with a neurologic concern.
+
 Topic: Birth Weight and Size Classifications
 
-65. What is the normal birth weight range? [MCQ]
+67. What is the normal birth weight range? [MCQ]
 A. 1.5-2.4 kg
 B. 2.5-3.4 kg
 C. 3.5-4.5 kg
@@ -562,7 +576,7 @@ Answer: B
 Hint: Below 2.5 kg is low birth weight.
 Explanation: Normal birth weight is 2.5-3.4 kg.
 
-66. A newborn loses what percent of birth weight in the first days? [MCQ]
+68. A newborn loses what percent of birth weight in the first days? [MCQ]
 A. 1-2%
 B. 5-10%
 C. 15-20%
@@ -571,7 +585,7 @@ Answer: B
 Hint: Physiologic weight loss.
 Explanation: 5-10%, because the newborn is no longer under salt- and fluid-retaining maternal hormones.
 
-67. Why does a newborn lose 5-10% of birth weight? [MCQ]
+69. Why does a newborn lose 5-10% of birth weight? [MCQ]
 A. Poor feeding technique
 B. Too much meconium
 C. Infection
@@ -580,12 +594,12 @@ Answer: D
 Hint: The cause is hormonal, not a problem.
 Explanation: Maternal hormones that retained salt and fluid are gone after birth.
 
-68. A low birth weight (LBW) infant weighs less than: [Ident]
+70. A low birth weight (LBW) infant weighs less than: [Ident]
 Answer: 2500 g | 2,500 g | 2500 | 2500 grams | 2.5 kg
 Hint: The bottom of the normal weight range.
 Explanation: LBW < 2,500 g; VLBW < 1,500 g; ELBW < 1,000 g.
 
-69. A very low birth weight (VLBW) infant weighs less than: [MCQ]
+71. A very low birth weight (VLBW) infant weighs less than: [MCQ]
 A. 2,500 g
 B. 2,000 g
 C. 1,500 g
@@ -594,12 +608,12 @@ Answer: C
 Hint: The middle step of the ladder 2500, 1500, 1000.
 Explanation: VLBW < 1,500 g.
 
-70. An extremely low birth weight (ELBW) infant weighs less than: [Ident]
+72. An extremely low birth weight (ELBW) infant weighs less than: [Ident]
 Answer: 1000 g | 1,000 g | 1000 | 1000 grams | 1 kg
 Hint: The last step of the weight ladder.
 Explanation: ELBW < 1,000 g.
 
-71. A small for gestational age (SGA) infant's birth weight is below which percentile? [MCQ]
+73. A small for gestational age (SGA) infant's birth weight is below which percentile? [MCQ]
 A. 5th
 B. 10th
 C. 25th
@@ -608,12 +622,12 @@ Answer: B
 Hint: Small = low number.
 Explanation: SGA = below the 10th percentile, from intrauterine growth restriction.
 
-72. What causes an infant to be small for gestational age? [Ident]
+74. What causes an infant to be small for gestational age? [Ident]
 Answer: intrauterine growth restriction | IUGR | intrauterine growth restriction (IUGR)
 Hint: Four words, abbreviated with four letters.
 Explanation: IUGR: the fetus failed to grow at the expected rate in utero.
 
-73. A large for gestational age (LGA) infant's birth weight is above which percentile? [MCQ]
+75. A large for gestational age (LGA) infant's birth weight is above which percentile? [MCQ]
 A. 75th
 B. 80th
 C. 90th
@@ -622,12 +636,12 @@ Answer: C
 Hint: Mirror of SGA's 10th.
 Explanation: LGA, also called macrosomia, is above the 90th percentile.
 
-74. Another term for large for gestational age is: [Ident]
+76. Another term for large for gestational age is: [Ident]
 Answer: macrosomia
 Hint: "Macro" means large, "soma" means body.
 Explanation: LGA infants were exposed to too many nutrients and growth hormone in utero.
 
-75. Which mothers are more likely to have LGA infants? [MCQ]
+77. Which mothers are more likely to have LGA infants? [MCQ]
 A. Underweight women
 B. Women who are obese or have diabetes mellitus, and multiparous women
 C. Women who smoke
@@ -636,7 +650,7 @@ Answer: B
 Hint: Too much nutrient and growth hormone reaches the fetus.
 Explanation: Obesity, diabetes and multiparity are linked to LGA.
 
-76. Your teacher noted that weight-loss calculations may come out in the exam. A newborn weighed 3.0 kg at birth. What is the LOWEST weight still within the normal 10% loss? [MCQ]
+78. Your teacher noted that weight-loss calculations may come out in the exam. A newborn weighed 3.0 kg at birth. What is the LOWEST weight still within the normal 10% loss? [MCQ]
 A. 2.5 kg
 B. 2.7 kg
 C. 2.85 kg
@@ -645,7 +659,7 @@ Answer: B
 Hint: 10% of 3.0 kg is 0.3 kg.
 Explanation: 3.0 - 0.3 = 2.7 kg. Any lower is more than the normal 5-10% loss.
 
-77. A newborn's birth weight was 3,200 g. On day 3 it weighs 3,040 g. What percent of birth weight has it lost? [MCQ]
+79. A newborn's birth weight was 3,200 g. On day 3 it weighs 3,040 g. What percent of birth weight has it lost? [MCQ]
 A. 3%
 B. 5%
 C. 10%
@@ -654,12 +668,12 @@ Answer: B
 Hint: (birth weight - current weight) / birth weight x 100.
 Explanation: 3,200 - 3,040 = 160 g; 160 / 3,200 x 100 = 5%. Normal.
 
-78. A newborn's birth weight was 2,800 g. How many grams can it lose at most and stay within normal physiologic weight loss? [Ident]
+80. A newborn's birth weight was 2,800 g. How many grams can it lose at most and stay within normal physiologic weight loss? [Ident]
 Answer: 280 | 280 g | 280 grams
 Hint: Take 10%.
 Explanation: 10% of 2,800 g = 280 g, so the lowest normal weight is 2,520 g.
 
-79. A newborn weighed 3.4 kg at birth and now weighs 2.9 kg. What should the nurse conclude? [MCQ]
+81. A newborn weighed 3.4 kg at birth and now weighs 2.9 kg. What should the nurse conclude? [MCQ]
 A. Normal loss of about 5%
 B. Normal loss of about 10%
 C. The baby has gained weight
@@ -670,12 +684,12 @@ Explanation: 0.5 / 3.4 x 100 = about 14.7%, beyond the normal 5-10%.
 
 Topic: Thermoregulation and Heat Loss
 
-80. The process by which heat production is balanced with heat loss is called: [Ident]
+82. The process by which heat production is balanced with heat loss is called: [Ident]
 Answer: thermoregulation
 Hint: "Thermo" = heat, "regulation" = control.
 Explanation: Thermoregulation balances heat produced and heat lost.
 
-81. Why are newborns prone to heat loss? [MCQ]
+83. Why are newborns prone to heat loss? [MCQ]
 A. Small body mass to surface area ratio, and they cannot shiver well
 B. They have a larger body mass than adults
 C. They sweat too much
@@ -684,7 +698,7 @@ Answer: A
 Hint: Two reasons: body shape and how they make heat.
 Explanation: Their body mass is small for their surface area, and they cannot readily produce heat by muscle movement or shivering.
 
-82. Heat lost to a cold weighing scale the baby lies on is: [MCQ]
+84. Heat lost to a cold weighing scale the baby lies on is: [MCQ]
 A. Radiation
 B. Convection
 C. Conduction
@@ -693,7 +707,7 @@ Answer: C
 Hint: Touching a cooler solid object.
 Explanation: Conduction is transfer to a cooler solid object in contact. Cover surfaces with warm blankets.
 
-83. Heat lost to cool air from an AC vent or fan is: [MCQ]
+85. Heat lost to cool air from an AC vent or fan is: [MCQ]
 A. Conduction
 B. Convection
 C. Radiation
@@ -702,7 +716,7 @@ Answer: B
 Hint: Moving air carries heat away.
 Explanation: Convection: heat flows to cooler surrounding air.
 
-84. Heat lost to a cold wall or window the baby is NOT touching is: [MCQ]
+86. Heat lost to a cold wall or window the baby is NOT touching is: [MCQ]
 A. Radiation
 B. Convection
 C. Conduction
@@ -711,7 +725,7 @@ Answer: A
 Hint: No contact, no moving air.
 Explanation: Radiation: transfer to a cooler solid object not in contact. Keep care areas away from windows and outside walls.
 
-85. Heat lost as amniotic fluid dries off the skin is: [MCQ]
+87. Heat lost as amniotic fluid dries off the skin is: [MCQ]
 A. Conduction
 B. Convection
 C. Evaporation
@@ -720,17 +734,17 @@ Answer: C
 Hint: Liquid turning into vapor.
 Explanation: Evaporation. Dry the newborn immediately and replace wet blankets with warm dry ones.
 
-86. Drying the newborn immediately after birth prevents heat loss by: [Ident]
+88. Drying the newborn immediately after birth prevents heat loss by: [Ident]
 Answer: evaporation
 Hint: Wet skin loses heat as the water turns to vapor.
 Explanation: Drying and replacing wet blankets prevents evaporation.
 
-87. A special tissue in mature newborns that produces heat by increasing metabolism is: [Ident]
+89. A special tissue in mature newborns that produces heat by increasing metabolism is: [Ident]
 Answer: brown fat | brown adipose tissue
 Hint: Named for its color.
 Explanation: Brown fat helps conserve or produce heat.
 
-88. Where is brown fat found in greatest amounts? [MCQ]
+90. Where is brown fat found in greatest amounts? [MCQ]
 A. Thighs, calves and feet
 B. Abdomen only
 C. Cheeks and scalp
@@ -739,7 +753,7 @@ Answer: D
 Hint: Between the shoulder blades is one.
 Explanation: Interscapular region, thorax and perineal area.
 
-89. Hypothermia in a newborn may occur with: [MCQ]
+91. Hypothermia in a newborn may occur with: [MCQ]
 A. Drug withdrawal, intracranial hemorrhage
 B. Hypoglycemia, hypoxia, hypothyroidism
 C. Adrenal hemorrhage only
@@ -748,7 +762,7 @@ Answer: B
 Hint: Three "hypo" words.
 Explanation: Hypothermia: hypoglycemia, hypoxia, hypothyroidism. Hyperthermia: drug withdrawal, intracranial or adrenal hemorrhage.
 
-90. Hyperthermia in a newborn can be seen with: [MCQ]
+92. Hyperthermia in a newborn can be seen with: [MCQ]
 A. Hypothyroidism
 B. Hypoglycemia
 C. Acrocyanosis
@@ -757,19 +771,37 @@ Answer: D
 Hint: Not the three "hypo"s.
 Explanation: Drug withdrawal and intracranial or adrenal hemorrhage cause hyperthermia.
 
-91. A newborn's temperature does not stabilize soon after birth. What must be ruled out? [Ident]
+93. A newborn's temperature does not stabilize soon after birth. What must be ruled out? [Ident]
 Answer: infection | bacterial infection | sepsis
 Hint: It can cause a subnormal temperature.
 Explanation: A bacterial infection may cause a subnormal temperature, so it must be investigated.
 
+94. A newborn keeps an abnormal temperature in a normal thermal environment. This indicates: [MCQ]
+A. Underlying pathology
+B. A normal variation
+C. Overdressing only
+D. Hunger
+Answer: A
+Hint: The room is fine, but the baby is not.
+Explanation: Persistence of an abnormal temperature in a normal environment indicates underlying pathology.
+
+95. In a moderately cold environment, a normal newborn's hands and feet become: [MCQ]
+A. Red and hot
+B. Swollen
+C. Cool and slightly cyanotic
+D. Yellow
+Answer: C
+Hint: Acrocyanosis.
+Explanation: The normal infant is pink and warm, but hands and feet quickly cool and turn slightly cyanotic in the cold.
+
 Topic: Newborn Stools and Urine
 
-92. The first stool of a newborn is called: [Ident]
+96. The first stool of a newborn is called: [Ident]
 Answer: meconium
 Hint: Sticky, tar-like, blackish-green.
 Explanation: Meconium forms from mucus, vernix, lanugo, hormones and carbohydrates in utero.
 
-93. Meconium should be passed within how many hours after birth? [MCQ]
+97. Meconium should be passed within how many hours after birth? [MCQ]
 A. 6
 B. 12
 C. 24
@@ -778,67 +810,67 @@ Answer: C
 Hint: One day.
 Explanation: Within 24 hours. If not, suspect meconium ileus, imperforate anus or volvulus.
 
-94. A newborn has not passed meconium in 24 hours. Which conditions are suspected? [MCQ]
-A. Meconium ileus, imperforate anus, volvulus
-B. Milk allergy, lactose intolerance
+98. A newborn has not passed meconium in 24 hours. Which conditions are suspected? [MCQ]
+A. Milk allergy, lactose intolerance
+B. Meconium ileus, imperforate anus, volvulus
 C. Anal fissure, hemorrhoids
 D. Physiologic jaundice
-Answer: A
+Answer: B
 Hint: Something blocks the way out.
 Explanation: Meconium ileus, imperforate anus or volvulus.
 
-95. Green, loose stools on the 2nd or 3rd day of life are: [Ident]
+99. Green, loose stools on the 2nd or 3rd day of life are: [Ident]
 Answer: transitional stool | transitional stools | transitional
 Hint: Between meconium and milk stools.
 Explanation: Transitional stools appear on day 2-3.
 
-96. Why are breastfed infants' stools sweet-smelling? [MCQ]
-A. Breast milk has added sugar
+100. Why are breastfed infants' stools sweet-smelling? [MCQ]
+A. Breast milk is high in lactic acid, which reduces putrefactive organisms
 B. Breastfed babies poop less
-C. Breast milk is high in lactic acid, which reduces putrefactive organisms
+C. Breast milk has added sugar
 D. Breast milk has no protein
-Answer: C
+Answer: A
 Hint: An acid that keeps odor-causing organisms down.
 Explanation: Lactic acid reduces putrefactive organisms. Breastfed: 3-4 light yellow stools a day by day 4.
 
-97. A formula-fed newborn usually passes: [MCQ]
+101. A formula-fed newborn usually passes: [MCQ]
 A. 3-4 light yellow sweet-smelling stools a day
-B. 2-3 bright yellow stools a day with a noticeable odor
-C. 1 black stool a day
+B. 1 black stool a day
+C. 2-3 bright yellow stools a day with a noticeable odor
 D. Clay-colored stools
-Answer: B
+Answer: C
 Hint: Compare with breastfed stools.
 Explanation: Formula-fed: 2-3 bright yellow stools with noticeable odor.
 
-98. Clay-colored (gray) stools in a newborn suggest: [Ident]
+102. Clay-colored (gray) stools in a newborn suggest: [Ident]
 Answer: bile duct obstruction | biliary obstruction | obstruction of the bile duct
 Hint: Bile pigments give stool its color.
 Explanation: Bile pigments are not entering the intestine.
 
-99. Bright green stools in a newborn under phototherapy are due to: [MCQ]
-A. Increased bilirubin secretion
+103. Bright green stools in a newborn under phototherapy are due to: [MCQ]
+A. Iron supplements
 B. Infection
 C. Milk allergy
-D. Iron supplements
-Answer: A
+D. Increased bilirubin secretion
+Answer: D
 Hint: Phototherapy treats jaundice.
 Explanation: Phototherapy increases bilirubin secretion into the stool.
 
-100. Blood-flecked stools in a newborn usually indicate: [Ident]
+104. Blood-flecked stools in a newborn usually indicate: [Ident]
 Answer: anal fissure | an anal fissure
 Hint: A small tear.
 Explanation: Usually a small anal fissure.
 
-101. Mucus in a stool, or watery loose stools, suggest: [MCQ]
+105. Mucus in a stool, or watery loose stools, suggest: [MCQ]
 A. Bile duct obstruction
-B. Imperforate anus
-C. Milk allergy, lactose intolerance or another digestion or absorption problem
+B. Milk allergy, lactose intolerance or another digestion or absorption problem
+C. Imperforate anus
 D. Normal transitional stools
-Answer: C
+Answer: B
 Hint: Something is not digested or absorbed well.
 Explanation: Suspect milk allergy, lactose intolerance or another condition interfering with digestion or absorption.
 
-102. A single void in a newborn is about: [MCQ]
+106. A single void in a newborn is about: [MCQ]
 A. 5 mL
 B. 15 mL
 C. 50 mL
@@ -847,12 +879,12 @@ Answer: B
 Hint: About one tablespoon.
 Explanation: About 15 mL. Specific gravity 1.008-1.010.
 
-103. A newborn's first void is pink or dusky. What causes this? [Ident]
+107. A newborn's first void is pink or dusky. What causes this? [Ident]
 Answer: uric acid crystals | uric acid
 Hint: Crystals formed in the bladder in utero.
 Explanation: Uric acid crystals; an innocent finding.
 
-104. What is the normal specific gravity of newborn urine? [MCQ]
+108. What is the normal specific gravity of newborn urine? [MCQ]
 A. 1.001-1.003
 B. 1.008-1.010
 C. 1.020-1.030
@@ -861,7 +893,7 @@ Answer: B
 Hint: Dilute urine.
 Explanation: 1.008-1.010.
 
-105. A newborn who does not void should be examined for: [MCQ]
+109. A newborn who does not void should be examined for: [MCQ]
 A. Hypospadias
 B. Imperforate anus
 C. Cryptorchidism
@@ -870,23 +902,46 @@ Answer: D
 Hint: Either the urine is not made or cannot get out.
 Explanation: Urethral stenosis or absent kidneys or ureters.
 
+110. What is a newborn's total urine output in the first 1 or 2 days? [MCQ]
+A. 5-10 mL
+B. 30-60 mL
+C. 300 mL
+D. 1 liter
+Answer: B
+Hint: Small at first; it rises by week 1.
+Explanation: About 30-60 mL total in the first 1-2 days; by week 1 about 300 mL a day.
+
+111. By week 1, a newborn's total daily urine volume rises to about: [Ident]
+Answer: 300 mL | 300 | 300 ml | 300mL
+Hint: Ten times the first days.
+Explanation: About 300 mL a day.
+
+112. A small amount of protein in a newborn's urine in the first few days is: [MCQ]
+A. Normal, until the kidney glomeruli are more fully mature
+B. A sign of kidney failure
+C. A sign of infection
+D. Caused by formula
+Answer: A
+Hint: The kidneys are still maturing.
+Explanation: Normal for the first few days.
+
 Topic: Newborn Skin, Head and Birthmarks
 
-106. Bluish hands and feet in a newborn, normal in the first 24-48 hours, is called: [Ident]
+113. Bluish hands and feet in a newborn, normal in the first 24-48 hours, is called: [Ident]
 Answer: acrocyanosis
 Hint: "Acro" means extremities.
 Explanation: Acrocyanosis is normal for 24-48 hours; central cyanosis is always a concern.
 
-107. Physiologic jaundice appears on which days of life? [MCQ]
+114. Physiologic jaundice appears on which days of life? [MCQ]
 A. Within the first 24 hours
-B. 2nd or 3rd day
-C. 7th day
+B. 7th day
+C. 2nd or 3rd day
 D. After 2 weeks
-Answer: B
+Answer: C
 Hint: Not on day one.
 Explanation: Day 2-3, in about 50% of newborns, from breakdown of fetal red blood cells.
 
-108. About what percent of newborns develop physiologic jaundice? [MCQ]
+115. About what percent of newborns develop physiologic jaundice? [MCQ]
 A. 10%
 B. 25%
 C. 50%
@@ -895,36 +950,36 @@ Answer: C
 Hint: Half.
 Explanation: About 50%.
 
-109. A newborn lying on its side is red on the lower side and pale on the upper side. This is: [Ident]
+116. A newborn lying on its side is red on the lower side and pale on the upper side. This is: [Ident]
 Answer: harlequin sign | harlequin
 Hint: Named after a two-colored costume.
 Explanation: Harlequin sign is due to immature circulation.
 
-110. The white, cream cheese-like substance that lubricates the skin in utero is: [Ident]
+117. The white, cream cheese-like substance that lubricates the skin in utero is: [Ident]
 Answer: vernix caseosa | vernix
 Hint: Post-term infants lack it.
 Explanation: Vernix caseosa.
 
-111. The fine, downy hair on a term newborn's shoulders and back is: [Ident]
+118. The fine, downy hair on a term newborn's shoulders and back is: [Ident]
 Answer: lanugo
 Hint: Gone by about 2 weeks.
 Explanation: Lanugo. Post-term infants rarely have it.
 
-112. Slate-gray patches across the sacrum or buttocks are: [Ident]
+119. Slate-gray patches across the sacrum or buttocks are: [Ident]
 Answer: Mongolian spots | mongolian spot | Mongolian spot
 Hint: Collections of pigment cells.
 Explanation: Mongolian spots.
 
-113. Pinpoint white papules on the nose and cheeks of a newborn are: [MCQ]
+120. Pinpoint white papules on the nose and cheeks of a newborn are: [MCQ]
 A. Strawberry hemangioma
-B. Erythema toxicum
+B. Milia
 C. Lanugo
-D. Milia
-Answer: D
+D. Erythema toxicum
+Answer: B
 Hint: Plugged sebaceous glands.
 Explanation: Milia disappear by 3-4 weeks.
 
-114. Milia disappear by about: [MCQ]
+121. Milia disappear by about: [MCQ]
 A. 1 week
 B. 3-4 weeks
 C. 6 months
@@ -933,12 +988,12 @@ Answer: B
 Hint: About a month.
 Explanation: By 3-4 weeks of age.
 
-115. A "flea-bite rash" that appears in the first days of life is: [Ident]
+122. A "flea-bite rash" that appears in the first days of life is: [Ident]
 Answer: erythema toxicum | erythema toxicum neonatorum
 Hint: Two words; the first means redness.
 Explanation: Erythema toxicum usually appears in the first 4 days, but may appear as late as 2 weeks.
 
-116. Edema of the scalp on the presenting part, absorbed within several days, is: [MCQ]
+123. Edema of the scalp on the presenting part, absorbed within several days, is: [MCQ]
 A. Caput succedaneum
 B. Cephalohematoma
 C. Craniotabes
@@ -947,12 +1002,12 @@ Answer: A
 Hint: Swelling, not blood. No treatment needed.
 Explanation: Caput succedaneum is edema that resolves in days.
 
-117. Blood between the periosteum and the skull bone from birth pressure is: [Ident]
+124. Blood between the periosteum and the skull bone from birth pressure is: [Ident]
 Answer: cephalohematoma | cephalhematoma
 Hint: "Hematoma" = a collection of blood.
 Explanation: Appears about 24 hours after birth and takes weeks to subside without treatment.
 
-118. Which statement about cephalohematoma is correct? [MCQ]
+125. Which statement about cephalohematoma is correct? [MCQ]
 A. It is present at birth and gone in 2 days
 B. It needs surgery
 C. It appears about 24 hours after birth and takes weeks to subside
@@ -961,77 +1016,100 @@ Answer: C
 Hint: Blood takes longer to reabsorb than fluid.
 Explanation: Appears at about 24 hours; resolves in weeks without treatment.
 
-119. Localized softening of the cranial bones from pressure against the mother's pelvis is: [Ident]
+126. Localized softening of the cranial bones from pressure against the mother's pelvis is: [Ident]
 Answer: craniotabes
 Hint: It corrects itself as the infant takes calcium from milk.
 Explanation: Craniotabes resolves in a few months without treatment.
 
-120. A newborn has a loose natal tooth. What is usually done? [MCQ]
+127. A newborn has a loose natal tooth. What is usually done? [MCQ]
 A. Leave it alone
-B. Extract it to prevent aspiration during feeding
+B. Stop breastfeeding
 C. Glue it in place
-D. Stop breastfeeding
-Answer: B
+D. Extract it to prevent aspiration during feeding
+Answer: D
 Hint: A loose tooth could be inhaled.
 Explanation: Loose natal teeth are usually extracted (they come out easily) to prevent aspiration.
 
-121. A macular purple or dark-red lesion on the face, also called port-wine stain, is: [Ident]
+128. A macular purple or dark-red lesion on the face, also called port-wine stain, is: [Ident]
 Answer: nevus flammeus
 Hint: Two Latin words; the second means flame.
 Explanation: Nevus flammeus. Lighter pink patches at the nape are stork's beak marks (telangiectasia).
 
-122. A strawberry hemangioma: [MCQ]
-A. May enlarge up to 1 year, then shrink; 50-75% gone by age 7
-B. Is flat and never changes
+129. A strawberry hemangioma: [MCQ]
+A. Is flat and never changes
+B. May enlarge up to 1 year, then shrink; 50-75% gone by age 7
 C. Is always removed surgically
 D. Appears only in adolescence
-Answer: A
+Answer: B
 Hint: It grows first, then fades.
 Explanation: Linked to high estrogen of pregnancy; grows to 1 year, then shrinks. Hydrocortisone may speed it.
 
-123. A raised hemangioma of dilated vascular spaces, reduced with steroids, interferon or vincristine, is: [MCQ]
+130. A raised hemangioma of dilated vascular spaces, reduced with steroids, interferon or vincristine, is: [MCQ]
 A. Nevus flammeus
 B. Stork's beak mark
-C. Cavernous hemangioma
-D. Mongolian spot
-Answer: C
+C. Mongolian spot
+D. Cavernous hemangioma
+Answer: D
 Hint: "Cavern" = a large hollow space.
 Explanation: Cavernous hemangioma.
 
-124. The newborn's ruddy complexion is due to: [MCQ]
-A. Fever
+131. The newborn's ruddy complexion is due to: [MCQ]
+A. Increased red blood cells and decreased subcutaneous fat
 B. Crying
 C. Jaundice
-D. Increased red blood cells and decreased subcutaneous fat
-Answer: D
+D. Fever
+Answer: A
 Hint: More red cells, thinner fat over the vessels.
 Explanation: More RBCs and less subcutaneous fat make vessels more visible.
 
-125. Look at the diagram. The blood collects between which two layers? [MCQ]
+132. Look at the diagram. The blood collects between which two layers? [MCQ]
 Image: images/mcn/cephalohematoma-diagram.jpg
 A. Scalp and skin
-B. Periosteum and skull bone
-C. Skull bone and brain
+B. Skull bone and brain
+C. Periosteum and skull bone
 D. Dura and brain
-Answer: B
+Answer: C
 Hint: Read the labels on the red area.
 Explanation: Cephalohematoma: blood between the periosteum and the skull bone, from a ruptured periosteal capillary.
 
-126. Look at the diagram. Name the condition shown. [Ident]
+133. Look at the diagram. Name the condition shown. [Ident]
 Image: images/mcn/cephalohematoma-diagram.jpg
 Answer: cephalohematoma | cephalhematoma
 Hint: Blood under the periosteum on one skull bone.
 Explanation: Cephalohematoma appears about 24 hours after birth and takes weeks to subside.
 
-127. Look at the photo. The examiner presses the newborn's skull and feels a localized soft area from pressure against the mother's pelvic bone. What is it? [Ident]
+134. Look at the photo. The examiner presses the newborn's skull and feels a localized soft area from pressure against the mother's pelvic bone. What is it? [Ident]
 Image: images/mcn/craniotabes-photo.jpg
 Answer: craniotabes
 Hint: "Cranio" = skull.
 Explanation: Craniotabes corrects itself in a few months as the infant takes in calcium from milk.
 
+135. Why does physiologic jaundice not show at once, even though indirect bilirubin is building up? [MCQ]
+A. Bilirubin is colorless
+B. While it stays in the circulation, the red of the blood cells covers its yellow tint; it shows once it permeates the tissues
+C. The skin is too thick
+D. It only shows under phototherapy
+Answer: B
+Hint: Red covers yellow.
+Explanation: Jaundice appears once indirect bilirubin moves out of the vessels into tissue.
+
+136. Lighter pink patches at the nape of the neck are called stork's beak marks, or: [Ident]
+Answer: telangiectasia | telangiectasis
+Hint: A medical word for small dilated vessels.
+Explanation: Stork's beak marks (telangiectasia), lighter than a port-wine stain.
+
+137. What may speed the disappearance of a strawberry hemangioma, per your handout? [MCQ]
+A. Hydrocortisone ointment
+B. Ice packs
+C. Surgery always
+D. Antibiotics
+Answer: A
+Hint: A steroid cream.
+Explanation: Application of hydrocortisone ointment may speed its disappearance.
+
 Topic: Newborn Senses, Fontanelles, Genitalia and Breasts
 
-128. At what distance does a newborn focus best? [MCQ]
+138. At what distance does a newborn focus best? [MCQ]
 A. 2-4 inches
 B. 9-12 inches
 C. 2-3 feet
@@ -1040,26 +1118,26 @@ Answer: B
 Hint: About the distance to the mother's face while feeding.
 Explanation: 9-12 inches, best on black and white objects.
 
-129. Newborns see best which kind of objects? [Ident]
+139. Newborns see best which kind of objects? [Ident]
 Answer: black and white | black-and-white | black and white objects
 Hint: High contrast.
 Explanation: Black and white objects at 9-12 inches.
 
-130. A newborn turns away from salt but accepts milk or glucose water. This shows its sense of: [MCQ]
+140. A newborn turns away from salt but accepts milk or glucose water. This shows its sense of: [MCQ]
 A. Smell
 B. Hearing
-C. Touch
-D. Taste
-Answer: D
+C. Taste
+D. Touch
+Answer: C
 Hint: Taste buds work even before birth.
 Explanation: Taste: swallowing decreases with bitter, accepts sweet.
 
-131. What is the shape of the anterior fontanelle? [Ident]
+141. What is the shape of the anterior fontanelle? [Ident]
 Answer: diamond | diamond-shaped | diamond shaped
 Hint: Four corners.
 Explanation: The anterior fontanelle (bregma) is diamond-shaped and closes at 12-18 months.
 
-132. When does the anterior fontanelle close? [MCQ]
+142. When does the anterior fontanelle close? [MCQ]
 A. 2-3 months
 B. 6-8 months
 C. 12-18 months
@@ -1068,44 +1146,44 @@ Answer: C
 Hint: Between 1 and 1.5 years.
 Explanation: 12-18 months.
 
-133. The posterior fontanelle (lambda) is what shape and closes when? [MCQ]
-A. Triangular; 2-3 months
+143. The posterior fontanelle (lambda) is what shape and closes when? [MCQ]
+A. Triangular; 12 months
 B. Diamond; 12-18 months
 C. Round; 6 months
-D. Triangular; 12 months
-Answer: A
+D. Triangular; 2-3 months
+Answer: D
 Hint: Smaller, and closes much earlier.
 Explanation: Triangular; closes at 2-3 months.
 
-134. Absent testes in the scrotum is called: [Ident]
+144. Absent testes in the scrotum is called: [Ident]
 Answer: cryptorchidism
 Hint: "Crypt" means hidden.
 Explanation: Causes: agenesis, ectopic testes, undescended testes. Refer.
 
-135. Which is a cause of cryptorchidism where the testes are in the abdomen but the scrotal opening is closed? [MCQ]
+145. Which is a cause of cryptorchidism where the testes are in the abdomen but the scrotal opening is closed? [MCQ]
 A. Agenesis
-B. Undescended testes
-C. Ectopic testes
+B. Ectopic testes
+C. Undescended testes
 D. Hypospadias
-Answer: C
+Answer: B
 Hint: The testes are present, but in the wrong place.
 Explanation: Ectopic testes. Agenesis = absent testes; undescended = vas deferens or artery too short.
 
-136. A urethral opening on the VENTRAL surface of the penis is: [MCQ]
+146. A urethral opening on the VENTRAL surface of the penis is: [MCQ]
 A. Epispadias
-B. Hypospadias
+B. Cryptorchidism
 C. Phimosis
-D. Cryptorchidism
-Answer: B
+D. Hypospadias
+Answer: D
 Hint: "Hypo" = under.
 Explanation: Hypospadias = ventral; epispadias = dorsal.
 
-137. A urethral opening on the DORSAL surface of the penis is: [Ident]
+147. A urethral opening on the DORSAL surface of the penis is: [Ident]
 Answer: epispadias
 Hint: "Epi" = on top.
 Explanation: Epispadias.
 
-138. A newborn penis is about how long? Smaller needs an endocrinologist referral. [MCQ]
+148. A newborn penis is about how long? Smaller needs an endocrinologist referral. [MCQ]
 A. 0.5 cm
 B. 2 cm
 C. 5 cm
@@ -1114,17 +1192,17 @@ Answer: B
 Hint: Small number.
 Explanation: About 2 cm.
 
-139. A blood-tinged mucus vaginal discharge in a female newborn from maternal hormones is: [Ident]
+149. A blood-tinged mucus vaginal discharge in a female newborn from maternal hormones is: [Ident]
 Answer: pseudomenstruation | pseudo menstruation | pseudo-menstruation
 Hint: "False" menstruation.
 Explanation: Not infection or trauma; disappears in 1-2 days.
 
-140. Thin, watery fluid secreted from a newborn's breast is called: [Ident]
+150. Thin, watery fluid secreted from a newborn's breast is called: [Ident]
 Answer: witch's milk | witches milk | witch milk | witches' milk
 Hint: A folk name.
 Explanation: Caused by maternal hormones; subsides in about a week.
 
-141. A mother wants to squeeze the fluid out of her newborn's engorged breast. The nurse should say: [MCQ]
+151. A mother wants to squeeze the fluid out of her newborn's engorged breast. The nurse should say: [MCQ]
 A. Never express it, because it can introduce bacteria and cause mastitis
 B. Express it twice a day
 C. Apply hot compresses
@@ -1133,7 +1211,7 @@ Answer: A
 Hint: Manipulation brings germs.
 Explanation: Never express fluid from an infant's breast: risk of mastitis.
 
-142. Look at the drawing. The fontanelle at the back of the head is: [MCQ]
+152. Look at the drawing. The fontanelle at the back of the head is: [MCQ]
 Image: images/mcn/fontanelles.jpg
 A. Diamond-shaped; closes at 12-18 months
 B. Round; closes at 6 months
@@ -1143,43 +1221,66 @@ Answer: C
 Hint: The back one is the posterior fontanelle (lambda).
 Explanation: Posterior = triangular, closes at 2-3 months. Anterior (bregma) = diamond, closes at 12-18 months.
 
-143. Look at the drawing. What is the other name of the anterior fontanelle? [Ident]
+153. Look at the drawing. What is the other name of the anterior fontanelle? [Ident]
 Image: images/mcn/fontanelles.jpg
 Answer: bregma
 Hint: The posterior one is lambda.
 Explanation: Anterior fontanelle = bregma; posterior fontanelle = lambda.
 
+154. A newborn shows the sense of touch by: [MCQ]
+A. Following objects with the eyes
+B. Quieting at a soothing touch, and by sucking and rooting reflexes
+C. Turning toward a bell
+D. Smiling
+Answer: B
+Hint: Calming when held.
+Explanation: Touch: quieting at soothing touch; sucking and rooting.
+
+155. A newborn recognizes which voice almost immediately, as if heard in utero? [Ident]
+Answer: mother's voice | mother | the mother's voice | mothers voice
+Hint: Heard for nine months.
+Explanation: Hearing: generalized activity to a bell, and recognition of the mother's voice.
+
+156. A newborn turns toward the mother's breast partly by smell. Which reflex also helps? [MCQ]
+A. Rooting
+B. Moro
+C. Babinski
+D. Palmar grasp
+Answer: A
+Hint: Turning toward the cheek touched.
+Explanation: Smell of breast milk plus the rooting reflex.
+
 Topic: Newborn Care: Feeding, Sleep and Diapers
 
-144. When may a term newborn who will be breastfed have the first feeding? [MCQ]
+157. When may a term newborn who will be breastfed have the first feeding? [MCQ]
 A. After the first bath
 B. At 2-4 hours
-C. At 12 hours
-D. Immediately after birth
-Answer: D
+C. Immediately after birth
+D. At 12 hours
+Answer: C
 Hint: As soon as possible.
 Explanation: Breastfed: immediately after birth. Formula-fed: at about 2-4 hours.
 
-145. A formula-fed newborn may receive the first feeding at about: [MCQ]
+158. A formula-fed newborn may receive the first feeding at about: [MCQ]
 A. Immediately
-B. 2-4 hours of age
+B. 24 hours
 C. 12 hours
-D. 24 hours
-Answer: B
+D. 2-4 hours of age
+Answer: D
 Hint: A few hours later than breastfeeding.
 Explanation: About 2-4 hours of age.
 
-146. In what position should a newborn sleep? [Ident]
+159. In what position should a newborn sleep? [Ident]
 Answer: supine | on the back | back
 Hint: Back to sleep.
 Explanation: Supine, with a pacifier, decreases SIDS.
 
-147. Sudden unexplained death of an infant younger than 1 year is: [Ident]
+160. Sudden unexplained death of an infant younger than 1 year is: [Ident]
 Answer: SIDS | sudden infant death syndrome
 Hint: Four-letter abbreviation.
 Explanation: Sudden Infant Death Syndrome. Supine sleep with a pacifier lowers the risk.
 
-148. How many hours does a newborn sleep a day in the first week? [MCQ]
+161. How many hours does a newborn sleep a day in the first week? [MCQ]
 A. 8
 B. 12
 C. 16
@@ -1188,27 +1289,45 @@ Answer: C
 Hint: About 4 hours at a time.
 Explanation: About 16 of every 24 hours; by 4 months about 15 and through the night.
 
-149. A mother asks if she should stop night feedings. The nurse says: [MCQ]
+162. A mother asks if she should stop night feedings. The nurse says: [MCQ]
 A. Yes, at once
-B. Give cereal at night instead
+B. No; the baby wakes from a physiologic need for fluid
 C. Give water only
-D. No; the baby wakes from a physiologic need for fluid
-Answer: D
+D. Give cereal at night instead
+Answer: B
 Hint: The baby needs fluid.
 Explanation: Advise parents not to eliminate night feedings.
 
-150. To prevent diaper dermatitis, parents should: [MCQ]
-A. Change diapers often and wash with clear water, drying well
+163. To prevent diaper dermatitis, parents should: [MCQ]
+A. Keep the area covered with plastic
 B. Change diapers once a day
 C. Use strong soap every change
-D. Keep the area covered with plastic
-Answer: A
+D. Change diapers often and wash with clear water, drying well
+Answer: D
 Hint: Clean, dry, often.
 Explanation: Change frequently, wash with clear water, dry well; wear gloves as a standard precaution.
 
+164. Why should the nurse wear gloves for diaper care? [MCQ]
+A. As part of standard precautions
+B. To keep the baby warm
+C. Because diapers are sterile
+D. It is not needed
+Answer: A
+Hint: Body fluids.
+Explanation: Gloves for diaper care are a standard precaution.
+
+165. By 4 months of age, an infant sleeps about: [MCQ]
+A. 10 hours, waking every hour
+B. 15 hours of every 24, and through the night
+C. 20 hours
+D. 8 hours
+Answer: B
+Hint: Just under the first week's 16 hours.
+Explanation: About 15 of every 24 hours and through the night.
+
 Topic: Newborn Screening and Hearing Test
 
-151. Newborn screening blood is collected how soon after birth? [MCQ]
+166. Newborn screening blood is collected how soon after birth? [MCQ]
 A. Immediately at birth
 B. At 1 week
 C. 24 to 48 hours after birth
@@ -1217,7 +1336,7 @@ Answer: C
 Hint: Before discharge from the lying-in clinic.
 Explanation: 24-48 hours after birth, before the mother and child leave.
 
-152. Newborn screening detects a heritable condition, meaning one that can result in: [MCQ]
+167. Newborn screening detects a heritable condition, meaning one that can result in: [MCQ]
 A. Only mild rashes
 B. Mental retardation, physical deformity or death if undetected
 C. Only jaundice
@@ -1226,17 +1345,17 @@ Answer: B
 Hint: The reason to screen early.
 Explanation: A heritable condition can cause mental retardation, deformity or death if undetected.
 
-153. Which newborn screening disorder is insufficient thyroid hormone, causing slow growth and intellectual disability? [Ident]
+168. Which newborn screening disorder is insufficient thyroid hormone, causing slow growth and intellectual disability? [Ident]
 Answer: congenital hypothyroidism | CH | hypothyroidism
 Hint: The thyroid one.
 Explanation: Congenital hypothyroidism (CH).
 
-154. A child who cannot break down the amino acid phenylalanine has: [Ident]
+169. A child who cannot break down the amino acid phenylalanine has: [Ident]
 Answer: phenylketonuria | PKU
 Hint: Three-letter abbreviation.
 Explanation: PKU leads to brain damage if untreated.
 
-155. Which disorder puts the baby at risk of adrenal crisis because one enzyme for vital hormones is missing? [MCQ]
+170. Which disorder puts the baby at risk of adrenal crisis because one enzyme for vital hormones is missing? [MCQ]
 A. Congenital adrenal hyperplasia
 B. Galactosemia
 C. G6PD deficiency
@@ -1245,7 +1364,7 @@ Answer: A
 Hint: "Adrenal" is in its name.
 Explanation: CAH can cause a life-threatening adrenal crisis.
 
-156. A lack of the G6PD enzyme can cause: [MCQ]
+171. A lack of the G6PD enzyme can cause: [MCQ]
 A. Brain damage
 B. Maple-smelling urine
 C. Hemolytic anemia
@@ -1254,17 +1373,17 @@ Answer: C
 Hint: Red blood cells break down.
 Explanation: G6PD deficiency can cause hemolytic anemia, fatal if untreated.
 
-157. Inability to metabolize the sugar found in breast milk is: [Ident]
+172. Inability to metabolize the sugar found in breast milk is: [Ident]
 Answer: galactosemia
 Hint: The sugar is galactose.
 Explanation: Life-threatening if not treated early. Such infants need lactose-free formula.
 
-158. Which disorder causes maple-smelling urine? [Ident]
+173. Which disorder causes maple-smelling urine? [Ident]
 Answer: maple syrup urine disease | MSUD
 Hint: The name gives it away.
 Explanation: MSUD: cannot metabolize specific proteins; can be fatal.
 
-159. The Expanded Newborn Screening (ENBS) in the Philippines tests for at least how many additional disorders? [MCQ]
+174. The Expanded Newborn Screening (ENBS) in the Philippines tests for at least how many additional disorders? [MCQ]
 A. 6
 B. 12
 C. 22
@@ -1273,7 +1392,7 @@ Answer: C
 Hint: More than 20.
 Explanation: At least 22 more, like amino acid disorders and hemoglobinopathies.
 
-160. Hemoglobinopathies affect: [MCQ]
+175. Hemoglobinopathies affect: [MCQ]
 A. The thyroid gland
 B. Galactose metabolism
 C. The adrenal glands
@@ -1282,7 +1401,7 @@ Answer: D
 Hint: "Hemoglobin" is in the word.
 Explanation: They affect the shape and number of RBCs.
 
-161. Which are standardized newborn hearing tests? [MCQ]
+176. Which are standardized newborn hearing tests? [MCQ]
 A. Weber and Rinne tests only
 B. Otoacoustic emissions test or automated auditory brainstem response test
 C. Audiometry booth test
@@ -1291,7 +1410,7 @@ Answer: B
 Hint: One measures ear echoes; one measures brain waves.
 Explanation: Otoacoustic (handout: "optoacoustic") emissions or AABR, before discharge.
 
-162. For a bedside hearing check, a small bell is rung about how far from each ear? [MCQ]
+177. For a bedside hearing check, a small bell is rung about how far from each ear? [MCQ]
 A. 1 inch
 B. 6 inches
 C. 3 feet
@@ -1300,7 +1419,7 @@ Answer: B
 Hint: Half a foot.
 Explanation: About 6 inches; a hearing infant blinks, attends and may startle.
 
-163. Look at the picture. What is this card used for? [MCQ]
+178. Look at the picture. What is this card used for? [MCQ]
 Image: images/mcn/newborn-screening-card.jpg
 A. Blood typing
 B. Hearing screening
@@ -1310,12 +1429,12 @@ Answer: D
 Hint: Drops of blood on a collection card.
 Explanation: Newborn screening blood is collected 24-48 hours after birth onto a special card.
 
-164. Which Philippine law, noted by your teacher beside "Newborn Screening", is the Newborn Screening Act? [Ident]
+179. Which Philippine law, noted by your teacher beside "Newborn Screening", is the Newborn Screening Act? [Ident]
 Answer: RA 9288 | R.A. 9288 | Republic Act 9288 | Republic Act No. 9288 | 9288
 Hint: RA 92__.
 Explanation: Republic Act 9288, the Newborn Screening Act of 2004.
 
-165. Who did your teacher note as the name linked to newborn screening in the Philippines? [MCQ]
+180. Who did your teacher note as the name linked to newborn screening in the Philippines? [MCQ]
 A. Dr. Carmencita Padilla
 B. Dr. Virginia Apgar
 C. Dr. Jeanne Ballard
@@ -1326,7 +1445,7 @@ Explanation: Dr. Carmencita Padilla is known as the mother of newborn screening 
 
 Topic: Vitamin K and Hepatitis B at Birth
 
-166. Which drugs did your teacher note may not be given at birth depending on the newborn's weight or maturity? [Multi]
+181. Which drugs did your teacher note may not be given at birth depending on the newborn's weight or maturity? [Multi]
 A. Hepatitis B vaccine
 B. Vitamin K
 C. Erythromycin eye ointment
@@ -1335,12 +1454,12 @@ Answer: A, B
 Hint: The handwritten notes on the birth weight page.
 Explanation: Teacher's notes: Hep B is held if the baby is less than 2000 g at birth; the vitamin K dose depends on the maturity of the newborn.
 
-167. Your teacher noted "1 amp of vit. K = 10 babies". What dose did the note give for a FULL-TERM newborn? [Ident]
+182. Your teacher noted "1 amp of vit. K = 10 babies". What dose did the note give for a FULL-TERM newborn? [Ident]
 Answer: 0.1 | 0.1 mL | 0.1 ml | 0.1mL | 0.1ml
 Hint: One ampule serves ten full-term babies.
 Explanation: Full term 0.1 (mL, about 1 mg from a 10 mg/mL ampule); preterm 0.05.
 
-168. Per your teacher's note, what vitamin K dose does a PRETERM newborn get? [MCQ]
+183. Per your teacher's note, what vitamin K dose does a PRETERM newborn get? [MCQ]
 A. 0.01
 B. 0.05
 C. 0.1
@@ -1349,7 +1468,7 @@ Answer: B
 Hint: Half the full-term dose.
 Explanation: Preterm 0.05; full term 0.1. The dose depends on the maturity of the newborn.
 
-169. Per your teacher's note, the hepatitis B vaccine is NOT given at birth when the baby weighs less than: [MCQ]
+184. Per your teacher's note, the hepatitis B vaccine is NOT given at birth when the baby weighs less than: [MCQ]
 A. 1,000 g
 B. 1,500 g
 C. 2,000 g
@@ -1360,12 +1479,12 @@ Explanation: Teacher's note: Hep B is held if the baby is less than 2000 g at bi
 
 Topic: Newborn Reflexes
 
-170. Stroking the newborn's cheek near the mouth makes the head turn that way. This is the: [Ident]
+185. Stroking the newborn's cheek near the mouth makes the head turn that way. This is the: [Ident]
 Answer: rooting reflex | rooting
 Hint: Helps the baby find the nipple.
 Explanation: Per the handout, rooting disappears at about the 6th week.
 
-171. Per your handout, the rooting reflex disappears at about: [MCQ]
+186. Per your handout, the rooting reflex disappears at about: [MCQ]
 A. 6 weeks
 B. 4 months
 C. 6 months
@@ -1374,7 +1493,7 @@ Answer: A
 Hint: The handout's number is earlier than most textbooks.
 Explanation: Handout: about the 6th week (many texts say 3-4 months).
 
-172. The sucking reflex begins to diminish at about: [MCQ]
+187. The sucking reflex begins to diminish at about: [MCQ]
 A. 6 weeks
 B. 3 months
 C. 6 months
@@ -1383,12 +1502,12 @@ Answer: C
 Hint: The time to think about weaning from a bottle.
 Explanation: About 6 months.
 
-173. A substance placed on the front of the tongue is pushed out. This reflex is the: [Ident]
+188. A substance placed on the front of the tongue is pushed out. This reflex is the: [Ident]
 Answer: extrusion reflex | extrusion
 Hint: It prevents swallowing inedible things.
 Explanation: Extrusion fades at 4 months.
 
-174. The extrusion reflex fades at: [MCQ]
+189. The extrusion reflex fades at: [MCQ]
 A. 6 weeks
 B. 4 months
 C. 8 months
@@ -1397,7 +1516,7 @@ Answer: B
 Hint: Before solid foods start.
 Explanation: At 4 months.
 
-175. A newborn closes its fingers on an object placed in the palm. This reflex disappears at: [MCQ]
+190. A newborn closes its fingers on an object placed in the palm. This reflex disappears at: [MCQ]
 A. 6 weeks to 3 months
 B. 6 months
 C. 9 months
@@ -1406,7 +1525,7 @@ Answer: A
 Hint: Palmar grasp goes early.
 Explanation: Palmar grasp disappears at about 6 weeks to 3 months.
 
-176. Held upright with feet on a hard surface, a newborn takes a few quick alternating steps. This disappears by: [MCQ]
+191. Held upright with feet on a hard surface, a newborn takes a few quick alternating steps. This disappears by: [MCQ]
 A. 1 month
 B. 3 months
 C. 6 months
@@ -1415,12 +1534,12 @@ Answer: B
 Hint: Step-in-place reflex.
 Explanation: Step (walk)-in-place disappears by 3 months.
 
-177. A loud noise makes the newborn extend the arms and legs, then swing the arms into an embrace. This is the: [Ident]
+192. A loud noise makes the newborn extend the arms and legs, then swing the arms into an embrace. This is the: [Ident]
 Answer: Moro reflex | Moro | startle reflex | startle | Moro (startle) reflex
 Hint: Also called the startle reflex.
 Explanation: Strong for 8 weeks, fades by the end of the 4th or 5th month.
 
-178. The Moro reflex fades by: [MCQ]
+193. The Moro reflex fades by: [MCQ]
 A. The end of the 1st month
 B. 9 months
 C. The end of the 4th or 5th month
@@ -1429,12 +1548,12 @@ Answer: C
 Hint: It is strong for the first 8 weeks.
 Explanation: Fades by the end of the 4th-5th month.
 
-179. Stroking the sole in an inverted "J" from heel upward makes the toes fan. This is the: [Ident]
+194. Stroking the sole in an inverted "J" from heel upward makes the toes fan. This is the: [Ident]
 Answer: Babinski reflex | Babinski
 Hint: Named after a neurologist.
 Explanation: Positive until at least 3 months.
 
-180. When the head is turned, the arm and leg on that side extend and the opposite ones flex. This is the: [MCQ]
+195. When the head is turned, the arm and leg on that side extend and the opposite ones flex. This is the: [MCQ]
 A. Moro reflex
 B. Tonic neck reflex
 C. Landau reflex
@@ -1443,12 +1562,12 @@ Answer: B
 Hint: Also called the boxer or fencing reflex.
 Explanation: Tonic neck disappears between the 2nd and 3rd month.
 
-181. The tonic neck reflex is also called: [Ident]
+196. The tonic neck reflex is also called: [Ident]
 Answer: boxer reflex | fencing reflex | boxer or fencing reflex | fencing | boxer
 Hint: A sport with a sword or with gloves.
 Explanation: Boxer or fencing reflex.
 
-182. An infant held prone on a hand sags into an inverted "U". This means: [MCQ]
+197. An infant held prone on a hand sags into an inverted "U". This means: [MCQ]
 A. Extremely poor muscle tone that needs investigation
 B. A normal Landau response
 C. Normal spinal cord
@@ -1457,12 +1576,12 @@ Answer: A
 Hint: Landau reflex develops at 3 months.
 Explanation: The infant should show some tone; an inverted U means very poor tone.
 
-183. An infant suddenly lowered toward a table extends the arms to protect itself. This is the: [Ident]
+198. An infant suddenly lowered toward a table extends the arms to protect itself. This is the: [Ident]
 Answer: parachute reaction | parachute | parachute reflex
 Hint: What a skydiver opens.
 Explanation: Parachute reaction.
 
-184. Which three reflexes test spinal cord integrity? [MCQ]
+199. Which three reflexes test spinal cord integrity? [MCQ]
 A. Rooting, sucking, swallowing
 B. Moro, Babinski, palmar grasp
 C. Magnet, crossed extension, trunk incurvation
@@ -1471,12 +1590,12 @@ Answer: C
 Hint: "My Cord Tested".
 Explanation: Magnet, crossed extension and trunk incurvation.
 
-185. Pressure on the soles of a supine newborn makes it push back. This is the: [Ident]
+200. Pressure on the soles of a supine newborn makes it push back. This is the: [Ident]
 Answer: magnet reflex | magnet
 Hint: Pushing back like a magnet repelling.
 Explanation: A spinal cord integrity reflex.
 
-186. A prone newborn touched along the paravertebral area flexes the trunk toward the touch. This is: [MCQ]
+201. A prone newborn touched along the paravertebral area flexes the trunk toward the touch. This is: [MCQ]
 A. Magnet reflex
 B. Crossed extension reflex
 C. Landau reflex
@@ -1485,12 +1604,12 @@ Answer: D
 Hint: The trunk curves.
 Explanation: Trunk incurvation, a spinal cord reflex.
 
-187. One leg is extended and its sole is irritated; the newborn raises the other leg as if to push the hand away. This is the: [Ident]
+202. One leg is extended and its sole is irritated; the newborn raises the other leg as if to push the hand away. This is the: [Ident]
 Answer: crossed extension reflex | crossed extension
 Hint: The OTHER leg answers.
 Explanation: Crossed extension tests spinal cord integrity.
 
-188. Which reflex PERSISTS into adulthood to protect the eye? [MCQ]
+203. Which reflex PERSISTS into adulthood to protect the eye? [MCQ]
 A. Rooting
 B. Blink
 C. Moro
@@ -1498,4 +1617,23 @@ D. Palmar grasp
 Answer: B
 Hint: You still do it today.
 Explanation: Blink protects the eye from nearby objects, as in adults.
+
+204. Touching the front of the lower leg against a table edge makes the newborn lift the leg as if stepping onto the table. This is the: [Ident]
+Answer: placing reflex | placing
+Hint: As if placing the foot on top.
+Explanation: Placing reflex.
+
+205. Which reflexes are present in the newborn to maintain the airway? [MCQ]
+A. Palmar and plantar
+B. Moro and Babinski
+C. Rooting and sucking
+D. Gag, cough and sneeze
+Answer: D
+Hint: Protecting the airway.
+Explanation: Swallowing, plus gag, cough and sneeze, maintain the airway.
+
+206. Food that reaches the BACK of the tongue is automatically swallowed. This is the: [Ident]
+Answer: swallowing reflex | swallowing
+Hint: The same as in adults.
+Explanation: Swallowing reflex. Food on the FRONT of the tongue is pushed out (extrusion).
 `;

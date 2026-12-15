@@ -434,9 +434,27 @@ Answer: C
 Hint: Dramatic.
 Explanation: Whining, crying, kicking, hitting, holding breath, pushing, biting, going limp, throwing, thrashing.
 
+54. What helps children know when time-out is over? [MCQ]
+A. Leaving them until they cry
+B. Shouting
+C. Letting them guess
+D. A timer that rings when time is up
+Answer: D
+Hint: A sound.
+Explanation: A timer that rings is effective.
+
+55. Which is a behavior seen during temper tantrums? [MCQ]
+A. Quiet reading
+B. Crying, screaming and yelling
+C. Sharing toys
+D. Saying "please"
+Answer: B
+Hint: Loud.
+Explanation: Also whining, kicking, hitting, breath-holding, biting, going limp, throwing, thrashing.
+
 Topic: Preschooler Physical Growth and Milestones
 
-54. Each year a preschooler gains about: [MCQ]
+56. Each year a preschooler gains about: [MCQ]
 A. 5-10 lb and 3 inches
 B. 3-5 lb and 2.5 inches
 C. 1 lb and 1 inch
@@ -445,7 +463,7 @@ Answer: B
 Hint: Less than a toddler.
 Explanation: 3-5 lb (1.4-2.3 kg) and about 2.5 inches (6.3 cm).
 
-55. A preschooler's pulse rate decreases to about: [MCQ]
+57. A preschooler's pulse rate decreases to about: [MCQ]
 A. 70 bpm
 B. 85 bpm
 C. 100 bpm
@@ -454,12 +472,12 @@ Answer: B
 Hint: Between toddler 90 and school-age 70-80.
 Explanation: About 85 bpm.
 
-56. A preschooler's blood pressure holds at about: [Ident]
+58. A preschooler's blood pressure holds at about: [Ident]
 Answer: 100/60 | 100/60 mmHg
 Hint: A round number over 60.
 Explanation: About 100/60 mmHg.
 
-57. A preschooler's bladder is easily palpable above the symphysis pubis. How often do they void? [MCQ]
+59. A preschooler's bladder is easily palpable above the symphysis pubis. How often do they void? [MCQ]
 A. 2-3 times a day
 B. Once a day
 C. 20 times a day
@@ -468,21 +486,21 @@ Answer: D
 Hint: Frequently.
 Explanation: 9-10 times a day.
 
-58. Knock knees that may be evident in preschoolers are called: [Ident]
+60. Knock knees that may be evident in preschoolers are called: [Ident]
 Answer: genu valgus | genu valgum
 Hint: Latin for knee.
 Explanation: Genu valgus disappears with skeletal growth at the end of the preschool period.
 
-59. A 3-year-old can: [MCQ]
-A. Throw overhand and lace shoes
-B. Ride a tricycle, alternate feet on stairs, stand on one foot
+61. A 3-year-old can: [MCQ]
+A. Ride a tricycle, alternate feet on stairs, stand on one foot
+B. Throw overhand and lace shoes
 C. Do simple buttons and skip
 D. Read
-Answer: B
+Answer: A
 Hint: Tricycle.
 Explanation: Also undresses self, stacks a tower, draws a cross.
 
-60. A 3-year-old's vocabulary is about: [MCQ]
+62. A 3-year-old's vocabulary is about: [MCQ]
 A. 50 words
 B. 900 words
 C. 1,500 words
@@ -491,12 +509,12 @@ Answer: B
 Hint: Under a thousand.
 Explanation: 3 = 900; 4 = 1,500; 5 = 2,100.
 
-61. A 4-year-old's vocabulary is about: [Ident]
+63. A 4-year-old's vocabulary is about: [Ident]
 Answer: 1500 | 1,500 | 1500 words | 1,500 words
 Hint: Between 900 and 2,100.
 Explanation: 1,500 words.
 
-62. A 5-year-old's vocabulary is about: [MCQ]
+64. A 5-year-old's vocabulary is about: [MCQ]
 A. 900 words
 B. 1,500 words
 C. 2,100 words
@@ -505,25 +523,25 @@ Answer: C
 Hint: Over two thousand.
 Explanation: 2,100 words.
 
-63. A 4-year-old can: [MCQ]
+65. A 4-year-old can: [MCQ]
 A. Read sentences
 B. Lace shoes
-C. Ride a bicycle
-D. Do simple buttons; constantly in motion; jumps and skips
-Answer: D
+C. Do simple buttons; constantly in motion; jumps and skips
+D. Ride a bicycle
+Answer: C
 Hint: Buttons.
 Explanation: Pretending is the 4-year-old's major activity.
 
-64. A 5-year-old can: [MCQ]
-A. Draw a six-part figure, lace shoes, throw overhand
-B. Only stack two blocks
+66. A 5-year-old can: [MCQ]
+A. Only stack two blocks
+B. Draw a six-part figure, lace shoes, throw overhand
 C. Only scribble
 D. Say 4-6 words
-Answer: A
+Answer: B
 Hint: Six-part figure.
 Explanation: And likes games with numbers or letters.
 
-65. Which age is "very imaginative" and able to take turns? [MCQ]
+67. Which age is "very imaginative" and able to take turns? [MCQ]
 A. 2 years
 B. 3 years
 C. 5 years
@@ -534,58 +552,58 @@ Explanation: 3 years.
 
 Topic: Preschooler Cognitive and Emotional Development
 
-66. A preschooler perceives his thoughts and needs as more important than others'. This is: [Ident]
+68. A preschooler perceives his thoughts and needs as more important than others'. This is: [Ident]
 Answer: egocentrism | egocentric
 Hint: "Ego" = self.
 Explanation: Egocentrism; they define objects mainly in relation to themselves.
 
-67. Imitation of people around them peaks at: [MCQ]
-A. Infancy
+69. Imitation of people around them peaks at: [MCQ]
+A. Preschool age
 B. Toddlerhood
-C. Preschool age
+C. Infancy
 D. School age
-Answer: C
+Answer: A
 Hint: Playing house, playing doctor.
 Explanation: Imitation peaks in preschool.
 
-68. A preschooler's role-play is inaccurate. What should the parent do? [MCQ]
+70. A preschooler's role-play is inaccurate. What should the parent do? [MCQ]
 A. Stop the play
-B. Not stop the play, but explain
-C. Punish
+B. Punish
+C. Not stop the play, but explain
 D. Ignore forever
-Answer: B
+Answer: C
 Hint: Play should be fun.
 Explanation: It does not have to be accurate; explain rather than stop it.
 
-69. A preschooler believes cartoon characters on TV are real. This is: [MCQ]
-A. Fantasy: cannot differentiate fantasy from reality
+71. A preschooler believes cartoon characters on TV are real. This is: [MCQ]
+A. Regression
 B. Magical thinking
 C. Egocentrism
-D. Regression
-Answer: A
+D. Fantasy: cannot differentiate fantasy from reality
+Answer: D
 Hint: Fantasy vs reality.
 Explanation: Preschoolers cannot tell fantasy from reality.
 
-70. Believing that thoughts and wishes can come true is: [Ident]
+72. Believing that thoughts and wishes can come true is: [Ident]
 Answer: magical thinking
 Hint: Like a magic wish.
 Explanation: Magical thinking is active at this age.
 
-71. A preschool boy's strong emotional attachment to his mother is the: [Ident]
+73. A preschool boy's strong emotional attachment to his mother is the: [Ident]
 Answer: Oedipus complex | Oedipus | oedipal complex
 Hint: A Greek king.
 Explanation: Oedipus complex.
 
-72. A preschool girl's attachment to her father is the: [MCQ]
+74. A preschool girl's attachment to her father is the: [MCQ]
 A. Oedipus complex
-B. Inferiority complex
-C. Electra complex
+B. Electra complex
+C. Inferiority complex
 D. Castration anxiety
-Answer: C
+Answer: B
 Hint: A Greek princess.
 Explanation: Electra complex.
 
-73. Preschoolers become aware of differences between the sexes. What is advised? [MCQ]
+75. Preschoolers become aware of differences between the sexes. What is advised? [MCQ]
 A. Introduce only one gender role
 B. Wait until puberty
 C. Avoid the topic
@@ -594,7 +612,7 @@ Answer: D
 Hint: Both.
 Explanation: Introduce both gender roles; single parents should plan time with other adults.
 
-74. At what age do children begin "best" friendships, often based on who lives closer? [MCQ]
+76. At what age do children begin "best" friendships, often based on who lives closer? [MCQ]
 A. 3
 B. 4
 C. 5
@@ -603,87 +621,87 @@ Answer: C
 Hint: End of preschool.
 Explanation: Five-year-olds.
 
-75. Preschoolers exposed to other playmates: [MCQ]
-A. Have a harder time relating to people
-B. Have an easier time learning to relate to people
+77. Preschoolers exposed to other playmates: [MCQ]
+A. Have an easier time learning to relate to people
+B. Have a harder time relating to people
 C. Become shy
 D. Regress
-Answer: B
+Answer: A
 Hint: Socialization.
 Explanation: They learn to relate to people more easily.
 
 Topic: Preschooler Concerns
 
-76. How should parents explain sex differences to a preschooler? [MCQ]
+78. How should parents explain sex differences to a preschooler? [MCQ]
 A. With long technical detail
 B. Tell them to ask at school
-C. Avoid it
-D. Simply: "Boys look different from girls. The different part is called a penis."
-Answer: D
+C. Simply: "Boys look different from girls. The different part is called a penis."
+D. Avoid it
+Answer: C
 Hint: Simple, fact-finding.
 Explanation: Simple explanations.
 
-77. A preschooler masturbates. What should parents explain? [MCQ]
-A. That certain things are done in some places but not in others
-B. That it is bad
+79. A preschooler masturbates. What should parents explain? [MCQ]
+A. That it is bad
+B. That certain things are done in some places but not in others
 C. Nothing
 D. Punish the child
-Answer: A
+Answer: B
 Hint: Private vs public.
 Explanation: Certain things are done in some places but not others.
 
-78. "Where do babies come from?" at preschool age is a: [Ident]
+80. "Where do babies come from?" at preschool age is a: [Ident]
 Answer: simple fact-finding question | fact-finding question | fact finding question | simple fact finding question
 Hint: Not a request for a full lecture.
 Explanation: A simple fact-finding question.
 
-79. To prevent sexual maltreatment, preschoolers are taught: [MCQ]
-A. To obey all adults
+81. To prevent sexual maltreatment, preschoolers are taught: [MCQ]
+A. Not to allow anyone to touch their body unless they agree it is all right
 B. To keep secrets
-C. Not to allow anyone to touch their body unless they agree it is all right
+C. To obey all adults
 D. Nothing yet
-Answer: C
+Answer: A
 Hint: Body ownership.
 Explanation: No one touches their body unless they agree.
 
-80. Teeth grinding in preschoolers is called: [Ident]
+82. Teeth grinding in preschoolers is called: [Ident]
 Answer: bruxism
 Hint: Starts with B.
 Explanation: Bruxism may be a way of "letting go"; extensive grinding suggests greater-than-average anxiety.
 
-81. A preschooler's teeth show damage from grinding. The nurse: [MCQ]
+83. A preschooler's teeth show damage from grinding. The nurse: [MCQ]
 A. Ignores it
-B. Refers to a pediatric dentist
-C. Gives a sedative
+B. Gives a sedative
+C. Refers to a pediatric dentist
 D. Removes the teeth
-Answer: B
+Answer: C
 Hint: Evaluate, repair and conserve.
 Explanation: Refer to a pediatric dentist.
 
-82. Which are the common fears of preschoolers? [MCQ]
-A. Fear of the dark, mutilation, and separation or abandonment
+84. Which are the common fears of preschoolers? [MCQ]
+A. Fear of death only
 B. Fear of failing exams
 C. Fear of strangers only
-D. Fear of death only
-Answer: A
+D. Fear of the dark, mutilation, and separation or abandonment
+Answer: D
 Hint: Three fears.
 Explanation: Dark, mutilation, separation or abandonment.
 
-83. Under stress, a preschooler goes back to thumb-sucking and loses bladder control. This is: [Ident]
+85. Under stress, a preschooler goes back to thumb-sucking and loses bladder control. This is: [Ident]
 Answer: regression
 Hint: Going backward.
 Explanation: Regression to behavior previously outgrown.
 
-84. Jealousy of a brother or sister first becomes evident in: [MCQ]
+86. Jealousy of a brother or sister first becomes evident in: [MCQ]
 A. Infancy
-B. School age
-C. Preschool age
+B. Preschool age
+C. School age
 D. Adolescence
-Answer: C
+Answer: B
 Hint: Often when a new baby arrives.
 Explanation: Sibling rivalry first shows in the preschool period.
 
-85. How can parents promote a preschooler's security when a new sibling arrives? [MCQ]
+87. How can parents promote a preschooler's security when a new sibling arrives? [MCQ]
 A. Send them away
 B. Ignore their feelings
 C. Give all attention to the baby
@@ -692,79 +710,79 @@ Answer: D
 Hint: Self-esteem.
 Explanation: Remind them of their own abilities and privileges.
 
-86. If the preschooler's crib will be used by the new baby, move them to a bed: [MCQ]
-A. The day the baby comes home
-B. About 3 months before the birth
+88. If the preschooler's crib will be used by the new baby, move them to a bed: [MCQ]
+A. About 3 months before the birth
+B. The day the baby comes home
 C. A year after
 D. Never
-Answer: B
+Answer: A
 Hint: Well in advance.
 Explanation: About 3 months before the birth.
 
-87. Major changes like starting preschool should be done: [MCQ]
+89. Major changes like starting preschool should be done: [MCQ]
 A. The week the baby is born
 B. Any time
-C. On the baby's first day home
-D. Well before the birth or 3-4 months afterward
-Answer: D
+C. Well before the birth or 3-4 months afterward
+D. On the baby's first day home
+Answer: C
 Hint: Avoid feeling "replaced".
 Explanation: Well before or 3-4 months after.
 
-88. Why should a mother keep in contact with her preschooler while hospitalized for the birth? [Ident]
+90. Why should a mother keep in contact with her preschooler while hospitalized for the birth? [Ident]
 Answer: separation anxiety | to reduce separation anxiety
 Hint: Fear of being apart.
 Explanation: To ease separation anxiety.
 
-89. The best way to prepare a child for school is to instill that: [MCQ]
-A. Learning is fun, and trying one's best is what matters
-B. Grades are everything
+91. The best way to prepare a child for school is to instill that: [MCQ]
+A. Grades are everything
+B. Learning is fun, and trying one's best is what matters
 C. They must beat others
 D. School is hard
-Answer: A
+Answer: B
 Hint: Attitude.
 Explanation: Learning is fun; trying one's best is important.
 
 Topic: Broken Fluency (Stuttering)
 
-90. Repetition and prolongation of sounds, syllables and words is: [Ident]
+92. Repetition and prolongation of sounds, syllables and words is: [Ident]
 Answer: broken fluency | stuttering
 Hint: Speech that does not flow.
 Explanation: Broken fluency.
 
-91. A child who first spoke normally and then develops stuttering in preschool has: [Ident]
+93. A child who first spoke normally and then develops stuttering in preschool has: [Ident]
 Answer: secondary stuttering
 Hint: It came second.
 Explanation: Secondary stuttering.
 
-92. Which parent action helps broken fluency? [MCQ]
-A. Ask the child to slow down and start over
+94. Which parent action helps broken fluency? [MCQ]
+A. Listen patiently without interrupting
 B. Reward fluent speech
-C. Listen patiently without interrupting
+C. Ask the child to slow down and start over
 D. Have the child recite for strangers
-Answer: C
+Answer: A
 Hint: Patience.
 Explanation: Listen patiently, talk calmly and simply as a model of slow speech.
 
-93. Parents should NOT: [MCQ]
+95. Parents should NOT: [MCQ]
 A. Talk calmly
-B. Discuss the child's speech difficulty in their presence
-C. Protect space for the child to talk
+B. Protect space for the child to talk
+C. Discuss the child's speech difficulty in their presence
 D. Listen patiently
-Answer: B
+Answer: C
 Hint: Awareness makes it worse.
 Explanation: Making the child aware increases broken fluency.
 
-94. If there are other children in the family, parents should: [Ident]
+96. If there are other children in the family, parents should: [Ident]
 Answer: protect space for the child to talk | protect space to talk | give the child space to talk
 Hint: Siblings may interrupt.
 Explanation: Protect space for the child to talk.
 
-95. Which is correct about rewarding speech? [MCQ]
-A. Neither reward fluent nor punish nonfluent speech
+97. Which is correct about rewarding speech? [MCQ]
+A. Reward and punish both
 B. Punish nonfluent speech
 C. Reward fluent speech
-D. Reward and punish both
-Answer: A
+D. Neither reward fluent nor punish nonfluent speech
+Answer: D
 Hint: Do not draw attention to it.
 Explanation: Do not reward fluent or punish nonfluent speech; do not force speech or ask them to recite for strangers.
 `;
