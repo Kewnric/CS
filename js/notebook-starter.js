@@ -25,6 +25,7 @@ const NB_STARTER_PACKS = [
     id: 'mcn-newborn-nutrition',
     ver: 1,
     folder: 'Nursing Finals',
+    group: 'nursing',
     title: 'Nutritional Needs of a Newborn',
     section: 'Newborn Nutrition',
     description: 'Newborn and Infant Nutrition, slide by slide: calories, protein, fat, carbohydrate, fluid, minerals and vitamins, breast milk production, advantages and contraindications of breastfeeding, positions, latch and suckling, breastfeeding problems, formula feeding, weaning, and introducing solid foods.',
@@ -38,6 +39,7 @@ const NB_STARTER_PACKS = [
     id: 'mcn-newborn',
     ver: 1,
     folder: 'Nursing Finals',
+    group: 'nursing',
     title: 'The Newborn (Pedia Intro)',
     section: 'The Newborn',
     description: 'PEDIA_INTRO: priority needs, APGAR, Silverman-Andersen, gestational age, vital signs, weight classes and weight-loss calculations, heat loss, stools and urine, skin and birthmarks, senses, fontanelles, genitalia, newborn care, newborn screening (RA 9288), vitamin K and hepatitis B notes, and reflexes. With pictures from the module.',
@@ -51,6 +53,7 @@ const NB_STARTER_PACKS = [
     id: 'mcn-infant',
     ver: 1,
     folder: 'Nursing Finals',
+    group: 'nursing',
     title: 'Growth and Development: Infant',
     section: 'Infant',
     description: 'GD-INFANT: periods of childhood, principles and factors of growth and development, temperament, physical growth and teeth, play and toys, motor, language, senses and emotional milestones, parental concerns (pacifiers, teething, colic, rashes, bottle caries) and infant safety.',
@@ -61,9 +64,38 @@ const NB_STARTER_PACKS = [
     text: () => (typeof NB_STARTER_MCN_INFANT === 'string' ? NB_STARTER_MCN_INFANT : '')
   },
   {
+    id: 'mcn-toddler',
+    ver: 1,
+    folder: 'Nursing Finals',
+    group: 'nursing',
+    title: 'Growth and Development: Toddler and Preschooler',
+    section: 'Toddler and Preschooler',
+    description: 'TODDLER & PRESCHOOLER deck: toddler growth, milestones by month, nutrition and safety, toilet training, negativism, discipline, time-out and tantrums; preschool growth, milestones and vocabulary, egocentrism, fantasy, Oedipus/Electra, sex education, fears, regression, sibling rivalry, and broken fluency.',
+    tags: ['Nursing', 'MCN', 'Growth and Development', 'Toddler', 'Preschooler'],
+    icon: 'blocks',
+    short: 'Toddler and Preschooler',
+    topics: 9, hints: true,
+    text: () => (typeof NB_STARTER_MCN_TODDLER === 'string' ? NB_STARTER_MCN_TODDLER : '')
+  },
+  {
+    id: 'mcn-lifespan',
+    ver: 1,
+    folder: 'Nursing Finals',
+    group: 'nursing',
+    title: 'Nutrition Across the Lifespan',
+    section: 'Nutrition Across the Lifespan',
+    description: 'NUTRITION ACROSS LIFESPAN deck: infant requirements and water by age, formula preparation methods, complementary feeding (the six principles, lugaw consistency), diarrhea, ORESOL, vomiting, constipation and colic, toddler, childhood and adolescent needs, eating disorders, and adult, middle-age and older adult nutrition.',
+    tags: ['Nursing', 'MCN', 'Nutrition'],
+    icon: 'apple',
+    short: 'Lifespan Nutrition',
+    topics: 8, hints: true,
+    text: () => (typeof NB_STARTER_MCN_LIFESPAN === 'string' ? NB_STARTER_MCN_LIFESPAN : '')
+  },
+  {
     id: 'prog2-finals',
     ver: 2,
     folder: 'Starter pack',
+    group: 'coding',
     title: 'Finals',
     section: 'Finals Written Exam',
     description: 'Programming 2 Finals written exam, in the midterm format: 70 code-tracing questions on linked lists in the class style (List* trav, SESE, unlink-print-free, the malloc check), the five Finals coding items (kickLaggers, addComment/deleteFlagged, enqueueStudent/purgeUnpaid, removeAt/cancel, findBudgetFlights), dynamic arrays (malloc, calloc, realloc), array lists (the class V1 and V2), and midterm review (arrays, pointers, strings, structs, memmove).',
@@ -77,6 +109,7 @@ const NB_STARTER_PACKS = [
     id: 'srwe-final',
     ver: 1,
     folder: 'Starter pack',
+    group: 'coding',
     title: 'CCNA 2 SRWE: Practice Final (1-56)',
     section: 'Practice Final 1-56',
     description: 'Switching, Routing, and Wireless Essentials (CCNA v7 course 2): 56 practice-final questions on VLANs and inter-VLAN routing, STP, EtherChannel, DHCPv4/v6, FHRP, LAN security, WLANs and static routing.',
@@ -89,6 +122,7 @@ const NB_STARTER_PACKS = [
     id: 'srwe-final-exam',
     ver: 1,
     folder: 'Starter pack',
+    group: 'coding',
     title: 'CCNA 2 SRWE: Final Exam (1-174)',
     section: 'Final Exam 1-174',
     description: 'Switching, Routing, and Wireless Essentials (CCNA v7 course 2): 174 final exam questions, numbered like the CCNA 2 v7 final exam answers list, on switching, VLANs, STP, EtherChannel, DHCP, FHRP, LAN security, WLANs and static routing.',
@@ -106,6 +140,12 @@ const NB_STARTER_PACKS = [
 ];
 
 function _nbStarterId(pack) { return 'nbstarter_' + pack.id; }
+
+/* Whose packs: the button asks first, then lists only that person's. */
+const NB_STARTER_GROUPS = [
+  { id: 'nursing', label: 'Nursing (Kim)', detail: 'Nursing Finals: MCN modules', icon: 'heart-pulse' },
+  { id: 'coding', label: 'Coding (Kenric)', detail: 'Prog 2 Finals and CCNA 2', icon: 'code' }
+];
 
 function _nbStarterFind(id) { return (NB_STARTER_PACKS || []).find(p => p.id === id) || null; }
 
@@ -194,15 +234,16 @@ function _nbStarterCount(pack) {
 }
 
 /** The picker's rows: one per pack, its full title, size and whether it is in the library yet. */
-function _nbStarterChoices() {
+function _nbStarterChoices(group) {
   const mine = {};
   (state.notebooks || []).forEach(n => { mine[n.id] = n; });
-  return NB_STARTER_PACKS.map((p, i) => {
+  const list = NB_STARTER_PACKS.filter(p => !group || (p.group || 'coding') === group);
+  return list.map((p, i) => {
     const have = mine[_nbStarterId(p)];
     const n = _nbStarterCount(p);
     const size = n ? n + ' question' + (n === 1 ? '' : 's') : '';
     let detail, tag;
-    if (!have) { detail = [size, 'adds it to your "Starter pack" folder'].filter(Boolean).join(' · '); tag = 'Add'; }
+    if (!have) { detail = [size, 'adds it to your "' + (p.folder || 'Starter pack') + '" folder'].filter(Boolean).join(' · '); tag = 'Add'; }
     else if ((have.starterVer || 0) < p.ver) { detail = [size, 'newer questions to update to'].filter(Boolean).join(' · '); tag = 'Update'; }
     else { detail = [size, 'in your library'].filter(Boolean).join(' · '); tag = 'Added'; }
     return { value: p.id, label: p.title, detail, tag, icon: p.icon || 'book', kind: i === 0 ? 'is-primary' : '' };
@@ -210,15 +251,29 @@ function _nbStarterChoices() {
 }
 
 /** The package button: with more than one pack, ask which; then add it (or add it back) and open it. */
-function nbStarterOpen(packId) {
+function nbStarterOpen(packId, group) {
+  // First whose packs (nursing or coding), then that person's list.
+  if (!packId && !group && NB_STARTER_GROUPS.length > 1 && typeof showChoiceList === 'function') {
+    showChoiceList({
+      title: 'Starter packs',
+      message: 'Whose packs?',
+      icon: 'package',
+      options: NB_STARTER_GROUPS.map((g, i) => {
+        const n = NB_STARTER_PACKS.filter(p => (p.group || 'coding') === g.id).length;
+        return { value: g.id, label: g.label, detail: g.detail + ' · ' + n + ' pack' + (n === 1 ? '' : 's'), icon: g.icon, kind: i === 0 ? 'is-primary' : '' };
+      }),
+      onPick: (id) => nbStarterOpen(null, id)
+    });
+    return;
+  }
   if (!packId && NB_STARTER_PACKS.length > 1 && typeof showChoiceList === 'function') {
     /* A list, one pack a row. It was a row of buttons, which a phone cut to
        ": Finals (70)" / "ce Final (56" / "Exam (174)". */
     showChoiceList({
-      title: 'Starter packs',
+      title: (NB_STARTER_GROUPS.find(g => g.id === group) || {}).label || 'Starter packs',
       message: 'Pick a pack to open.',
       icon: 'package',
-      options: _nbStarterChoices(),
+      options: _nbStarterChoices(group),
       onPick: (id) => nbStarterOpen(id)
     });
     return;
