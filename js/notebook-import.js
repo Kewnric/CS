@@ -27,6 +27,13 @@ const _NBI_ANSWER_RE = /^(?:the\s+)?(?:correct\s+answers?|right\s+answers?|answe
 const _NBI_ANSWER_IS_RE = /^(?:the\s+)?(?:correct\s+)?answer\s+is\s*[:\-–—]?\s*(.+)$/i;
 const _NBI_EXPLAIN_RE = /^(?:explanation|explain|exp|why|reason|rationale)\s*[:=\-–—]\s*(.+)$/i;
 const _NBI_HINT_RE = /^(?:hint|clue)\s*[:=\-–—]\s*(.+)$/i;
+/* "Image: images/mcn/apgar.png" after a question: the picture shown above it.
+   A web address, a path on this site, or a media: reference. */
+const _NBI_IMAGE_RE = /^(?:image|picture|figure)\s*[:=]\s*(\S+)\s*$/i;
+/* "Topic: Newborn reflexes" (or "Section: ...") on its own line: every question
+   after it belongs to that topic, until the next one. The Import window makes
+   each topic a section of its own, so the attempt shows them as tabs. */
+const _NBI_TOPIC_RE = /^(?:topic|section)\s*[:\-–—]\s*(\S.*?)\s*$/i;
 
 /**
  * One line of an AI reply, with the formatting it added taken off.
@@ -122,6 +129,13 @@ function _tokenizeBulkInput(text) {
       continue;
     }
 
+    // 1b. TOPIC LINE: a header that names the topic of what follows. Not one
+    //     that asks something ("Section: which layer...?" is a question).
+    const topM = t.match(_NBI_TOPIC_RE);
+    if (topM && !/\?\s*$/.test(t)) {
+      tokens.push({ type: 'header', text: t, topic: topM[1] }); continue;
+    }
+
     // 2. HEADER
     if (_isHeaderLine(t, hasActiveQ, seenNumQ)) {
       tokens.push({ type: 'header', text: t }); continue;
@@ -145,6 +159,8 @@ function _tokenizeBulkInput(text) {
     if (expM && hasActiveQ) { tokens.push({ type: 'explanation', text: expM[1].trim() }); choicesStarted = true; continue; }
     const hintM = t.match(_NBI_HINT_RE);
     if (hintM && hasActiveQ) { tokens.push({ type: 'hint', text: hintM[1].trim() }); choicesStarted = true; continue; }
+    const imgM = t.match(_NBI_IMAGE_RE);
+    if (imgM && hasActiveQ) { tokens.push({ type: 'image', text: imgM[1] }); continue; }
 
     // 4. QUESTION LINE: "1. text", "Q1. text", "Question 1: text", "Item 1 - text".
     //    Plain numbers need a space after the dot, so "1.5 is a float" is not one.
@@ -370,7 +386,7 @@ function _detectQuestionType(q) {
  */
 function _assembleBulkQuestions(tokens, skipped) {
   const questions = [];
-  let cur = null, autoQ = 1;
+  let cur = null, autoQ = 1, curTopic = '';
 
   function finalize() {
     if (!cur) return;
@@ -427,12 +443,15 @@ function _assembleBulkQuestions(tokens, skipped) {
     finalize();
     cur = { qNum, type: 'mcq', question: text || '', hint: '', answer: '', explanation: '',
             choices: {}, pairs: [], forcedType: forcedType || null, _unnumbered: !!unnumbered, _starred: 0 };
+    if (curTopic) cur.topic = curTopic;
   }
 
   for (const tok of tokens) {
     switch (tok.type) {
       case 'blank': break;
-      case 'header': break;
+      case 'header':
+        if (tok.topic != null) curTopic = tok.topic;
+        break;
       case 'question':
         startQ(tok.qNum, tok.text, tok.forcedType, false);
         if (tok.qNum >= autoQ) autoQ = tok.qNum + 1;
@@ -469,6 +488,9 @@ function _assembleBulkQuestions(tokens, skipped) {
         break;
       case 'hint':
         if (cur) cur.hint = cur.hint ? cur.hint + ' ' + tok.text : tok.text;
+        break;
+      case 'image':
+        if (cur) cur.image = tok.text;
         break;
       case 'continuation':
         if (cur) cur.question += (cur.question ? ' ' : '') + tok.text;
@@ -515,13 +537,37 @@ function nbImportReport(parsed, skipped) {
   }
   const fewChoices = (parsed || []).filter(q => (q.type === 'mcq' || q.type === 'checkbox') && Object.keys(q.choices || {}).length < 2);
   if (fewChoices.length) problems.push(`${fewChoices.length} choice question${fewChoices.length !== 1 ? 's' : ''} with fewer than 2 choices`);
-  const nums = (parsed || []).map(q => q.qNum);
-  const dupes = nums.filter((n, i) => nums.indexOf(n) !== i);
+  // Numbers may start again under each topic, so a repeat counts only within one.
+  const nums = (parsed || []).map(q => _nbiTopicKey(q.topic) + '#' + q.qNum);
+  const dupes = nums.filter((n, i) => nums.indexOf(n) !== i).map(k => k.slice(k.lastIndexOf('#') + 1));
   if (dupes.length) problems.push(`repeated question numbers: ${[...new Set(dupes)].join(', ')}`);
   const halfPairs = (parsed || []).filter(q => q.type === 'matching' && (q.pairs || []).some(pr => !pr.left || !pr.right));
   if (halfPairs.length) problems.push(`${halfPairs.length} matching question${halfPairs.length !== 1 ? 's' : ''} with an incomplete pair`);
 
-  return { total: (parsed || []).length, parts, answers, problems, skipped: skipped || [] };
+  const topics = nbGroupByTopic(parsed).filter(g => g.topic).map(g => ({ name: g.topic, count: g.questions.length }));
+  return { total: (parsed || []).length, parts, answers, problems, skipped: skipped || [], topics };
+}
+
+/** A topic's name for comparing: case and spacing do not make another topic. */
+function _nbiTopicKey(name) {
+  return String(name == null ? '' : name).trim().toLowerCase().replace(/\s+/g, ' ');
+}
+
+/**
+ * Parsed questions in groups by topic, in the order each topic first appears.
+ * Questions before any "Topic:" line form a group with topic ''. A topic named
+ * twice in one paste is one group.
+ */
+function nbGroupByTopic(parsed) {
+  const groups = [];
+  const byKey = new Map();
+  (parsed || []).forEach(q => {
+    const key = _nbiTopicKey(q.topic);
+    let g = byKey.get(key);
+    if (!g) { g = { topic: key ? String(q.topic).trim() : '', questions: [] }; byKey.set(key, g); groups.push(g); }
+    g.questions.push(q);
+  });
+  return groups;
 }
 
 /* ============================================================
@@ -540,6 +586,8 @@ const NBI_NL = String.fromCharCode(10);
 /** The five examples, exactly as the importer reads them. */
 function _nbImportExample() {
   return [
+    'Topic: Output and loops',
+    '',
     '1. Which function prints formatted output in C? [MCQ]',
     'A. printf()',
     'B. scanf()',
@@ -554,6 +602,8 @@ function _nbImportExample() {
     'C. while',
     'D. repeat',
     'Answer: A, C',
+    '',
+    'Topic: Arrays and headers',
     '',
     '3. In C, array indexes start at 0. [T/F]',
     'Answer: True',
@@ -574,7 +624,7 @@ function nbImportFormatSpec() {
   return [
     'Write quiz questions that I will paste into StudySession Pro.',
     '',
-    'TOPIC: (write the topic here)',
+    'SUBJECT: (write the subject here)',
     'HOW MANY: (for example 20)',
     'TYPES: any mix of [MCQ] [Multi] [T/F] [Ident] [Match], or only the ones I name',
     '',
@@ -595,8 +645,12 @@ function nbImportFormatSpec() {
     'For [T/F] the answer is True or False.',
     'For [Ident] it is the expected word or phrase; separate other accepted spellings with |.',
     'For [Match] write two or more pair lines like the example below, and no Answer line.',
-    'Optional, after the answer: an "Explanation:" line and a "Hint:" line.',
+    'Optional, after the answer: an "Explanation:" line, a "Hint:" line, and an "Image:" line',
+    'with a picture\'s web address to show above the question.',
     'Keep every question, choice, answer and explanation on one line.',
+    'To sort questions by topic, put a line like the "Topic:" ones in the example before',
+    'the questions of each topic. Every topic becomes its own section, so name the topic',
+    'itself (Newborn reflexes), not a module number.',
     '',
     'EXAMPLE (copy the shape, not the content)',
     '',
@@ -622,6 +676,6 @@ function nbAnswerKeyFormatSpec() {
 }
 
 if (typeof module !== 'undefined' && module.exports) {
-  module.exports = { nbCleanImportText, nbCleanImportLine, nbParseImport, nbImportReport, nbImportFormatSpec,
+  module.exports = { nbCleanImportText, nbCleanImportLine, nbParseImport, nbImportReport, nbGroupByTopic, nbImportFormatSpec,
     nbAnswerKeyFormatSpec, _nbImportExample, _tokenizeBulkInput, _assembleBulkQuestions, _resolveBulkAnswer, _extractTypeTag };
 }

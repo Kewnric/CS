@@ -2133,6 +2133,11 @@
   font-size: 0.74rem;
   line-height: 1.5;
 }
+.nb-import-topics { margin-top: 0.4rem; font-size: 0.76rem; color: var(--text-secondary); }
+.nb-import-topics-head { display: inline-flex; align-items: center; gap: 0.35rem; }
+.nb-import-topics-head svg { width: 14px; height: 14px; color: var(--color-primary); }
+.nb-import-topics ul { margin: 0.25rem 0 0 1.35rem; padding: 0; max-height: 9rem; overflow-y: auto; line-height: 1.55; }
+.nb-import-topics li span { color: var(--text-tertiary); }
 .nb-import-skipped { margin-top: 0.3rem; font-size: 0.74rem; color: var(--text-tertiary); }
 .nb-import-skipped summary { cursor: pointer; }
 .nb-import-skipped ul { margin: 0.25rem 0 0 1.35rem; padding: 0; font-family: var(--font-mono); font-size: 0.7rem; }

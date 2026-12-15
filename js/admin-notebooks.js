@@ -1374,9 +1374,15 @@ function nbRealQuestionCount(sec) {
 function applyBulkQuestions(idx, text, append) {
   const sec = notebookAdminState.sections[idx];
   if (!sec) return { added: 0 };
-  const parsed = nbParseImport(text).questions;
-  if (parsed.length === 0) return { added: 0 };
+  return _nbFillSection(sec, nbParseImport(text).questions, append);
+}
 
+/**
+ * Puts parsed questions into one section, after its own (append) or in their
+ * place. Returns { added }.
+ */
+function _nbFillSection(sec, parsed, append) {
+  if (!sec || !parsed || parsed.length === 0) return { added: 0 };
   // Blank placeholder questions are not worth keeping in front of real ones.
   const base = append ? JSON.parse(JSON.stringify(sec.answerKeysData || [])).filter(d => !nbIsBlankQuestion(d)) : [];
   const newEntries = parsed.map(p => ({
@@ -1392,6 +1398,49 @@ function applyBulkQuestions(idx, text, append) {
   sec.choices = Math.max(2, Math.min(8, maxChoices || 4));
 
   return { added: Math.min(newEntries.length, NB_MAX_QUESTIONS - base.length) };
+}
+
+/**
+ * Where each topic of a paste goes, without changing anything: the section of
+ * that name if the notebook has one, else a new section after the one Import
+ * was opened on. Questions before any "Topic:" line go to that section. If it
+ * is still empty and every question has a topic, the first topic takes it over
+ * (named after the topic) instead of leaving an empty section in front.
+ * Returns [{ topic, questions, sec (existing) | null, takeOver, label }].
+ */
+function _nbTopicPlan(idx, parsed) {
+  const secs = notebookAdminState.sections;
+  const opened = secs[idx];
+  const groups = nbGroupByTopic(parsed);
+  const key = (x) => String(x || '').trim().toLowerCase().replace(/\s+/g, ' ');
+  const openedFree = opened && nbRealQuestionCount(opened) === 0 && !groups.some(g => !g.topic);
+  let tookOver = false;
+  return groups.map(g => {
+    if (!g.topic) return { topic: '', questions: g.questions, sec: opened, takeOver: false, label: opened.label };
+    const same = secs.find(s => key(s.label) === key(g.topic));
+    if (same) return { topic: g.topic, questions: g.questions, sec: same, takeOver: false, label: same.label };
+    if (openedFree && !tookOver) { tookOver = true; return { topic: g.topic, questions: g.questions, sec: opened, takeOver: true, label: g.topic }; }
+    return { topic: g.topic, questions: g.questions, sec: null, takeOver: false, label: g.topic };
+  });
+}
+
+/**
+ * A paste with "Topic:" lines: one section per topic. Returns
+ * { added, sections (touched), made (new) }.
+ */
+function applyBulkTopics(idx, text, append) {
+  const secs = notebookAdminState.sections;
+  if (!secs[idx]) return { added: 0, sections: 0, made: 0 };
+  const plan = _nbTopicPlan(idx, nbParseImport(text).questions);
+  let at = idx + 1, added = 0, made = 0;
+  plan.forEach(p => {
+    let sec = p.sec;
+    if (p.takeOver) sec.label = p.label;
+    if (!sec) { sec = nbNewSection(p.label); secs.splice(at++, 0, sec); made++; }
+    else if (sec !== secs[idx]) { const i = secs.indexOf(sec); if (i >= idx) at = Math.max(at, i + 1); }
+    added += _nbFillSection(sec, p.questions, append).added;
+  });
+  return { added, sections: plan.length, made };
 }
 
 let _nbImportIdx = -1;
@@ -1511,6 +1560,13 @@ function _nbImportPreview() {
   const appendEl = document.getElementById('bulk-q-append');
   const replacing = appendEl && !appendEl.checked;
   const problems = rep.problems.map(p => `<li>${escapeHTML(p)}</li>`).join('');
+  // With "Topic:" lines, say which section each topic lands in.
+  const plan = rep.topics.length ? _nbTopicPlan(_nbImportIdx, questions) : [];
+  const topicsHtml = plan.length ? `
+    <div class="nb-import-topics">
+      <span class="nb-import-topics-head"><i data-lucide="layers"></i> ${plan.length} section${plan.length !== 1 ? 's' : ''}, one per topic</span>
+      <ul>${plan.map(p => `<li><strong>${escapeHTML(p.label || 'Section')}</strong> <span>${p.questions.length} question${p.questions.length !== 1 ? 's' : ''}${p.sec && !p.takeOver ? (p.sec === notebookAdminState.sections[_nbImportIdx] ? ' &middot; this section' : ' &middot; existing section') : ' &middot; new section'}</span></li>`).join('')}</ul>
+    </div>` : '';
   const skippedHtml = rep.skipped.length ? `
     <details class="nb-import-skipped">
       <summary>${rep.skipped.length} line${rep.skipped.length !== 1 ? 's' : ''} left out (not questions)</summary>
@@ -1522,6 +1578,7 @@ function _nbImportPreview() {
       <strong>${rep.total} question${rep.total !== 1 ? 's' : ''} found</strong>
       <span>${escapeHTML(rep.parts.join(', '))}</span>
     </div>
+    ${topicsHtml}
     ${problems ? `<ul class="nb-import-problems">${problems}</ul>` : ''}
     ${skippedHtml}`;
   go.disabled = false;
@@ -1538,8 +1595,27 @@ function confirmBulkQuestionImport(idx) {
   const appendEl = document.getElementById('bulk-q-append');
   const append = appendEl ? appendEl.checked : true;
 
-  const before = JSON.parse(JSON.stringify(sec));
   const owner = notebookAdminState;
+  if (nbImportReport(nbParseImport(text).questions, []).topics.length) {
+    // One section per topic: the undo puts the whole list of sections back.
+    const beforeAll = JSON.parse(JSON.stringify(notebookAdminState.sections));
+    const res = applyBulkTopics(idx, text, append);
+    closeBulkQuestionImport();
+    renderNotebookSectionsForm();
+    nbMarkDirty();
+    const msg = `Imported ${res.added} question${res.added !== 1 ? 's' : ''} into ${res.sections} section${res.sections !== 1 ? 's' : ''}`;
+    if (typeof pushUndo === 'function') {
+      pushUndo(msg, () => {
+        if (notebookAdminState !== owner) return;
+        notebookAdminState.sections = beforeAll;
+        renderNotebookSectionsForm();
+        nbMarkDirty();
+      });
+    } else if (typeof toast === 'function') toast(msg + '.', { type: 'success' });
+    return;
+  }
+
+  const before = JSON.parse(JSON.stringify(sec));
   const res = applyBulkQuestions(idx, text, append);
   closeBulkQuestionImport();
   renderNotebookSectionsForm();

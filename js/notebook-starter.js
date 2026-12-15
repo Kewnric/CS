@@ -17,7 +17,49 @@
    Check after any change: node tools/test-notebook-starter.js
    ============================================================ */
 
+/* Nursing Finals (MCN): one notebook per module, each split into sections by
+   topic ("Topic:" lines), in a "Nursing Finals" folder. Pictures from the
+   modules live in images/mcn/. */
 const NB_STARTER_PACKS = [
+  {
+    id: 'mcn-newborn-nutrition',
+    ver: 1,
+    folder: 'Nursing Finals',
+    title: 'Nutritional Needs of a Newborn',
+    section: 'Newborn Nutrition',
+    description: 'Newborn and Infant Nutrition, slide by slide: calories, protein, fat, carbohydrate, fluid, minerals and vitamins, breast milk production, advantages and contraindications of breastfeeding, positions, latch and suckling, breastfeeding problems, formula feeding, weaning, and introducing solid foods.',
+    tags: ['Nursing', 'MCN', 'Nutrition', 'Newborn'],
+    icon: 'milk',
+    short: 'Newborn Nutrition',
+    topics: 14, hints: true,
+    text: () => (typeof NB_STARTER_MCN_NBNUTRITION === 'string' ? NB_STARTER_MCN_NBNUTRITION : '')
+  },
+  {
+    id: 'mcn-newborn',
+    ver: 1,
+    folder: 'Nursing Finals',
+    title: 'The Newborn (Pedia Intro)',
+    section: 'The Newborn',
+    description: 'PEDIA_INTRO: priority needs, APGAR, Silverman-Andersen, gestational age, vital signs, weight classes and weight-loss calculations, heat loss, stools and urine, skin and birthmarks, senses, fontanelles, genitalia, newborn care, newborn screening (RA 9288), vitamin K and hepatitis B notes, and reflexes. With pictures from the module.',
+    tags: ['Nursing', 'MCN', 'Newborn', 'Pedia'],
+    icon: 'baby',
+    short: 'The Newborn',
+    topics: 14, hints: true,
+    text: () => (typeof NB_STARTER_MCN_NEWBORN === 'string' ? NB_STARTER_MCN_NEWBORN : '')
+  },
+  {
+    id: 'mcn-infant',
+    ver: 1,
+    folder: 'Nursing Finals',
+    title: 'Growth and Development: Infant',
+    section: 'Infant',
+    description: 'GD-INFANT: periods of childhood, principles and factors of growth and development, temperament, physical growth and teeth, play and toys, motor, language, senses and emotional milestones, parental concerns (pacifiers, teething, colic, rashes, bottle caries) and infant safety.',
+    tags: ['Nursing', 'MCN', 'Growth and Development', 'Infant'],
+    icon: 'sprout',
+    short: 'Infant G&D',
+    topics: 11, hints: true,
+    text: () => (typeof NB_STARTER_MCN_INFANT === 'string' ? NB_STARTER_MCN_INFANT : '')
+  },
   {
     id: 'prog2-finals',
     ver: 2,
@@ -68,20 +110,37 @@ function _nbStarterId(pack) { return 'nbstarter_' + pack.id; }
 function _nbStarterFind(id) { return (NB_STARTER_PACKS || []).find(p => p.id === id) || null; }
 
 /** The pack's section, built the way the Import window builds one. */
-function nbStarterSection(pack) {
+function nbStarterSection(pack, parsed, id, label) {
   // A pack is import text, or (when its questions carry code, which the import
   // format cannot hold) ready records in the same shape.
-  const parsed = pack.questions ? pack.questions() : nbParseImport(pack.text()).questions;
-  const sec = { id: 'sec_' + _nbStarterId(pack), label: pack.section, questions: [], answerKey: '', answerKeysData: [] };
+  if (!parsed) parsed = pack.questions ? pack.questions() : nbParseImport(pack.text()).questions;
+  const sec = { id: id || ('sec_' + _nbStarterId(pack)), label: label || pack.section, questions: [], answerKey: '', answerKeysData: [] };
   nbCommitQuestions(sec, parsed.map(p => ({
     qNum: 0, type: p.type, question: p.question || '',
     choices: p.choices || {}, answer: p.answer, explanation: p.explanation || '',
-    hint: p.hint || '', image: '', pairs: p.pairs || []
+    hint: p.hint || '', image: p.image || '', pairs: p.pairs || []
   })));
   let most = 4;
   sec.answerKeysData.forEach(d => { const n = Object.keys(d.choices || {}).length; if (n > most) most = n; });
   sec.choices = Math.max(2, Math.min(8, most));
   return sec;
+}
+
+/**
+ * Every section of a pack. Import text with "Topic:" lines gives one section
+ * per topic, named after it, so the attempt shows each topic as a tab;
+ * otherwise the one section above.
+ */
+function nbStarterSections(pack) {
+  if (pack.questions) return [nbStarterSection(pack)];
+  const parsed = nbParseImport(pack.text()).questions;
+  const groups = nbGroupByTopic(parsed);
+  if (!groups.some(g => g.topic)) return [nbStarterSection(pack, parsed)];
+  return groups.map((g, i) => nbStarterSection(pack, g.questions, 'sec_' + _nbStarterId(pack) + '_t' + (i + 1), g.topic || pack.section));
+}
+
+function _nbStarterQuestionTotal(secs) {
+  return (secs || []).reduce((n, s) => n + ((s && s.questions) || []).length, 0);
 }
 
 /** The pack's folder at the top of the Notes tree, made the first time. */
@@ -102,7 +161,7 @@ function _nbStarterBuild(pack, parentId) {
     description: pack.description || '',
     starterPack: pack.id,
     starterVer: pack.ver,
-    sections: [nbStarterSection(pack)]
+    sections: nbStarterSections(pack)
   };
 }
 
@@ -117,7 +176,7 @@ function _nbStarterShow(nb) {
 
 /** Puts the pack's current questions in place of an older copy's. */
 function _nbStarterUpdate(pack, nb) {
-  nb.sections = [nbStarterSection(pack)];
+  nb.sections = nbStarterSections(pack);
   nb.starterVer = pack.ver;
   saveData();
   showShareToast('Updated "' + nb.title + '"');
@@ -129,7 +188,7 @@ const _nbStarterCounts = {};
 function _nbStarterCount(pack) {
   const k = pack.id + '@' + pack.ver;
   if (!(k in _nbStarterCounts)) {
-    try { _nbStarterCounts[k] = nbStarterSection(pack).questions.length; } catch (e) { _nbStarterCounts[k] = 0; }
+    try { _nbStarterCounts[k] = _nbStarterQuestionTotal(nbStarterSections(pack)); } catch (e) { _nbStarterCounts[k] = 0; }
   }
   return _nbStarterCounts[k];
 }
@@ -184,8 +243,9 @@ function nbStarterOpen(packId) {
   const nb = _nbStarterBuild(pack, _nbStarterFolderId(pack));
   state.notebooks.unshift(nb);
   saveData();
-  const n = nb.sections[0].questions.length;
-  showShareToast('Added "' + nb.title + '" with ' + n + ' questions');
+  const n = _nbStarterQuestionTotal(nb.sections);
+  const topics = nb.sections.length > 1 ? ' in ' + nb.sections.length + ' topics' : '';
+  showShareToast('Added "' + nb.title + '" with ' + n + ' questions' + topics);
   _nbStarterShow(nb);
 }
 
@@ -198,5 +258,5 @@ function nbStarterButtonTemplate() {
 }
 
 if (typeof module !== 'undefined' && module.exports) {
-  module.exports = { NB_STARTER_PACKS, nbStarterSection, _nbStarterBuild };
+  module.exports = { NB_STARTER_PACKS, nbStarterSection, nbStarterSections, _nbStarterBuild };
 }

@@ -16,7 +16,8 @@ for (const f of files) {
   vm.runInContext(fs.readFileSync(path.join(root, f), 'utf8'), ctx, { filename: f });
 }
 
-const EXPECT = { 'prog2-finals': 70, 'srwe-final': 56, 'srwe-final-exam': 174 };
+const EXPECT = { 'prog2-finals': 70, 'srwe-final': 56, 'srwe-final-exam': 174,
+  'mcn-newborn-nutrition': 138, 'mcn-newborn': 188, 'mcn-infant': 107 };
 let fails = 0;
 const fail = (m) => { fails++; console.log('FAIL ' + m); };
 
@@ -40,7 +41,13 @@ for (const pack of packs) {
     raw.questions.forEach((q, i) => { if (q.qNum !== i + 1) fail(pack.id + ': question ' + (i + 1) + ' is numbered ' + q.qNum); });
   }
 
-  const sec = vm.runInContext('nbStarterSection', ctx)(pack);
+  // A pack with "Topic:" lines is one section per topic; check them as one.
+  const secs = vm.runInContext('nbStarterSections', ctx)(pack);
+  if (pack.topics != null && secs.length !== pack.topics) fail(pack.id + ': ' + secs.length + ' topic sections, expected ' + pack.topics);
+  secs.forEach(x => { if (!x.label) fail(pack.id + ': a section has no name'); });
+  const sec = { questions: [].concat(...secs.map(x => x.questions)), answerKeysData: [].concat(...secs.map(x => x.answerKeysData)),
+                choices: Math.max(...secs.map(x => x.choices || 0)) };
+  if (pack.hints) sec.answerKeysData.forEach(d => { if (!d.hint) fail(pack.id + ': "' + d.question.slice(0, 50) + '" has no hint'); });
   const want = EXPECT[pack.id];
   if (want == null) fail(pack.id + ': add its question count to EXPECT');
   else if (sec.questions.length !== want) fail(pack.id + ': ' + sec.questions.length + ' questions, expected ' + want);

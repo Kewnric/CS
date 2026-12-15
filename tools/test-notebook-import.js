@@ -195,5 +195,40 @@ const brief = (q) => `${q.qNum}:${q.type}:${JSON.stringify(q.answer)}:${q.questi
   check('report: skipped line', rep.skipped.length === 1 && rep.skipped[0] === 'Hello there:', JSON.stringify(rep.skipped));
 }
 
+/* 14. "Topic:" lines tag the questions after them and group them. */
+{
+  const text = [
+    '1. Loose one before any topic? [Ident]', 'Answer: x', '',
+    'Topic: Newborn reflexes', '',
+    '1. Toes fan when the sole is stroked. Name the reflex. [Ident]', 'Answer: Babinski', '',
+    '2. Which reflex fades at 4 months? [MCQ]', 'A. Extrusion', 'B. Moro', 'Answer: A', '',
+    '**Section: APGAR score**', '',
+    '1. APGAR is done at 1 and 5 minutes. [T/F]', 'Answer: True', '',
+    'topic:  newborn   REFLEXES', '',
+    '3. The Moro reflex is also called the startle reflex. [T/F]', 'Answer: True', '',
+    'Section: which layer is the transport layer?', 'A. 4', 'B. 3', 'Answer: A'
+  ].join('\n');
+  const { questions: qs } = parse(text);
+  check('topics: count', qs.length === 6, qs.map(brief).join(' | '));
+  check('topics: none before the first', !qs[0].topic, qs[0].topic);
+  check('topics: tagged', qs[1].topic === 'Newborn reflexes' && qs[2].topic === 'Newborn reflexes', qs.map(q => q.topic).join(','));
+  check('topics: bold Section line', qs[3].topic === 'APGAR score', qs[3].topic);
+  check('topics: a Section line that asks is a question', /transport layer/.test(qs[5].question), qs[5].question);
+  const groups = NI.nbGroupByTopic(qs);
+  check('topics: groups in first-seen order', groups.map(g => g.topic + ':' + g.questions.length).join('|') === ':1|Newborn reflexes:4|APGAR score:1',
+    groups.map(g => g.topic + ':' + g.questions.length).join('|'));
+  const rep = NI.nbImportReport(qs, []);
+  check('topics: report lists named topics', rep.topics.length === 2 && rep.topics[0].count === 4, JSON.stringify(rep.topics));
+  check('topics: numbers restarting per topic are not repeats', !rep.problems.some(p => /repeated/.test(p)), JSON.stringify(rep.problems));
+}
+
+/* 15. "Image:" lines give the question its picture. */
+{
+  const { questions: qs } = parse('1. Name this reflex. [Ident]\nImage: images/mcn/moro.jpg\nAnswer: Moro\nHint: startle\n\n2. No picture here. [T/F]\nAnswer: True');
+  check('image: kept', qs[0].image === 'images/mcn/moro.jpg', JSON.stringify(qs[0]));
+  check('image: answer still read', qs[0].answer === 'Moro' && qs[0].hint === 'startle', JSON.stringify(qs[0]));
+  check('image: none on the next', !qs[1].image, JSON.stringify(qs[1]));
+}
+
 console.log(`${passed} passed, ${failed} failed`);
 process.exit(failed ? 1 : 0);

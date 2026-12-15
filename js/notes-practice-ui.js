@@ -26,6 +26,8 @@
    ============================================================ */
 
 const NP_UI_KEY = 'ssp.np.ui';
+/* Raised when the default card style changes, so saves holding the old default move to the new one once. */
+const NP_UI_SKIN_V = 2;
 
 const NP_UI_OPTIONS = {
   text:    [['sm', 'S', 'Small'], ['md', 'M', 'Medium'], ['lg', 'L', 'Large'], ['xl', 'XL', 'Extra large']],
@@ -56,7 +58,8 @@ function _npUiReducedMotion() {
 function _npUiDefaults() {
   const calm = _npUiReducedMotion();
   return {
-    text: 'md', size: 'comfy', width: 'normal', grid: 'md', answers: 'same', skin: 'system',
+    // Sunflowers is the card every attempt opens on, as the user asked.
+    text: 'md', size: 'comfy', width: 'normal', grid: 'md', answers: 'same', skin: 'sunny',
     reveal: calm ? 'off' : 'normal', theme: 'app',
     spatial: calm ? 'off' : 'full', lastSpatial: 'full',
     motion: !calm, keys: true, rclick: true, sfx: true,
@@ -70,9 +73,13 @@ function npUiPrefs() {
   try { v = JSON.parse(localStorage.getItem(NP_UI_KEY) || 'null'); } catch (e) { /* private mode, or a bad value */ }
   if (!v || typeof v !== 'object') return d;
   const pick = (k) => (NP_UI_OPTIONS[k].some(o => o[0] === v[k]) ? v[k] : d[k]);
+  // Saves from before Sunflowers became the default (no skinV) held the old
+  // default, 'system', whether or not it was ever picked: they open on
+  // Sunflowers once. A card style picked since is saved with skinV and kept.
+  const skin = v.skinV === NP_UI_SKIN_V ? pick('skin') : d.skin;
   return {
     text: pick('text'), size: pick('size'), width: pick('width'), spatial: pick('spatial'),
-    grid: pick('grid'), reveal: pick('reveal'), theme: pick('theme'), answers: pick('answers'), skin: pick('skin'),
+    grid: pick('grid'), reveal: pick('reveal'), theme: pick('theme'), answers: pick('answers'), skin,
     lastSpatial: (v.lastSpatial === 'subtle' || v.lastSpatial === 'full') ? v.lastSpatial : d.lastSpatial,
     motion: typeof v.motion === 'boolean' ? v.motion : d.motion,
     keys: typeof v.keys === 'boolean' ? v.keys : d.keys,
@@ -85,7 +92,7 @@ function npUiPrefs() {
 }
 
 function _npUiSave(p) {
-  try { localStorage.setItem(NP_UI_KEY, JSON.stringify(p)); } catch (e) { /* private mode */ }
+  try { localStorage.setItem(NP_UI_KEY, JSON.stringify(Object.assign({}, p, { skinV: NP_UI_SKIN_V }))); } catch (e) { /* private mode */ }
 }
 
 /** Set one preference and show it. */

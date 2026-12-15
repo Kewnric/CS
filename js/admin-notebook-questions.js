@@ -436,16 +436,44 @@ function nbqUndo() {
 
 function nbqUploadImage(i, input) {
   const file = input.files && input.files[0];
+  input.value = '';
+  nbqStoreImage(i, file);
+}
+
+/** Stores a picture file (chosen, pasted or dropped) as question i's image. */
+function nbqStoreImage(i, file) {
   if (!file || !nbqDraft[i]) return;
   if (!/^image\//.test(file.type)) { if (typeof toast === 'function') toast('Please choose an image file.', { type: 'error' }); return; }
   const target = nbqDraft[i];
-  input.value = '';
   mediaUpload(file).then((ref) => {
     // The same question, even if it moved or the list was rebuilt meanwhile.
     if (nbqDraft.indexOf(target) === -1) return;
     target.image = ref;
     nbqRerender();
   }).catch(() => { if (typeof toast === 'function') toast('That picture could not be read.', { type: 'error' }); });
+}
+
+/**
+ * Ctrl+V of a screenshot or a copied picture into the image box. A copied web
+ * address is text and goes in as one, as before.
+ */
+function nbqPasteImage(i, e) {
+  const items = (e.clipboardData && e.clipboardData.items) || [];
+  for (const it of items) {
+    if (it.kind === 'file' && /^image\//.test(it.type)) {
+      e.preventDefault();
+      nbqStoreImage(i, it.getAsFile());
+      return;
+    }
+  }
+}
+
+/** A picture file dropped on the image box. */
+function nbqDropImage(i, e) {
+  const f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+  if (!f || !/^image\//.test(f.type)) return;
+  e.preventDefault();
+  nbqStoreImage(i, f);
 }
 
 function nbqSetImageUrl(i, value) {
@@ -608,7 +636,7 @@ function _nbqCardHtml(d, i, n) {
           <span>Hint</span>
           <input id="nbq-hint-${i}" class="form-input" value="${escapeHTML(d.hint || '')}" placeholder="Optional" oninput="nbqSet(${i}, 'hint', this.value)" />
         </label>
-        <div class="nbq-extra nbq-image">
+        <div class="nbq-extra nbq-image" onpaste="nbqPasteImage(${i}, event)" ondragover="event.preventDefault()" ondrop="nbqDropImage(${i}, event)">
           <span>Image</span>
           ${img ? `
             <div class="nbq-image-set">
@@ -617,7 +645,7 @@ function _nbqCardHtml(d, i, n) {
               <button type="button" class="btn btn-ghost btn-sm nbq-image-remove" onclick="nbqClearImage(${i})">Remove</button>
             </div>` : `
             <div class="nbq-image-add">
-              <input class="form-input" placeholder="Paste an image URL" onchange="nbqSetImageUrl(${i}, this.value)" aria-label="Image URL for question ${i + 1}" />
+              <input class="form-input" placeholder="Paste a screenshot or an image URL" onchange="nbqSetImageUrl(${i}, this.value)" aria-label="Image URL for question ${i + 1}" />
               <button type="button" class="btn btn-secondary btn-sm" onclick="document.getElementById('nbq-file-${i}').click()"><i data-lucide="upload"></i> Upload</button>
             </div>`}
           <input type="file" id="nbq-file-${i}" accept="image/*" class="hidden" onchange="nbqUploadImage(${i}, this)" />
