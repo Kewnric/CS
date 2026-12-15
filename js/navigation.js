@@ -179,25 +179,13 @@ function closeMobileSidebar() {
 
 const THEMES = ['dark', 'light', 'purple', 'green', 'sao', 'solo', 'genshin', 'ff7'];
 
+/* "Toggle Theme" (the command palette's Light / dark): Light, or back to
+   Default, through js/themes.js so the fonts, cursor and intro agree with the
+   colours. It used to step through all eight -- one press too many landed on
+   Sword Art Online or Solo Leveling -- and wrote only the colours, which the
+   Themes window then took for the whole theme. */
 function toggleTheme() {
-  const root = document.documentElement;
-
-  root.classList.add('theme-transitioning');
-
-  const currentTheme = root.getAttribute('data-theme') || 'dark';
-  let nextIndex = THEMES.indexOf(currentTheme) + 1;
-  if (nextIndex >= THEMES.length) nextIndex = 0;
-  const newTheme = THEMES[nextIndex];
-
-  root.setAttribute('data-theme', newTheme);
-  localStorage.setItem('theme', newTheme);
-
-  updateThemeIcon(newTheme);
-  if (typeof scheduleCloudSave === 'function') scheduleCloudSave();
-
-  setTimeout(() => {
-    root.classList.remove('theme-transitioning');
-  }, 600);
+  if (typeof thmToggleLight === 'function') thmToggleLight();
 }
 
 /* --- Sidebar Bottom Collapsible --- */
@@ -285,10 +273,9 @@ function initTheme() {
   // 1. Suppress all entry animations during initial page paint
   document.body.classList.add('no-entry-animation');
 
-  // 2. Init Theme
-  const savedTheme = localStorage.getItem('theme') || 'dark';
-  document.documentElement.setAttribute('data-theme', savedTheme);
-  updateThemeIcon(savedTheme);
+  // 2. Init Theme: the head script chose it (and js/themes.js keeps it), so it is only read here.
+  //    Reading `theme` again put back a colour the head script had set aside as older than v2.
+  updateThemeIcon(document.documentElement.getAttribute('data-theme') || 'dark');
 
   // 3. Init Sidebar State — suppress transition to prevent layout jump
   const sidebar = document.querySelector('.app-sidebar');

@@ -284,8 +284,11 @@ function _teBind(overlay) {
   }, true);
 }
 
-/** Switch to a theme by name (the editor's theme chips). */
+/** Switch to a theme by name (the editor's theme chips). Through js/themes.js,
+ *  as the Colors row: written here alone, `ssp.themes` still named the old
+ *  theme and its fonts, cursor and intro stayed. */
 function themeEditSetTheme(theme) {
+  if (typeof thmPickColors === 'function') { thmPickColors(theme, true); return; }   // instant: the editor repaints from it next
   const root = document.documentElement;
   if (root.getAttribute('data-theme') === theme) return;
   root.classList.add('theme-transitioning');

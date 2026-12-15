@@ -124,15 +124,44 @@ function _nbStarterUpdate(pack, nb) {
   _nbStarterShow(nb);
 }
 
+/** How many questions a pack has (parsed once per version: the picker shows it). */
+const _nbStarterCounts = {};
+function _nbStarterCount(pack) {
+  const k = pack.id + '@' + pack.ver;
+  if (!(k in _nbStarterCounts)) {
+    try { _nbStarterCounts[k] = nbStarterSection(pack).questions.length; } catch (e) { _nbStarterCounts[k] = 0; }
+  }
+  return _nbStarterCounts[k];
+}
+
+/** The picker's rows: one per pack, its full title, size and whether it is in the library yet. */
+function _nbStarterChoices() {
+  const mine = {};
+  (state.notebooks || []).forEach(n => { mine[n.id] = n; });
+  return NB_STARTER_PACKS.map((p, i) => {
+    const have = mine[_nbStarterId(p)];
+    const n = _nbStarterCount(p);
+    const size = n ? n + ' question' + (n === 1 ? '' : 's') : '';
+    let detail, tag;
+    if (!have) { detail = [size, 'adds it to your "Starter pack" folder'].filter(Boolean).join(' · '); tag = 'Add'; }
+    else if ((have.starterVer || 0) < p.ver) { detail = [size, 'newer questions to update to'].filter(Boolean).join(' · '); tag = 'Update'; }
+    else { detail = [size, 'in your library'].filter(Boolean).join(' · '); tag = 'Added'; }
+    return { value: p.id, label: p.title, detail, tag, icon: p.icon || 'book', kind: i === 0 ? 'is-primary' : '' };
+  });
+}
+
 /** The package button: with more than one pack, ask which; then add it (or add it back) and open it. */
 function nbStarterOpen(packId) {
-  if (!packId && NB_STARTER_PACKS.length > 1 && typeof _showThreeButtonDialog === 'function') {
-    const have = new Set((state.notebooks || []).map(n => n.id));
-    _showThreeButtonDialog('Starter packs',
-      'Pick a pack to open. One you have not added yet is added to the "Starter pack" folder first.',
-      NB_STARTER_PACKS.map((p, i) => ({ label: p.short + (have.has(_nbStarterId(p)) ? '' : ' (add)'), primary: i === 0, action: p.id }))
-        .concat([{ label: 'Cancel', action: '' }]),
-      (choice) => { if (choice) nbStarterOpen(choice); });
+  if (!packId && NB_STARTER_PACKS.length > 1 && typeof showChoiceList === 'function') {
+    /* A list, one pack a row. It was a row of buttons, which a phone cut to
+       ": Finals (70)" / "ce Final (56" / "Exam (174)". */
+    showChoiceList({
+      title: 'Starter packs',
+      message: 'Pick a pack to open.',
+      icon: 'package',
+      options: _nbStarterChoices(),
+      onPick: (id) => nbStarterOpen(id)
+    });
     return;
   }
   const pack = _nbStarterFind(packId || (NB_STARTER_PACKS[0] && NB_STARTER_PACKS[0].id));

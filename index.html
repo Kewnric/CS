@@ -4,7 +4,12 @@
 <head>
   <script>
     (function () {
-      const savedTheme = localStorage.getItem('theme') || 'dark';
+      // The colours js/themes.js resolved (`theme`), trusted only beside a v2
+      // `ssp.themes`: anything older starts on Default (themes.js says why).
+      var thm = null;
+      try { thm = JSON.parse(localStorage.getItem('ssp.themes')); } catch (e) {}
+      var thmOk = !!(thm && thm.v === 2);
+      const savedTheme = (thmOk && localStorage.getItem('theme')) || 'dark';
       document.documentElement.setAttribute('data-theme', savedTheme);
       if (localStorage.getItem('sidebarExpanded') === 'true') {
         document.documentElement.setAttribute('data-sidebar', 'expanded');
@@ -36,7 +41,7 @@
       // The Ultima type system the Themes window chose (js/themes.js), before
       // first paint so the text does not change font after it shows.
       try {
-        var ts = localStorage.getItem('ssp.typeSystem');
+        var ts = thmOk ? localStorage.getItem('ssp.typeSystem') : null;
         if (ts && /^[a-z0-9-]+$/.test(ts)) {
           var tl = document.createElement('link');
           tl.rel = 'stylesheet'; tl.id = 'thm-type-link'; tl.href = 'css/type-systems/' + ts + '.css';
@@ -1009,6 +1014,7 @@
   <script defer src="js/snippet-attempt.js"></script>
   <script defer src="js/solution.js"></script>
   <script defer src="js/notes-practice.js"></script>
+  <script defer src="js/np-doodles.js"></script>
   <script defer src="js/notes-practice-ui.js"></script>
   <script defer src="js/notes-solution.js"></script>
   <script defer src="js/demo-lessons.js"></script>

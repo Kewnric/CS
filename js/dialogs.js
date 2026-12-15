@@ -95,7 +95,7 @@ function closeModalSmooth(modalEl) {
  */
 function _dlgOpen(modal, variant) {
   modal._dlgSeq = (modal._dlgSeq || 0) + 1;
-  modal.classList.remove('dialog-choice', 'dialog-icons', 'dialog-banner');
+  modal.classList.remove('dialog-choice', 'dialog-icons', 'dialog-banner', 'dialog-stack');
   if (variant) modal.classList.add(variant);
   modal.style.opacity = '';
   modal.style.transition = '';
@@ -248,6 +248,58 @@ function showChoice(o) {
   _dlgOpen(modal, 'dialog-choice');
   _trapFocus(modal);
   lucide.createIcons({ root: modal });
+}
+
+/**
+ * A question with any number of answers, each a row: its label, the line
+ * under it, an icon and an optional tag on the right (Added, Update...), with
+ * Cancel underneath. showChoice is the two-answer one; a row of buttons
+ * (_showThreeButtonDialog) cut every label but the shortest on a phone, which
+ * is where the Starter packs picker read "Finals (70)" as ": Finals (70)".
+ *
+ * o: { title, message, icon, options: [{ value, label, detail, icon, tag, kind }],
+ *      onPick(value), onCancel }. kind: 'is-primary' or 'is-danger'.
+ */
+function showChoiceList(o) {
+  const options = (o.options || []).filter(Boolean);
+  const modal = document.getElementById('dialog-modal');
+  if (!modal) {
+    const pick = prompt(o.title + '\n\n' + options.map((x, i) => (i + 1) + '. ' + x.label).join('\n'));
+    const n = parseInt(pick, 10);
+    if (n >= 1 && n <= options.length) { if (o.onPick) o.onPick(options[n - 1].value); }
+    else if (o.onCancel) o.onCancel();
+    return;
+  }
+  modal.setAttribute('role', 'dialog');
+  modal.setAttribute('aria-modal', 'true');
+  modal.setAttribute('aria-label', o.title || '');
+  document.getElementById('dialog-title').innerText = o.title || '';
+  document.getElementById('dialog-msg').innerText = o.message || '';
+  document.getElementById('dialog-icon').innerHTML =
+    '<i data-lucide="' + escapeHTML(o.icon || 'list') + '" class="modal-icon-svg" style="color: var(--color-primary);"></i>';
+  document.getElementById('dialog-actions').innerHTML =
+    '<div class="dlg-choice-list" role="list">'
+    + options.map((opt, i) =>
+      '<button id="dlg-opt-' + i + '" class="dlg-choice' + (opt.kind ? ' ' + opt.kind : '') + '" type="button" role="listitem">'
+      + (opt.icon ? '<span class="dlg-choice-ic"><i data-lucide="' + escapeHTML(opt.icon) + '"></i></span>' : '')
+      + '<span class="dlg-choice-text">'
+      + '<span class="dlg-choice-label">' + escapeHTML(opt.label || '') + '</span>'
+      + (opt.detail ? '<span class="dlg-choice-detail">' + escapeHTML(opt.detail) + '</span>' : '')
+      + '</span>'
+      + (opt.tag ? '<span class="dlg-choice-tag">' + escapeHTML(opt.tag) + '</span>' : '')
+      + '<span class="dlg-choice-go" aria-hidden="true"><i data-lucide="chevron-right"></i></span>'
+      + '</button>').join('')
+    + '</div>'
+    + '<button id="dlg-cancel" class="dlg-choice-cancel" type="button">Cancel</button>';
+
+  const close = () => closeModalSmooth(modal);
+  document.getElementById('dlg-cancel').onclick = () => { close(); if (o.onCancel) o.onCancel(); };
+  options.forEach((opt, i) => {
+    document.getElementById('dlg-opt-' + i).onclick = () => { close(); if (o.onPick) o.onPick(opt.value); };
+  });
+  _dlgOpen(modal, 'dialog-choice');
+  _trapFocus(modal);
+  if (typeof lucide !== 'undefined') lucide.createIcons({ root: modal });
 }
 
 function showUnsavedConfirm(onDiscard, onSave) {

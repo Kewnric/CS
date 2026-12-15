@@ -2956,3 +2956,231 @@
   background: rgba(148, 163, 184, 0.16);
   color: inherit;
 }
+
+/* ============================================================
+   CARD STYLES: DOODLES (Sunflowers, Hearts, Vines, Dotted vine, Seaside, Clouds)
+   ------------------------------------------------------------
+   A page from a spiral notebook: cream dotted paper, holes down the left,
+   dark ink, and a marker border. The border and the per-style colours come
+   from js/np-doodles.js, which sets --npd-* for each [data-np-skin]; every
+   rule here is under [data-np-paper="on"], which notes-practice-ui.js sets
+   for those styles only, so System and Glass are untouched.
+
+   The border is two layers on the card, so it moves and leans with it:
+     ::before  the four corners, and the top and bottom edges between them
+               (left/right borders of one corner's width; the edges are
+               clipped to the padding box and start there, on their phase);
+     ::after   the left and right edges, the same way up and down.
+   Sizes are in --npd-u (1px, less on a phone) so the drawing keeps its
+   proportions.
+   ============================================================ */
+#np-layout[data-np-paper="on"] {
+  --npd-u: 1px;
+  --npd-c: calc(96 * var(--npd-u));
+  --npd-hand: 'Manga Lettering', 'Comic Neue', 'Comic Sans MS', 'Chalkboard SE', cursive;
+}
+@media (min-width: 1100px) {
+  #np-layout[data-np-paper="on"] { --npd-u: 1.2px; }
+}
+@media (max-width: 640px) {
+  #np-layout[data-np-paper="on"] { --npd-u: 0.78px; }
+}
+#np-layout[data-np-paper="on"] .np-frame,
+#np-layout[data-np-paper="on"] .np-nav-row {
+  --np-accent: var(--npd-accent, #6366f1);
+  --np-accent-2: var(--npd-accent-2, #a5b4fc);
+  --np-accent-deep: var(--npd-deep, #4338ca);
+}
+
+/* ── The page ─────────────────────────────────────────────────── */
+#np-layout[data-np-paper="on"] .np-card {
+  --np-ink: #2b2533;
+  --np-ink-2: #4b4453;
+  --np-muted: #756c80;
+  --np-faint: #8f869b;
+  --np-line: rgba(70, 50, 90, 0.16);
+  color: var(--np-ink);
+  border: 0;
+  border-radius: 6px 14px 14px 6px;
+  padding:
+    calc(44 * var(--npd-u) + 0.35rem)
+    calc(42 * var(--npd-u) + 0.3rem)
+    calc(46 * var(--npd-u) + 0.4rem)
+    calc(62 * var(--npd-u) + 0.3rem);
+  background:
+    var(--npd-rings, none) left calc(10 * var(--npd-u)) / calc(22 * var(--npd-u)) calc(26 * var(--npd-u)) repeat-y,
+    radial-gradient(circle, rgba(92, 82, 120, 0.2) 1px, transparent 1.6px) 0 0 / calc(18 * var(--npd-u)) calc(18 * var(--npd-u)),
+    linear-gradient(180deg, #fffefa, #fff9ee);
+  box-shadow:
+    0 2px 0 #efe6d3,
+    0 4px 0 #e0d5bf,
+    0 28px 54px -26px rgba(0, 0, 0, 0.8);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+/* The border, over the page (pointer events pass through). */
+#np-layout[data-np-paper="on"] .np-card.np-sp-card::before,
+#np-layout[data-np-paper="on"] .np-card.np-sp-card::after {
+  content: '';
+  display: block;
+  position: absolute;
+  inset: 0 0 0 calc(20 * var(--npd-u));
+  z-index: 2;
+  box-sizing: border-box;
+  padding: 0;
+  border: 0 solid transparent;
+  border-radius: 0;
+  opacity: 1;
+  filter: none;
+  transition: none;
+  pointer-events: none;
+  -webkit-mask: none;
+  mask: none;
+}
+#np-layout[data-np-paper="on"] .np-card.np-sp-card::before {
+  border-left-width: var(--npd-c);
+  border-right-width: var(--npd-c);
+  background:
+    var(--npd-tl, none) left top / var(--npd-c) var(--npd-c) no-repeat border-box border-box,
+    var(--npd-tr, none) right top / var(--npd-c) var(--npd-c) no-repeat border-box border-box,
+    var(--npd-bl, none) left bottom / var(--npd-c) var(--npd-c) no-repeat border-box border-box,
+    var(--npd-br, none) right bottom / var(--npd-c) var(--npd-c) no-repeat border-box border-box,
+    var(--npd-top, none) left top / calc(var(--npd-tw, 48) * var(--npd-u)) calc(32 * var(--npd-u)) round no-repeat padding-box padding-box,
+    var(--npd-bottom, none) left bottom / calc(var(--npd-tw, 48) * var(--npd-u)) calc(32 * var(--npd-u)) round no-repeat padding-box padding-box;
+}
+#np-layout[data-np-paper="on"] .np-card.np-sp-card::after {
+  border-top-width: var(--npd-c);
+  border-bottom-width: var(--npd-c);
+  background:
+    var(--npd-left, none) left top / calc(32 * var(--npd-u)) calc(var(--npd-lw, 48) * var(--npd-u)) no-repeat round padding-box padding-box,
+    var(--npd-right, none) right top / calc(32 * var(--npd-u)) calc(var(--npd-rw, 48) * var(--npd-u)) no-repeat round padding-box padding-box;
+}
+
+/* ── Ink on the page ──────────────────────────────────────────── */
+#np-layout[data-np-paper="on"] .np-q-label { color: var(--npd-ink, #3730a3); font-family: var(--npd-hand); letter-spacing: 0.08em; font-size: calc(0.82rem * var(--np-fs)); }
+#np-layout[data-np-paper="on"] .np-q-label-text { color: var(--npd-ink, #3730a3); }
+#np-layout[data-np-paper="on"] .np-q-text { color: var(--np-ink); }
+#np-layout[data-np-paper="on"] .np-q-instruction { color: var(--np-muted); font-family: var(--npd-hand); letter-spacing: 0.03em; }
+#np-layout[data-np-paper="on"] .np-q-instruction[data-tone="correct"] { color: #2b8a3e; }
+#np-layout[data-np-paper="on"] .np-q-instruction[data-tone="wrong"] { color: #c92a2a; }
+#np-layout[data-np-paper="on"] .np-q-progress {
+  color: var(--npd-ink, #3730a3);
+  background: var(--npd-tint, #eef2ff);
+  border: 1.5px solid var(--npd-line, #c7d2fe);
+  font-family: var(--npd-hand);
+}
+#np-layout[data-np-paper="on"] .np-voice-btn {
+  color: var(--np-ink-2);
+  background: #fffdf8;
+  border: 1.5px solid var(--npd-line, #c7d2fe);
+}
+#np-layout[data-np-paper="on"] .np-voice-btn:hover,
+#np-layout[data-np-paper="on"] .np-voice-btn.is-on {
+  color: var(--npd-deep, #4338ca);
+  background: var(--npd-tint, #eef2ff);
+  border-color: var(--npd-accent, #6366f1);
+  box-shadow: none;
+}
+#np-layout[data-np-paper="on"] .np-card-meter { background: rgba(70, 50, 90, 0.08); height: 4px; }
+#np-layout[data-np-paper="on"] .np-card-meter > span { background: linear-gradient(90deg, var(--npd-accent, #6366f1), var(--npd-accent-2, #a5b4fc)); box-shadow: none; }
+#np-layout[data-np-paper="on"] .np-q-image-wrap img { border: 2px solid var(--npd-line, #c7d2fe); box-shadow: 0 6px 0 -2px var(--npd-line, #c7d2fe); }
+#np-layout[data-np-paper="on"] .np-inline-code { background: rgba(70, 50, 90, 0.08); color: #5f3dc4; }
+#np-layout[data-np-paper="on"] .np-code { box-shadow: 0 4px 0 -1px rgba(0, 0, 0, 0.18); }
+#np-layout[data-np-paper="on"] .np-qclock { color: var(--np-ink); background: #fffdf8; border: 1.5px solid var(--npd-line, #c7d2fe); }
+#np-layout[data-np-paper="on"] .np-qclock em { color: var(--np-muted); }
+#np-layout[data-np-paper="on"] .np-hint-inline.is-open {
+  color: #6b4b00;
+  background: #fff6bf;
+  border: 1.5px dashed #f2c94c;
+  font-family: var(--npd-hand);
+}
+#np-layout[data-np-paper="on"] .np-text-compare,
+#np-layout[data-np-paper="on"] .np-pairs-key {
+  color: var(--np-ink);
+  background: #fffdf8;
+  border: 1.5px solid var(--npd-line, #c7d2fe);
+}
+#np-layout[data-np-paper="on"] .np-pairs-row { color: var(--np-ink-2); border-top-color: rgba(70, 50, 90, 0.1); }
+#np-layout[data-np-paper="on"] .np-match-head,
+#np-layout[data-np-paper="on"] .np-pairs-key-title { color: var(--npd-ink, #3730a3); font-family: var(--npd-hand); }
+
+/* ── Answers: marker boxes on the page ────────────────────────── */
+#np-layout[data-np-paper="on"] .np-choice {
+  --tone: var(--npd-accent, #6366f1);
+  color: var(--np-ink);
+  background: #fffdf8;
+  border: 2px solid var(--npd-line, #c7d2fe);
+  border-radius: 16px 13px 17px 12px / 12px 17px 13px 16px;
+  box-shadow: 0 3px 0 var(--npd-line, #c7d2fe);
+}
+#np-layout[data-np-paper="on"] .np-choice-key {
+  color: var(--npd-ink, #3730a3);
+  background: var(--npd-tint, #eef2ff);
+  border: 2px solid var(--npd-line, #c7d2fe);
+  border-radius: 50% 46% 52% 44%;
+  font-family: var(--npd-hand);
+  font-size: calc(0.92rem * var(--np-fs));
+}
+#np-layout[data-np-paper="on"] .np-choice-multi .np-choice-mark { border-color: var(--npd-line, #c7d2fe); }
+#np-layout[data-np-paper="on"] .np-choice:not(.is-locked):hover,
+#np-layout[data-np-paper="on"] .np-choice:focus-visible {
+  color: var(--np-ink);
+  background: var(--npd-tint, #eef2ff);
+  border-color: var(--tone);
+  box-shadow: 0 3px 0 color-mix(in srgb, var(--tone) 55%, transparent);
+}
+#np-layout[data-np-paper="on"] .np-choice:not(.is-locked):hover .np-choice-key,
+#np-layout[data-np-paper="on"] .np-choice:focus-visible .np-choice-key { color: #fff; background: var(--tone); border-color: transparent; box-shadow: none; }
+#np-layout[data-np-paper="on"] .np-choice.is-selected {
+  color: var(--np-ink);
+  background: var(--npd-tint, #eef2ff);
+  border-color: var(--tone);
+  box-shadow: 0 3px 0 var(--tone);
+}
+#np-layout[data-np-paper="on"] .np-choice.is-correct {
+  --tone: #2f9e44;
+  color: #1b4d27;
+  background: #ebfbee;
+  border-color: #40c057;
+  box-shadow: 0 3px 0 #8ce99a;
+}
+#np-layout[data-np-paper="on"] .np-choice.is-wrong {
+  --tone: #e03131;
+  color: #6b1a1a;
+  background: #fff0f0;
+  border-color: #fa5252;
+  box-shadow: 0 3px 0 #ffa8a8;
+}
+#np-layout[data-np-paper="on"] .np-choice.is-missed {
+  color: #1b4d27;
+  background: #f4fdf5;
+  border: 2px dashed #51cf66;
+  box-shadow: none;
+}
+#np-layout[data-np-paper="on"] .np-choice.is-missed .np-choice-key,
+#np-layout[data-np-paper="on"] .np-choice.is-missed .np-choice-mark { color: #2f9e44; border-color: #51cf66; }
+#np-layout[data-np-paper="on"] .np-choice.is-missed .np-choice-text::after { color: #1b4d27; background: #b2f2bb; }
+#np-layout[data-np-paper="on"] .np-choice.is-dim { opacity: 0.45; filter: saturate(0.6); }
+#np-layout[data-np-paper="on"] .np-tf.is-correct .np-choice-text,
+#np-layout[data-np-paper="on"] .np-tf.is-wrong .np-choice-text,
+#np-layout[data-np-paper="on"] .np-tf.is-selected .np-choice-text { color: var(--tone); }
+#np-layout[data-np-paper="on"] .np-text-input-area {
+  color: var(--np-ink);
+  background: #fffdf8;
+  border: 2px solid var(--npd-line, #c7d2fe);
+  box-shadow: none;
+}
+#np-layout[data-np-paper="on"] .np-text-input-area:focus {
+  border-color: var(--npd-accent, #6366f1) !important;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--npd-accent, #6366f1) 22%, transparent);
+}
+#np-layout[data-np-paper="on"] .np-match-item {
+  color: var(--np-ink);
+  background: #fffdf8;
+  border: 2px solid var(--npd-line, #c7d2fe);
+  box-shadow: 0 3px 0 var(--npd-line, #c7d2fe);
+}
+#np-layout[data-np-paper="on"] .np-match-item.np-match-active,
+#np-layout[data-np-paper="on"] .np-match-item:hover { border-color: var(--npd-accent, #6366f1); background: var(--npd-tint, #eef2ff); }
+#np-layout[data-np-paper="on"] .np-match-item.np-match-connected { border-color: var(--npd-accent-2, #a5b4fc); }
+#np-layout[data-np-paper="on"] .np-match-tip { color: var(--np-muted); }

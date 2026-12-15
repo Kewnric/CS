@@ -379,8 +379,17 @@ is-locked`; their onclick must stay `selectAnswer('X')`, which the keyboard hand
 Matching connectors are measured from layout offsets up to the grid (`_npMatchPos`), never
 from `getBoundingClientRect`, so the card's slide-in and the hover lean cannot misplace them;
 a ResizeObserver redraws them. The attempt's theme (`ssp.np.ui` `theme`) is set on `<html>`
-while the route is up and the app's own `theme` key is put back on unmount — never call
-`changeTheme` from here, it saves app-wide. A question is locked and shows its key only with an
+while the route is up and the app's own `theme` key is put back on unmount — never write the
+app's theme from here (the old `changeTheme` that did is gone). **Card style** (`skin`): System,
+Glass, and six doodle pages after the user's picture of marker borders on spiral notebooks
+(Sunflowers `sunny`, Hearts, Vines, Dotted vine `dotted`, Seaside, Clouds): `js/np-doodles.js` (one
+IIFE, `NpDoodles`) draws each style's four 96-unit corners and one 32-unit edge tile as SVG and
+injects their `--npd-*` the first time one is shown; `_npUiPaper` sets `data-np-paper="on"`, and
+every paper rule (cream dotted page, spiral holes, dark ink, marker answers) is under it. The border
+is the card's `::before` (corners, top/bottom edges) and `::after` (sides): each edge is clipped to
+the padding box inside corner-wide borders and starts there, so `round` fits whole tiles and a tile
+meets its corner on the same phase; a corner a tile ENDS at needs its half-wave the other way up
+(`cornerLine`'s flips), or three corners kink. A question is locked and shows its key only with an
 answer AND a grade (`_npHealAnswered`); the resume draft stores no grades, so they are re-derived.
 A reload resumes silently: session param `npLive` is set while the attempt is up and cleared in
 `notesPracticeDestroy`, so finding it on init means the tab was reloaded (a `pagehide` flush keeps
@@ -397,7 +406,9 @@ button in the Notes Library header (`nbStarterButtonTemplate`, route-study.js) a
 (id `nbstarter_<pack id>`) in a top-level "Starter pack" folder and opens it; pressed again it opens it, or adds it
 back if deleted. No library swap as in the Coding Library. A pack's questions are notebook-import text parsed when
 added (`nbStarterSection`); raise the pack's `ver` when they change and an older copy is offered the update (never
-overwritten silently). With more than one pack the button asks which (`_showThreeButtonDialog`). Packs: **Finals**
+overwritten silently). With more than one pack the button asks which in a list (`showChoiceList`, dialogs.js: one
+row a pack with its full title, size and Add / Added / Update; a row of buttons cut every label on a phone, and
+`_showThreeButtonDialog` now stacks three or more buttons there, `dialog-stack`). Packs: **Finals**
 (`prog2-finals`, first in the list), the Prog 2 Finals written exam in the midterm's format, 70 questions on linked
 lists, dynamic arrays, array lists, the five Finals coding items and midterm topics, in `notebook-starter-finals.js`; CCNA 2
 SRWE Practice Final, 56 questions (`srwe-final`); CCNA 2 SRWE Final Exam, 174 questions in four data files
@@ -568,16 +579,29 @@ left the banner up after every Update. `node tools/test-pack-update.js` covers t
   recovery email (sidebar account card → `acctOpenRecovery`): the account moves to it, and `usernames/<name>`
   keeps it AES-GCM-encrypted with a PBKDF2 key from the password (needs the Firestore rule in the file's header).
   Tests stub `fbAuth.*`, `loadFromFirestore` and `_acctLookup`; never create real accounts.
+- **Themes** (`js/themes.js`, Settings > Themes and the login page's Themes button): `ssp.themes` `{ v: 2, theme,
+  parts }` is the one truth; `theme` (the colours) and `ssp.typeSystem` (the font sheet) are mirrors for the head
+  script's first paint, the practice page and the cloud's settings doc. **Everything starts on Default**: a record
+  older than v2, or the old `theme` key alone, reads as Default and is written back so once (`thmSync`), and the
+  head script paints Default for it -- before v2 the old theme row and Toggle Theme stepped through all eight
+  themes and that colour became the whole theme (fonts, cursor, login transition, welcome window), followed every
+  sign-in from the cloud and moved between accounts. Every change goes through `_thmChanged` (Toggle Theme is
+  `thmToggleLight`: Light or Default only; the Theme Editor's chips `thmPickColors`). The three keys are each
+  PROFILE'S OWN (`PROFILE_OWNED_KEYS`); `finishBoot` runs `thmSync` once the entered profile's keys and cloud
+  prefs are in place, and a pick made on the login page before anyone entered goes to the profile entered next
+  (`ssp.themes.door`, sessionStorage). The settings doc's `theme` is written, never read back.
+  After any change: `node tools/test-themes.js` and `node tools/test-profiles.js`.
 - **Profiles on one device** (Guest and each account). Nothing of one may show in, or be saved into,
   another. (1) The `*_online` keys are one slot: `ssp.onlineOwner` names its account, and
   `loadFromFirestore` empties it for anyone else (`_claimOnlineCaches`); sign-out removes those keys
   BY NAME (`_wipeOnlineCaches`) -- never `getAppStorageKey()`, which is Guest's library in a tab that
   was not told its mode. Every boot path stores the tab's mode in sessionStorage (all `get*StorageKey`
   read it there; "Remember me" restores used to skip it). (2) Device-kept data that is the person's
-  (drafts, `anSrsState`, `editorLineMarks`, `demoSeenLessons`, `ssp.actionUse`) is
+  (drafts, `anSrsState`, `editorLineMarks`, `demoSeenLessons`, `ssp.actionUse`, and the theme:
+  `ssp.themes`, `theme`, `ssp.typeSystem`) is
   `PROFILE_OWNED_KEYS` in `js/profile-keys.js`: `ssp.profileOwner` says whose values the keys hold,
-  entering another profile parks them in `ssp.profile.<id>`, sign-out drops the account's. Taste and
-  layout stay the device's. (3) Switching profile from inside the app (Change Storage Mode) asks about
+  entering another profile parks them in `ssp.profile.<id>`, sign-out drops the account's. Other taste
+  and layout stay the device's. (3) Switching profile from inside the app (Change Storage Mode) asks about
   unsaved changes (`authLeaveAccountOk`), signs the old account out of the device and RELOADS into the
   new one (`_reloadInto`): memory is never carried across. That reload (and Reset Data's) clears the tab's
   sessionStorage with `sessionClearKeepingSignIn`, never `sessionStorage.clear()`: without "Remember me" the
@@ -821,7 +845,8 @@ repainted the whole pane every frame: 290% of a core without the GPU, 30% of the
 GPU with it, on an idle attempt. Never animate a background or a mask here.
 
 Four CSS looks, chosen from the Feel panel's Background page: Crystals (id `default`), Fireflies,
-Starry night, Off. The theme class goes on the **body**, because two of the
+Starry night, Off. **An attempt starts on Fireflies, on** (`AMB_THEME_DEFAULT`; `ssp.ambient` is on unless
+'0'), as the user asked: a look or Off picked since is kept. The theme class goes on the **body**, because two of the
 three layers are pseudo-elements. Off is a separate switch, not a theme, so it
 survives picking a look — and no theme rule sets `content`, which is what keeps
 `.amb-off`'s `content: none` winning over all of them.

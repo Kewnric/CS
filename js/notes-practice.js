@@ -205,23 +205,11 @@ function initNotesPracticeSession() {
     npClearProgress();   // a draft for a different notebook is stale
   }
 
-  // Initialize theme selector
-  const savedTheme = localStorage.getItem('theme') || 'dark';
-  const selector = document.getElementById('theme-selector');
-  if (selector) {
-    selector.value = savedTheme;
-  }
-
   if (reviewRecord) {
     enterReviewMode();
   } else {
     setSessionParam('npLive', activeNotebook.id);
   }
-}
-
-function changeTheme(theme) {
-  document.documentElement.setAttribute('data-theme', theme);
-  localStorage.setItem('theme', theme);
 }
 
 document.addEventListener('click', (e) => {

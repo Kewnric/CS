@@ -24,7 +24,8 @@
    account inherits them.
 
    Layout, taste and settings are NOT here: they stay the device's, as
-   SYNC_PREF_KEYS (firebase-auth.js) describes. Runs under Node: the storage
+   SYNC_PREF_KEYS (firebase-auth.js) describes. The theme is the one
+   exception (see the list). Runs under Node: the storage
    is passed in. tools/test-profiles.js
    ============================================================ */
 
@@ -34,7 +35,11 @@ const PROFILE_OWNED_KEYS = [
   // Unfinished attempts (practice.js, practice-set.js, snippet-attempt.js, notes-practice.js)
   'ssp.practiceDrafts', 'ssp.practiceDraft', 'ssp.psetDrafts', 'ssp.sqlAttemptDraft', 'npAttemptInProgress',
   // What this person has done (analytics' review schedule, line marks, demos seen, Home's action counts)
-  'anSrsState', 'editorLineMarks', 'demoSeenLessons', 'ssp.actionUse'
+  'anSrsState', 'editorLineMarks', 'demoSeenLessons', 'ssp.actionUse',
+  // The theme (js/themes.js): the choice and the colours and font sheet it resolves to, which the
+  // head script paints before first paint. Device-wide, one account's theme came up for Guest and
+  // for the next account signed in here, and went up into that account's cloud.
+  'ssp.themes', 'theme', 'ssp.typeSystem'
 ];
 
 /** Who is in this tab: 'guest', 'u:<uid>', or '' while nobody has entered yet. */

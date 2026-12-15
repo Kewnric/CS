@@ -8,13 +8,30 @@
      fonts     css/type-systems/*.css   (Ultima/kit/type-systems, verbatim)
      cursor    js/anime-cursor.js       (Ultima/kit/anime-cursor.js, verbatim)
      login     js/ultima-login.js       (Ultima welcome windows & login transitions, verbatim)
-   Stored in `ssp.themes` (synced): { v: 1, theme, parts: { colors, fonts, cursor, login, welcome } },
-   each part 'follow' (the theme's choice), '' (off) or an id. The colours still
-   live in `theme` as before, so the practice page, Theme Editor and cloud copy
-   read them as they always did. `ssp.typeSystem` is the resolved font sheet,
-   read by index.html's head script so the fonts are there before first paint. */
+   Stored in `ssp.themes` (synced): { v: 2, theme, parts: { colors, fonts, cursor, login, welcome } },
+   each part 'follow' (the theme's choice), '' (off) or an id. It is the one
+   truth: `theme` holds the colours it resolves to (a mirror, for the practice
+   page, the Theme Editor, the cloud's settings doc and older builds) and
+   `ssp.typeSystem` the font sheet, both read by index.html's head script so
+   they are there before first paint. Every change goes through here.
+
+   ALL THREE ARE EACH PROFILE'S OWN (PROFILE_OWNED_KEYS, profile-keys.js):
+   Guest and every account keep their own theme, and signing in never hands
+   one person's theme to another. thmSync, from finishBoot, applies the
+   entered profile's. One picked on the login page, before anyone has entered,
+   goes to the profile entered next (THM_DOOR_KEY).
+
+   v2: STARTS ON DEFAULT. Before it a theme could be on without anyone picking
+   it -- the old theme row and Toggle Theme stepped through all eight, into
+   Sword Art Online and Solo Leveling, and that colour alone became the whole
+   theme here (fonts, cursor, login transition, welcome window), followed every
+   sign-in from the cloud and moved between accounts on one device. So a
+   record older than v2 (and the old `theme` key on its own) reads as Default,
+   once; what is picked from now on is kept. */
 
 const THM_KEY = 'ssp.themes';
+const THM_VER = 2;
+const THM_DOOR_KEY = 'ssp.themes.door';   // sessionStorage: picked on the login page, for the profile entered next
 
 const THM_THEMES = [
   { id: 'dark', name: 'Default', sub: 'Night blue and indigo', sw: ['#0b1120', '#6366f1', '#e2e8f0'],
@@ -79,19 +96,51 @@ function _thmEsc(s) { return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;',
 
 function thmById(id) { return THM_THEMES.find(t => t.id === id) || THM_THEMES[0]; }
 
+/** Default, every part following it: what a new device, Guest and a new account start on. */
+function thmDefault() {
+  return { v: THM_VER, theme: 'dark', parts: { colors: 'follow', fonts: 'follow', cursor: 'follow', login: 'follow', welcome: 'follow' } };
+}
+
+/** A stored record made safe to use, or null when it is older than v2 or not one at all. */
+function _thmNorm(s) {
+  if (!s || typeof s !== 'object' || s.v !== THM_VER) return null;
+  const out = thmDefault();
+  if (THM_THEMES.some(t => t.id === s.theme)) out.theme = s.theme;
+  const p = (s.parts && typeof s.parts === 'object') ? s.parts : {};
+  THM_PARTS.forEach(({ id }) => {
+    const v = p[id];
+    if (typeof v !== 'string') return;
+    // The colours are always a theme (an unknown one, or off, would leave the page unstyled).
+    if (id === 'colors' && v !== 'follow' && !THM_THEMES.some(t => t.id === v)) return;
+    out.parts[id] = v;
+  });
+  return out;
+}
+
 function thmLoad() {
   let s = null;
   try { s = JSON.parse(localStorage.getItem(THM_KEY)); } catch (e) { /* first visit */ }
-  if (!s || typeof s !== 'object') s = {};
-  if (!s.theme) s.theme = (function () { try { return localStorage.getItem('theme'); } catch (e) { return null; } })() || 'dark';
-  if (!THM_THEMES.some(t => t.id === s.theme)) s.theme = 'dark';
-  s.parts = Object.assign({ colors: 'follow', fonts: 'follow', cursor: 'follow', login: 'follow', welcome: 'follow' }, s.parts || {});
-  s.v = 1;
-  return s;
+  return _thmNorm(s) || thmDefault();
 }
 
 function thmSave(s) {
   try { localStorage.setItem(THM_KEY, JSON.stringify(s)); } catch (e) { /* full */ }
+}
+
+/** No profile has entered yet: the login page at the start of a visit. */
+function _thmAtDoor() {
+  return typeof _appBooted !== 'undefined' && !_appBooted;
+}
+
+/** The theme picked on the login page, taken once a profile has entered (finishBoot). */
+function _thmDoorTake() {
+  if (typeof _appBooted === 'undefined' || !_appBooted) return null;
+  let s = null;
+  try {
+    s = JSON.parse(sessionStorage.getItem(THM_DOOR_KEY));
+    sessionStorage.removeItem(THM_DOOR_KEY);
+  } catch (e) { return null; }
+  return _thmNorm(s);
 }
 
 /** What a part shows now: the part's own choice, or the theme's. */
@@ -104,19 +153,19 @@ function thmResolve(part, s) {
 }
 
 /* ---------- Colors ---------- */
-function _thmSetColors(id) {
+/** The colours on <html> and in the `theme` mirror. `instant`: no circle reveal
+    (at boot, as a profile enters, or when the caller runs its own). The mirror
+    is written even when the page already shows `id`: it used to return early
+    then, and the head script painted the stale `theme` on the next load. */
+function _thmSetColors(id, instant) {
   const root = document.documentElement;
-  if (root.getAttribute('data-theme') === id) return;
   const flip = () => {
-    if (typeof themeEditSetTheme === 'function') themeEditSetTheme(id);
-    else {
-      root.setAttribute('data-theme', id);
-      try { localStorage.setItem('theme', id); } catch (e) { /* private mode */ }
-      if (typeof updateThemeIcon === 'function') updateThemeIcon(id);
-      if (typeof scheduleCloudSave === 'function') scheduleCloudSave();
-    }
+    root.setAttribute('data-theme', id);
+    try { if (localStorage.getItem('theme') !== id) localStorage.setItem('theme', id); } catch (e) { /* private mode */ }
+    if (typeof updateThemeIcon === 'function') updateThemeIcon(id);
     root.classList.remove('theme-transitioning');
   };
+  if (instant || root.getAttribute('data-theme') === id) return flip();
   // The same circle reveal the theme row has always used (js/mx-pages.js wrapTheme).
   const M = window.Motion;
   if ((M && M.prefersReducedMotion && M.prefersReducedMotion()) || typeof document.startViewTransition !== 'function') return flip();
@@ -261,12 +310,47 @@ async function thmPlayIntro(only) {
   _thmIntroOn = false;
 }
 
-/** Applies fonts and cursor (and, when asked, colours) from the saved choices. */
-function thmApply(withColors) {
-  const s = thmLoad();
-  if (withColors) _thmSetColors(thmResolve('colors', s));
+/** Brings the page into line with the profile's saved theme, at once: a record
+    older than v2 is written back as Default, a theme picked on the login page
+    goes to the profile that has just entered, and the colours (with their
+    `theme` mirror), fonts and cursor follow. At boot, and from finishBoot once
+    a profile's keys and its cloud preferences are in place. */
+function thmSync() {
+  let raw = null;
+  try { raw = localStorage.getItem(THM_KEY); } catch (e) { /* private mode */ }
+  let s = thmLoad();
+  let write = false;
+  if (raw !== null) {
+    let old = null;
+    try { old = JSON.parse(raw); } catch (e) { /* unreadable: Default */ }
+    write = !_thmNorm(old);
+  }
+  const door = _thmDoorTake();
+  if (door) { s = door; write = true; }
+  if (write) thmSave(s);
+  _thmSetColors(thmResolve('colors', s), true);
   _thmSetFonts(thmResolve('fonts', s));
   _thmSetCursor(thmResolve('cursor', s));
+  const ov = document.getElementById('thm-overlay');
+  if (ov && !ov.classList.contains('hidden')) _thmPaint(ov);
+}
+
+/** The Theme Editor's theme chips: the colours only, as the Colors row would.
+    `instant` when the caller reads the new colours straight after. */
+function thmPickColors(id, instant) {
+  if (!THM_THEMES.some(t => t.id === id)) return;
+  const s = thmLoad();
+  s.parts.colors = s.theme === id ? 'follow' : id;
+  _thmChanged(s, true, instant);
+}
+
+/** Toggle Theme (the command palette's "Light / dark"): Light, or back to Default.
+    Instant, because mx-pages.js wraps toggleTheme in its own circle reveal. */
+function thmToggleLight() {
+  const s = thmLoad();
+  s.theme = thmResolve('colors', s) === 'light' ? 'dark' : 'light';
+  s.parts.colors = 'follow';
+  _thmChanged(s, true, true);
 }
 
 /* ---------- The window ---------- */
@@ -322,11 +406,16 @@ function _thmPaint(win) {
   if (window.lucide) lucide.createIcons({ root: win });
 }
 
-function _thmChanged(s, colorsToo) {
+/** A choice made by the person: saved, shown, and kept for the profile entered next when made on the login page. */
+function _thmChanged(s, colorsToo, instant) {
+  s = _thmNorm(Object.assign({}, s, { v: THM_VER })) || thmDefault();
   thmSave(s);
-  if (colorsToo) _thmSetColors(thmResolve('colors', s));
+  if (_thmAtDoor()) { try { sessionStorage.setItem(THM_DOOR_KEY, JSON.stringify(s)); } catch (e) { /* blocked: it stays with this profile */ } }
+  if (colorsToo) _thmSetColors(thmResolve('colors', s), instant);
   _thmSetFonts(thmResolve('fonts', s));
   _thmSetCursor(thmResolve('cursor', s));
+  const ov = document.getElementById('thm-overlay');
+  if (ov && !ov.classList.contains('hidden')) _thmPaint(ov);
 }
 
 function openThemes() {
@@ -352,7 +441,6 @@ function openThemes() {
         const s = thmLoad();
         s.theme = card.dataset.thm;
         _thmChanged(s, true);
-        _thmPaint(ov);
         return;
       }
       const play = e.target.closest('.thm-play');
@@ -364,7 +452,6 @@ function openThemes() {
       const s = thmLoad();
       s.parts[sel.dataset.part] = sel.value;
       _thmChanged(s, sel.dataset.part === 'colors');
-      _thmPaint(ov);
     });
     ov.addEventListener('keydown', e => { if (e.key === 'Escape') { e.stopPropagation(); closeThemes(); } });
   }
@@ -379,11 +466,11 @@ function closeThemes() {
   if (ov) ov.classList.add('hidden');
 }
 
-/* Boot: fonts and cursor from the saved choices (the colours are already on
-   from the head script), and the intro once the login page is left. */
+/* Boot: the saved theme put right and applied (the head script already
+   painted its colours), and the intro once the login page is left. */
 (function thmBoot() {
   const go = () => {
-    thmApply(false);
+    thmSync();
     const lp = document.getElementById('storage-mode-popup');
     if (!lp) return;
     // Have the engine ready by the time they press Sign in.

@@ -56,11 +56,16 @@ const AMB_SCENE_GROUPS = [
   { id: 'crystal', name: 'Crystal Saga',  accent: '#f2c46d' }
 ];
 
+/* What an attempt shows before anything is picked: Fireflies, on. The person
+   asked for it as the first look of every attempt (coding and notebook alike);
+   a look or Off picked since is kept, Crystals ('default') included. */
+const AMB_THEME_DEFAULT = 'fire';
+
 /** The chosen theme id, always one that exists. */
 function ambTheme() {
-  let t = 'default';
-  try { t = localStorage.getItem(AMB_THEME_KEY) || 'default'; } catch (e) { /* private mode */ }
-  return AMB_THEMES.some(x => x.id === t) ? t : 'default';
+  let t = AMB_THEME_DEFAULT;
+  try { t = localStorage.getItem(AMB_THEME_KEY) || AMB_THEME_DEFAULT; } catch (e) { /* private mode */ }
+  return AMB_THEMES.some(x => x.id === t) ? t : AMB_THEME_DEFAULT;
 }
 
 /** Is a canvas scene chosen, and can it be drawn? If js/ambient-scenes.js did
@@ -115,12 +120,13 @@ function _ambApplyThemeClass() {
    as a field with weather in it. */
 const AMB_COUNT = 26;
 
-/** Is the ambient layer on? Off by default; picking a look turns it on. */
+/** Is the ambient layer on? On (Fireflies) until switched off. */
 function ambEnabled() {
-  /* Off until asked for. This used to default on, which meant every new
-     session started with motion behind the panes whether or not the reader
-     wanted any -- the wrong way round for something decorative. */
-  try { return localStorage.getItem(AMB_KEY) === '1'; } catch (e) { return false; }
+  /* On until switched off: an attempt opens on Fireflies the first time, as
+     the person asked. Turning it off is still kept ('0'), and the motion
+     itself stops for prefers-reduced-motion and the Off motion level
+     (css/ambient.css, global.css) without this switch. */
+  try { return localStorage.getItem(AMB_KEY) !== '0'; } catch (e) { return true; }
 }
 
 /** The panes worth filling: the two that are mostly empty for most of an attempt. */

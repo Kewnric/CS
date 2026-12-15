@@ -371,6 +371,10 @@ function _showSigninLoadingView() {
 function finishBoot() {
   if (_appBooted) return;
   _appBooted = true;
+  /* The entered profile's theme, now that its keys and its cloud preferences
+     are in place (js/themes.js): the page showed whatever the device held when
+     it loaded, and a theme picked on the login page goes to this profile. */
+  if (typeof thmSync === 'function') { try { thmSync(); } catch (e) { console.warn('[Themes] sync:', e); } }
   /* The safety net for picker-open. hudMount sets it from storagePickerWillShow
      before the picker exists, and hideStorageModePicker clears it -- but a boot
      path that reaches the app WITHOUT ever showing the picker would never call
@@ -900,13 +904,12 @@ async function _loadV2Domains(uid) {
     if (d.lastLoginDate) questState.lastLoginDate = d.lastLoginDate;
   }
 
-  // Settings
+  // Settings. Its `theme` is not read back: the account's theme is `ssp.themes`
+  // in the prefs doc (a mirror of it is all this one holds), and thmSync applies
+  // it from finishBoot. Restored here as well, it put an older colour over the
+  // theme the account had picked, and nothing changed the fonts or cursor with it.
   if (settingsDoc.exists) {
     const s = dataOf(settingsDoc);
-    if (s.theme) {
-      localStorage.setItem('theme', s.theme);
-      document.documentElement.setAttribute('data-theme', s.theme);
-    }
     if (typeof s.sidebarExpanded === 'boolean') {
       localStorage.setItem('sidebarExpanded', String(s.sidebarExpanded));
     }
@@ -997,10 +1000,7 @@ function _restoreV1Data(data) {
   }
 
   if (data.settings) {
-    if (data.settings.theme) {
-      localStorage.setItem('theme', data.settings.theme);
-      document.documentElement.setAttribute('data-theme', data.settings.theme);
-    }
+    // No theme: a V1 save predates `ssp.themes`, so it starts on Default (js/themes.js).
     if (typeof data.settings.sidebarExpanded === 'boolean') {
       localStorage.setItem('sidebarExpanded', String(data.settings.sidebarExpanded));
     }
@@ -1532,6 +1532,7 @@ function _applyRestoredPrefs(changed) {
   try { if (has('ssp.themeEdits') && typeof themeEditApply === 'function') themeEditApply(); } catch (e) { /* next load */ }
   try { if (has('ssp.motion') && window.Motion && Motion.setLevel) Motion.setLevel(localStorage.getItem('ssp.motion')); } catch (e) { /* next load */ }
   try { if (has('ssp.glass') && typeof glassApply === 'function') glassApply(); } catch (e) { /* next load */ }
+  // ssp.themes: thmSync, from finishBoot, which every load passes through after this.
   try {
     if ((has('editorFontSize') || has('editorWordWrap') || has('lineNumbersHidden')) && typeof applyEditorViewSettings === 'function') applyEditorViewSettings();
   } catch (e) { /* next load */ }
@@ -1943,7 +1944,7 @@ async function saveToFirestore(uid) {
       .filter(k => k.startsWith('tutorial_done_'))
       .map(k => k.slice('tutorial_done_'.length));
     const settingsPayload = _sanitizeForFirestore({
-      theme: localStorage.getItem('theme') || 'dark',
+      theme: _ownKeyRaw('theme') || 'dark',   // this profile's, whichever tab holds the keys (profile-keys.js)
       sidebarExpanded: localStorage.getItem('sidebarExpanded') === 'true',
       sidebarBottomCollapsed: localStorage.getItem('sidebarBottomCollapsed') === '1',
       tutorialsDone
@@ -2404,7 +2405,7 @@ function _showThreeButtonDialog(title, message, actions, onChoice) {
   const btnContainer = document.getElementById('dialog-actions');
   btnContainer.innerHTML = actions.map((a, i) => {
     const cls = a.primary ? 'btn btn-primary' : (a.danger ? 'btn btn-danger' : 'btn btn-secondary');
-    return `<button id="3btn-${i}" class="${cls}" style="flex:1;">${escapeHTML(a.label)}</button>`;
+    return `<button id="3btn-${i}" class="${cls}" type="button">${escapeHTML(a.label)}</button>`;
   }).join('');
   actions.forEach((a, i) => {
     const btn = document.getElementById('3btn-' + i);
@@ -2414,7 +2415,10 @@ function _showThreeButtonDialog(title, message, actions, onChoice) {
       onChoice(a.action);
     };
   });
-  if (typeof _dlgOpen === 'function') _dlgOpen(modal); else modal.classList.remove('hidden');
+  /* Three or more: they wrap, and stack on a phone (dialog-stack, css/components.css).
+     In one row of equal shares each label was cut to its middle. */
+  if (typeof _dlgOpen === 'function') _dlgOpen(modal, actions.length > 2 ? 'dialog-stack' : undefined);
+  else modal.classList.remove('hidden');
   if (typeof lucide !== 'undefined') lucide.createIcons({ root: modal });
 }
 

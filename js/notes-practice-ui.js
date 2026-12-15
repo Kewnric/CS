@@ -33,7 +33,12 @@ const NP_UI_OPTIONS = {
   width:   [['narrow', 'Narrow'], ['normal', 'Normal'], ['wide', 'Wide'], ['full', 'Full']],
   grid:    [['sm', 'S', 'Small'], ['md', 'M', 'Medium'], ['lg', 'L', 'Large'], ['xl', 'XL', 'Extra large']],
   answers: [['same', 'Same', 'Same as the question'], ['narrow', 'Narrow'], ['medium', 'Medium'], ['wide', 'Wide']],
-  skin:    [['system', 'System', 'System window'], ['glass', 'Glass', 'Glass card']],
+  /* The doodle pages (js/np-doodles.js) after the two dark cards: a spiral
+     notebook page with a marker border, after the person's picture. */
+  skin:    [['system', 'System', 'System window'], ['glass', 'Glass', 'Glass card'],
+            ['sunny', 'Sunflowers', 'Sunflowers page'], ['hearts', 'Hearts', 'Hearts page'],
+            ['vines', 'Vines', 'Vines page'], ['dotted', 'Dotted vine', 'Dotted vine page'],
+            ['seaside', 'Seaside', 'Seaside page'], ['clouds', 'Clouds', 'Clouds page']],
   reveal:  [['off', 'Off', 'Shown at once'], ['fast', 'Fast'], ['normal', 'Normal'], ['slow', 'Slow']],
   spatial: [['off', 'Off'], ['subtle', 'Subtle'], ['full', 'Full']],
   /* No Day: the attempt is drawn dark throughout (the System window most of
@@ -137,6 +142,13 @@ function _npUiRestoreTheme() {
   if (root.getAttribute('data-theme') !== t) root.setAttribute('data-theme', t);
 }
 
+/** A doodle page (js/np-doodles.js)? Its drawings are made the first time one is shown. */
+function _npUiPaper(skin) {
+  if (typeof NpDoodles === 'undefined' || !NpDoodles.has(skin)) return false;
+  NpDoodles.ensure();
+  return true;
+}
+
 /** Centred or left-aligned questions and answers (the old topbar toggle). */
 function npUiSetAlign(center) {
   if (typeof npTextAlignCenter === 'undefined') return;
@@ -156,6 +168,7 @@ function npUiApply() {
   root.dataset.npGrid = p.grid;
   root.dataset.npAnswers = p.answers;
   root.dataset.npSkin = p.skin;
+  root.dataset.npPaper = _npUiPaper(p.skin) ? 'on' : 'off';
   root.dataset.npSpatial = p.spatial;
   root.dataset.npMotion = p.motion ? 'on' : 'off';
   root.dataset.npKeys = p.keys ? 'on' : 'off';
@@ -772,7 +785,7 @@ function _npUiPageBody(id, p) {
   const backSeg = '<div class="np-seg np-seg-wrap" role="radiogroup">' + backs.map(b =>
     '<button type="button" role="radio" aria-checked="' + (b[0] === backCur) + '" class="np-seg-btn' + (b[0] === backCur ? ' is-on' : '') + '"'
     + ' onclick="npUiSetBackground(\'' + b[0] + '\')">' + escapeHTML(b[1]) + '</button>').join('') + '</div>';
-  return _npUiRow('panels-top-left', 'Card style', _npUiNameOf('skin', p.skin), _npUiSeg('skin', p.skin, NP_UI_OPTIONS.skin))
+  return _npUiRow('panels-top-left', 'Card style', _npUiNameOf('skin', p.skin), _npUiSeg('skin', p.skin, NP_UI_OPTIONS.skin, 'np-seg-wrap'))
     + _npUiRow('palette', 'Theme in this attempt', _npUiNameOf('theme', p.theme), _npUiSeg('theme', p.theme, NP_UI_OPTIONS.theme, 'np-seg-5'))
     + _npUiRow('sparkles', 'Background', backCur === 'off' ? 'Off' : (backs.find(b => b[0] === backCur) || [, ''])[1], backSeg);
 }
