@@ -54,6 +54,10 @@ runtime, so order is usually forgiving — but data files (e.g.
 index.html            every script and stylesheet tag; the only HTML file
 sw.js                 service worker. BUMP `CACHE` ON EVERY CHANGE or the
                       deployed app serves stale files
+                      (its fetches skip the HTTP cache -- GitHub Pages' max-age
+                      600 once filled a new cache with old files -- and an open
+                      page reloads onto a new worker: banner, or at once when
+                      hidden; see the note at the top of sw.js)
 css/                  24 stylesheets, ~28k lines
 js/                   ~108 files, ~60k lines
   routes/             one file per screen + register.js
@@ -436,7 +440,8 @@ then lists that person's. **Nursing Finals** (`group: 'nursing'`, folder "Nursin
 module, `js/notebook-starter-mcn-<name>.js` (newborn nutrition, newborn, infant, toddler, lifespan, theories,
 school), written with `Topic:` lines, so `nbStarterSections` makes one section per topic (ids `sec_<nb id>_t<n>`);
 every question has a hint and an explanation (the test's `hints: true`) and `topics` is the expected section count.
-Their pictures, cropped from the modules, are in `images/mcn/` and named by `Image:` lines. Numbers run 1..n per
+Their pictures, cropped from the modules, are in `images/mcn/` and named by `Image:` lines. Titles end with the module's file name in
+brackets; `prevTitle` is the title before that, and `_nbStarterRetitle` renames a copy still bearing it. Numbers run 1..n per
 notebook.
 **Card style default**: attempts open on Sunflowers (`sunny`); a saved `ssp.np.ui` without `skinV` equal to
 `NP_UI_SKIN_V` reads the default once, and every save writes the current `skinV`.

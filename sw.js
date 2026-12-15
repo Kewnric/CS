@@ -23,8 +23,21 @@
 
    Navigations stay network-first, so a new index.html — and with it a new
    worker — is noticed as soon as the network allows, with the cached shell as
-   the offline fallback. */
-const CACHE = 'ssp-v712';
+   the offline fallback.
+
+   STUCK ON AN OLD VERSION (fixed). GitHub Pages sends Cache-Control:
+   max-age=600, and the worker's fetches went through the browser's HTTP cache.
+   So for ten minutes after a release a new worker could fill its NEW cache with
+   the OLD files (install's shell, the first misses) and then serve them
+   cache-first until the next release. Every fetch the worker makes now skips
+   that cache: install with cache 'reload', navigations and refreshes with
+   'no-cache' (a conditional request: a 304 costs a round trip, no body). The
+   page (index.html) registers with updateViaCache 'none', checks for a new
+   worker when it comes back into view and every 15 minutes (the app never
+   navigates, so the browser alone would not look), and reloads once a new
+   worker has taken over: at once if the tab is in the background, else after
+   a "New version" banner's button or the next time the tab is hidden. */
+const CACHE = 'ssp-v714';
 // The bundled comic font too, so comic notes letter correctly offline even
 // before one has been shown online.
 // The in-browser C compiler too (js/xcc-runner.js): it is only ever fetched
@@ -54,7 +67,8 @@ self.addEventListener('install', (event) => {
   event.waitUntil(
     caches
       .open(CACHE)
-      .then((c) => c.addAll(SHELL))
+      // cache: 'reload' -- straight from the network, never the HTTP cache's copy.
+      .then((c) => c.addAll(SHELL.map((u) => new Request(u, { cache: 'reload' }))))
       .catch(() => {})
       .then(() => self.skipWaiting())
   );
@@ -99,7 +113,7 @@ self.addEventListener('fetch', (event) => {
      when there is no network. */
   if (req.mode === 'navigate') {
     event.respondWith(
-      fetch(req)
+      fetch(req.url, { cache: 'no-cache', credentials: 'same-origin' })
         .then((res) => {
           if (res && res.ok) {
             const copy = res.clone();
@@ -118,7 +132,9 @@ self.addEventListener('fetch', (event) => {
      network for these; the copy it gets is the one the last visit fetched. */
   event.respondWith(
     caches.match(req).then((hit) => {
-      const fetching = fetch(req)
+      // no-cache: revalidated with the server (ETag), so neither the refresh nor
+      // a miss can store the HTTP cache's copy from before a release.
+      const fetching = fetch(req, { cache: 'no-cache' })
         .then((res) => {
           if (res && res.ok) {
             const copy = res.clone();

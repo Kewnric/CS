@@ -1119,10 +1119,59 @@
 
     // PWA: register the service worker for offline support + installability.
     // Guarded to http/https (skips file://) so it never errors when opened directly.
+    // Keeping it current (see the note at the top of sw.js): no HTTP cache for the
+    // worker script, a check when the tab comes back and every 15 minutes, and a
+    // reload once a new worker has taken over this page.
     if ('serviceWorker' in navigator && location.protocol.startsWith('http') && !location.search.includes('nosw')) {
-      window.addEventListener('load', () => {
-        navigator.serviceWorker.register('sw.js').catch((e) => console.warn('[PWA] SW registration failed:', e));
-      });
+      (function () {
+        const sw = navigator.serviceWorker;
+        const hadController = !!sw.controller; // false on the very first visit: nothing old to replace
+        let reg = null, reloading = false, pending = false;
+        const check = () => { if (reg) reg.update().catch(() => {}); };
+        const reloadNow = () => {
+          if (reloading) return;
+          // One reload per new worker: a second controllerchange within 10 s is not looped.
+          try {
+            const last = +sessionStorage.getItem('ssp.swReload') || 0;
+            if (Date.now() - last < 10000) return;
+            sessionStorage.setItem('ssp.swReload', String(Date.now()));
+          } catch (e) { /* private mode */ }
+          reloading = true;
+          location.reload();
+        };
+        const banner = () => {
+          if (document.getElementById('ssp-update-bar')) return;
+          const bar = document.createElement('div');
+          bar.id = 'ssp-update-bar';
+          bar.setAttribute('role', 'status');
+          bar.style.cssText = 'position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:100000;'
+            + 'display:flex;align-items:center;gap:10px;padding:10px 12px 10px 16px;border-radius:12px;'
+            + 'background:var(--bg-surface,#1e293b);color:var(--text-primary,#f1f5f9);'
+            + 'border:1px solid var(--border-color,#334155);box-shadow:0 8px 24px rgba(0,0,0,.35);'
+            + 'font:500 14px/1.3 system-ui,sans-serif;max-width:calc(100vw - 24px)';
+          bar.innerHTML = '<span>A new version is ready.</span>'
+            + '<button type="button" style="border:0;border-radius:8px;padding:7px 12px;cursor:pointer;'
+            + 'background:var(--color-primary,#6366f1);color:#fff;font:600 13px system-ui,sans-serif">Reload</button>';
+          bar.querySelector('button').onclick = reloadNow;
+          document.body.appendChild(bar);
+        };
+        sw.addEventListener('controllerchange', () => {
+          if (!hadController) return;
+          pending = true;
+          if (document.hidden) reloadNow(); else banner();
+        });
+        document.addEventListener('visibilitychange', () => {
+          if (document.hidden) { if (pending) reloadNow(); }
+          else check();
+        });
+        window.addEventListener('online', check);
+        setInterval(check, 15 * 60 * 1000);
+        window.addEventListener('load', () => {
+          sw.register('sw.js', { updateViaCache: 'none' })
+            .then((r) => { reg = r; check(); })
+            .catch((e) => console.warn('[PWA] SW registration failed:', e));
+        });
+      })();
     }
   </script>
 

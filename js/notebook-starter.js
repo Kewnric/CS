@@ -26,7 +26,8 @@ const NB_STARTER_PACKS = [
     ver: 1,
     folder: 'Nursing Finals',
     group: 'nursing',
-    title: 'Nutritional Needs of a Newborn',
+    title: 'Nutritional Needs of a Newborn [Nutritional-needs-of-a-newborn.pptx]',
+    prevTitle: 'Nutritional Needs of a Newborn',
     section: 'Newborn Nutrition',
     description: 'Newborn and Infant Nutrition, slide by slide: calories, protein, fat, carbohydrate, fluid, minerals and vitamins, breast milk production, advantages and contraindications of breastfeeding, positions, latch and suckling, breastfeeding problems, formula feeding, weaning, and introducing solid foods.',
     tags: ['Nursing', 'MCN', 'Nutrition', 'Newborn'],
@@ -40,7 +41,8 @@ const NB_STARTER_PACKS = [
     ver: 1,
     folder: 'Nursing Finals',
     group: 'nursing',
-    title: 'The Newborn (Pedia Intro)',
+    title: 'The Newborn (Pedia Intro) [PEDIA_INTRO.pdf]',
+    prevTitle: 'The Newborn (Pedia Intro)',
     section: 'The Newborn',
     description: 'PEDIA_INTRO: priority needs, APGAR, Silverman-Andersen, gestational age, vital signs, weight classes and weight-loss calculations, heat loss, stools and urine, skin and birthmarks, senses, fontanelles, genitalia, newborn care, newborn screening (RA 9288), vitamin K and hepatitis B notes, and reflexes. With pictures from the module.',
     tags: ['Nursing', 'MCN', 'Newborn', 'Pedia'],
@@ -54,7 +56,8 @@ const NB_STARTER_PACKS = [
     ver: 1,
     folder: 'Nursing Finals',
     group: 'nursing',
-    title: 'Growth and Development: Infant',
+    title: 'Growth and Development: Infant [GD-INFANT.pptx]',
+    prevTitle: 'Growth and Development: Infant',
     section: 'Infant',
     description: 'GD-INFANT: periods of childhood, principles and factors of growth and development, temperament, physical growth and teeth, play and toys, motor, language, senses and emotional milestones, parental concerns (pacifiers, teething, colic, rashes, bottle caries) and infant safety.',
     tags: ['Nursing', 'MCN', 'Growth and Development', 'Infant'],
@@ -68,7 +71,8 @@ const NB_STARTER_PACKS = [
     ver: 1,
     folder: 'Nursing Finals',
     group: 'nursing',
-    title: 'Growth and Development: Toddler and Preschooler',
+    title: 'Growth and Development: Toddler and Preschooler [growth-and-development-toddler-to-preschooler.pptx]',
+    prevTitle: 'Growth and Development: Toddler and Preschooler',
     section: 'Toddler and Preschooler',
     description: 'TODDLER & PRESCHOOLER deck: toddler growth, milestones by month, nutrition and safety, toilet training, negativism, discipline, time-out and tantrums; preschool growth, milestones and vocabulary, egocentrism, fantasy, Oedipus/Electra, sex education, fears, regression, sibling rivalry, and broken fluency.',
     tags: ['Nursing', 'MCN', 'Growth and Development', 'Toddler', 'Preschooler'],
@@ -82,7 +86,8 @@ const NB_STARTER_PACKS = [
     ver: 1,
     folder: 'Nursing Finals',
     group: 'nursing',
-    title: 'Nutrition Across the Lifespan',
+    title: 'Nutrition Across the Lifespan [NUTRITION-ACROSS-LIFESPAN.pptx]',
+    prevTitle: 'Nutrition Across the Lifespan',
     section: 'Nutrition Across the Lifespan',
     description: 'NUTRITION ACROSS LIFESPAN deck: infant requirements and water by age, formula preparation methods, complementary feeding (the six principles, lugaw consistency), diarrhea, ORESOL, vomiting, constipation and colic, toddler, childhood and adolescent needs, eating disorders, and adult, middle-age and older adult nutrition.',
     tags: ['Nursing', 'MCN', 'Nutrition'],
@@ -96,7 +101,8 @@ const NB_STARTER_PACKS = [
     ver: 1,
     folder: 'Nursing Finals',
     group: 'nursing',
-    title: 'Developmental Theories: Freud, Erikson, Piaget, Kohlberg',
+    title: 'Developmental Theories: Freud, Erikson, Piaget, Kohlberg [Copy_of_mcn-finals-theories.pdf]',
+    prevTitle: 'Developmental Theories: Freud, Erikson, Piaget, Kohlberg',
     section: 'Developmental Theories',
     description: 'The MCN finals theories handout: Freud\'s psychosexual stages and fixations, Erikson\'s eight psychosocial stages and virtues, Piaget\'s cognitive stages and the six sensorimotor substages, Kohlberg\'s levels and stages of moral reasoning, and all four side by side by age.',
     tags: ['Nursing', 'MCN', 'Theories'],
@@ -110,7 +116,8 @@ const NB_STARTER_PACKS = [
     ver: 1,
     folder: 'Nursing Finals',
     group: 'nursing',
-    title: 'School-Age Child and Adolescent',
+    title: 'School-Age Child and Adolescent [MCN-FINALS.pdf]',
+    prevTitle: 'School-Age Child and Adolescent',
     section: 'School-Age and Adolescent',
     description: 'The MCN Finals handout: school-age growth, sexual maturation, milestones by age, concrete operations, safety, health, school phobia, home alone, bullying and substances; adolescent phases, growth, puberty and Tanner stages, nutrients, hypertension, acne, stalking and hazing, abused substances, and suicide warning signs.',
     tags: ['Nursing', 'MCN', 'School-Age', 'Adolescent'],
@@ -261,6 +268,20 @@ function _nbStarterCount(pack) {
   return _nbStarterCounts[k];
 }
 
+/**
+ * A pack renamed since it was added (the Nursing Finals titles gained their
+ * module's file name in brackets): the notebook follows, unless you renamed it.
+ */
+function _nbStarterRetitle() {
+  let changed = false;
+  (state.notebooks || []).forEach(nb => {
+    const pack = nb.starterPack && _nbStarterFind(nb.starterPack);
+    if (pack && pack.prevTitle && nb.title === pack.prevTitle) { nb.title = pack.title; changed = true; }
+  });
+  if (changed && typeof saveData === 'function') saveData();
+  return changed;
+}
+
 /** The picker's rows: one per pack, its full title, size and whether it is in the library yet. */
 function _nbStarterChoices(group) {
   const mine = {};
@@ -280,6 +301,7 @@ function _nbStarterChoices(group) {
 
 /** The package button: with more than one pack, ask which; then add it (or add it back) and open it. */
 function nbStarterOpen(packId, group) {
+  if (_nbStarterRetitle() && typeof notesRenderSidebar === 'function') { try { notesRenderSidebar(); } catch (e) { /* the list repaints on its next render */ } }
   // First whose packs (nursing or coding), then that person's list.
   if (!packId && !group && NB_STARTER_GROUPS.length > 1 && typeof showChoiceList === 'function') {
     showChoiceList({
